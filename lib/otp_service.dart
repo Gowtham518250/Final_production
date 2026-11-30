@@ -396,6 +396,159 @@ class OTPService {
     }
   }
 
+  /// Request a customer password-reset OTP. The backend intentionally returns
+  /// the same public response for registered and unknown email addresses.
+  static Future<Map<String, dynamic>> requestCustomerPasswordResetOTP(
+    String email,
+  ) async {
+    final normalizedEmail = email.trim().toLowerCase();
+    if (normalizedEmail.isEmpty) {
+      return {'success': false, 'message': 'Email is required'};
+    }
+
+    try {
+      final response = await ApiClient.postJson(
+        '/store/customer/request-password-reset-otp',
+        {'email': normalizedEmail},
+      );
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        return {
+          'success': true,
+          'message':
+              'If an account exists with this email, a reset code has been sent.',
+        };
+      }
+
+      return _errorFromResponse(
+        response,
+        'Unable to request a reset code. Please try again.',
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('❌ Customer password-reset OTP request failed: $e');
+      }
+      return {
+        'success': false,
+        'message': 'Unable to request a reset code. Please try again.',
+      };
+    }
+  }
+
+  /// Verify a customer reset OTP and return the short-lived reset token.
+  static Future<Map<String, dynamic>> verifyCustomerPasswordResetOTP(
+    String email,
+    String enteredOTP,
+  ) async {
+    final normalizedEmail = email.trim().toLowerCase();
+    final code = enteredOTP.trim();
+
+    if (!RegExp(r'^\d{6}
+    return sendOTPToEmail(
+      email,
+      title: 'Retail Mind Verification',
+      bodyText:
+          'A new verification code was requested. Use the latest OTP below.',
+    );
+  }
+}
+).hasMatch(code)) {
+      return {'success': false, 'message': 'OTP must be 6 digits'};
+    }
+
+    try {
+      final response = await ApiClient.postJson(
+        '/store/customer/verify-password-reset-otp',
+        {'email': normalizedEmail, 'otp': code},
+      );
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        final decoded = jsonDecode(response.body);
+        if (decoded is Map) {
+          final payload = Map<String, dynamic>.from(decoded);
+          final resetToken = payload['reset_token']?.toString();
+          if (resetToken != null && resetToken.isNotEmpty) {
+            return {
+              ...payload,
+              'success': true,
+              'message': payload['message']?.toString() ??
+                  'OTP verified successfully.',
+            };
+          }
+        }
+
+        return {
+          'success': false,
+          'message': 'The reset service did not return an authorization token.',
+        };
+      }
+
+      return _errorFromResponse(
+        response,
+        'Invalid or expired reset OTP.',
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('❌ Customer password-reset OTP verification failed: $e');
+      }
+      return {
+        'success': false,
+        'message': 'Unable to verify the reset code. Please try again.',
+      };
+    }
+  }
+
+  /// Consume the one-time backend token and update the customer's password.
+  static Future<Map<String, dynamic>> resetCustomerPassword({
+    required String resetToken,
+    required String newPassword,
+  }) async {
+    if (resetToken.trim().length < 32) {
+      return {
+        'success': false,
+        'message': 'Reset authorization is missing or invalid. Request a new code.',
+      };
+    }
+
+    try {
+      final response = await ApiClient.postJson(
+        '/store/customer/reset-password',
+        {
+          'reset_token': resetToken,
+          'new_password': newPassword,
+        },
+      );
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        Map<String, dynamic> payload = {};
+        try {
+          final decoded = jsonDecode(response.body);
+          if (decoded is Map) payload = Map<String, dynamic>.from(decoded);
+        } catch (_) {}
+
+        return {
+          ...payload,
+          'success': true,
+          'message': payload['message']?.toString() ??
+              'Password reset successfully. You can now sign in.',
+        };
+      }
+
+      return _errorFromResponse(
+        response,
+        'Unable to reset your password. Request a new code and try again.',
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('❌ Customer password reset failed: $e');
+      }
+      return {
+        'success': false,
+        'message': 'Unable to reset your password. Please try again.',
+      };
+    }
+  }
+
   static Future<Map<String, dynamic>> resendOTP(String email) {
     return sendOTPToEmail(
       email,
