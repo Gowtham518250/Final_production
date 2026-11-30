@@ -263,14 +263,19 @@ class PaymentIdentityMatcher {
           'same_post_different_reference',
         );
       }
-      return directionCompatible
+      // A native notification id can be reused by Android when the
+      // notification is updated. It is strong identity evidence only when
+      // both observations have the same known transaction direction. An
+      // unknown direction must not suppress a later, correctly classified
+      // credit or debit.
+      return directionKnownEqual
           ? const IdentityDecision(
               IdentityVerdict.sameTransfer,
               'same_native_post',
             )
           : const IdentityDecision(
               IdentityVerdict.distinct,
-              'same_post_direction_conflict',
+              'same_post_direction_unknown_or_conflict',
             );
     }
 
