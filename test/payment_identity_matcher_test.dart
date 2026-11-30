@@ -210,6 +210,42 @@ void main() {
       );
     });
 
+    test('unknown direction on a reused native post cannot suppress a credit', () {
+      final unknown = sig(
+        'unknown',
+        source: 'package|notification|42',
+        direction: 'unknown',
+      );
+      final credit = sig(
+        'credit',
+        source: 'package|notification|42',
+        direction: 'credit',
+        sec: 1,
+      );
+
+      final result = PaymentIdentityMatcher.compare(credit, unknown);
+      expect(result.verdict, IdentityVerdict.distinct);
+      expect(result.reason, 'same_post_direction_unknown_or_conflict');
+    });
+
+    test('unknown direction on a reused native post cannot suppress a debit', () {
+      final debit = sig(
+        'debit',
+        source: 'package|notification|42',
+        direction: 'debit',
+        sec: 1,
+      );
+      final unknown = sig(
+        'unknown',
+        source: 'package|notification|42',
+        direction: 'unknown',
+      );
+
+      final result = PaymentIdentityMatcher.compare(debit, unknown);
+      expect(result.verdict, IdentityVerdict.distinct);
+      expect(result.reason, 'same_post_direction_unknown_or_conflict');
+    });
+
     test('distinct native posts in one channel are distinct payments', () {
       final d = PaymentIdentityMatcher.compare(
         sig('b', source: 'p|2|200', sec: 5, text: 'x'),
