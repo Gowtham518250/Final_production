@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:async';
 import 'otp_service.dart';
+import 'visual_widgets.dart';
 
 class CustomerForgotPasswordPage extends StatefulWidget {
   const CustomerForgotPasswordPage({super.key});
@@ -208,7 +209,7 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
           TextField(
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
-            style: const TextStyle(color: Colors.white, fontSize: 18),
+            
             decoration: InputDecoration(
               hint: LiveTranslatedText('Email Address'),
               hintStyle: const TextStyle(color: Colors.white38),
@@ -218,7 +219,7 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
                 borderRadius: BorderRadius.circular(16),
                 borderSide: BorderSide.none,
               ),
-              prefixIcon: const Icon(Icons.email, color: Colors.blueAccent),
+              prefixIcon: const Icon(Icons.email, color: AppColors.upiBlue),
             ),
           ),
           const SizedBox(height: 24),
@@ -228,7 +229,7 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
             child: ElevatedButton(
               onPressed: _isLoading ? null : _sendOtp,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blueAccent,
+                backgroundColor: AppColors.upiBlue,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -289,7 +290,7 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
                       borderSide: const BorderSide(
-                        color: Colors.blueAccent,
+                        color: AppColors.upiBlue,
                         width: 2,
                       ),
                     ),
@@ -316,7 +317,7 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
             child: ElevatedButton(
               onPressed: _isLoading ? null : _verifyOtp,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.greenAccent.shade700,
+                backgroundColor: AppColors.brandEmerald,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -356,7 +357,7 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
                   ? 'Resend OTP in ${_timerSeconds}s'
                   : 'Resend OTP',
               style: GoogleFonts.poppins(
-                color: _timerSeconds > 0 ? Colors.white38 : Colors.blueAccent,
+                color: _timerSeconds > 0 ? Colors.white38 : AppColors.upiBlue,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -379,7 +380,7 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
           TextField(
             controller: _newPassController,
             obscureText: true,
-            style: const TextStyle(color: Colors.white, fontSize: 18),
+            
             decoration: InputDecoration(
               hint: LiveTranslatedText('New Password'),
               hintStyle: const TextStyle(color: Colors.white38),
@@ -391,7 +392,7 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
               ),
               prefixIcon: const Icon(
                 Icons.lock_outline,
-                color: Colors.blueAccent,
+                color: AppColors.upiBlue,
               ),
             ),
           ),
@@ -402,7 +403,7 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
             child: ElevatedButton(
               onPressed: _isLoading ? null : _resetPassword,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.purpleAccent,
+                backgroundColor: AppColors.brandEmerald,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -445,7 +446,7 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
                   const Icon(
                     Icons.lock_reset,
                     size: 80,
-                    color: Colors.blueAccent,
+                    color: AppColors.upiBlue,
                   ),
                   const SizedBox(height: 16),
                   LiveTranslatedText(

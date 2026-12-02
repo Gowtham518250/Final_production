@@ -39,7 +39,7 @@ class _SchemesPageState extends State<SchemesPage> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: LiveTranslatedText('✅ Scheme deleted'),
+          content: LiveTranslatedText('Scheme deleted'),
           backgroundColor: Colors.green,
         ),
       );
@@ -59,8 +59,9 @@ class _SchemesPageState extends State<SchemesPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const LiveTranslatedText('Offers & Promotions'),
-        backgroundColor: _primary,
+        title: const LiveTranslatedText('Offers'),
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF0F172A),
         elevation: 0,
       ),
       body: _loading
@@ -261,7 +262,7 @@ class CreateSchemeBottomSheet extends StatefulWidget {
 }
 
 class _CreateSchemeBottomSheetState extends State<CreateSchemeBottomSheet> {
-  static const Color _primary = Color(0xFF6366F1);
+  static const Color _primary = Color(0xFF2563EB);
 
   String _type = SchemeEngine.PERCENT_OFF;
   final _nameCtrl = TextEditingController();
@@ -328,7 +329,7 @@ class _CreateSchemeBottomSheetState extends State<CreateSchemeBottomSheet> {
         widget.onSchemeCreated();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: LiveTranslatedText('✅ Scheme created!'),
+            content: LiveTranslatedText('Scheme created'),
             backgroundColor: Colors.green,
           ),
         );

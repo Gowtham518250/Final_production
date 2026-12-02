@@ -325,7 +325,7 @@ class _CustomerMarketplacePageState extends State<CustomerMarketplacePage> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFE5E7EB)),
+            border: Border.all(color: AppColors.cardBorder),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x0D0F172A),
@@ -546,7 +546,7 @@ class _CustomerMarketplacePageState extends State<CustomerMarketplacePage> {
                       vertical: 7,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFECFDF5),
+                      color: AppColors.brandEmerald.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: const LiveTranslatedText(
@@ -595,7 +595,7 @@ class _CustomerMarketplacePageState extends State<CustomerMarketplacePage> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Row(
           children: [
@@ -736,14 +736,14 @@ class _CustomerMarketplacePageState extends State<CustomerMarketplacePage> {
     final isWide = MediaQuery.sizeOf(context).width >= 900;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F8FC),
+      backgroundColor: AppColors.surfaceOffWhite,
       appBar: AppBar(
         title: const LiveTranslatedText(
-          'RetailShop Marketplace',
+          'Search shops & products',
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF0F172A),
+        foregroundColor: AppColors.primaryNavyDark,
         elevation: 0,
         actions: [
           IconButton(
@@ -767,12 +767,8 @@ class _CustomerMarketplacePageState extends State<CustomerMarketplacePage> {
             Container(
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFEEF2FF), Color(0xFFE0F2FE)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(28),
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -849,19 +845,8 @@ class _CustomerMarketplacePageState extends State<CustomerMarketplacePage> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF0F172A), Color(0xFF312E81)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x221E1B4B),
-                    blurRadius: 20,
-                    offset: Offset(0, 10),
-                  ),
-                ],
+                color: const Color(0xFF0F172A),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -915,7 +900,6 @@ class _CustomerMarketplacePageState extends State<CustomerMarketplacePage> {
                   const SizedBox(height: 14),
                   TextField(
                     controller: _aiController,
-                    style: const TextStyle(color: Colors.white),
                     decoration: InputDecoration(
                       hint: LiveTranslatedText(
                         'e.g. Find low price rice or best rated atta',
@@ -983,9 +967,11 @@ class _CustomerMarketplacePageState extends State<CustomerMarketplacePage> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF7ED),
+                  color: AppColors.kiranaAmber.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFFED7AA)),
+                  border: Border.all(
+                    color: AppColors.kiranaAmber.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Row(
                   children: [

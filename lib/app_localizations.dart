@@ -4396,7 +4396,7 @@ class AppLocalizations {
       'creatingAccount': 'Creating your account',
       'registeringShopSync':
           'Securely registering your shop and syncing the backend',
-      'tagline': 'Smart Analytics & Billing Platform',
+      'tagline': 'Retail shop analytics and billing',
       'email': 'Email',
       'password': 'Password',
       'login': 'LOGIN',
@@ -4487,7 +4487,7 @@ class AppLocalizations {
       'last30Days': 'Last 30 Days',
       'thisYear': 'This Year',
       'noInsights': 'No insights available',
-      'goodMorning': 'Good morning! ☀️',
+      'goodMorning': 'Good morning',
       'synced': 'SYNCED',
       'performanceMessage': "Here's how your shop is performing today",
       'salesTrend': 'Sales Trend',
@@ -4573,9 +4573,9 @@ class AppLocalizations {
           "Waiting for today's first sale. Let's make it a great one!",
       'analysisMatch':
           "Today matches yesterday's performance exactly at ₹{0}! Continuous consistency.",
-      'goodMorningName': 'Good morning, {0}! ☀️',
-      'goodAfternoonName': 'Good afternoon, {0}! 🌤️',
-      'goodEveningName': 'Good evening, {0}! 🌙',
+      'goodMorningName': 'Good morning, {0}',
+      'goodAfternoonName': 'Good afternoon, {0}',
+      'goodEveningName': 'Good evening, {0}',
       'tapToUploadQr': 'Tap to upload QR',
       'qrUploadFormat': 'PNG / JPG from gallery',
       'tripleChannelActive': 'TRIPLE-CHANNEL DETECTION ACTIVE',
@@ -4802,7 +4802,7 @@ class AppLocalizations {
       'last30Days': 'గత 30 రోజులు',
       'thisYear': 'ఈ సంవత్సరం',
       'noInsights': 'అంతర్దృష్టులు అందుబాటులో లేవు',
-      'goodMorning': 'శుభోదయం! ☀️',
+      'goodMorning': 'శుభోదయం',
       'synced': 'సమకాలీకరించబడింది',
       'performanceMessage': 'ఈరోజు మీ దుకాణం పనితీరు ఇలా ఉంది',
       'refresh': 'తాజా చేయండి',
@@ -4891,9 +4891,9 @@ class AppLocalizations {
           'నేటి మొదటి అమ్మకం కోసం వేచి చూస్తున్నాము. దీనిని గొప్పగా చేద్దాం!',
       'analysisMatch':
           'నేటి పనితీరు నిన్నటితో సరిగ్గా ₹{0} వద్ద సరిపోయింది! నిరంతర స్థిరత్వం.',
-      'goodMorningName': 'శుభోదయం, {0}! ☀️',
-      'goodAfternoonName': 'శుభ మధ్యాహ్నం, {0}! 🌤️',
-      'goodEveningName': 'శుభ సాయంత్రం, {0}! 🌙',
+      'goodMorningName': 'శుభోదయం, {0}',
+      'goodAfternoonName': 'శుభ మధ్యాహ్నం, {0}',
+      'goodEveningName': 'శుభ సాయంత్రం, {0}',
       'tapToUploadQr': 'QR అప్‌లోడ్ చేయడానికి నొక్కండి',
       'qrUploadFormat': 'PNG / JPG గ్యాలరీ నుండి',
       'tripleChannelActive': 'ట్రిపుల్ ఛానల్ డిటెక్షన్ యాక్టివ్‌గా ఉంది',
@@ -5097,7 +5097,7 @@ class AppLocalizations {
       'last30Days': 'पिछले 30 दिन',
       'thisYear': 'इस साल',
       'noInsights': 'कोई अंतर्दृष्टि उपलब्ध नहीं है',
-      'goodMorning': 'शुभ प्रभात! ☀️',
+      'goodMorning': 'शुभ प्रभात',
       'synced': 'सिंक्रोनाइज़्ड',
       'performanceMessage':
           'यहाँ बताया गया है कि आपकी दुकान आज कैसा प्रदर्शन कर रही है',
@@ -5185,9 +5185,9 @@ class AppLocalizations {
       'analysisWaiting': 'आज की पहली बिक्री का इंतज़ार है। इसे शानदार बनाएं!',
       'analysisMatch':
           'आज का प्रदर्शन कल के ₹{0} के बिल्कुल बराबर है! निरंतर स्थिरता।',
-      'goodMorningName': 'शुभ प्रभात, {0}! ☀️',
-      'goodAfternoonName': 'शुभ दोपहर, {0}! 🌤️',
-      'goodEveningName': 'शुभ संध्या, {0}! 🌙',
+      'goodMorningName': 'शुभ प्रभात, {0}',
+      'goodAfternoonName': 'शुभ दोपहर, {0}',
+      'goodEveningName': 'शुभ संध्या, {0}',
       'tapToUploadQr': 'QR अपलोड करने के लिए टैप करें',
       'qrUploadFormat': 'गैलरी से PNG / JPG',
       'tripleChannelActive': 'ट्रिपल-चैनल डिटेक्शन सक्रिय',
@@ -5392,7 +5392,7 @@ class AppLocalizations {
       'last30Days': 'கடந்த 30 நாட்கள்',
       'thisYear': 'இந்த ஆண்டு',
       'noInsights': 'நுண்ணறிவுகள் எதுவும் இல்லை',
-      'goodMorning': 'காலை வணக்கம்! ☀️',
+      'goodMorning': 'காலை வணக்கம்',
       'synced': 'ஒத்திசைக்கப்பட்டது',
       'performanceMessage':
           'உங்கள் கடை இன்று எப்படி செயல்படுகிறது என்பது இங்கே',
@@ -5487,9 +5487,9 @@ class AppLocalizations {
           'இன்றைய முதல் விற்பனைக்காகக் காத்திருக்கிறோம். இதைச் சிறந்ததாக மாற்றுவோம்!',
       'analysisMatch':
           'இன்றைய செயல்திறன் நேற்றைய ₹{0} விற்பனையுடன் சரியாக ஒத்துப்போகிறது! தொடர்ச்சியான நிலைத்தன்மை.',
-      'goodMorningName': 'காலை வணக்கம், {0}! ☀️',
-      'goodAfternoonName': 'மதிய வணக்கம், {0}! 🌤️',
-      'goodEveningName': 'இனிய மாலை, {0}! 🌙',
+      'goodMorningName': 'காலை வணக்கம், {0}',
+      'goodAfternoonName': 'மதிய வணக்கம், {0}',
+      'goodEveningName': 'இனிய மாலை, {0}',
       'tapToUploadQr': 'QR ஐப் பதிவேற்ற தட்டவும்',
       'qrUploadFormat': 'கேலரியில் இருந்து PNG / JPG',
       'tripleChannelActive': 'மூன்று வழி கண்டறிதல் செயலில் உள்ளது',
@@ -5863,9 +5863,9 @@ class AppLocalizations {
       'analysisWaiting':
           "ಇಂದಿನ ಮೊದಲ ಮಾರಾಟಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ. ದಿನವನ್ನು ಉತ್ತಮವಾಗಿಸೋಣ!",
       'analysisMatch': "ಇಂದಿನ ಮಾರಾಟ ನಿನ್ನೆಯಂತೆಯೇ ₹{0}! ಸ್ಥಿರವಾದ ಪ್ರದರ್ಶನ.",
-      'goodMorningName': "ಶುಭೋದಯ, {0}! ☀️",
-      'goodAfternoonName': "ಶುಭ ಮಧ್ಯಾಹ್ನ, {0}! 🌤️",
-      'goodEveningName': "ಶುಭ ಸಂಜೆ, {0}! 🌙",
+      'goodMorningName': "ಶುಭೋದಯ, {0}",
+      'goodAfternoonName': "ಶುಭ ಮಧ್ಯಾಹ್ನ, {0}",
+      'goodEveningName': "ಶುಭ ಸಂಜೆ, {0}",
       'tapToUploadQr': "QR ಅಪ್‌ಲೋಡ್ ಮಾಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ",
       'qrUploadFormat': "ಗ್ಯಾಲರಿಯಿಂದ PNG / JPG",
       'tripleChannelActive': "ಮೂರು ಚಾನೆಲ್ ಪತ್ತೆ ಸಕ್ರಿಯ",
@@ -6161,9 +6161,9 @@ class AppLocalizations {
           "ഇന്നത്തെ ആദ്യ വിൽപ്പനയ്ക്കായി കാത്തിരിക്കുന്നു. ഇന്നത്തെ ദിവസം മികച്ചതാക്കാം!",
       'analysisMatch':
           "ഇന്നത്തെ വിൽപ്പനയും ഇന്നലത്തേതുപോലെ ₹{0}! സ്ഥിരതയുള്ള പ്രകടനം.",
-      'goodMorningName': "സുപ്രഭാതം, {0}! ☀️",
-      'goodAfternoonName': "ശുഭ ഉച്ചയ്ക്ക്, {0}! 🌤️",
-      'goodEveningName': "ശുഭ സായാഹ്നം, {0}! 🌙",
+      'goodMorningName': "സുപ്രഭാതം, {0}",
+      'goodAfternoonName': "ശുഭ ഉച്ചയ്ക്ക്, {0}",
+      'goodEveningName': "ശുഭ സായാഹ്നം, {0}",
       'tapToUploadQr': "QR അപ്‌ലോഡ് ചെയ്യാൻ ടാപ്പ് ചെയ്യുക",
       'qrUploadFormat': "ഗാലറിയിൽ നിന്ന് PNG / JPG",
       'tripleChannelActive': "മൂന്ന് ചാനൽ കണ്ടെത്തൽ സജീവമാണ്",
@@ -6451,9 +6451,9 @@ class AppLocalizations {
       'analysisWaiting':
           "आजच्या पहिल्या विक्रीची वाट पाहत आहोत. आजचा दिवस उत्तम बनवूया!",
       'analysisMatch': "आजची विक्री कालइतकीच ₹{0}! सातत्यपूर्ण कामगिरी.",
-      'goodMorningName': "शुभ प्रभात, {0}! ☀️",
-      'goodAfternoonName': "शुभ दुपार, {0}! 🌤️",
-      'goodEveningName': "शुभ संध्याकाळ, {0}! 🌙",
+      'goodMorningName': "शुभ प्रभात, {0}",
+      'goodAfternoonName': "शुभ दुपार, {0}",
+      'goodEveningName': "शुभ संध्याकाळ, {0}",
       'tapToUploadQr': "QR अपलोड करण्यासाठी टॅप करा",
       'qrUploadFormat': "गॅलरीमधून PNG / JPG",
       'tripleChannelActive': "तीन-चॅनेल ओळख सुरू आहे",
@@ -6741,9 +6741,9 @@ class AppLocalizations {
           "વેચાણ આગળ વધી રહ્યું છે! આજે ₹{0} નું વેચાણ થયું. ગઈકાલને વટાવવા ₹{1} બાકી છે.",
       'analysisWaiting': "આજના પ્રથમ વેચાણની રાહ છે. આજનો દિવસ ઉત્તમ બનાવીએ!",
       'analysisMatch': "આજે વેચાણ ગઈકાલ જેટલું જ ₹{0} છે! સતત સારું પ્રદર્શન.",
-      'goodMorningName': "સુપ્રભાત, {0}! ☀️",
-      'goodAfternoonName': "શુભ બપોર, {0}! 🌤️",
-      'goodEveningName': "શુભ સાંજ, {0}! 🌙",
+      'goodMorningName': "સુપ્રભાત, {0}",
+      'goodAfternoonName': "શુભ બપોર, {0}",
+      'goodEveningName': "શુભ સાંજ, {0}",
       'tapToUploadQr': "QR અપલોડ કરવા ટૅપ કરો",
       'qrUploadFormat': "ગૅલેરીમાંથી PNG / JPG",
       'tripleChannelActive': "ત્રણ-માર્ગીય ઓળખ સક્રિય",
@@ -7031,9 +7031,9 @@ class AppLocalizations {
           "ਵਿਕਰੀ ਵਿੱਚ ਸੁਧਾਰ ਹੈ! ਅੱਜ ₹{0} ਦੀ ਵਿਕਰੀ ਹੋਈ। ਕੱਲ੍ਹ ਨੂੰ ਪਾਰ ਕਰਨ ਲਈ ₹{1} ਹੋਰ ਚਾਹੀਦੇ ਹਨ।",
       'analysisWaiting': "ਅੱਜ ਦੀ ਪਹਿਲੀ ਵਿਕਰੀ ਦੀ ਉਡੀਕ ਹੈ। ਆਓ ਦਿਨ ਵਧੀਆ ਬਣਾਈਏ!",
       'analysisMatch': "ਅੱਜ ਦੀ ਵਿਕਰੀ ਕੱਲ੍ਹ ਵਾਂਗ ਹੀ ₹{0} ਹੈ! ਲਗਾਤਾਰ ਵਧੀਆ ਕੰਮ।",
-      'goodMorningName': "ਸਤ ਸ੍ਰੀ ਅਕਾਲ, {0}! ☀️",
-      'goodAfternoonName': "ਸ਼ੁਭ ਦੁਪਹਿਰ, {0}! 🌤️",
-      'goodEveningName': "ਸ਼ੁਭ ਸ਼ਾਮ, {0}! 🌙",
+      'goodMorningName': "ਸਤ ਸ੍ਰੀ ਅਕਾਲ, {0}",
+      'goodAfternoonName': "ਸ਼ੁਭ ਦੁਪਹਿਰ, {0}",
+      'goodEveningName': "ਸ਼ੁਭ ਸ਼ਾਮ, {0}",
       'tapToUploadQr': "QR ਅੱਪਲੋਡ ਕਰਨ ਲਈ ਟੈਪ ਕਰੋ",
       'qrUploadFormat': "ਗੈਲਰੀ ਤੋਂ PNG / JPG",
       'tripleChannelActive': "ਤਿੰਨ-ਚੈਨਲ ਪਛਾਣ ਚਾਲੂ ਹੈ",
@@ -7324,9 +7324,9 @@ class AppLocalizations {
       'analysisWaiting':
           "আজকের প্রথম বিক্রির অপেক্ষায়। দিনটিকে দারুণ করে তুলি!",
       'analysisMatch': "আজকের বিক্রি গতকালের সমান ₹{0}! ধারাবাহিক ভালো কাজ।",
-      'goodMorningName': "সুপ্রভাত, {0}! ☀️",
-      'goodAfternoonName': "শুভ অপরাহ্ণ, {0}! 🌤️",
-      'goodEveningName': "শুভ সন্ধ্যা, {0}! 🌙",
+      'goodMorningName': "সুপ্রভাত, {0}",
+      'goodAfternoonName': "শুভ অপরাহ্ণ, {0}",
+      'goodEveningName': "শুভ সন্ধ্যা, {0}",
       'tapToUploadQr': "QR আপলোড করতে ট্যাপ করুন",
       'qrUploadFormat': "গ্যালারি থেকে PNG / JPG",
       'tripleChannelActive': "তিন-চ্যানেল শনাক্তকরণ সক্রিয়",
@@ -7352,7 +7352,7 @@ class AppLocalizations {
   String get tagline =>
       translations[locale.languageCode]?['tagline'] ??
       translations['en']?['tagline'] ??
-      'Smart Analytics & Billing Platform';
+      'Retail shop analytics and billing';
   String get email =>
       translations[locale.languageCode]?['email'] ??
       translations['en']?['email'] ??
@@ -8035,15 +8035,15 @@ class AppLocalizations {
   String get goodMorningName =>
       translations[locale.languageCode]?['goodMorningName'] ??
       translations['en']?['goodMorningName'] ??
-      'Good morning, {0}! ☀️';
+      'Good morning, {0}';
   String get goodAfternoonName =>
       translations[locale.languageCode]?['goodAfternoonName'] ??
       translations['en']?['goodAfternoonName'] ??
-      'Good afternoon, {0}! 🌤️';
+      'Good afternoon, {0}';
   String get goodEveningName =>
       translations[locale.languageCode]?['goodEveningName'] ??
       translations['en']?['goodEveningName'] ??
-      'Good evening, {0}! 🌙';
+      'Good evening, {0}';
   String get noInsights =>
       translations[locale.languageCode]?['noInsights'] ??
       translations['en']?['noInsights'] ??

@@ -63,12 +63,12 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
   }
 
   static const List<Color> _avatarPalette = [
-    Color(0xFF6366F1),
+    Color(0xFF2563EB),
     Color(0xFF8B5CF6),
     Color(0xFFEC4899),
     Color(0xFF14B8A6),
     Color(0xFFF59E0B),
-    Color(0xFF3B82F6),
+    Color(0xFF2563EB),
   ];
 
   Color _colorForName(String name) {
@@ -401,15 +401,15 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
                         }
                       },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.indigo,
-                  foregroundColor: Colors.white,
+                  backgroundColor: Colors.white,
+                  foregroundColor: const Color(0xFF0F172A),
                 ),
                 child: isSubmitting
                     ? const SizedBox(
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(
-                          color: Colors.white,
+                          color: const Color(0xFF334155),
                           strokeWidth: 2,
                         ),
                       )
@@ -437,20 +437,14 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
             flexibleSpace: FlexibleSpaceBar(
               titlePadding: const EdgeInsets.only(left: 20, bottom: 16),
               title: LiveTranslatedText(
-                'Worker Management',
+                'Workers',
                 style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w700,
                   fontSize: 18,
                 ),
               ),
               background: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
+                decoration: const BoxDecoration(color: Colors.white),
               ),
             ),
             actions: [
@@ -604,19 +598,9 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.indigo.withValues(alpha: 0.25),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -630,7 +614,7 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
                     Icons.groups_rounded,
                   ),
                 ),
-                Container(width: 1, height: 40, color: Colors.white24),
+                Container(width: 1, height: 40, color: const Color(0xFFE2E8F0)),
                 Expanded(
                   child: _statBlock(
                     '₹${_compact(_totalMonthlyBudget)}',
@@ -638,7 +622,7 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
                     Icons.account_balance_wallet_rounded,
                   ),
                 ),
-                Container(width: 1, height: 40, color: Colors.white24),
+                Container(width: 1, height: 40, color: const Color(0xFFE2E8F0)),
                 Expanded(
                   child: _statBlock(
                     '₹${_compact(_avgSalary)}',
@@ -656,7 +640,7 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
                   fontSize: 10,
                   letterSpacing: 1,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white60,
+                  color: const Color(0xFF64748B),
                 ),
               ),
               const SizedBox(height: 10),
@@ -674,19 +658,22 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: Colors.white70, size: 18),
+        Icon(icon, color: const Color(0xFF2563EB), size: 18),
         const SizedBox(height: 6),
         LiveTranslatedText(
           value,
           style: GoogleFonts.poppins(
-            color: Colors.white,
+            color: const Color(0xFF0F172A),
             fontSize: 17,
             fontWeight: FontWeight.w800,
           ),
         ),
         LiveTranslatedText(
           label,
-          style: GoogleFonts.poppins(color: Colors.white60, fontSize: 10),
+          style: GoogleFonts.poppins(
+            color: const Color(0xFF64748B),
+            fontSize: 10,
+          ),
         ),
       ],
     );
@@ -717,8 +704,8 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
               child: LinearProgressIndicator(
                 value: fraction,
                 minHeight: 8,
-                backgroundColor: Colors.white.withValues(alpha: 0.15),
-                valueColor: const AlwaysStoppedAnimation(Colors.white),
+                backgroundColor: const Color(0xFFF1F5F9),
+                valueColor: const AlwaysStoppedAnimation(Color(0xFF2563EB)),
               ),
             ),
           ),
@@ -726,7 +713,7 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
           LiveTranslatedText(
             '$count',
             style: GoogleFonts.poppins(
-              color: Colors.white70,
+              color: const Color(0xFF64748B),
               fontSize: 11,
               fontWeight: FontWeight.w700,
             ),

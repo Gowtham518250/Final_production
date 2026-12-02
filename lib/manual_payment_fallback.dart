@@ -291,7 +291,7 @@ class _ManualPaymentFallbackWidgetState
             await showDialog<bool>(
               context: context,
               builder: (ctx) => AlertDialog(
-                title: const LiveTranslatedText('⚠️ Amount Mismatch'),
+                title: const LiveTranslatedText('Amount mismatch'),
                 content: LiveTranslatedText(
                   'Received amount (₹$amount) is more than 2x the sale amount (₹${widget.saleAmount}).\n\nContinue?',
                 ),

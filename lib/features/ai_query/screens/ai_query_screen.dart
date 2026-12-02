@@ -136,7 +136,7 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFF2563EB),
         borderRadius: BorderRadius.circular(17),
         border: Border.all(color: const Color(0xFFDDE5F4)),
       ),
@@ -167,7 +167,7 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
                   color: remaining == 0
-                      ? const Color(0xFFDC2626)
+                      ? const Color(0xFFEF4444)
                       : const Color(0xFF168252),
                 ),
               ),
@@ -577,13 +577,14 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF3F6FC),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF4F46E5),
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF0F172A),
         elevation: 0,
         centerTitle: false,
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Colors.white,
+            color: const Color(0xFF334155),
             size: 19,
           ),
           onPressed: () => Navigator.pop(context),
@@ -594,14 +595,12 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
             Container(
               padding: const EdgeInsets.all(7),
               decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFF7C3AED), Color(0xFF2563EB)],
-                ),
+                color: Color(0xFFEFF6FF),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.auto_awesome_rounded,
-                color: Colors.white,
+                color: const Color(0xFF0F172A),
                 size: 17,
               ),
             ),
@@ -622,7 +621,7 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
                     'Sales · Stock · Attendance insights',
                     style: GoogleFonts.inter(
                       fontSize: 10.5,
-                      color: Colors.white70,
+                      color: const Color(0xFF64748B),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -655,7 +654,7 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
             IconButton(
               onPressed: _openHistory,
               tooltip: 'Query History',
-              icon: const Icon(Icons.history_rounded, color: Colors.white),
+              icon: const Icon(Icons.history_rounded, color: Color(0xFF334155)),
             ),
           const SizedBox(width: 8),
         ],
@@ -791,13 +790,16 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
             switchInCurve: Curves.easeOutCubic,
             switchOutCurve: Curves.easeInCubic,
             transitionBuilder: (child, animation) {
-              final slide = Tween<Offset>(
-                begin: const Offset(0, 0.035),
-                end: Offset.zero,
-              ).animate(CurvedAnimation(
-                parent: animation,
-                curve: Curves.easeOutCubic,
-              ));
+              final slide =
+                  Tween<Offset>(
+                    begin: const Offset(0, 0.035),
+                    end: Offset.zero,
+                  ).animate(
+                    CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOutCubic,
+                    ),
+                  );
               return FadeTransition(
                 opacity: animation,
                 child: SlideTransition(position: slide, child: child),
@@ -1002,7 +1004,7 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
                     ),
                     child: const Icon(
                       Icons.settings_suggest_rounded,
-                      color: Color(0xFF6366F1),
+                      color: Color(0xFF2563EB),
                       size: 21,
                     ),
                   ),
@@ -1057,7 +1059,7 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
                     const Icon(
                       Icons.verified_user_rounded,
                       size: 24,
-                      color: Color(0xFF16A34A),
+                      color: Color(0xFF059669),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -1273,7 +1275,7 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
                         const Icon(
                           Icons.circle,
                           size: 7,
-                          color: Color(0xFF16A34A),
+                          color: Color(0xFF059669),
                         ),
                         const SizedBox(width: 6),
                         LiveTranslatedText(
@@ -1381,7 +1383,7 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
                   _heroTag(
                     Icons.verified_user_rounded,
                     'Private session',
-                    const Color(0xFF16A34A),
+                    const Color(0xFF059669),
                   ),
                 ],
               ),
@@ -1721,7 +1723,7 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
         ),
         style: OutlinedButton.styleFrom(
           foregroundColor: _isRecording
-              ? const Color(0xFFDC2626)
+              ? const Color(0xFFEF4444)
               : const Color(0xFF5546D8),
           backgroundColor: _isRecording
               ? const Color(0xFFFFF1F2)
@@ -1981,7 +1983,7 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
         children: [
           const Icon(
             Icons.fiber_manual_record_rounded,
-            color: Color(0xFFDC2626),
+            color: Color(0xFFEF4444),
             size: 16,
           ),
           const SizedBox(width: 10),
@@ -2058,7 +2060,7 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
               const Icon(
                 Icons.translate_rounded,
                 size: 18,
-                color: Color(0xFF6366F1),
+                color: Color(0xFF2563EB),
               ),
               const SizedBox(width: 8),
               LiveTranslatedText(
@@ -2130,7 +2132,7 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
         children: [
           const Icon(
             Icons.error_outline_rounded,
-            color: Color(0xFFDC2626),
+            color: Color(0xFFEF4444),
             size: 20,
           ),
           const SizedBox(width: 9),

@@ -224,7 +224,7 @@ class OnlineStoreHubView extends StatelessWidget {
         backgroundColor: Colors.white,
         foregroundColor: _ink,
         elevation: 0,
-        title: Text('Online Store', style: _t(19, weight: FontWeight.w800)),
+        title: Text('Online store', style: _t(19, weight: FontWeight.w600)),
         actions: [
           IconButton(
             onPressed: loading ? null : () => onRefresh(),
@@ -288,7 +288,7 @@ class OnlineStoreHubView extends StatelessWidget {
                     const SizedBox(height: 12),
                     Text(
                       'Some information could not be refreshed. Pull down to try again.',
-                      style: _t(12, color: const Color(0xFFB45309)),
+                      style: _t(12, color: const Color(0xFFD97706)),
                     ),
                   ],
                   const SizedBox(height: 18),

@@ -64,11 +64,11 @@ class TutorialService {
       OnboardingStep(
         id: 'welcome',
         title: 'Welcome to Retail Mind',
-        description: 'Your AI-powered retail management assistant',
-        icon: '👋',
+        description: 'Your retail management assistant',
+        icon: 'Retail',
         details: [
           'Track sales in real-time',
-          'Get AI-powered insights',
+          'View shop insights',
           'Accept digital payments',
           'Analyze performance metrics',
         ],

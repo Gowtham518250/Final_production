@@ -29,7 +29,7 @@ class DashboardAiQueryCard extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF4F46E5).withValues(alpha: 0.10),
+                color: const Color(0xFF1D4ED8).withValues(alpha: 0.10),
                 blurRadius: 18,
                 offset: const Offset(0, 7),
               ),
@@ -42,7 +42,7 @@ class DashboardAiQueryCard extends StatelessWidget {
                 height: 42,
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Color(0xFF6366F1), Color(0xFFA855F7)],
+                    colors: [Color(0xFF2563EB), Color(0xFFA855F7)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -81,7 +81,7 @@ class DashboardAiQueryCard extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: const Color(
-                              0xFF6366F1,
+                              0xFF2563EB,
                             ).withValues(alpha: 0.20),
                             borderRadius: BorderRadius.circular(999),
                             border: Border.all(
@@ -119,11 +119,11 @@ class DashboardAiQueryCard extends StatelessWidget {
               const SizedBox(width: 9),
               DecoratedBox(
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1),
+                  color: const Color(0xFF2563EB),
                   borderRadius: BorderRadius.circular(999),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF6366F1).withValues(alpha: 0.28),
+                      color: const Color(0xFF2563EB).withValues(alpha: 0.28),
                       blurRadius: 8,
                       offset: const Offset(0, 3),
                     ),

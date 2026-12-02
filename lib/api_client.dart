@@ -56,7 +56,7 @@ class ApiClient {
     const prodUrl = String.fromEnvironment('API_BASE_URL');
     final selectedUrl = prodUrl.isNotEmpty
         ? prodUrl
-        : 'https://retail-mind-d0mw.onrender.com';
+        : 'https://retail-mind-2gwn.onrender.com';
     return [_normalizeBaseUrl(selectedUrl)];
   }
 

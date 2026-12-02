@@ -174,7 +174,7 @@ void main() {
     );
 
     expect(find.byIcon(Icons.mic_rounded), findsOneWidget);
-    expect(micColors(), [const Color(0xFF4F46E5), const Color(0xFF7C3AED)]);
+    expect(micColors(), [const Color(0xFF1D4ED8), const Color(0xFF7C3AED)]);
     await tester.tap(find.byType(AnimatedMicButton));
     expect(taps, 1);
 

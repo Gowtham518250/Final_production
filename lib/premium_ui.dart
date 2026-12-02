@@ -98,7 +98,7 @@ class PremiumGlassDialog extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.icon,
-    this.iconColor = const Color(0xFF4F46E5),
+    this.iconColor = const Color(0xFF1D4ED8),
     required this.content,
     required this.actions,
   }) : super(key: key);
@@ -108,7 +108,7 @@ class PremiumGlassDialog extends StatelessWidget {
     required String title,
     required String subtitle,
     IconData? icon,
-    Color iconColor = const Color(0xFF4F46E5),
+    Color iconColor = const Color(0xFF1D4ED8),
     required Widget content,
     required List<Widget> actions,
   }) {
@@ -168,7 +168,7 @@ class PremiumGlassDialog extends StatelessWidget {
                 style: GoogleFonts.poppins(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF0F172A),
                 ),
               ),
               if (subtitle.isNotEmpty) ...[
@@ -178,7 +178,7 @@ class PremiumGlassDialog extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
                     fontSize: 14,
-                    color: const Color(0xFF6B7280),
+                    color: const Color(0xFF64748B),
                   ),
                 ),
               ],

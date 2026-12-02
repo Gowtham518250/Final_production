@@ -16,7 +16,7 @@ class PrivacyPolicyPage extends StatelessWidget {
           style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
         ),
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1F2937),
+        foregroundColor: const Color(0xFF0F172A),
         elevation: 0,
       ),
       body: SingleChildScrollView(
@@ -103,7 +103,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             style: GoogleFonts.poppins(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF111827),
+              color: const Color(0xFF0F172A),
             ),
           ),
           const SizedBox(height: 6),

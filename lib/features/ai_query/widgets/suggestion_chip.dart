@@ -25,7 +25,7 @@ const List<QuerySuggestion> kDefaultQuerySuggestions = [
     title: 'Sales today',
     query: 'How many sales did I make today?',
     icon: Icons.point_of_sale_rounded,
-    accentColor: Color(0xFF6366F1),
+    accentColor: Color(0xFF2563EB),
   ),
   QuerySuggestion(
     title: 'Revenue today',
@@ -37,7 +37,7 @@ const List<QuerySuggestion> kDefaultQuerySuggestions = [
     title: 'Items sold',
     query: 'How many items did I sell today?',
     icon: Icons.shopping_bag_outlined,
-    accentColor: Color(0xFF3B82F6),
+    accentColor: Color(0xFF2563EB),
   ),
   QuerySuggestion(
     title: 'Yesterday\'s sales',
@@ -94,7 +94,7 @@ class SuggestedQuestionsBar extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                  color: const Color(0xFF2563EB).withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(

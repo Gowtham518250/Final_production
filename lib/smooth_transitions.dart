@@ -256,7 +256,7 @@ class EnhancedButton extends StatefulWidget {
     Key? key,
     required this.child,
     required this.onPressed,
-    this.backgroundColor = const Color(0xFF6366F1),
+    this.backgroundColor = const Color(0xFF2563EB),
     this.foregroundColor = Colors.white,
     this.elevation = 4,
     this.padding = const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -345,7 +345,7 @@ class ExpandableFAB extends StatefulWidget {
   const ExpandableFAB({
     Key? key,
     required this.actions,
-    this.backgroundColor = const Color(0xFF6366F1),
+    this.backgroundColor = const Color(0xFF2563EB),
     this.foregroundColor = Colors.white,
     this.animationDuration = const Duration(milliseconds: 300),
   }) : super(key: key);
@@ -439,7 +439,7 @@ class FABAction {
   FABAction({
     required this.icon,
     required this.onPressed,
-    this.backgroundColor = const Color(0xFF6366F1),
+    this.backgroundColor = const Color(0xFF2563EB),
     this.foregroundColor = Colors.white,
     this.label = '',
   });

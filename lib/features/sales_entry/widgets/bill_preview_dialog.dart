@@ -199,7 +199,7 @@ class BillPreviewDialog extends StatelessWidget {
                           icon: const Icon(Icons.share_rounded, size: 18),
                           label: const LiveTranslatedText('SHARE'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF4F46E5),
+                            backgroundColor: const Color(0xFF1D4ED8),
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(

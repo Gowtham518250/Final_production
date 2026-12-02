@@ -22,7 +22,7 @@ class ModernPullToRefresh extends StatelessWidget {
   Widget build(BuildContext context) {
     return RefreshIndicator(
       onRefresh: onRefresh,
-      color: indicatorColor ?? const Color(0xFF6366F1),
+      color: indicatorColor ?? const Color(0xFF2563EB),
       backgroundColor: backgroundColor ?? Colors.white,
       displacement: 40,
       strokeWidth: 3,
@@ -91,7 +91,7 @@ class _CustomRefreshIndicatorState extends State<CustomRefreshIndicator>
   Widget build(BuildContext context) {
     return RefreshIndicator(
       onRefresh: _handleRefresh,
-      color: const Color(0xFF6366F1),
+      color: const Color(0xFF2563EB),
       backgroundColor: Colors.white,
       child: widget.child,
     );
@@ -115,11 +115,11 @@ class PullToRefreshWithLoading extends StatelessWidget {
   Widget build(BuildContext context) {
     return RefreshIndicator(
       onRefresh: isLoading ? () async {} : onRefresh,
-      color: const Color(0xFF6366F1),
+      color: const Color(0xFF2563EB),
       backgroundColor: Colors.white,
       child: isLoading
           ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFF6366F1)),
+              child: CircularProgressIndicator(color: Color(0xFF2563EB)),
             )
           : child,
     );
@@ -148,7 +148,7 @@ class _SmartRefreshIndicatorState extends State<SmartRefreshIndicator> {
   Widget build(BuildContext context) {
     return RefreshIndicator(
       onRefresh: widget.onRefresh,
-      color: const Color(0xFF6366F1),
+      color: const Color(0xFF2563EB),
       backgroundColor: Colors.white,
       child: Column(
         children: [

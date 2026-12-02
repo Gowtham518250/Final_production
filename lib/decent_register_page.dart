@@ -225,9 +225,9 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
       title: l.translate('creatingAccount'),
       subtitle: l.translate('registeringShopSync'),
       icon: Icons.person_add_alt_rounded,
-      accentColor: const Color(0xFF6366F1),
+      accentColor: AppColors.upiBlue,
       child: Scaffold(
-        backgroundColor: const Color(0xFF050816),
+        backgroundColor: const Color(0xFF1F2937),
         body: Stack(
           children: [
             Positioned(
@@ -239,12 +239,7 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
                   height: 240,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        const Color(0xFF6366F1).withValues(alpha: 0.18),
-                        Colors.transparent,
-                      ],
-                    ),
+                    color: const Color(0xFFF1F5F9),
                   ),
                 ),
               ),
@@ -258,12 +253,7 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
                   height: 280,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        const Color(0xFF14B8A6).withValues(alpha: 0.09),
-                        Colors.transparent,
-                      ],
-                    ),
+                    color: const Color(0xFFF8FAFC),
                   ),
                 ),
               ),
@@ -538,11 +528,6 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
                                   ],
                                   TextField(
                                     controller: usernameController,
-                                    style: GoogleFonts.inter(
-                                      color: Colors.white,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                    ),
                                     decoration: _fieldDecoration(
                                       label: l.translate('username'),
                                       hint: l.translate('chooseUsername'),
@@ -554,11 +539,6 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
                                   const SizedBox(height: 10),
                                   TextField(
                                     controller: shopNameController,
-                                    style: GoogleFonts.inter(
-                                      color: Colors.white,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                    ),
                                     decoration: _fieldDecoration(
                                       label:
                                           '${l.shopName} (${l.translate('optional')})',
@@ -572,11 +552,6 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
                                   TextField(
                                     controller: emailController,
                                     keyboardType: TextInputType.emailAddress,
-                                    style: GoogleFonts.inter(
-                                      color: Colors.white,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                    ),
                                     decoration: _fieldDecoration(
                                       label: l.email,
                                       hint: l.enterEmail,
@@ -589,11 +564,6 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
                                   TextField(
                                     controller: passwordController,
                                     obscureText: !isPasswordVisible,
-                                    style: GoogleFonts.inter(
-                                      color: Colors.white,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                    ),
                                     decoration: _fieldDecoration(
                                       label: l.password,
                                       hint: l.enterPassword,

@@ -91,7 +91,7 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
                   });
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6366F1),
+                  backgroundColor: const Color(0xFF2563EB),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 32,
                     vertical: 16,

@@ -19,7 +19,7 @@ class ShareShopPage extends StatelessWidget {
           style: GoogleFonts.poppins(fontWeight: FontWeight.w800),
         ),
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF111827),
+        foregroundColor: const Color(0xFF0F172A),
         elevation: 0,
       ),
       body: ListView(
@@ -41,7 +41,7 @@ class ShareShopPage extends StatelessWidget {
               children: [
                 const Icon(
                   Icons.storefront_rounded,
-                  color: Color(0xFF4F46E5),
+                  color: Color(0xFF1D4ED8),
                   size: 38,
                 ),
                 const SizedBox(height: 14),
@@ -50,7 +50,7 @@ class ShareShopPage extends StatelessWidget {
                   style: GoogleFonts.poppins(
                     fontSize: 21,
                     fontWeight: FontWeight.w800,
-                    color: const Color(0xFF111827),
+                    color: const Color(0xFF0F172A),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -125,10 +125,10 @@ class _ActionCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF4F46E5).withValues(alpha: 0.10),
+                  color: const Color(0xFF1D4ED8).withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(icon, color: const Color(0xFF4F46E5)),
+                child: Icon(icon, color: const Color(0xFF1D4ED8)),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -139,7 +139,7 @@ class _ActionCard extends StatelessWidget {
                       title,
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w800,
-                        color: const Color(0xFF111827),
+                        color: const Color(0xFF0F172A),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -148,7 +148,7 @@ class _ActionCard extends StatelessWidget {
                       style: GoogleFonts.poppins(
                         fontSize: 12,
                         height: 1.4,
-                        color: const Color(0xFF6B7280),
+                        color: const Color(0xFF64748B),
                       ),
                     ),
                   ],

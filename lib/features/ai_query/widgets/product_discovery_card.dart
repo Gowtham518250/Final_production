@@ -114,7 +114,7 @@ class ProductDiscoveryCard extends StatelessWidget {
             color: const Color(0xFFEFF2FF),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(icon, color: const Color(0xFF4F46E5), size: 19),
+          child: Icon(icon, color: const Color(0xFF1D4ED8), size: 19),
         ),
         const SizedBox(width: 10),
         Expanded(
@@ -172,7 +172,7 @@ class ProductDiscoveryCard extends StatelessWidget {
             children: [
               const Icon(
                 Icons.shopping_bag_rounded,
-                color: Color(0xFF4F46E5),
+                color: Color(0xFF1D4ED8),
                 size: 22,
               ),
               const SizedBox(width: 9),
@@ -398,7 +398,7 @@ class ProductDiscoveryCard extends StatelessWidget {
                         const Icon(
                           Icons.store_rounded,
                           size: 19,
-                          color: Color(0xFF4F46E5),
+                          color: Color(0xFF1D4ED8),
                         ),
                         const SizedBox(width: 8),
                         Expanded(

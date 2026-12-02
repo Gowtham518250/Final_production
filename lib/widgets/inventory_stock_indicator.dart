@@ -205,7 +205,7 @@ class StockWarningDialog extends StatelessWidget {
           ElevatedButton(
             onPressed: onProceed,
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6366F1),
+              backgroundColor: const Color(0xFF2563EB),
               foregroundColor: Colors.white,
             ),
             child: const LiveTranslatedText('Proceed'),
@@ -400,7 +400,7 @@ class ProductAlternativesSuggestion extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.swap_horiz_rounded, color: const Color(0xFF6366F1)),
+              Icon(Icons.swap_horiz_rounded, color: const Color(0xFF2563EB)),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: LiveTranslatedText(
@@ -487,7 +487,7 @@ class ProductAlternativesSuggestion extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Icon(Icons.add_circle, color: const Color(0xFF6366F1)),
+                      Icon(Icons.add_circle, color: const Color(0xFF2563EB)),
                     ],
                   ),
                 ),
@@ -511,7 +511,7 @@ class ProductAlternativesSuggestion extends StatelessWidget {
                     'View all ${alternatives.length} alternatives',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
-                      color: const Color(0xFF6366F1),
+                      color: const Color(0xFF2563EB),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -519,7 +519,7 @@ class ProductAlternativesSuggestion extends StatelessWidget {
                   Icon(
                     Icons.arrow_forward,
                     size: 16,
-                    color: const Color(0xFF6366F1),
+                    color: const Color(0xFF2563EB),
                   ),
                 ],
               ),

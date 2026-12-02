@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'local_storage_service.dart';
 import 'secure_token_storage.dart';
 import 'api_client.dart';
+import 'visual_widgets.dart';
 
 class ProfitLossPage extends StatefulWidget {
   const ProfitLossPage({super.key});
@@ -208,8 +209,10 @@ class _ProfitLossPageState extends State<ProfitLossPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const LiveTranslatedText('Profit & Loss'),
-        backgroundColor: const Color(0xFF10B981),
+        title: const LiveTranslatedText('Profit & loss'),
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF0F172A),
+        elevation: 0,
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -234,13 +237,13 @@ class _ProfitLossPageState extends State<ProfitLossPage> {
                         _statCard(
                           'Today Revenue',
                           '₹${_todayRevenue.toStringAsFixed(0)}',
-                          const Color(0xFF0F766E),
+                          AppColors.brandEmerald,
                         ),
                         const SizedBox(width: 12),
                         _statCard(
                           'Today Expense',
                           '₹${_todayExpenses.toStringAsFixed(0)}',
-                          const Color(0xFFEF4444),
+                          AppColors.danger,
                         ),
                       ],
                     ),
@@ -250,15 +253,15 @@ class _ProfitLossPageState extends State<ProfitLossPage> {
                         _statCard(
                           'Month Revenue',
                           '₹${_monthRevenue.toStringAsFixed(0)}',
-                          const Color(0xFF0F766E),
+                          AppColors.brandEmerald,
                         ),
                         const SizedBox(width: 12),
                         _statCard(
                           'Net Profit',
                           '₹${_netProfit.toStringAsFixed(0)}',
                           _netProfit >= 0
-                              ? const Color(0xFF15803D)
-                              : const Color(0xFFB91C1C),
+                              ? AppColors.brandEmerald
+                              : AppColors.danger,
                         ),
                       ],
                     ),

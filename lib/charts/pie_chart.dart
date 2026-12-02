@@ -30,7 +30,7 @@ class _RevenuePieChartState extends State<RevenuePieChart> {
   int _touchedIndex = -1;
 
   static const List<Color> _palette = [
-    Color(0xFF6366F1), // Indigo
+    Color(0xFF2563EB), // Indigo
     Color(0xFF0EA5E9), // Sky
     Color(0xFF10B981), // Emerald
     Color(0xFFF59E0B), // Amber
@@ -116,7 +116,7 @@ class _RevenuePieChartState extends State<RevenuePieChart> {
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF6366F1).withValues(alpha: 0.09),
+                  color: const Color(0xFF2563EB).withValues(alpha: 0.09),
                   blurRadius: 24,
                   offset: const Offset(0, 8),
                 ),
@@ -134,7 +134,7 @@ class _RevenuePieChartState extends State<RevenuePieChart> {
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                            colors: [Color(0xFF2563EB), Color(0xFF8B5CF6)],
                           ),
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -153,7 +153,7 @@ class _RevenuePieChartState extends State<RevenuePieChart> {
                             style: GoogleFonts.poppins(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: const Color(0xFF111827),
+                              color: const Color(0xFF0F172A),
                             ),
                           ),
                           LiveTranslatedText(
@@ -172,7 +172,7 @@ class _RevenuePieChartState extends State<RevenuePieChart> {
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF3F4F6),
+                          color: const Color(0xFFF1F5F9),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: LiveTranslatedText(
@@ -180,7 +180,7 @@ class _RevenuePieChartState extends State<RevenuePieChart> {
                           style: GoogleFonts.poppins(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF6366F1),
+                            color: const Color(0xFF2563EB),
                           ),
                         ),
                       ),
@@ -257,7 +257,7 @@ class _RevenuePieChartState extends State<RevenuePieChart> {
                                     style: GoogleFonts.poppins(
                                       fontSize: 18,
                                       fontWeight: FontWeight.w800,
-                                      color: const Color(0xFF111827),
+                                      color: const Color(0xFF0F172A),
                                     ),
                                   ),
                                   LiveTranslatedText(

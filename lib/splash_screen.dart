@@ -80,16 +80,8 @@ class _SplashScreenState extends State<SplashScreen>
       backgroundColor: Colors.white,
       body: Stack(
         children: [
-          // Background gradient
-          Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF0F2447), Color(0xFF1B3A6B)],
-              ),
-            ),
-          ),
+          // Flat splash background
+          Container(decoration: const BoxDecoration(color: Color(0xFF0F172A))),
           // Animated background shapes
           Positioned(
             top: -60,
@@ -307,7 +299,7 @@ class _MinimalSplashScreenState extends State<MinimalSplashScreen>
                   width: 100,
                   height: 100,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF6366F1),
+                    color: const Color(0xFF2563EB),
                     borderRadius: BorderRadius.circular(25),
                   ),
                   child: const Icon(

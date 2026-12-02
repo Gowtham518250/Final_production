@@ -1492,14 +1492,14 @@ class _OnlineOrdersTabState extends State<OnlineOrdersTab>
           label: 'In progress',
           value: processing,
           icon: Icons.local_shipping_outlined,
-          tint: const Color(0xFF3B82F6),
+          tint: const Color(0xFF2563EB),
         ),
         const SizedBox(width: 8),
         _buildOrderStat(
           label: 'Delivered',
           value: delivered,
           icon: Icons.check_circle_outline_rounded,
-          tint: const Color(0xFF16A34A),
+          tint: const Color(0xFF059669),
         ),
       ],
     );
@@ -1601,7 +1601,7 @@ class _OnlineOrdersTabState extends State<OnlineOrdersTab>
         : normalized == 'RETURNED'
         ? const Color(0xFF7C3AED)
         : normalized == 'CANCELLED' || normalized == 'REJECTED'
-        ? const Color(0xFFDC2626)
+        ? const Color(0xFFEF4444)
         : Colors.blueGrey;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -1659,16 +1659,16 @@ class _OnlineOrdersTabState extends State<OnlineOrdersTab>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   LiveTranslatedText(
-                    'Online Orders',
+                    'Orders',
                     style: TextStyle(
                       color: Color(0xFF17172A),
                       fontSize: 18,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   SizedBox(height: 2),
                   LiveTranslatedText(
-                    'Fulfilment dashboard',
+                    'Track and fulfil customer orders',
                     style: TextStyle(
                       color: Colors.black54,
                       fontSize: 11,

@@ -51,6 +51,7 @@ import 'guided_voice_service.dart';
 import 'guided_dictation_overlay.dart';
 import 'user_guidance_selection_page.dart';
 import 'app_theme_controller.dart';
+import 'theme/app_theme.dart';
 import 'app_motion.dart';
 import 'providers/setup.dart';
 import 'session_management.dart';
@@ -61,6 +62,7 @@ import 'worker_verification_policy.dart';
 import 'qr_scanner_page_stub.dart' if (dart.library.io) 'qr_scanner_page.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'shop_profile_page.dart';
 import 'owner_biometric_register_page.dart';
 import 'role_selection_page.dart';
@@ -70,6 +72,17 @@ import 'payment_background_service.dart';
 import 'online_payment_history_page.dart';
 import 'inventory_page.dart';
 import 'gst_filing_page.dart';
+import 'loyalty_program_page.dart';
+import 'schemes_page.dart';
+import 'marketing_page.dart';
+import 'commission_dashboard_page.dart';
+import 'printer_settings_page.dart';
+import 'share_shop_page.dart';
+import 'privacy_policy_page.dart';
+import 'terms_of_service_page.dart';
+import 'widgets/rm/rm_gallery.dart';
+import 'features/bills/screens/bills_page.dart';
+import 'data_protection_page.dart';
 import 'inventory_upload_page.dart';
 import 'attendance_page.dart';
 import 'customers_page.dart'; // 🔧 FIXED: Added missing import
@@ -134,6 +147,7 @@ import 'festival_alerts_page.dart';
 import 'multi_shop_dashboard.dart';
 import 'recent_transactions_page.dart';
 import 'all_transactions_page.dart';
+import 'transactions_page.dart';
 import 'expense_tracker_page.dart';
 import 'smart_notifications_service.dart';
 import 'push_notification_service.dart';
@@ -147,6 +161,9 @@ import 'input_validation_service.dart';
 import 'timeout_config.dart';
 import 'data_validation_service.dart';
 import 'low_memory_performance.dart';
+import 'core/config/dev_tools.dart';
+import 'core/logging/log_redactor.dart';
+import 'theme/rm_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -249,7 +266,11 @@ void main() async {
           // Capture all errors in Crashlytics (production only)
           FlutterError.onError = (FlutterErrorDetails details) {
             if (firebaseInitialized) {
-              FirebaseCrashlytics.instance.recordFlutterError(details);
+              FirebaseCrashlytics.instance.recordError(
+                LogRedactor.redact(details.exceptionAsString()),
+                details.stack ?? StackTrace.current,
+                fatal: false,
+              );
             }
             if (kDebugMode) {
               FlutterError.presentError(details);
@@ -260,7 +281,11 @@ void main() async {
           PlatformDispatcher.instance.onError =
               (Object error, StackTrace stack) {
                 if (firebaseInitialized) {
-                  FirebaseCrashlytics.instance.recordError(error, stack);
+                  FirebaseCrashlytics.instance.recordError(
+                    LogRedactor.redact(error),
+                    stack,
+                    fatal: false,
+                  );
                 }
                 if (kDebugMode) {
                   debugPrint('Uncaught async error: $error\n$stack');
@@ -849,20 +874,69 @@ class _AppBootSplash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final scheme = Theme.of(context).colorScheme;
+    final onSurface = isDark ? AppTheme.darkTextPrimary : AppColors.textPrimary;
+    final onSurfaceMuted = isDark
+        ? AppTheme.darkTextSecondary
+        : AppColors.textTertiary;
+
     return Scaffold(
+      backgroundColor: scheme.surface,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.storefront_rounded, size: 56, color: scheme.primary),
-            const SizedBox(height: 24),
+            // Brand mark: storefront glyph on an emerald tile
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: AppColors.brandEmerald,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.brandEmerald.withValues(alpha: 0.28),
+                    blurRadius: 24,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.storefront_rounded,
+                color: Colors.white,
+                size: 38,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'RETAIL MIND',
+              style: GoogleFonts.poppins(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 3.2,
+                color: onSurface,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Smart retail, simplified',
+              style: GoogleFonts.poppins(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w500,
+                letterSpacing: 0.2,
+                color: onSurfaceMuted,
+              ),
+            ),
+            const SizedBox(height: 36),
             SizedBox(
-              width: 28,
-              height: 28,
+              width: 26,
+              height: 26,
               child: CircularProgressIndicator(
-                strokeWidth: 3,
-                color: scheme.primary,
+                strokeWidth: 2.5,
+                color: isDark
+                    ? AppColors.brandEmeraldLight
+                    : AppColors.brandEmerald,
               ),
             ),
           ],
@@ -1754,158 +1828,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                       GlobalCupertinoLocalizations.delegate,
                     ],
                     supportedLocales: AppLocalizations.supportedLocales,
-                    theme: ThemeData(
-                      useMaterial3: true,
-                      colorScheme: ColorScheme.fromSeed(
-                        seedColor: AppColors.primaryNavy,
-                        primary: AppColors.primaryNavy,
-                        secondary: AppColors.brandEmerald,
-                        tertiary: AppColors.upiBlue,
-                        brightness: Brightness.light,
-                      ),
-                      pageTransitionsTheme: kSmoothPageTransitionsTheme,
-                      scaffoldBackgroundColor: AppColors.surfaceOffWhite,
-                      cardTheme: CardThemeData(
-                        color: Colors.white,
-                        surfaceTintColor: Colors.transparent,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          side: const BorderSide(color: AppColors.cardBorder, width: 1),
-                        ),
-                        margin: EdgeInsets.zero,
-                      ),
-                      appBarTheme: const AppBarTheme(
-                        backgroundColor: AppColors.primaryNavy,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                      ),
-                      elevatedButtonTheme: ElevatedButtonThemeData(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.brandEmerald,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 24,
-                            vertical: 14,
-                          ),
-                          textStyle: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ),
-                      outlinedButtonTheme: OutlinedButtonThemeData(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.brandEmerald,
-                          side: const BorderSide(color: AppColors.brandEmerald, width: 1.5),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 24,
-                            vertical: 14,
-                          ),
-                          textStyle: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      textButtonTheme: TextButtonThemeData(
-                        style: TextButton.styleFrom(
-                          foregroundColor: AppColors.upiBlue,
-                          textStyle: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ),
-                      visualDensity: VisualDensity.adaptivePlatformDensity,
-                    ),
-                    darkTheme: ThemeData(
-                      useMaterial3: true,
-                      colorScheme: ColorScheme.fromSeed(
-                        seedColor: AppColors.primary,
-                        brightness: Brightness.dark,
-                        surface: const Color(0xFF111827),
-                      ),
-                      pageTransitionsTheme: kSmoothPageTransitionsTheme,
-                      scaffoldBackgroundColor: const Color(0xFF0B1020),
-                      cardTheme: CardThemeData(
-                        color: const Color(0xFF121A2B),
-                        surfaceTintColor: Colors.transparent,
-                        elevation: 2,
-                        margin: EdgeInsets.zero,
-                      ),
-                      appBarTheme: const AppBarTheme(
-                        backgroundColor: Color(0xFF0B1020),
-                        foregroundColor: Color(0xFFF8FAFC),
-                        elevation: 0,
-                      ),
-                      elevatedButtonTheme: ElevatedButtonThemeData(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                          elevation: 10,
-                          shadowColor: AppColors.primary.withValues(alpha: 0.6),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            side: BorderSide(
-                              color: Colors.white.withValues(alpha: 0.1),
-                              width: 1,
-                            ),
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 24,
-                            vertical: 14,
-                          ),
-                          textStyle: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            letterSpacing: 1.1,
-                          ),
-                        ),
-                      ),
-                      outlinedButtonTheme: OutlinedButtonThemeData(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.success,
-                          side: BorderSide(
-                            color: AppColors.success.withValues(alpha: 0.8),
-                            width: 2,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 24,
-                            vertical: 14,
-                          ),
-                          textStyle: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      textButtonTheme: TextButtonThemeData(
-                        style: TextButton.styleFrom(
-                          foregroundColor: AppColors.primary,
-                          textStyle: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ),
-                      visualDensity: VisualDensity.adaptivePlatformDensity,
-                    ),
+                    theme: RmTheme.build(Brightness.light),
+                    darkTheme: RmTheme.build(Brightness.dark),
                     themeMode: themeController.themeMode,
                     themeAnimationDuration:
                         LowMemoryPerformance.useReducedMotion
                         ? Duration.zero
-                        : const Duration(milliseconds: 420),
-                    themeAnimationCurve: Curves.easeInOutCubic,
+                        : const Duration(milliseconds: 200),
+                    themeAnimationCurve: Curves.easeOut,
 
                     onUnknownRoute: (settings) {
                       return MaterialPageRoute<void>(
@@ -2023,8 +1953,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                             const PurchaseOrdersPage(),
                         '/bank-recon': (context) => const BankReconPage(),
                         '/gift-cards': (context) => const GiftCardsPage(),
-                        '/system-mgmt': (context) =>
-                            const SystemManagementPage(),
+                        if (DevTools.isAvailable)
+                          '/system-mgmt': (context) =>
+                              const SystemManagementPage(),
                         // Canonical online-order screen. Keep the legacy route name working for old navigation links.
                         '/owner-orders': (context) => RetailMindFeatureGate(
                           featureCode: 'online_orders',
@@ -2089,7 +2020,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         '/nearby-shops': (context) => const NearbyShopsPage(),
                         '/customer-orders': (context) =>
                             const OrderHistoryPage(),
-                        '/invoices': (context) => const KhataPage(),
+                        '/bills': (context) => const BillsPage(),
+                        '/invoices': (context) => const BillsPage(),
                         // NOTE: '/purchase-orders' was previously registered TWICE in
                         // this route map -- this second entry (pointing to the
                         // local-only PurchaseOrderPage, no backend sync at all) was
@@ -2099,7 +2031,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         // one. Removed here so the synced page is what actually loads.
                         '/profit-loss': (context) => const ProfitLossPage(),
                         '/chatbot-help': (context) => const ChatbotPage(),
-                        '/agent-control-center': (context) => const AgentControlCenterPage(),
+                        '/agent-control-center': (context) =>
+                            const AgentControlCenterPage(),
                         '/worker-management': (context) {
                           final args = ModalRoute.of(
                             context,
@@ -2119,9 +2052,26 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                             const WhatsAppOrderPage(),
                         '/closing': (context) => const DayClosingPage(),
                         '/analytics': (context) => const AnalyticsDashboard(),
+                        '/gst-filing': (context) =>
+                            const GstFilingPage(gstr1Data: {}),
+                        '/loyalty': (context) => const LoyaltyProgramPage(
+                          customerId: '',
+                          customerName: '',
+                        ),
+                        '/schemes': (context) => const SchemesPage(),
+                        '/marketing': (context) => const MarketingPage(),
+                        '/commission': (context) =>
+                            const CommissionDashboardPage(),
+                        '/printer-settings': (context) =>
+                            const PrinterSettingsPage(),
+                        '/online-store-qr': (context) => const ShareShopPage(),
+                        '/privacy-policy': (context) =>
+                            const PrivacyPolicyPage(),
+                        '/terms': (context) => const TermsOfServicePage(),
                         '/khata': (context) => const KhataPage(),
                         '/recent-transactions': (context) =>
                             const RecentTransactionsPage(),
+                        '/transactions': (context) => const TransactionsPage(),
                         '/all-transactions': (context) =>
                             const AllTransactionsPage(),
                         '/transaction-recorder': (context) =>
@@ -2135,8 +2085,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         // ),
                         // '/hybrid-accuracy-test': (context) => const HybridAccuracyTestPage(), // disabled for build
                         // '/mass-payment-test': (context) => const MassPaymentTestPage(), // disabled for build
-                        '/enterprise': (context) =>
-                            const EnterpriseControlPanel(),
+                        if (DevTools.isAvailable)
+                          '/enterprise': (context) =>
+                              const EnterpriseControlPanel(),
                         '/home-screen-widget': (context) =>
                             const HomeScreenWidgetPage(),
                         '/festival-alerts': (context) =>
@@ -2144,7 +2095,12 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         '/my-shops': (context) => const MyShopsPage(),
                         '/delete-account': (context) =>
                             const DeleteAccountPage(),
-                        '/email-setup': (context) => const EmailSetupPage(),
+                        '/data-protection': (context) =>
+                            const DataProtectionPage(),
+                        if (DevTools.isAvailable)
+                          '/email-setup': (context) => const EmailSetupPage(),
+                        if (DevTools.isAvailable)
+                          '/design-system': (context) => const RmGalleryPage(),
                       };
                       if (!kIsWeb) {
                         routes['/qr-scanner'] = (context) =>
@@ -2967,15 +2923,15 @@ class _LanguageSelector extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFF6366F1).withValues(alpha: 0.32),
+            Color(0xFF2563EB).withValues(alpha: 0.32),
             Color(0xFF8B5CF6).withValues(alpha: 0.18),
           ],
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF6366F1), width: 2.2),
+        border: Border.all(color: const Color(0xFF2563EB), width: 2.2),
         boxShadow: [
           BoxShadow(
-            color: Color(0xFF6366F1).withValues(alpha: 0.6),
+            color: Color(0xFF2563EB).withValues(alpha: 0.6),
             blurRadius: 24,
             spreadRadius: 3,
           ),

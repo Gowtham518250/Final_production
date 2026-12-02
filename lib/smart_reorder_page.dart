@@ -192,7 +192,7 @@ class _SmartReorderPageState extends State<SmartReorderPage> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFE5E7EB)),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
                     ),
                     child: const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,7 +251,7 @@ class _SmartReorderPageState extends State<SmartReorderPage> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFE5E7EB)),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
                       ),
                       child: const Column(
                         children: [
@@ -306,7 +306,7 @@ class _SmartReorderPageState extends State<SmartReorderPage> {
                           border: Border.all(
                             color: isUrgent
                                 ? const Color(0xFFFECACA)
-                                : const Color(0xFFE5E7EB),
+                                : const Color(0xFFE2E8F0),
                           ),
                         ),
                         child: Column(

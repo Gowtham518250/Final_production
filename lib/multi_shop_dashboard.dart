@@ -388,7 +388,7 @@ class MyShopsPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const LiveTranslatedText('My Shops'),
-        backgroundColor: const Color(0xFF6366F1),
+        backgroundColor: const Color(0xFF2563EB),
       ),
       body: const Center(
         child: LiveTranslatedText('Multi-shop dashboard - under construction'),

@@ -9,6 +9,7 @@ import '../../app_localizations.dart';
 import '../../language_provider.dart';
 import '../../secure_token_storage.dart';
 import '../../session_logout_service.dart';
+import '../../visual_widgets.dart';
 import 'customer_marketplace_page.dart';
 
 class CustomerLoginPage extends StatefulWidget {
@@ -349,45 +350,98 @@ class _CustomerLoginPageState extends State<CustomerLoginPage> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final ink = isDark ? const Color(0xFFE2E8F0) : AppColors.textPrimary;
+    final muted = isDark
+        ? const Color(0xFF94A3B8)
+        : AppColors.textSecondary;
+    final cardBg = isDark ? const Color(0xFF121A2B) : Colors.white;
+    final border = isDark ? const Color(0xFF2A3550) : AppColors.cardBorder;
+
     return Scaffold(
-      backgroundColor: Colors.teal.shade50,
+      backgroundColor: isDark
+          ? const Color(0xFF0B1020)
+          : AppColors.surfaceOffWhite,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.shopping_bag_rounded,
-                  size: 80,
-                  color: Colors.teal.shade600,
-                ),
-                const SizedBox(height: 16),
-                LiveTranslatedText(
-                  'Retail Mind Market',
-                  style: GoogleFonts.poppins(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.teal.shade900,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Brand header
+                  Center(
+                    child: Container(
+                      width: 72,
+                      height: 72,
+                      decoration: BoxDecoration(
+                        color: AppColors.brandEmerald,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.brandEmerald.withValues(
+                              alpha: 0.3,
+                            ),
+                            blurRadius: 22,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.storefront_rounded,
+                        color: Colors.white,
+                        size: 36,
+                      ),
+                    ),
                   ),
-                ),
-                LiveTranslatedText(
-                  _isLogin
-                      ? l.translate('welcomeBackShopper')
-                      : l.translate('createYourAccount'),
-                  style: GoogleFonts.poppins(color: Colors.teal.shade700),
-                ),
-                const SizedBox(height: 40),
+                  const SizedBox(height: 20),
+                  Center(
+                    child: LiveTranslatedText(
+                      'Retail Mind Market',
+                      style: GoogleFonts.poppins(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                        color: ink,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Center(
+                    child: LiveTranslatedText(
+                      _isLogin
+                          ? l.translate('welcomeBackShopper')
+                          : l.translate('createYourAccount'),
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: muted,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 28),
 
-                Card(
-                  elevation: 4,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(20.0),
+                  // Form card
+                  Container(
+                    padding: const EdgeInsets.all(22),
+                    decoration: BoxDecoration(
+                      color: cardBg,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: border),
+                      boxShadow: isDark
+                          ? const <BoxShadow>[]
+                          : [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.04),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
+                    ),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (!_isLogin) ...[
                           TextField(
@@ -397,7 +451,7 @@ class _CustomerLoginPageState extends State<CustomerLoginPage> {
                               prefixIcon: const Icon(Icons.person_outline),
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 14),
                           TextField(
                             controller: _phoneController,
                             keyboardType: TextInputType.phone,
@@ -406,7 +460,7 @@ class _CustomerLoginPageState extends State<CustomerLoginPage> {
                               prefixIcon: const Icon(Icons.phone_outlined),
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 14),
                         ],
                         TextField(
                           controller: _emailController,
@@ -416,43 +470,13 @@ class _CustomerLoginPageState extends State<CustomerLoginPage> {
                             prefixIcon: const Icon(Icons.email_outlined),
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
                         TextField(
                           controller: _passwordController,
                           obscureText: true,
                           decoration: InputDecoration(
                             labelText: l.password,
                             prefixIcon: const Icon(Icons.lock_outline),
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.teal.shade600,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            onPressed: _isLoading ? null : _submit,
-                            child: _isLoading
-                                ? const SizedBox(
-                                    width: 24,
-                                    height: 24,
-                                    child: CircularProgressIndicator(
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : LiveTranslatedText(
-                                    _isLogin ? l.login : l.register,
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
                           ),
                         ),
                         if (_isLogin)
@@ -465,29 +489,59 @@ class _CustomerLoginPageState extends State<CustomerLoginPage> {
                               child: LiveTranslatedText(l.forgotPassword),
                             ),
                           ),
-                        const SizedBox(height: 16),
-                        TextButton(
-                          onPressed: () => setState(() => _isLogin = !_isLogin),
-                          child: LiveTranslatedText(
-                            _isLogin
-                                ? l.translate('needAccountRegister')
-                                : l.translate('alreadyHaveAccountLogin'),
-                            style: TextStyle(color: Colors.teal.shade700),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: _isLoading ? null : _submit,
+                            child: _isLoading
+                                ? const SizedBox(
+                                    width: 24,
+                                    height: 24,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.5,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : LiveTranslatedText(
+                                    _isLogin ? l.login : l.register,
+                                  ),
                           ),
                         ),
                         const SizedBox(height: 8),
-                        TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: LiveTranslatedText(
-                            l.translate('backToHome'),
-                            style: TextStyle(color: Colors.grey.shade600),
+                        Center(
+                          child: TextButton(
+                            onPressed: () =>
+                                setState(() => _isLogin = !_isLogin),
+                            child: LiveTranslatedText(
+                              _isLogin
+                                  ? l.translate('needAccountRegister')
+                                  : l.translate(
+                                      'alreadyHaveAccountLogin',
+                                    ),
+                              style: TextStyle(color: muted, fontSize: 13),
+                            ),
+                          ),
+                        ),
+                        Center(
+                          child: TextButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: LiveTranslatedText(
+                              l.translate('backToHome'),
+                              style: TextStyle(
+                                color: isDark
+                                    ? const Color(0xFF64748B)
+                                    : Colors.grey.shade600,
+                                fontSize: 13,
+                              ),
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

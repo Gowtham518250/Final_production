@@ -102,10 +102,10 @@ class _SyncVisibilityWidgetState extends State<SyncVisibilityWidget>
         vertical: AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+        color: const Color(0xFF2563EB).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: const Color(0xFF6366F1).withValues(alpha: 0.3),
+          color: const Color(0xFF2563EB).withValues(alpha: 0.3),
         ),
       ),
       child: Row(
@@ -119,7 +119,7 @@ class _SyncVisibilityWidgetState extends State<SyncVisibilityWidget>
                 child: const Icon(
                   Icons.sync,
                   size: 16,
-                  color: Color(0xFF6366F1),
+                  color: Color(0xFF2563EB),
                 ),
               );
             },
@@ -131,7 +131,7 @@ class _SyncVisibilityWidgetState extends State<SyncVisibilityWidget>
                 : '${widget.pendingChanges} pending',
             style: GoogleFonts.poppins(
               fontSize: 12,
-              color: const Color(0xFF6366F1),
+              color: const Color(0xFF2563EB),
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -148,7 +148,7 @@ class _SyncVisibilityWidgetState extends State<SyncVisibilityWidget>
                   vertical: 2,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1),
+                  color: const Color(0xFF2563EB),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: LiveTranslatedText(
@@ -327,7 +327,7 @@ class SyncProgressDialog extends StatelessWidget {
             style: GoogleFonts.poppins(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFF6366F1),
+              color: const Color(0xFF2563EB),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -413,7 +413,7 @@ class ConflictResolutionDialog extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.description, size: 16, color: const Color(0xFF6366F1)),
+              Icon(Icons.description, size: 16, color: const Color(0xFF2563EB)),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: LiveTranslatedText(
@@ -495,7 +495,7 @@ class ConflictResolutionDialog extends StatelessWidget {
               color: Colors.white,
               borderRadius: BorderRadius.circular(6),
               border: Border.all(
-                color: const Color(0xFF6366F1).withValues(alpha: 0.3),
+                color: const Color(0xFF2563EB).withValues(alpha: 0.3),
               ),
             ),
             child: Column(
@@ -503,14 +503,14 @@ class ConflictResolutionDialog extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.cloud, size: 12, color: const Color(0xFF6366F1)),
+                    Icon(Icons.cloud, size: 12, color: const Color(0xFF2563EB)),
                     const SizedBox(width: 4),
                     LiveTranslatedText(
                       'Server (Cloud)',
                       style: GoogleFonts.poppins(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF6366F1),
+                        color: const Color(0xFF2563EB),
                       ),
                     ),
                   ],
@@ -547,7 +547,7 @@ class ConflictResolutionDialog extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () => onResolveKeepServer(conflict),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6366F1),
+                    backgroundColor: const Color(0xFF2563EB),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 8),
                   ),
@@ -688,7 +688,7 @@ class SyncStatusBar extends StatelessWidget {
           vertical: AppSpacing.sm,
         ),
         decoration: BoxDecoration(
-          color: const Color(0xFF6366F1).withValues(alpha: 0.05),
+          color: const Color(0xFF2563EB).withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(

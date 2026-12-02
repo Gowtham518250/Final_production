@@ -7,6 +7,7 @@ import 'api_client.dart';
 import 'secure_token_storage.dart';
 import 'log_file_storage_stub.dart'
     if (dart.library.io) 'log_file_storage.dart';
+import 'core/logging/log_redactor.dart';
 
 /// Comprehensive logging service for debug, API, user analytics, and error logging
 /// Supports local file storage (web-compatible) and remote backend API integration
@@ -167,6 +168,12 @@ class ComprehensiveLogger {
         if (key.toLowerCase().contains(sensitive.toLowerCase())) {
           sanitized[key] = '***REDACTED***';
           break;
+        }
+      }
+
+      for (final entry in sanitized.entries) {
+        if (entry.value is String) {
+          sanitized[entry.key] = LogRedactor.redact(entry.value);
         }
       }
     }

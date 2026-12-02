@@ -1,5 +1,4 @@
 import '../../../live_translated_text.dart';
-import '../../../low_memory_performance.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -13,27 +12,14 @@ class SmartPaymentSection extends StatefulWidget {
   State<SmartPaymentSection> createState() => _SmartPaymentSectionState();
 }
 
-class _SmartPaymentSectionState extends State<SmartPaymentSection>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _pulseController;
-
+class _SmartPaymentSectionState extends State<SmartPaymentSection> {
   @override
   void initState() {
     super.initState();
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 2),
-    );
-    // Decorative pulsing adds continuous frame work. Keep the amount and QR
-    // visible, but leave the animation stopped on low-memory devices.
-    if (!LowMemoryPerformance.useReducedMotion) {
-      _pulseController.repeat(reverse: true);
-    }
   }
 
   @override
   void dispose() {
-    _pulseController.dispose();
     super.dispose();
   }
 
@@ -51,8 +37,8 @@ class _SmartPaymentSectionState extends State<SmartPaymentSection>
         return Container(
           decoration: BoxDecoration(
             color: const Color(0xFFF9FAFB),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE5E7EB)),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
           ),
           padding: const EdgeInsets.all(14),
           child: Column(
@@ -72,7 +58,7 @@ class _SmartPaymentSectionState extends State<SmartPaymentSection>
               // Segmented payment control
               Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF3F4F6),
+                  color: const Color(0xFFF1F5F9),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 padding: const EdgeInsets.all(4),
@@ -108,19 +94,10 @@ class _SmartPaymentSectionState extends State<SmartPaymentSection>
                         height: 200,
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(
-                                0xFF4F46E5,
-                              ).withValues(alpha: 0.15),
-                              blurRadius: 20,
-                              spreadRadius: 2,
-                            ),
-                          ],
+                          borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                             color: const Color(
-                              0xFF4F46E5,
+                              0xFF1D4ED8,
                             ).withValues(alpha: 0.1),
                             width: 2,
                           ),
@@ -135,19 +112,12 @@ class _SmartPaymentSectionState extends State<SmartPaymentSection>
                         ),
                       ),
                       const SizedBox(height: 12),
-                      AnimatedBuilder(
-                        animation: _pulseController,
-                        builder: (context, child) => LiveTranslatedText(
-                          'Scan to Pay Exactly ₹${provider.totalAmount.toStringAsFixed(2)}',
-                          style: GoogleFonts.poppins(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: Color.lerp(
-                              const Color(0xFF4F46E5),
-                              const Color(0xFF6366F1),
-                              _pulseController.value,
-                            ),
-                          ),
+                      LiveTranslatedText(
+                        'Scan to Pay Exactly ₹${provider.totalAmount.toStringAsFixed(2)}',
+                        style: GoogleFonts.poppins(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF2563EB),
                         ),
                       ),
                     ],
@@ -202,7 +172,7 @@ class _PayModeSegment extends StatelessWidget {
               icon,
               size: 16,
               color: isSelected
-                  ? const Color(0xFF111827)
+                  ? const Color(0xFF0F172A)
                   : const Color(0xFF9CA3AF),
             ),
             const SizedBox(width: 6),
@@ -212,7 +182,7 @@ class _PayModeSegment extends StatelessWidget {
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: isSelected
-                    ? const Color(0xFF111827)
+                    ? const Color(0xFF0F172A)
                     : const Color(0xFF9CA3AF),
               ),
             ),

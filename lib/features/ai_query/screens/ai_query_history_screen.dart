@@ -182,7 +182,7 @@ class _AiQueryHistoryScreenState extends State<AiQueryHistoryScreen> {
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFDC2626),
+              backgroundColor: const Color(0xFFEF4444),
             ),
             child: const LiveTranslatedText('Clear history'),
           ),
@@ -317,7 +317,7 @@ class _AiQueryHistoryScreenState extends State<AiQueryHistoryScreen> {
                         fontSize: 11.5,
                         fontWeight: active ? FontWeight.w800 : FontWeight.w600,
                         color: active
-                            ? const Color(0xFF4F46E5)
+                            ? const Color(0xFF1D4ED8)
                             : const Color(0xFF334155),
                       ),
                       shape: const StadiumBorder(),
@@ -682,7 +682,7 @@ class _AiQueryHistoryScreenState extends State<AiQueryHistoryScreen> {
       children: [
         const Icon(
           Icons.info_outline_rounded,
-          color: Color(0xFFB45309),
+          color: Color(0xFFD97706),
           size: 18,
         ),
         const SizedBox(width: 8),
@@ -755,7 +755,7 @@ class _AiQueryHistoryScreenState extends State<AiQueryHistoryScreen> {
       case 'Revenue':
         return const Color(0xFFD97706);
       default:
-        return const Color(0xFF6366F1);
+        return const Color(0xFF2563EB);
     }
   }
 

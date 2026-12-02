@@ -39,7 +39,7 @@ class _AIAnswerCardState extends State<AIAnswerCard> {
         duration: const Duration(seconds: 2),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Color(0xFF6366F1), width: 1),
+          side: const BorderSide(color: Color(0xFF2563EB), width: 1),
         ),
       ),
     );
@@ -64,7 +64,7 @@ class _AIAnswerCardState extends State<AIAnswerCard> {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: const Color(0xFF6366F1).withValues(alpha: 0.24),
+          color: const Color(0xFF2563EB).withValues(alpha: 0.24),
           width: 1.2,
         ),
         boxShadow: [
@@ -146,7 +146,7 @@ class _AIAnswerCardState extends State<AIAnswerCard> {
                 padding: const EdgeInsets.all(8),
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                    colors: [Color(0xFF2563EB), Color(0xFF8B5CF6)],
                   ),
                   shape: BoxShape.circle,
                 ),
@@ -287,7 +287,7 @@ class _AIAnswerCardState extends State<AIAnswerCard> {
                             ),
                             decoration: BoxDecoration(
                               color: const Color(
-                                0xFF6366F1,
+                                0xFF2563EB,
                               ).withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(6),
                             ),

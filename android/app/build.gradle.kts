@@ -37,6 +37,18 @@ android {
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("play") {
+            dimension = "distribution"
+            applicationIdSuffix = ""
+        }
+        create("direct") {
+            dimension = "distribution"
+            applicationIdSuffix = ""
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

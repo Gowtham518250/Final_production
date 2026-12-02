@@ -44,9 +44,9 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
         ),
         bottom: TabBar(
           controller: _tabController,
-          labelColor: const Color(0xFF6366F1),
+          labelColor: const Color(0xFF2563EB),
           unselectedLabelColor: Colors.grey,
-          indicatorColor: const Color(0xFF6366F1),
+          indicatorColor: const Color(0xFF2563EB),
           tabs: const [
             Tab(text: '🛍️ Network', icon: Icon(Icons.public)),
             Tab(text: '⭐ Benefits', icon: Icon(Icons.card_giftcard)),
@@ -91,7 +91,7 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
               style: GoogleFonts.poppins(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF1F2937),
+                color: const Color(0xFF0F172A),
               ),
             ),
             const SizedBox(height: 12),
@@ -106,7 +106,7 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
               style: GoogleFonts.poppins(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF1F2937),
+                color: const Color(0xFF0F172A),
               ),
             ),
             const SizedBox(height: 12),
@@ -121,14 +121,14 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF5F7FA),
-                      border: Border.all(color: const Color(0xFFE5E7EB)),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: LiveTranslatedText(
                       'No transfers yet. Start earning and transfer points across the network!',
                       style: GoogleFonts.poppins(
                         fontSize: 13,
-                        color: const Color(0xFF6B7280),
+                        color: const Color(0xFF64748B),
                       ),
                     ),
                   );
@@ -142,7 +142,7 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF5F7FA),
-                        border: Border.all(color: const Color(0xFFE5E7EB)),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
@@ -163,7 +163,7 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
                                   '${t['tier']} • -${t['network_fee']} fee',
                                   style: GoogleFonts.poppins(
                                     fontSize: 11,
-                                    color: const Color(0xFF6B7280),
+                                    color: const Color(0xFF64748B),
                                   ),
                                 ),
                               ],
@@ -195,7 +195,7 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF6366F1), Color(0xFF6F46E0)],
+          colors: [Color(0xFF2563EB), Color(0xFF6F46E0)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -262,7 +262,7 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: const Color(0xFFE5E7EB), width: 1.5),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 1.5),
         borderRadius: BorderRadius.circular(10),
         boxShadow: [
           BoxShadow(
@@ -287,14 +287,14 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
                       style: GoogleFonts.poppins(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF1F2937),
+                        color: const Color(0xFF0F172A),
                       ),
                     ),
                     LiveTranslatedText(
                       shop['category'] ?? 'General',
                       style: GoogleFonts.poppins(
                         fontSize: 12,
-                        color: const Color(0xFF6B7280),
+                        color: const Color(0xFF64748B),
                       ),
                     ),
                   ],
@@ -317,7 +317,7 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: shop['tier_discount'] == 0
-                        ? const Color(0xFF6B7280)
+                        ? const Color(0xFF64748B)
                         : const Color(0xFF10B981),
                   ),
                 ),
@@ -338,7 +338,7 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
               ElevatedButton(
                 onPressed: () => _showTransferDialog(shop),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6366F1),
+                  backgroundColor: const Color(0xFF2563EB),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 6,
@@ -380,7 +380,7 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
             onPressed: () => Navigator.pop(context),
             child: LiveTranslatedText(
               'Cancel',
-              style: GoogleFonts.poppins(color: const Color(0xFF6B7280)),
+              style: GoogleFonts.poppins(color: const Color(0xFF64748B)),
             ),
           ),
           ElevatedButton(
@@ -397,7 +397,7 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
               );
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6366F1),
+              backgroundColor: const Color(0xFF2563EB),
             ),
             child: LiveTranslatedText(
               'Transfer',
@@ -456,7 +456,7 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
               style: GoogleFonts.poppins(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF1F2937),
+                color: const Color(0xFF0F172A),
               ),
             ),
             const SizedBox(height: 12),
@@ -482,7 +482,7 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
               style: GoogleFonts.poppins(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF1F2937),
+                color: const Color(0xFF0F172A),
               ),
             ),
             const SizedBox(height: 12),
@@ -498,14 +498,14 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF5F7FA),
-                      border: Border.all(color: const Color(0xFFE5E7EB)),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: LiveTranslatedText(
                       'No redemptions yet. Activate a benefit to get started!',
                       style: GoogleFonts.poppins(
                         fontSize: 13,
-                        color: const Color(0xFF6B7280),
+                        color: const Color(0xFF64748B),
                       ),
                     ),
                   );
@@ -633,7 +633,7 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
         children: [
           Icon(
             isLocked ? Icons.lock : Icons.lock_open,
-            color: isLocked ? const Color(0xFFB45309) : const Color(0xFF047857),
+            color: isLocked ? const Color(0xFFD97706) : const Color(0xFF047857),
             size: 20,
           ),
           const SizedBox(width: 12),
@@ -647,7 +647,7 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: isLocked
-                        ? const Color(0xFFB45309)
+                        ? const Color(0xFFD97706)
                         : const Color(0xFF047857),
                   ),
                 ),
@@ -677,7 +677,7 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: const Color(0xFFF5F7FA),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -702,7 +702,7 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
                   benefit['description'] ?? '',
                   style: GoogleFonts.poppins(
                     fontSize: 11,
-                    color: const Color(0xFF6B7280),
+                    color: const Color(0xFF64748B),
                   ),
                 ),
               ],
@@ -719,7 +719,7 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: const Color(0xFFF5F7FA),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -787,7 +787,7 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
               style: GoogleFonts.poppins(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF1F2937),
+                color: const Color(0xFF0F172A),
               ),
             ),
             const SizedBox(height: 12),
@@ -811,7 +811,7 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
                     style: GoogleFonts.poppins(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFFB45309),
+                      color: const Color(0xFFD97706),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -1016,7 +1016,7 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF6366F1),
+                      color: const Color(0xFF2563EB),
                     ),
                   ),
                 ],
@@ -1027,9 +1027,9 @@ class _LoyaltyNetworkDashboardState extends State<LoyaltyNetworkDashboard>
                 child: LinearProgressIndicator(
                   value: percentage / 100,
                   minHeight: 8,
-                  backgroundColor: const Color(0xFFE5E7EB),
+                  backgroundColor: const Color(0xFFE2E8F0),
                   valueColor: const AlwaysStoppedAnimation<Color>(
-                    Color(0xFF6366F1),
+                    Color(0xFF2563EB),
                   ),
                 ),
               ),

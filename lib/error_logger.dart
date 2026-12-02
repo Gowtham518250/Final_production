@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'local_storage_service.dart';
+import 'core/logging/log_redactor.dart';
 
 /// Comprehensive Error Logger - Logs all app errors for debugging
 class ErrorLogger {
@@ -22,11 +23,17 @@ class ErrorLogger {
     try {
       final errorEntry = {
         'timestamp': DateTime.now().toIso8601String(),
-        'message': message,
+        'message': LogRedactor.redact(message),
         'source': source,
         'severity': severity,
-        'stackTrace': stackTrace,
-        'context': context,
+        'stackTrace': stackTrace == null
+            ? null
+            : LogRedactor.redact(stackTrace),
+        'context': context == null
+            ? null
+            : context.map(
+                (key, value) => MapEntry(key, LogRedactor.redact(value)),
+              ),
       };
 
       final logsJson = await _storage.getString(_logsKey) ?? '[]';

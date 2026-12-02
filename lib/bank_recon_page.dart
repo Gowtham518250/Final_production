@@ -94,7 +94,7 @@ class _BankReconPageState extends State<BankReconPage>
       child: TextField(
         controller: c,
         keyboardType: numeric ? TextInputType.number : TextInputType.text,
-        style: const TextStyle(color: Colors.white),
+
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: const TextStyle(color: Colors.white38),
@@ -114,7 +114,8 @@ class _BankReconPageState extends State<BankReconPage>
     return Scaffold(
       backgroundColor: _bg,
       appBar: AppBar(
-        backgroundColor: _card,
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF0F172A),
         title: LiveTranslatedText(
           'Bank Reconciliation',
           style: GoogleFonts.poppins(
@@ -254,7 +255,6 @@ class _BankReconPageState extends State<BankReconPage>
                   ),
                   title: LiveTranslatedText(
                     'Date: ${_selectedDate.toIso8601String().split('T').first}',
-                    style: const TextStyle(color: Colors.white),
                   ),
                   onTap: () async {
                     final d = await showDatePicker(

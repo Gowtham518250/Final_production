@@ -38,7 +38,7 @@ class _LoyaltyProgramPageState extends State<LoyaltyProgramPage> {
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: LiveTranslatedText(
-          'Loyalty Program',
+          'Loyalty',
           style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.bold),
         ),
         backgroundColor: const Color(0xFF635BFF),
@@ -126,13 +126,9 @@ class _LoyaltyProgramPageState extends State<LoyaltyProgramPage> {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        const Color(0xFF635BFF),
-                        const Color(0xFF635BFF).withValues(alpha: 0.8),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(12),
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,7 +137,7 @@ class _LoyaltyProgramPageState extends State<LoyaltyProgramPage> {
                         'Available Points',
                         style: GoogleFonts.poppins(
                           fontSize: 12,
-                          color: Colors.white70,
+                          color: const Color(0xFF64748B),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -153,14 +149,14 @@ class _LoyaltyProgramPageState extends State<LoyaltyProgramPage> {
                             style: GoogleFonts.poppins(
                               fontSize: 32,
                               fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                              color: const Color(0xFF0F172A),
                             ),
                           ),
                           LiveTranslatedText(
                             '₹${redeemValue.toStringAsFixed(0)}',
                             style: GoogleFonts.poppins(
                               fontSize: 18,
-                              color: Colors.white70,
+                              color: const Color(0xFF64748B),
                             ),
                           ),
                         ],

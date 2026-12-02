@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'core/config/app_distribution.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -279,6 +280,9 @@ Future<SmsAccessDisclosureResult> requestSmsAccessWithDisclosure(
 /// Restricted to bank/UPI packages in accessibilityservice.xml. No gestures.
 Future<AccessibilityAccessDisclosureResult>
 requestAccessibilityAccessWithDisclosure(BuildContext context) async {
+  if (!AppDistribution.isDirect) {
+    return AccessibilityAccessDisclosureResult.unavailable;
+  }
   if (kIsWeb || !Platform.isAndroid) {
     return AccessibilityAccessDisclosureResult.unavailable;
   }

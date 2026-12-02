@@ -121,7 +121,7 @@ class _SmartPaymentMatcherPageState extends State<SmartPaymentMatcherPage> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: LiveTranslatedText('❌ Payment denied: ${payment.name}'),
+          content: LiveTranslatedText('Payment denied: ${payment.name}'),
           backgroundColor: Colors.orange,
         ),
       );
@@ -251,7 +251,7 @@ class _SmartPaymentMatcherPageState extends State<SmartPaymentMatcherPage> {
               ),
               const SizedBox(height: 8),
               _simulationButton(
-                '⚠️ Conflict Test (₹1500 x2)',
+                'Conflict test (₹1500 x2)',
                 'Same amount detected twice - shows conflict handling',
                 Colors.orange,
                 _simulateConflict,
@@ -296,10 +296,10 @@ class _SmartPaymentMatcherPageState extends State<SmartPaymentMatcherPage> {
               ),
               const SizedBox(height: 8),
               _infoCard(
-                '4️⃣ Action',
-                '✅ HIGH (≥85%): Auto-save transaction\n' +
-                    '⚠️ MEDIUM (60-84%): Show popup for verification\n' +
-                    '❌ LOW (<60%): Manual review, flag conflicts',
+                'Action',
+                'High (≥85%): Auto-save transaction\n' +
+                    'Medium (60-84%): Show verification\n' +
+                    'Low (<60%): Manual review',
               ),
 
               const SizedBox(height: 24),

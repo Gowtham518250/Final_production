@@ -90,7 +90,7 @@ class _VoiceTranscriptDisplayState extends State<VoiceTranscriptDisplay>
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: widget.isListening
-              ? const Color(0xFF6366F1)
+              ? const Color(0xFF2563EB)
               : const Color(0xFFE2E8F0),
           width: widget.isListening ? 2 : 1,
         ),
@@ -114,14 +114,14 @@ class _VoiceTranscriptDisplayState extends State<VoiceTranscriptDisplay>
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: widget.isListening
-                        ? const Color(0xFF6366F1).withOpacity(0.1)
+                        ? const Color(0xFF2563EB).withOpacity(0.1)
                         : const Color(0xFFE2E8F0),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     widget.isListening ? Icons.mic : Icons.mic_none,
                     color: widget.isListening
-                        ? const Color(0xFF6366F1)
+                        ? const Color(0xFF2563EB)
                         : const Color(0xFF64748B),
                     size: 20,
                   ),
@@ -135,7 +135,7 @@ class _VoiceTranscriptDisplayState extends State<VoiceTranscriptDisplay>
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: widget.isListening
-                        ? const Color(0xFF6366F1)
+                        ? const Color(0xFF2563EB)
                         : const Color(0xFF1E293B),
                   ),
                 ),
@@ -210,8 +210,8 @@ class _VoiceTranscriptDisplayState extends State<VoiceTranscriptDisplay>
                       icon: const Icon(Icons.edit_rounded, size: 16),
                       label: const LiveTranslatedText('Edit'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF6366F1),
-                        side: const BorderSide(color: Color(0xFF6366F1)),
+                        foregroundColor: const Color(0xFF2563EB),
+                        side: const BorderSide(color: Color(0xFF2563EB)),
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),

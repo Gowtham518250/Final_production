@@ -66,9 +66,9 @@ class _EnhancedInvoiceCardState extends State<EnhancedInvoiceCard>
       case 'OVERDUE':
         return const Color(0xFFEF4444);
       case 'DRAFT':
-        return const Color(0xFF6B7280);
+        return const Color(0xFF64748B);
       default:
-        return const Color(0xFF3B82F6);
+        return const Color(0xFF2563EB);
     }
   }
 
@@ -448,7 +448,7 @@ class _EnhancedInvoiceFormState extends State<EnhancedInvoiceForm> {
                     icon: const Icon(Icons.add_rounded),
                     label: const LiveTranslatedText('Add Item'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6366F1),
+                      backgroundColor: const Color(0xFF2563EB),
                     ),
                   ),
                 ],
@@ -471,7 +471,7 @@ class _EnhancedInvoiceFormState extends State<EnhancedInvoiceForm> {
                     }
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6366F1),
+                    backgroundColor: const Color(0xFF2563EB),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                   child: LiveTranslatedText(

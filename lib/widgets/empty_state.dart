@@ -1,6 +1,7 @@
 import '../live_translated_text.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../visual_widgets.dart';
 
 /// Modern Empty State Widget
 /// Provides consistent empty states across the app
@@ -22,6 +23,17 @@ class ModernEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = isDark
+        ? AppColors.brandEmeraldLight
+        : AppColors.upiBlue;
+    final titleColor = isDark
+        ? const Color(0xFFE2E8F0)
+        : const Color(0xFF0F172A);
+    final subtitleColor = isDark
+        ? const Color(0xFF94A3B8)
+        : const Color(0xFF64748B);
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -31,10 +43,10 @@ class ModernEmptyState extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: const Color(0xFF6366F1).withOpacity(0.1),
+                color: accent.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 48, color: const Color(0xFF6366F1)),
+              child: Icon(icon, size: 48, color: accent),
             ),
             const SizedBox(height: 24),
             LiveTranslatedText(
@@ -42,7 +54,7 @@ class ModernEmptyState extends StatelessWidget {
               style: GoogleFonts.poppins(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: const Color(0xFF1E293B),
+                color: titleColor,
               ),
               textAlign: TextAlign.center,
             ),
@@ -51,7 +63,7 @@ class ModernEmptyState extends StatelessWidget {
               subtitle,
               style: GoogleFonts.poppins(
                 fontSize: 14,
-                color: const Color(0xFF64748B),
+                color: subtitleColor,
               ),
               textAlign: TextAlign.center,
             ),
@@ -61,17 +73,6 @@ class ModernEmptyState extends StatelessWidget {
                 onPressed: onAction,
                 icon: const Icon(Icons.add_rounded),
                 label: LiveTranslatedText(actionLabel!),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6366F1),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 12,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
               ),
             ],
           ],

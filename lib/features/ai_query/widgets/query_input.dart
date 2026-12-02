@@ -87,8 +87,8 @@ class _QueryInputCardState extends State<QueryInputCard> {
 
   @override
   Widget build(BuildContext context) {
-    const brandPrimary = Color(0xFF6366F1);
-    const brandIndigo = Color(0xFF4F46E5);
+    const brandPrimary = Color(0xFF2563EB);
+    const brandIndigo = Color(0xFF1D4ED8);
     const lightSurface = AppColors.surface;
 
     final canSubmit = _hasText && !widget.isLoading;

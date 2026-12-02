@@ -83,7 +83,7 @@ class QueryHistoryView extends StatelessWidget {
         ),
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF111827).withValues(alpha: 0.82),
+            color: const Color(0xFF0F172A).withValues(alpha: 0.82),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
           ),
@@ -108,7 +108,7 @@ class QueryHistoryView extends StatelessWidget {
                         height: 34,
                         decoration: BoxDecoration(
                           color: const Color(
-                            0xFF6366F1,
+                            0xFF2563EB,
                           ).withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(11),
                         ),

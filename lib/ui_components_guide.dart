@@ -41,7 +41,7 @@
 ///     title: 'No Sales Yet',
 ///     subtitle: 'Start adding sales to see data here',
 ///     icon: Icons.shopping_cart_rounded,
-///     iconColor: Color(0xFF6366F1),
+///     iconColor: Color(0xFF2563EB),
 ///     onAction: () => _addNewSale(),
 ///     actionLabel: 'Add Sale',
 ///   )
@@ -92,7 +92,7 @@
 ///     value: '₹12,450',
 ///     subtitle: '+12% from yesterday',
 ///     icon: Icons.trending_up_rounded,
-///     primaryColor: Color(0xFF6366F1),
+///     primaryColor: Color(0xFF2563EB),
 ///     onTap: () => Navigator.push(...),
 ///   )
 ///
@@ -197,7 +197,7 @@
 /// Usage:
 ///   EnhancedButton(
 ///     onPressed: () => _performAction(),
-///     backgroundColor: Color(0xFF6366F1),
+///     backgroundColor: Color(0xFF2563EB),
 ///     child: Text('Add Sale'),
 ///   )
 ///
@@ -241,11 +241,11 @@
 /// 8. COLOR PALETTE (for consistency)
 /// ================================================================
 ///
-/// Primary: Color(0xFF6366F1) - Indigo
+/// Primary: Color(0xFF2563EB) - Indigo
 /// Secondary: Color(0xFF10B981) - Emerald
 /// Accent: Color(0xFFF59E0B) - Amber
 /// Danger: Color(0xFFEF4444) - Red
-/// Info: Color(0xFF3B82F6) - Blue
+/// Info: Color(0xFF2563EB) - Blue
 /// Warning: Color(0xFFF97316) - Orange
 ///
 /// ================================================================
@@ -266,7 +266,7 @@
 ///           value: '₹12,450',
 ///           subtitle: '+12%',
 ///           icon: Icons.trending_up_rounded,
-///           primaryColor: Color(0xFF6366F1),
+///           primaryColor: Color(0xFF2563EB),
 ///         ),
 ///         EnhancedDashboardCard(
 ///           title: 'Customers',
@@ -303,7 +303,7 @@
 ///     title: 'No sales yet',
 ///     subtitle: 'Start by adding your first sale',
 ///     icon: Icons.shopping_cart_rounded,
-///     iconColor: Color(0xFF6366F1),
+///     iconColor: Color(0xFF2563EB),
 ///     onAction: () => _navigateToAddSale(),
 ///   );
 /// } else {

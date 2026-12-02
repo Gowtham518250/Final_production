@@ -5,6 +5,7 @@ import 'package:blue_thermal_printer/blue_thermal_printer.dart';
 import 'printer_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'visual_widgets.dart';
 
 class PrinterSettingsPage extends StatefulWidget {
   final bool returnAfterConnect;
@@ -152,7 +153,7 @@ class _PrinterSettingsPageState extends State<PrinterSettingsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF9FAFB),
+      backgroundColor: AppColors.surfaceOffWhite,
       appBar: AppBar(
         title: LiveTranslatedText(
           'Thermal Printer',

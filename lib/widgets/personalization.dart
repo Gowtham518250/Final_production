@@ -30,7 +30,7 @@ class _PersonalizationDashboardState extends State<PersonalizationDashboard> {
       id: 'orders',
       title: 'Orders',
       icon: Icons.shopping_cart_rounded,
-      color: const Color(0xFF6366F1),
+      color: const Color(0xFF2563EB),
       isPinned: true,
     ),
     DashboardWidget(
@@ -44,7 +44,7 @@ class _PersonalizationDashboardState extends State<PersonalizationDashboard> {
       id: 'weather',
       title: 'Weather',
       icon: Icons.wb_sunny_rounded,
-      color: const Color(0xFF3B82F6),
+      color: const Color(0xFF2563EB),
       isPinned: false,
     ),
     DashboardWidget(
@@ -199,7 +199,7 @@ class _PersonalizationDashboardState extends State<PersonalizationDashboard> {
               icon: Icon(
                 widget.isPinned ? Icons.push_pin : Icons.push_pin_outlined,
                 color: widget.isPinned
-                    ? const Color(0xFF6366F1)
+                    ? const Color(0xFF2563EB)
                     : const Color(0xFF64748B),
               ),
               tooltip: widget.isPinned ? 'Unpin' : 'Pin',
@@ -253,10 +253,10 @@ class WeatherWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: const Color(0xFF3B82F6).withValues(alpha: 0.1),
+        color: const Color(0xFF2563EB).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFF3B82F6).withValues(alpha: 0.3),
+          color: const Color(0xFF2563EB).withValues(alpha: 0.3),
         ),
       ),
       child: Column(
@@ -264,7 +264,7 @@ class WeatherWidget extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.location_on, size: 16, color: const Color(0xFF3B82F6)),
+              Icon(Icons.location_on, size: 16, color: const Color(0xFF2563EB)),
               const SizedBox(width: 4),
               Expanded(
                 child: LiveTranslatedText(

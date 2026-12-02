@@ -51,7 +51,7 @@ class _InvestorAnalyticsDashboardState
                 style: GoogleFonts.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF0F172A),
                 ),
               ),
               const SizedBox(height: 12),
@@ -64,7 +64,7 @@ class _InvestorAnalyticsDashboardState
                 style: GoogleFonts.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF0F172A),
                 ),
               ),
               const SizedBox(height: 12),
@@ -77,7 +77,7 @@ class _InvestorAnalyticsDashboardState
                 style: GoogleFonts.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF0F172A),
                 ),
               ),
               const SizedBox(height: 12),
@@ -90,7 +90,7 @@ class _InvestorAnalyticsDashboardState
                 style: GoogleFonts.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF0F172A),
                 ),
               ),
               const SizedBox(height: 12),
@@ -103,7 +103,7 @@ class _InvestorAnalyticsDashboardState
                 icon: const Icon(Icons.download),
                 label: const LiveTranslatedText('📥 Export Metrics'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6366F1),
+                  backgroundColor: const Color(0xFF2563EB),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -125,7 +125,7 @@ class _InvestorAnalyticsDashboardState
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+          colors: [Color(0xFF2563EB), Color(0xFF8B5CF6)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -170,7 +170,7 @@ class _InvestorAnalyticsDashboardState
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: const Color(0xFFF5F7FA),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
         borderRadius: BorderRadius.circular(10),
       ),
       child: SingleChildScrollView(
@@ -214,11 +214,11 @@ class _InvestorAnalyticsDashboardState
                     FlSpot(3, (retention['day_60'] as num? ?? 22).toDouble()),
                   ],
                   isCurved: true,
-                  color: const Color(0xFF6366F1),
+                  color: const Color(0xFF2563EB),
                   barWidth: 3,
                   belowBarData: BarAreaData(
                     show: true,
-                    color: const Color(0xFF6366F1).withValues(alpha: 0.2),
+                    color: const Color(0xFF2563EB).withValues(alpha: 0.2),
                   ),
                 ),
               ],
@@ -236,7 +236,7 @@ class _InvestorAnalyticsDashboardState
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: const Color(0xFFF5F7FA),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -246,7 +246,7 @@ class _InvestorAnalyticsDashboardState
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF0F172A),
             ),
           ),
           const SizedBox(height: 12),
@@ -308,7 +308,7 @@ class _InvestorAnalyticsDashboardState
           label,
           style: GoogleFonts.poppins(
             fontSize: 10,
-            color: const Color(0xFF6B7280),
+            color: const Color(0xFF64748B),
           ),
         ),
       ],

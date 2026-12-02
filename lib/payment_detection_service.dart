@@ -112,6 +112,7 @@ import 'invoice_payment_status.dart';
 import 'local_storage_service.dart';
 import 'sync_service.dart';
 import 'session_management.dart';
+import 'core/config/app_distribution.dart';
 
 export 'bill_context.dart';
 
@@ -2100,9 +2101,7 @@ class PriorityVoiceQueue {
         continue;
       }
       // Conflicting account or payer => these are two different payments.
-      if (account != null &&
-          claimAccount != null &&
-          account != claimAccount) {
+      if (account != null && claimAccount != null && account != claimAccount) {
         continue;
       }
       if (payer != null &&
@@ -2112,20 +2111,33 @@ class PriorityVoiceQueue {
           !claimPayer.contains(payer)) {
         continue;
       }
-      final accountMatches = (account != null && claimAccount != null && account == claimAccount);
-      final payerMatches = (payer != null && claimPayer != null &&
-          (payer == claimPayer || payer.contains(claimPayer) || claimPayer.contains(payer)));
-      final referenceMatches = (reference != null && claimReference != null && reference == claimReference);
+      final accountMatches =
+          (account != null && claimAccount != null && account == claimAccount);
+      final payerMatches =
+          (payer != null &&
+          claimPayer != null &&
+          (payer == claimPayer ||
+              payer.contains(claimPayer) ||
+              claimPayer.contains(payer)));
+      final referenceMatches =
+          (reference != null &&
+          claimReference != null &&
+          reference == claimReference);
       // Cross-modality echo (app notification vs bank SMS / Truecaller):
       // In Indian UPI, app notifications carry the payer name without an account suffix,
       // while bank SMS carries the account suffix without a payer name. When they arrive
       // within the weak window for the same amount and direction without any conflict,
       // they represent the same real-world payment and must not be announced twice.
-      final isCrossModality = (origin.contains('notification') && claim.origin.contains('sms')) ||
+      final isCrossModality =
+          (origin.contains('notification') && claim.origin.contains('sms')) ||
           (origin.contains('sms') && claim.origin.contains('notification')) ||
-          origin.contains('truecaller') || claim.origin.contains('truecaller');
+          origin.contains('truecaller') ||
+          claim.origin.contains('truecaller');
 
-      if (!accountMatches && !payerMatches && !referenceMatches && !isCrossModality) {
+      if (!accountMatches &&
+          !payerMatches &&
+          !referenceMatches &&
+          !isCrossModality) {
         continue;
       }
       return true;
@@ -4524,6 +4536,10 @@ class PaymentDetectionService {
   static bool _isSmsListening = false;
 
   Future<void> _startSmsListener() async {
+    if (!AppDistribution.isDirect) {
+      PdsLogger.i('L2', 'SMS channel unavailable in Play distribution');
+      return;
+    }
     if (!PdsConfig.isSmsEnabled) return;
     if (_isSmsListening) return; // Prevent duplicate listeners
     try {
@@ -4567,6 +4583,13 @@ class PaymentDetectionService {
   }
 
   void _startAccessibilityListener() {
+    if (!AppDistribution.isDirect) {
+      PdsLogger.i(
+        'L1',
+        'Accessibility channel unavailable in Play distribution',
+      );
+      return;
+    }
     if (!PdsConfig.isAccessibilityEnabled) return;
 
     Future<void>(() async {
@@ -4683,6 +4706,7 @@ class PaymentDetectionService {
   static Future<void> requestBatteryExemption() =>
       Permission.ignoreBatteryOptimizations.request();
   static Future<bool> hasAccessibilityPermission() async {
+    if (!AppDistribution.isDirect) return false;
     try {
       return await FlutterAccessibilityService.isAccessibilityPermissionEnabled();
     } catch (_) {
@@ -4691,6 +4715,7 @@ class PaymentDetectionService {
   }
 
   static Future<bool> requestAccessibilityPermission() async {
+    if (!AppDistribution.isDirect) return false;
     try {
       return await FlutterAccessibilityService.requestAccessibilityPermission();
     } catch (_) {

@@ -175,18 +175,18 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
         title: LiveTranslatedText(
-          'My Orders',
+          'Orders',
           style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF1F2937),
+            color: const Color(0xFF0F172A),
           ),
         ),
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1F2937),
+        foregroundColor: const Color(0xFF0F172A),
         elevation: 0,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Container(height: 1, color: const Color(0xFFE5E7EB)),
+          child: Container(height: 1, color: const Color(0xFFE2E8F0)),
         ),
       ),
       body: _isLoading
@@ -233,10 +233,10 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
         decoration: InputDecoration(
           hintText: AppLocalizations.of(context).translate('searchQuery'),
           hintStyle: GoogleFonts.poppins(color: const Color(0xFF9CA3AF)),
-          prefixIcon: const Icon(Icons.search, color: Color(0xFF6B7280)),
+          prefixIcon: const Icon(Icons.search, color: Color(0xFF64748B)),
           suffixIcon: _searchController.text.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.clear, color: Color(0xFF6B7280)),
+                  icon: const Icon(Icons.clear, color: Color(0xFF64748B)),
                   onPressed: () {
                     _searchController.clear();
                     _searchOrders('');
@@ -244,7 +244,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                 )
               : null,
           filled: true,
-          fillColor: const Color(0xFFF3F4F6),
+          fillColor: const Color(0xFFF1F5F9),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide.none,
@@ -267,7 +267,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
       padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(bottom: BorderSide(color: Color(0xFFE5E7EB), width: 1)),
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1)),
       ),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
@@ -285,7 +285,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                 setState(() => _selectedFilter = filter);
                 _filterOrders();
               },
-              selectedColor: const Color(0xFF6366F1),
+              selectedColor: const Color(0xFF2563EB),
               checkmarkColor: Colors.white,
               labelStyle: GoogleFonts.poppins(
                 fontSize: 13,
@@ -383,7 +383,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                         style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFF1F2937),
+                          color: const Color(0xFF0F172A),
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -391,7 +391,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                         _formatDate(createdAt),
                         style: GoogleFonts.poppins(
                           fontSize: 12,
-                          color: const Color(0xFF6B7280),
+                          color: const Color(0xFF64748B),
                         ),
                       ),
                     ],
@@ -407,7 +407,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                 '${items.length} item${items.length > 1 ? 's' : ''}',
                 style: GoogleFonts.poppins(
                   fontSize: 13,
-                  color: const Color(0xFF6B7280),
+                  color: const Color(0xFF64748B),
                 ),
               ),
             if (paymentMethod.isNotEmpty) ...[
@@ -471,7 +471,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                   style: GoogleFonts.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1F2937),
+                    color: const Color(0xFF0F172A),
                   ),
                 ),
                 Row(
@@ -517,7 +517,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
         break;
       case 'SHIPPED':
       case 'OUT_FOR_DELIVERY':
-        color = const Color(0xFF3B82F6);
+        color = const Color(0xFF2563EB);
         break;
       default:
         color = const Color(0xFFF59E0B);
@@ -571,12 +571,12 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
             decoration: BoxDecoration(
               color: completed
                   ? const Color(0xFF10B981)
-                  : const Color(0xFFE5E7EB),
+                  : const Color(0xFFE2E8F0),
               shape: BoxShape.circle,
               border: Border.all(
                 color: completed
                     ? const Color(0xFF10B981)
-                    : const Color(0xFFE5E7EB),
+                    : const Color(0xFFE2E8F0),
                 width: 2,
               ),
             ),
@@ -596,7 +596,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: completed
-                        ? const Color(0xFF1F2937)
+                        ? const Color(0xFF0F172A)
                         : const Color(0xFF9CA3AF),
                   ),
                 ),
@@ -606,7 +606,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                     _formatDate(timestamp),
                     style: GoogleFonts.poppins(
                       fontSize: 12,
-                      color: const Color(0xFF6B7280),
+                      color: const Color(0xFF64748B),
                     ),
                   ),
                 ],

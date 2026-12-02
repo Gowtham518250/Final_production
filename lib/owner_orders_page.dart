@@ -490,7 +490,6 @@ class _OwnerOrdersPageState extends State<OwnerOrdersPage> {
             TextField(
               controller: reasonController,
               maxLines: 3,
-              style: GoogleFonts.poppins(color: Colors.white),
               decoration: InputDecoration(
                 hint: LiveTranslatedText(
                   'e.g. Out of stock, Shop closed, Item unavailable...',

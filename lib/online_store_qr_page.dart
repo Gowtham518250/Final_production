@@ -28,7 +28,7 @@ class OnlineStoreQrPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final shopUrl = AppEndpoints.customerShopUrl(shopId);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final foreground = isDark ? Colors.white : const Color(0xFF1F2937);
+    final foreground = isDark ? Colors.white : const Color(0xFF0F172A);
 
     return Scaffold(
       appBar: AppBar(title: const LiveTranslatedText('Shop QR code')),
@@ -44,7 +44,7 @@ class OnlineStoreQrPage extends StatelessWidget {
                   ShopLogoMark(
                     imageBytes: logoBytes,
                     size: 72,
-                    fallbackColor: const Color(0xFF16A34A),
+                    fallbackColor: const Color(0xFF059669),
                   ),
                   const SizedBox(height: 12),
                   Text(

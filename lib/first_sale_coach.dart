@@ -269,7 +269,7 @@ class _CoachHand extends StatelessWidget {
         child: const Icon(
           Icons.touch_app_rounded,
           size: 30,
-          color: Color(0xFF4F46E5),
+          color: Color(0xFF1D4ED8),
         ),
       ),
     );
@@ -313,7 +313,7 @@ class _CoachCard extends StatelessWidget {
                     style: const TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 16,
-                      color: Color(0xFF111827),
+                      color: Color(0xFF0F172A),
                     ),
                   ),
                 ),
@@ -322,7 +322,7 @@ class _CoachCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF6B7280),
+                    color: Color(0xFF64748B),
                   ),
                 ),
               ],
@@ -347,7 +347,7 @@ class _CoachCard extends StatelessWidget {
                 FilledButton(
                   onPressed: onNext,
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF4F46E5),
+                    backgroundColor: const Color(0xFF1D4ED8),
                   ),
                   child: LiveTranslatedText(isLast ? 'Done' : 'Next'),
                 ),

@@ -12,9 +12,11 @@ class AdvancedVoiceParser {
   static Map<String, dynamic>? parseVoiceCommand(String voiceText) {
     try {
       String text = voiceText.toLowerCase().trim();
-      final unitPattern = r'(?:kg|gm|gram|grams|kilo|kilos|l|lt|ltr|liter|liters|litre|litres|ml|piece|pieces|pcs|pc|packet|packets|pkt|bottle|box|units?)?';
-      final productCharPattern = r'[a-zA-Z\u0900-\u0D7F]+(?:\s+[a-zA-Z\u0900-\u0D7F]+)*';
-      
+      final unitPattern =
+          r'(?:kg|gm|gram|grams|kilo|kilos|l|lt|ltr|liter|liters|litre|litres|ml|piece|pieces|pcs|pc|packet|packets|pkt|bottle|box|units?)?';
+      final productCharPattern =
+          r'[a-zA-Z\u0900-\u0D7F]+(?:\s+[a-zA-Z\u0900-\u0D7F]+)*';
+
       // Pattern 1: [qty] [unit] [product] [price] -> e.g. "2 kg sugar 60" or "2 sugar 60"
       final p1 = RegExp(
         '(\\d+\\.?\\d*)\\s*$unitPattern\\s*($productCharPattern)\\s+(\\d+\\.?\\d*)',
@@ -178,7 +180,7 @@ class SplitPaymentHandler {
           context: context,
           builder: (ctx) => StatefulBuilder(
             builder: (ctx2, setState) => AlertDialog(
-              title: const LiveTranslatedText('💰 Split Payment'),
+              title: const LiveTranslatedText('Split payment'),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

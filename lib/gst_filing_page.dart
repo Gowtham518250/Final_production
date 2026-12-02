@@ -18,7 +18,7 @@ class GstFilingPage extends StatefulWidget {
 }
 
 class _GstFilingPageState extends State<GstFilingPage> {
-  static const Color _primary = Color(0xFF6366F1);
+  static const Color _primary = Color(0xFF2563EB);
 
   late Map<String, dynamic> _gstr1Data;
   String selectedMonth = '';
@@ -118,8 +118,9 @@ class _GstFilingPageState extends State<GstFilingPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const LiveTranslatedText('GSTR-1 Filing'),
-        backgroundColor: _primary,
+        title: const LiveTranslatedText('GST filing'),
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF0F172A),
         elevation: 0,
       ),
       body: _loading
@@ -415,11 +416,7 @@ class _GstFilingPageState extends State<GstFilingPage> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Colors.blue.shade50, Colors.blue.shade100],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
+                      color: const Color(0xFFEFF6FF),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: Colors.blue.shade300),
                     ),

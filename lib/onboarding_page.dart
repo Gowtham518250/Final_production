@@ -13,7 +13,6 @@ class _Slide {
   final String subtitleEnglish;
   final String descTelugu;
   final String descEnglish;
-  final IconData icon;
   final Color accent;
   final List<Color> gradient;
 
@@ -24,7 +23,6 @@ class _Slide {
     required this.subtitleEnglish,
     required this.descTelugu,
     required this.descEnglish,
-    required this.icon,
     required this.accent,
     required this.gradient,
   });
@@ -40,9 +38,8 @@ const _slides = [
         'భారతీయ చిన్న వ్యాపారుల కోసం ప్రత్యేకంగా తయారైన యాప్. అన్నీ ఒకే చోట.',
     descEnglish:
         'Built specially for Indian small shop owners. Everything in one place.',
-    icon: Icons.shopping_bag_rounded,
-    accent: Color(0xFF6366F1),
-    gradient: [Color(0xFF312E81), Color(0xFF4F46E5)],
+    accent: Color(0xFF2563EB),
+    gradient: [Color(0xFF312E81), Color(0xFF1D4ED8)],
   ),
   _Slide(
     titleTelugu: 'UPI డబ్బు వినిపిస్తుంది',
@@ -53,7 +50,6 @@ const _slides = [
         'కస్టమర్ పేమెంట్ చేసిన వెంటనే మీ ఫోన్ చెప్తుంది "రూపాయలు వచ్చాయి". Soundbox కొనుక్కోవాల్సిన అవసరం లేదు!',
     descEnglish:
         'Your phone announces every payment instantly. No need to buy a Soundbox device!',
-    icon: Icons.volume_up_rounded,
     accent: Color(0xFF10B981),
     gradient: [Color(0xFF064E3B), Color(0xFF059669)],
   ),
@@ -66,7 +62,6 @@ const _slides = [
         'బార్కోడ్ స్కాన్ చేయండి లేదా పేరు టైప్ చేయండి. బిల్లు రెడీ. WhatsApp కి పంపించండి.',
     descEnglish:
         'Scan barcode or type item name. Bill is ready. Share on WhatsApp instantly.',
-    icon: Icons.receipt_long_rounded,
     accent: Color(0xFFF59E0B),
     gradient: [Color(0xFF78350F), Color(0xFFD97706)],
   ),
@@ -79,7 +74,6 @@ const _slides = [
         'కస్టమర్ల అప్పు రికార్డ్ చేయండి. వారికి WhatsApp రిమైండర్ పంపించండి. డబ్బు సేకరించండి.',
     descEnglish:
         'Record customer dues. Send WhatsApp reminders. Collect your money.',
-    icon: Icons.account_balance_wallet_rounded,
     accent: Color(0xFF8B5CF6),
     gradient: [Color(0xFF3B0764), Color(0xFF7C3AED)],
   ),
@@ -105,7 +99,6 @@ class _OnboardingPageState extends State<OnboardingPage>
   // Continuous background animations
   late AnimationController _bgController; // aurora blobs
   late AnimationController _particleController; // floating particles
-  late AnimationController _iconController; // icon pulse + rotate
 
   // Per-slide enter animations
   late AnimationController _slideController;
@@ -131,12 +124,6 @@ class _OnboardingPageState extends State<OnboardingPage>
       vsync: this,
       duration: const Duration(seconds: 12),
     )..repeat();
-
-    // Icon float
-    _iconController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 3),
-    )..repeat(reverse: true);
 
     // Slide-in animation
     _slideController = AnimationController(
@@ -170,7 +157,6 @@ class _OnboardingPageState extends State<OnboardingPage>
   void dispose() {
     _bgController.dispose();
     _particleController.dispose();
-    _iconController.dispose();
     _slideController.dispose();
     _pageController.dispose();
     super.dispose();
@@ -234,7 +220,6 @@ class _OnboardingPageState extends State<OnboardingPage>
               isCurrent: i == _currentPage,
               fadeTween: _slideFade,
               offsetTween: _slideOffset,
-              iconController: _iconController,
             ),
           ),
 
@@ -321,100 +306,42 @@ class _OnboardingPageState extends State<OnboardingPage>
 // ─────────────────────────────────────────────────────────────────────────────
 // Slide content
 // ─────────────────────────────────────────────────────────────────────────────
-class _SlideContent extends StatelessWidget {
+class _SlideContent extends StatefulWidget {
   final _Slide slide;
   final bool isCurrent;
   final Animation<double> fadeTween;
   final Animation<Offset> offsetTween;
-  final AnimationController iconController;
 
   const _SlideContent({
+    super.key,
     required this.slide,
     required this.isCurrent,
     required this.fadeTween,
     required this.offsetTween,
-    required this.iconController,
   });
 
   @override
+  State<_SlideContent> createState() => _SlideContentState();
+}
+
+class _SlideContentState extends State<_SlideContent> {
+  @override
   Widget build(BuildContext context) {
     final isTelugu = Localizations.localeOf(context).languageCode == 'te';
-    final displayTitle = isTelugu ? slide.titleTelugu : slide.titleEnglish;
+    final displayTitle = isTelugu
+        ? widget.slide.titleTelugu
+        : widget.slide.titleEnglish;
     final displaySubtitle = isTelugu
-        ? slide.subtitleTelugu
-        : slide.subtitleEnglish;
-    final displayDescription = isTelugu ? slide.descTelugu : slide.descEnglish;
+        ? widget.slide.subtitleTelugu
+        : widget.slide.subtitleEnglish;
+    final displayDescription = isTelugu
+        ? widget.slide.descTelugu
+        : widget.slide.descEnglish;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 28),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // Icon with animated glow
-          SlideTransition(
-            position: offsetTween,
-            child: FadeTransition(
-              opacity: fadeTween,
-              child: AnimatedBuilder(
-                animation: iconController,
-                builder: (_, __) {
-                  final pulse = 0.95 + iconController.value * 0.1;
-                  final glow = 0.5 + iconController.value * 0.5;
-                  return Transform.scale(
-                    scale: pulse,
-                    child: Container(
-                      width: 120,
-                      height: 120,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            slide.accent.withValues(alpha: 0.35 * glow),
-                            slide.accent.withValues(alpha: 0.0),
-                          ],
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: slide.accent.withValues(alpha: 0.55 * glow),
-                            blurRadius: 50,
-                            spreadRadius: 6,
-                          ),
-                        ],
-                      ),
-                      child: Center(
-                        child: Container(
-                          width: 72,
-                          height: 72,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: slide.gradient,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: slide.accent.withValues(
-                                  alpha: 0.6 * glow,
-                                ),
-                                blurRadius: 30,
-                                spreadRadius: 2,
-                              ),
-                            ],
-                          ),
-                          child: Icon(
-                            slide.icon,
-                            size: 36,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-
           const SizedBox(height: 28),
 
           // Telugu Title (Primary — big, bold)
@@ -424,13 +351,16 @@ class _SlideContent extends StatelessWidget {
                   begin: const Offset(0, 0.25),
                   end: Offset.zero,
                 ).animate(
-                  CurvedAnimation(parent: fadeTween, curve: Curves.easeOut),
+                  CurvedAnimation(
+                    parent: widget.fadeTween,
+                    curve: Curves.easeOut,
+                  ),
                 ),
             child: FadeTransition(
-              opacity: fadeTween,
+              opacity: widget.fadeTween,
               child: ShaderMask(
                 shaderCallback: (bounds) => LinearGradient(
-                  colors: [Colors.white, slide.accent],
+                  colors: [Colors.white, widget.slide.accent],
                 ).createShader(bounds),
                 child: LiveTranslatedText(
                   displayTitle,
@@ -455,14 +385,14 @@ class _SlideContent extends StatelessWidget {
 
           // Telugu Subtitle (colored)
           FadeTransition(
-            opacity: fadeTween,
+            opacity: widget.fadeTween,
             child: LiveTranslatedText(
               displaySubtitle,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: slide.accent,
+                color: widget.slide.accent,
                 letterSpacing: 0.2,
               ),
             ),
@@ -472,13 +402,15 @@ class _SlideContent extends StatelessWidget {
 
           // Description box — bilingual
           FadeTransition(
-            opacity: fadeTween,
+            opacity: widget.fadeTween,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: slide.accent.withValues(alpha: 0.2)),
+                border: Border.all(
+                  color: widget.slide.accent.withValues(alpha: 0.2),
+                ),
               ),
               child: Column(
                 children: [
@@ -568,15 +500,8 @@ class _GradientButton extends StatelessWidget {
       child: Container(
         height: 54,
         decoration: BoxDecoration(
-          gradient: LinearGradient(colors: gradient),
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: gradient.last.withValues(alpha: 0.5),
-              blurRadius: 20,
-              offset: const Offset(0, 6),
-            ),
-          ],
+          color: const Color(0xFF2563EB),
+          borderRadius: BorderRadius.circular(8),
         ),
         child: Center(
           child: LiveTranslatedText(

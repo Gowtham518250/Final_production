@@ -522,7 +522,7 @@ class _Orbit extends StatelessWidget {
                 height: 82,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: const LinearGradient(colors: [Color(0xFF8B85FF), Color(0xFF4F46E5), Color(0xFF27236F)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                  gradient: const LinearGradient(colors: [Color(0xFF8B85FF), Color(0xFF1D4ED8), Color(0xFF27236F)], begin: Alignment.topLeft, end: Alignment.bottomRight),
                   boxShadow: [BoxShadow(color: const Color(0xFF8B85FF).withValues(alpha: 0.42), blurRadius: 24, spreadRadius: 4)],
                   border: Border.all(color: Colors.white.withValues(alpha: 0.65), width: 1.2),
                 ),

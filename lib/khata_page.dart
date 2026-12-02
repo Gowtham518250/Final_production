@@ -39,10 +39,10 @@ class KhataPage extends StatefulWidget {
 
 class _KhataPageState extends State<KhataPage>
     with SingleTickerProviderStateMixin {
-  static const Color _primary = AppColors.primary; // #635BFF
-  static const Color _danger = Color(0xFFEF4444); // Red
-  static const Color _success = Color(0xFF10B981); // Green
-  static const Color _warning = Color(0xFFF59E0B); // Amber
+  static const Color _primary = Color(0xFF2563EB);
+  static const Color _danger = Color(0xFFDC2626);
+  static const Color _success = Color(0xFF059669);
+  static const Color _warning = Color(0xFFD97706);
 
   List<Map<String, dynamic>> _customers = [];
   List<Map<String, dynamic>> _filteredCustomers = [];
@@ -1588,10 +1588,10 @@ class _KhataPageState extends State<KhataPage>
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
         title: LiveTranslatedText(
-          'Khata & Pending Udhar',
-          style: GoogleFonts.inter(
+          'Khata',
+          style: const TextStyle(
             fontSize: 18,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             color: const Color(0xFF0F172A),
           ),
         ),
@@ -1627,17 +1627,17 @@ class _KhataPageState extends State<KhataPage>
           labelColor: _primary,
           unselectedLabelColor: const Color(0xFF64748B),
           indicatorColor: _primary,
-          labelStyle: GoogleFonts.inter(
+          labelStyle: const TextStyle(
             fontSize: 13,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
           ),
-          unselectedLabelStyle: GoogleFonts.inter(
+          unselectedLabelStyle: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w500,
           ),
           tabs: const [
-            Tab(child: LiveTranslatedText('Pending Udhar')),
-            Tab(child: LiveTranslatedText('Khata Analytics')),
+            Tab(child: LiveTranslatedText('Money to collect')),
+            Tab(child: LiveTranslatedText('Bills')),
           ],
         ),
       ),
@@ -1698,19 +1698,9 @@ class _KhataPageState extends State<KhataPage>
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF4F46E5), Color(0xFF635BFF)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: _primary.withValues(alpha: 0.3),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1722,11 +1712,11 @@ class _KhataPageState extends State<KhataPage>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   LiveTranslatedText(
-                    'TOTAL OUTSTANDING UDHAR',
+                    'MONEY TO COLLECT',
                     style: GoogleFonts.inter(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: Colors.white70,
+                      color: const Color(0xFF64748B),
                       letterSpacing: 0.8,
                     ),
                   ),
@@ -1736,7 +1726,7 @@ class _KhataPageState extends State<KhataPage>
                     style: GoogleFonts.inter(
                       fontSize: 28,
                       fontWeight: FontWeight.w900,
-                      color: Colors.white,
+                      color: const Color(0xFF0F172A),
                     ),
                   ),
                 ],
@@ -1747,14 +1737,14 @@ class _KhataPageState extends State<KhataPage>
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(20),
+                  color: const Color(0xFFFFFBEB),
+                  borderRadius: BorderRadius.circular(6),
                 ),
                 child: Row(
                   children: [
                     const Icon(
                       Icons.people_alt_outlined,
-                      color: Colors.white,
+                      color: const Color(0xFFD97706),
                       size: 16,
                     ),
                     const SizedBox(width: 6),
@@ -1763,7 +1753,7 @@ class _KhataPageState extends State<KhataPage>
                       style: GoogleFonts.inter(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: const Color(0xFFD97706),
                       ),
                     ),
                   ],
@@ -1772,7 +1762,7 @@ class _KhataPageState extends State<KhataPage>
             ],
           ),
           const SizedBox(height: 16),
-          const Divider(color: Colors.white24, height: 1),
+          const Divider(color: Color(0xFFE2E8F0), height: 1),
           const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1932,19 +1922,12 @@ class _KhataPageState extends State<KhataPage>
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: isOverdue
               ? _danger.withValues(alpha: 0.3)
               : Colors.grey.shade200,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Column(
         children: [
@@ -2484,7 +2467,7 @@ class _KhataPageState extends State<KhataPage>
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF3730A3), Color(0xFF6366F1), Color(0xFF7C3AED)],
+          colors: [Color(0xFF3730A3), Color(0xFF2563EB), Color(0xFF7C3AED)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),

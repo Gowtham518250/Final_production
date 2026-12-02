@@ -830,7 +830,7 @@ class _ListeningWaveform extends StatelessWidget {
               height: height,
               decoration: BoxDecoration(
                 color: Color.lerp(
-                  const Color(0xFF6366F1),
+                  const Color(0xFF2563EB),
                   const Color(0xFF22D3EE),
                   phase,
                 ),

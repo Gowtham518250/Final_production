@@ -3767,7 +3767,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
         children: [
           _buildHeader(),
           _buildLanguageSelector(),
-          Container(height: 1, color: const Color(0xFFE5E7EB)),
+          Container(height: 1, color: const Color(0xFFE2E8F0)),
           GuidedDictationExclusion(child: _buildTranscriptBox()),
           _buildMicButton(),
           if (ParsedItems.isNotEmpty ||
@@ -3807,7 +3807,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
                 _voiceBillingLabel('AI Voice Billing'),
                 locale: _selectedDisplayLocale,
                 style: GoogleFonts.inter(
-                  color: const Color(0xFF111827),
+                  color: const Color(0xFF0F172A),
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                 ),
@@ -3917,7 +3917,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
                     lang.label,
                     style: GoogleFonts.inter(
                       color: selected
-                          ? const Color(0xFF4F46E5)
+                          ? const Color(0xFF1D4ED8)
                           : const Color(0xFF64748B),
                       fontSize: 9.5,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
@@ -3951,7 +3951,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
                 const Icon(
                   Icons.record_voice_over_rounded,
                   size: 16,
-                  color: Color(0xFF6366F1),
+                  color: Color(0xFF2563EB),
                 ),
                 const SizedBox(width: 7),
                 LiveTranslatedText(
@@ -3969,7 +3969,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
                   TextButton(
                     onPressed: () => _doProcess(_transcriptCtrl.text),
                     style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFF4F46E5),
+                      foregroundColor: const Color(0xFF1D4ED8),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 4,
@@ -4009,12 +4009,6 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
                     ),
                   TextField(
                     controller: _transcriptCtrl,
-                    style: GoogleFonts.inter(
-                      color: const Color(0xFF111827),
-                      fontSize: 13,
-                      height: 1.35,
-                      fontWeight: FontWeight.w600,
-                    ),
                     decoration: const InputDecoration(
                       hintText: '',
                       border: InputBorder.none,
@@ -4167,7 +4161,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
               color: const Color(0xFFEEF2FF),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: const Color(0xFF6366F1).withValues(alpha: 0.24),
+                color: const Color(0xFF2563EB).withValues(alpha: 0.24),
               ),
             ),
             child: Row(
@@ -4176,7 +4170,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
                 const Icon(
                   Icons.translate_rounded,
                   size: 17,
-                  color: Color(0xFF4F46E5),
+                  color: Color(0xFF1D4ED8),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -4428,7 +4422,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
                     child: LiveTranslatedText(
                       'Qty or price?',
                       style: GoogleFonts.inter(
-                        color: const Color(0xFFB45309),
+                        color: const Color(0xFFD97706),
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
                       ),
@@ -4458,7 +4452,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.inter(
-                      color: const Color(0xFF111827),
+                      color: const Color(0xFF0F172A),
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                     ),
@@ -4474,7 +4468,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
                   padding: EdgeInsets.zero,
                   icon: const Icon(
                     Icons.edit_outlined,
-                    color: Color(0xFF6366F1),
+                    color: Color(0xFF2563EB),
                     size: 16,
                   ),
                   onPressed: () => _editDetectedItemName(idx),
@@ -4604,7 +4598,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
                       kind: DisplayKind.warning,
                       locale: _selectedDisplayLocale,
                       style: GoogleFonts.inter(
-                        color: const Color(0xFFB45309),
+                        color: const Color(0xFFD97706),
                         fontSize: 10.5,
                         height: 1.3,
                       ),
@@ -4632,11 +4626,6 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
       child: TextField(
         controller: ctrl,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        style: GoogleFonts.rajdhani(
-          color: const Color(0xFF82B1FF),
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-        ),
         decoration: InputDecoration(
           isDense: true,
           contentPadding: EdgeInsets.zero,

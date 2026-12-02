@@ -20,7 +20,7 @@ class WorkerPinResetPage extends StatefulWidget {
 }
 
 class _WorkerPinResetPageState extends State<WorkerPinResetPage> {
-  static const _primary = Color(0xFF6366F1);
+  static const _primary = Color(0xFF2563EB);
   static const _bg = Color(0xFFF7F8FC);
 
   final _otpController = TextEditingController();
@@ -204,7 +204,7 @@ class _WorkerPinResetPageState extends State<WorkerPinResetPage> {
           content: LiveTranslatedText(
             'Worker attendance PIN reset successfully.',
           ),
-          backgroundColor: Color(0xFF16A34A),
+          backgroundColor: Color(0xFF059669),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -383,7 +383,7 @@ class _WorkerPinResetPageState extends State<WorkerPinResetPage> {
                       style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF16A34A),
+                      backgroundColor: const Color(0xFF059669),
                       foregroundColor: Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(

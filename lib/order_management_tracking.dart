@@ -404,9 +404,9 @@ class _OrderManagementTrackingState extends State<OrderManagementTracking>
           preferredSize: const Size.fromHeight(48),
           child: TabBar(
             controller: _tabController,
-            labelColor: const Color(0xFF6366F1),
+            labelColor: const Color(0xFF2563EB),
             unselectedLabelColor: Colors.grey[600],
-            indicatorColor: const Color(0xFF6366F1),
+            indicatorColor: const Color(0xFF2563EB),
             indicatorWeight: 3,
             labelStyle: GoogleFonts.poppins(
               fontWeight: FontWeight.w600,
@@ -424,10 +424,10 @@ class _OrderManagementTrackingState extends State<OrderManagementTracking>
       ),
       body: _isLoading
           ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFF6366F1)),
+              child: CircularProgressIndicator(color: Color(0xFF2563EB)),
             )
           : RefreshIndicator(
-              color: const Color(0xFF6366F1),
+              color: const Color(0xFF2563EB),
               onRefresh: _loadOrders,
               child: _filteredOrders.isEmpty
                   ? _buildEmptyState()
@@ -535,7 +535,7 @@ class _OrderManagementTrackingState extends State<OrderManagementTracking>
                   child: LiveTranslatedText(
                     '+ ${order.items.length - 2} more items',
                     style: GoogleFonts.poppins(
-                      color: const Color(0xFF6366F1),
+                      color: const Color(0xFF2563EB),
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),
@@ -584,7 +584,7 @@ class _OrderManagementTrackingState extends State<OrderManagementTracking>
                           const Icon(
                             Icons.local_shipping,
                             size: 14,
-                            color: Color(0xFF6366F1),
+                            color: Color(0xFF2563EB),
                           ),
                           const SizedBox(width: 4),
                           LiveTranslatedText(
@@ -592,7 +592,7 @@ class _OrderManagementTrackingState extends State<OrderManagementTracking>
                                 ? 'Out for delivery'
                                 : 'By ${_formatDateShort(order.estimatedDelivery)}',
                             style: GoogleFonts.poppins(
-                              color: const Color(0xFF6366F1),
+                              color: const Color(0xFF2563EB),
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                             ),
@@ -712,7 +712,7 @@ class _OrderManagementTrackingState extends State<OrderManagementTracking>
             child: const Icon(
               Icons.inventory_2_outlined,
               size: 16,
-              color: Color(0xFF6366F1),
+              color: Color(0xFF2563EB),
             ),
           ),
           const SizedBox(width: 10),
@@ -1028,7 +1028,7 @@ class OrderDetailSheet extends StatelessWidget {
                           ),
                           child: const Icon(
                             Icons.location_on,
-                            color: Color(0xFF6366F1),
+                            color: Color(0xFF2563EB),
                             size: 20,
                           ),
                         ),
@@ -1115,7 +1115,7 @@ class OrderDetailSheet extends StatelessWidget {
                         style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF6366F1),
+                        backgroundColor: const Color(0xFF2563EB),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
@@ -1240,7 +1240,7 @@ class OrderDetailSheet extends StatelessWidget {
             child: const Icon(
               Icons.inventory_2_outlined,
               size: 18,
-              color: Color(0xFF6366F1),
+              color: Color(0xFF2563EB),
             ),
           ),
           const SizedBox(width: 12),
@@ -1446,7 +1446,7 @@ class OrderTrackingSheet extends StatelessWidget {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF6366F1), Color(0xFF7C3AED)],
+                        colors: [Color(0xFF2563EB), Color(0xFF7C3AED)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -1712,7 +1712,7 @@ class OrderTrackingSheet extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: isCompleted ? const Color(0xFF6366F1) : Colors.grey[200],
+                color: isCompleted ? const Color(0xFF2563EB) : Colors.grey[200],
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -1725,7 +1725,7 @@ class OrderTrackingSheet extends StatelessWidget {
               Container(
                 width: 2,
                 height: 32,
-                color: isCompleted ? const Color(0xFF6366F1) : Colors.grey[200],
+                color: isCompleted ? const Color(0xFF2563EB) : Colors.grey[200],
               ),
           ],
         ),
@@ -1768,7 +1768,7 @@ class OrderTrackingSheet extends StatelessWidget {
               width: 10,
               height: 10,
               decoration: BoxDecoration(
-                color: isLatest ? const Color(0xFF6366F1) : Colors.grey[300],
+                color: isLatest ? const Color(0xFF2563EB) : Colors.grey[300],
                 shape: BoxShape.circle,
               ),
             ),
@@ -1787,7 +1787,7 @@ class OrderTrackingSheet extends StatelessWidget {
                   style: GoogleFonts.poppins(
                     fontWeight: isLatest ? FontWeight.w700 : FontWeight.w500,
                     fontSize: 13,
-                    color: isLatest ? const Color(0xFF6366F1) : Colors.black87,
+                    color: isLatest ? const Color(0xFF2563EB) : Colors.black87,
                   ),
                 ),
                 LiveTranslatedText(
@@ -1975,7 +1975,7 @@ class _ReturnRequestSheetState extends State<ReturnRequestSheet> {
                         children: [
                           const Icon(
                             Icons.inventory_2_outlined,
-                            color: Color(0xFF6366F1),
+                            color: Color(0xFF2563EB),
                             size: 18,
                           ),
                           const SizedBox(width: 10),
@@ -2015,7 +2015,7 @@ class _ReturnRequestSheetState extends State<ReturnRequestSheet> {
                         style: GoogleFonts.poppins(fontSize: 13),
                       ),
                       dense: true,
-                      activeColor: const Color(0xFF6366F1),
+                      activeColor: const Color(0xFF2563EB),
                       contentPadding: EdgeInsets.zero,
                     ),
                   ),
@@ -2060,7 +2060,7 @@ class _ReturnRequestSheetState extends State<ReturnRequestSheet> {
                               );
                             },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF6366F1),
+                        backgroundColor: const Color(0xFF2563EB),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
@@ -2092,7 +2092,7 @@ class _ReturnRequestSheetState extends State<ReturnRequestSheet> {
           color: selected ? const Color(0xFFEEF2FF) : const Color(0xFFF5F6FA),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: selected ? const Color(0xFF6366F1) : Colors.transparent,
+            color: selected ? const Color(0xFF2563EB) : Colors.transparent,
             width: 1.5,
           ),
         ),
@@ -2100,14 +2100,14 @@ class _ReturnRequestSheetState extends State<ReturnRequestSheet> {
           children: [
             Icon(
               icon,
-              color: selected ? const Color(0xFF6366F1) : Colors.grey[400],
+              color: selected ? const Color(0xFF2563EB) : Colors.grey[400],
             ),
             const SizedBox(height: 4),
             LiveTranslatedText(
               label,
               style: GoogleFonts.poppins(
                 fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-                color: selected ? const Color(0xFF6366F1) : Colors.grey[600],
+                color: selected ? const Color(0xFF2563EB) : Colors.grey[600],
               ),
             ),
           ],
@@ -2318,7 +2318,7 @@ class CustomerSupportSheet extends StatelessWidget {
                 _buildSupportOption(
                   context: context,
                   icon: Icons.chat_bubble_outline,
-                  iconColor: const Color(0xFF6366F1),
+                  iconColor: const Color(0xFF2563EB),
                   title: 'Live Chat',
                   subtitle: 'Typically replies in 2 minutes',
                   badge: 'FAST',

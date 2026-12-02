@@ -110,7 +110,7 @@ class _ModernSearchBarState extends State<ModernSearchBar> {
                   onPressed: () => _showFilterBottomSheet(),
                   icon: const Icon(
                     Icons.tune_rounded,
-                    color: Color(0xFF6366F1),
+                    color: Color(0xFF2563EB),
                   ),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
@@ -173,7 +173,7 @@ class _ModernSearchBarState extends State<ModernSearchBar> {
                     'Clear All',
                     style: GoogleFonts.poppins(
                       fontSize: 14,
-                      color: const Color(0xFF6366F1),
+                      color: const Color(0xFF2563EB),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -192,7 +192,7 @@ class _ModernSearchBarState extends State<ModernSearchBar> {
                     color: const Color(0xFF1E293B),
                   ),
                 ),
-                activeColor: const Color(0xFF6366F1),
+                activeColor: const Color(0xFF2563EB),
               ),
             ),
           ],
@@ -232,9 +232,9 @@ class _FilterChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFF6366F1).withOpacity(0.1),
+        color: const Color(0xFF2563EB).withOpacity(0.1),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF6366F1).withOpacity(0.3)),
+        border: Border.all(color: const Color(0xFF2563EB).withOpacity(0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -244,7 +244,7 @@ class _FilterChip extends StatelessWidget {
             style: GoogleFonts.poppins(
               fontSize: 12,
               fontWeight: FontWeight.w500,
-              color: const Color(0xFF6366F1),
+              color: const Color(0xFF2563EB),
             ),
           ),
           const SizedBox(width: 6),
@@ -253,7 +253,7 @@ class _FilterChip extends StatelessWidget {
             child: const Icon(
               Icons.close_rounded,
               size: 14,
-              color: Color(0xFF6366F1),
+              color: Color(0xFF2563EB),
             ),
           ),
         ],

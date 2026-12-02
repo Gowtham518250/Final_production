@@ -42,6 +42,7 @@ import 'simple_loader.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'visual_widgets.dart';
+import 'widgets/rm/rm_components.dart';
 
 class InventoryPage extends StatefulWidget {
   const InventoryPage({super.key});
@@ -52,9 +53,9 @@ class InventoryPage extends StatefulWidget {
 class _InventoryPageState extends State<InventoryPage>
     with WidgetsBindingObserver {
   // Modern SaaS Colors - synced with visual_widgets.dart
-  static const Color _primary = AppColors.primary; // #635BFF
-  static const Color _warning = AppColors.warning; // #F59E0B
-  static const Color _success = AppColors.success; // #22C55E
+  static const Color _primary = Color(0xFF2563EB);
+  static const Color _warning = Color(0xFFD97706);
+  static const Color _success = Color(0xFF059669);
 
   bool _loading = true;
   List<dynamic> _products = [];
@@ -644,8 +645,8 @@ class _InventoryPageState extends State<InventoryPage>
                   margin: const EdgeInsets.only(bottom: 10),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                    color: AppColors.surfaceOffWhite,
+                    border: Border.all(color: AppColors.cardBorder),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Column(
@@ -934,7 +935,7 @@ class _InventoryPageState extends State<InventoryPage>
     Widget image = Container(
       width: size,
       height: size,
-      color: const Color(0xFFF1F5F9),
+      color: AppColors.surfaceAlt,
       child: Icon(
         Icons.inventory_2_rounded,
         color: Colors.blueGrey.shade400,
@@ -994,9 +995,9 @@ class _InventoryPageState extends State<InventoryPage>
       height: size,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
+        color: AppColors.surfaceAlt,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Center(child: image),
     );
@@ -1079,7 +1080,7 @@ class _InventoryPageState extends State<InventoryPage>
                       child: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                          border: Border.all(color: AppColors.cardBorder),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
@@ -1997,8 +1998,8 @@ class _InventoryPageState extends State<InventoryPage>
                     margin: const EdgeInsets.only(top: 2, bottom: 14),
                     padding: const EdgeInsets.all(13),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      color: AppColors.surfaceOffWhite,
+                      border: Border.all(color: AppColors.cardBorder),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
@@ -2277,13 +2278,13 @@ class _InventoryPageState extends State<InventoryPage>
     }).length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppColors.surfaceOffWhite,
       appBar: AppBar(
         title: LiveTranslatedText(
-          AppLocalizations.of(context).inventory,
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w800,
-            color: const Color(0xFF172554),
+          'Stock',
+          style: const TextStyle(
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF0F172A),
           ),
         ),
         backgroundColor: Colors.white,
@@ -2389,11 +2390,18 @@ class _InventoryPageState extends State<InventoryPage>
           ),
         ],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _products.isEmpty
-          ? _emptyState()
-          : _buildList(lowStock),
+      body: Column(
+        children: [
+          if (!_realtimeConnected) const RmOfflineBanner(),
+          Expanded(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : _products.isEmpty
+                ? _emptyState()
+                : _buildList(lowStock),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddDialog,
         backgroundColor: _primary,
@@ -2615,10 +2623,10 @@ class _InventoryPageState extends State<InventoryPage>
         side: BorderSide(
           color: selected
               ? _primary.withValues(alpha: 0.3)
-              : const Color(0xFFE5E7EB),
+              : AppColors.cardBorder,
         ),
         labelStyle: GoogleFonts.poppins(
-          color: selected ? _primary : const Color(0xFF64748B),
+          color: selected ? _primary : AppColors.textSecondary,
           fontSize: 11,
           fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
         ),
@@ -2690,9 +2698,7 @@ class _InventoryPageState extends State<InventoryPage>
                       'Out of stock',
                       outOfStock.toString(),
                       Icons.remove_shopping_cart_rounded,
-                      color: outOfStock > 0
-                          ? const Color(0xFFDC2626)
-                          : _success,
+                      color: outOfStock > 0 ? AppColors.danger : _success,
                     ),
                   ),
                 ],
@@ -2708,7 +2714,7 @@ class _InventoryPageState extends State<InventoryPage>
                   ),
                   hintStyle: GoogleFonts.poppins(
                     fontSize: 12,
-                    color: const Color(0xFF94A3B8),
+                    color: AppColors.textTertiary,
                   ),
                   prefixIcon: const Icon(
                     Icons.search_rounded,
@@ -2734,7 +2740,7 @@ class _InventoryPageState extends State<InventoryPage>
                         : null,
                   ),
                   filled: true,
-                  fillColor: const Color(0xFFF8FAFC),
+                  fillColor: AppColors.surfaceOffWhite,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 12,
@@ -2804,7 +2810,7 @@ class _InventoryPageState extends State<InventoryPage>
                           textAlign: TextAlign.center,
                           style: GoogleFonts.poppins(
                             fontSize: 12,
-                            color: const Color(0xFF64748B),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -2886,7 +2892,7 @@ class _InventoryPageState extends State<InventoryPage>
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.poppins(
                     fontSize: 9.5,
-                    color: const Color(0xFF64748B),
+                    color: AppColors.textSecondary,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -2908,25 +2914,18 @@ class _InventoryPageState extends State<InventoryPage>
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(8),
         border: (isLow || isOut)
             ? Border.all(color: statusColor.withValues(alpha: 0.5))
             : null,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            // ✨ Enhanced Stock Status Icon with Animation
             AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
+              duration: const Duration(milliseconds: 150),
+              curve: Curves.easeOut,
               width: 50,
               height: 50,
               decoration: BoxDecoration(

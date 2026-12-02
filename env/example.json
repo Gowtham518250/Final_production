@@ -1,0 +1,9 @@
+{
+  "FIREBASE_WEB_API_KEY": "public-client-key",
+  "FIREBASE_PROJECT_ID": "firebase-project-id",
+  "FIREBASE_WEB_APP_ID": "public-web-app-id",
+  "FIREBASE_AUTH_DOMAIN": "project.firebaseapp.com",
+  "FIREBASE_STORAGE_BUCKET": "project.appspot.com",
+  "FIREBASE_SENDER_ID": "sender-id",
+  "APP_DISTRIBUTION": "play"
+}

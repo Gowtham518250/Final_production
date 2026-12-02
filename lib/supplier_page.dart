@@ -15,7 +15,7 @@ class SupplierPage extends StatefulWidget {
 }
 
 class _SupplierPageState extends State<SupplierPage> {
-  static const Color _primary = Color(0xFF6366F1);
+  static const Color _primary = Color(0xFF2563EB);
 
   List<Supplier> _suppliers = [];
   bool _loading = true;

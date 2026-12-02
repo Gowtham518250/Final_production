@@ -63,7 +63,7 @@ class _FirstSaleGuideState extends State<FirstSaleGuide>
             color: Colors.white.withValues(alpha: 0.88),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: const Color(0xFF6366F1).withValues(alpha: 0.18),
+              color: const Color(0xFF2563EB).withValues(alpha: 0.18),
             ),
           ),
           child: Column(
@@ -72,7 +72,7 @@ class _FirstSaleGuideState extends State<FirstSaleGuide>
               LiveTranslatedText(
                 'Your first sale, step by step',
                 style: const TextStyle(
-                  color: Color(0xFF1F2937),
+                  color: Color(0xFF0F172A),
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
@@ -81,7 +81,7 @@ class _FirstSaleGuideState extends State<FirstSaleGuide>
               LiveTranslatedText(
                 'Follow the animation, then try speaking your items.',
                 style: const TextStyle(
-                  color: Color(0xFF6B7280),
+                  color: Color(0xFF64748B),
                   fontSize: 12,
                   height: 1.4,
                 ),
@@ -97,7 +97,7 @@ class _FirstSaleGuideState extends State<FirstSaleGuide>
                           Icons.chevron_right_rounded,
                           size: 18,
                           color: index <= activeStep
-                              ? const Color(0xFF6366F1)
+                              ? const Color(0xFF2563EB)
                               : const Color(0xFFCBD5E1),
                         ),
                       ),
@@ -122,7 +122,7 @@ class _FirstSaleGuideState extends State<FirstSaleGuide>
                   icon: const Icon(Icons.play_arrow_rounded, size: 18),
                   label: const LiveTranslatedText('Start first sale'),
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF4F46E5),
+                    backgroundColor: const Color(0xFF1D4ED8),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -150,19 +150,19 @@ class _FirstSaleGuideState extends State<FirstSaleGuide>
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
         decoration: BoxDecoration(
           color: isActive
-              ? const Color(0xFF6366F1).withValues(alpha: 0.1)
+              ? const Color(0xFF2563EB).withValues(alpha: 0.1)
               : const Color(0xFFF8FAFC),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isActive
-                ? const Color(0xFF6366F1).withValues(alpha: 0.55)
+                ? const Color(0xFF2563EB).withValues(alpha: 0.55)
                 : const Color(0xFFE2E8F0),
           ),
           boxShadow: isActive
               ? [
                   BoxShadow(
                     color: const Color(
-                      0xFF6366F1,
+                      0xFF2563EB,
                     ).withValues(alpha: 0.12 + pulse * 0.12),
                     blurRadius: 12,
                   ),
@@ -176,7 +176,7 @@ class _FirstSaleGuideState extends State<FirstSaleGuide>
               icon,
               size: 21,
               color: isActive
-                  ? const Color(0xFF4F46E5)
+                  ? const Color(0xFF1D4ED8)
                   : const Color(0xFF64748B),
             ),
             const SizedBox(height: 6),

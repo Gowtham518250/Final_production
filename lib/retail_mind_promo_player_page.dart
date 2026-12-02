@@ -137,7 +137,7 @@ class _RetailMindPromoPlayerPageState extends State<RetailMindPromoPlayerPage> {
                     fit: BoxFit.cover,
                     cacheWidth: 720,
                     errorBuilder: (_, _, _) =>
-                        const ColoredBox(color: Color(0xFF111827)),
+                        const ColoredBox(color: Color(0xFF0F172A)),
                   ),
                   Center(
                     child: IconButton(

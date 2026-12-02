@@ -16,7 +16,7 @@ class BankStatementParserPage extends StatefulWidget {
 }
 
 class _BankStatementParserPageState extends State<BankStatementParserPage> {
-  static const Color _primary = Color(0xFF6366F1);
+  static const Color _primary = Color(0xFF2563EB);
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
 
@@ -1079,7 +1079,7 @@ class _BankStatementParserPageState extends State<BankStatementParserPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
       child: Row(
         children: [

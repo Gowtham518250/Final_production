@@ -137,7 +137,7 @@ class RevenueLineChart extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF1F2937),
+                          color: const Color(0xFF0F172A),
                           letterSpacing: -0.3,
                         ),
                       ),

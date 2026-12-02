@@ -9,7 +9,7 @@ class ShopLogoMark extends StatelessWidget {
     super.key,
     required this.imageBytes,
     this.size = 48,
-    this.fallbackColor = const Color(0xFF16A34A),
+    this.fallbackColor = const Color(0xFF059669),
   });
 
   final Uint8List? imageBytes;

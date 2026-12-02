@@ -53,7 +53,7 @@ class PrinterMonetizationBanner extends StatelessWidget {
                       : 'Print bills instantly. WhatsApp us to order!',
                   style: GoogleFonts.poppins(
                     fontSize: 10.5,
-                    color: const Color(0xFFB45309),
+                    color: const Color(0xFFD97706),
                   ),
                 ),
               ],

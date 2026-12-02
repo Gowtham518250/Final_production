@@ -211,9 +211,9 @@ class LeaveRequest {
   Color get statusColor {
     switch (status) {
       case 'approved':
-        return const Color(0xFF16A34A);
+        return const Color(0xFF059669);
       case 'rejected':
-        return const Color(0xFFDC2626);
+        return const Color(0xFFEF4444);
       default:
         return const Color(0xFFFBBF24);
     }

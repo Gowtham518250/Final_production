@@ -413,7 +413,7 @@ class InvoiceItemsBreakdown extends StatelessWidget {
                   style: GoogleFonts.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF6366F1),
+                    color: const Color(0xFF2563EB),
                   ),
                 ),
               ],
@@ -468,11 +468,11 @@ class _InvoiceFilterChipsState extends State<InvoiceFilterChips> {
                 vertical: AppSpacing.sm,
               ),
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFF6366F1) : Colors.white,
+                color: isSelected ? const Color(0xFF2563EB) : Colors.white,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: isSelected
-                      ? const Color(0xFF6366F1)
+                      ? const Color(0xFF2563EB)
                       : const Color(0xFFE2E8F0),
                   width: 1.5,
                 ),

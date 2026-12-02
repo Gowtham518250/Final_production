@@ -8,8 +8,8 @@ import '../../security_service.dart';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../local_storage_service.dart';
-import '../../premium_ui.dart';
 import '../../visual_widgets.dart';
+import '../../core/config/dev_tools.dart';
 
 class OperationsReportsSection extends StatefulWidget {
   final VoidCallback onShareDailyReport;
@@ -119,10 +119,10 @@ class _OperationsReportsSectionState extends State<OperationsReportsSection> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF4F46E5).withValues(alpha: 0.06),
+            color: const Color(0xFF1D4ED8).withValues(alpha: 0.06),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -243,14 +243,15 @@ class _OperationsReportsSectionState extends State<OperationsReportsSection> {
     required String subtitle,
     required VoidCallback onTap,
   }) {
-    return BouncingWidget(
+    return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
           boxShadow: [
             BoxShadow(
               color: color.withValues(alpha: 0.2), // Dynamic glow
@@ -279,7 +280,7 @@ class _OperationsReportsSectionState extends State<OperationsReportsSection> {
               style: GoogleFonts.poppins(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF1F2937),
+                color: const Color(0xFF0F172A),
                 height: 1.1,
               ),
             ),
@@ -292,7 +293,7 @@ class _OperationsReportsSectionState extends State<OperationsReportsSection> {
               style: GoogleFonts.poppins(
                 fontSize: 9,
                 fontWeight: FontWeight.w500,
-                color: const Color(0xFF6B7280),
+                color: const Color(0xFF64748B),
               ),
             ),
           ],
@@ -338,7 +339,7 @@ class _OperationsSheet extends StatelessWidget {
                   style: GoogleFonts.poppins(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF1F2937),
+                    color: const Color(0xFF0F172A),
                   ),
                 ),
                 IconButton(
@@ -418,10 +419,12 @@ class _OperationsSheet extends StatelessWidget {
                   color: AppColors.brandEmerald,
                   icon: Icons.trending_up_rounded,
                   label: 'Enterprise\nTracker',
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.pushNamed(context, '/enterprise');
-                  },
+                  onTap: DevTools.isAvailable
+                      ? () {
+                          Navigator.pop(context);
+                          Navigator.pushNamed(context, '/enterprise');
+                        }
+                      : () {},
                 ),
               ],
             ),
@@ -439,8 +442,9 @@ class _OperationsSheet extends StatelessWidget {
     String? subtitle,
     required VoidCallback onTap,
   }) {
-    return BouncingWidget(
+    return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
       child: SizedBox(
         width: (MediaQuery.of(context).size.width - 48 - 24) / 3, // 3 columns
         child: Column(
@@ -472,7 +476,7 @@ class _OperationsSheet extends StatelessWidget {
                 style: GoogleFonts.poppins(
                   fontSize: 9,
                   fontWeight: FontWeight.w500,
-                  color: const Color(0xFF6B7280),
+                  color: const Color(0xFF64748B),
                 ),
               ),
             ],

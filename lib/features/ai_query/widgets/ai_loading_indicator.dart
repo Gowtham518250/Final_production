@@ -52,12 +52,12 @@ class _AILoadingIndicatorState extends State<AILoadingIndicator>
         color: const Color(0xFF1E293B).withValues(alpha: 0.8),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: const Color(0xFF6366F1).withValues(alpha: 0.35),
+          color: const Color(0xFF2563EB).withValues(alpha: 0.35),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+            color: const Color(0xFF2563EB).withValues(alpha: 0.1),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -75,7 +75,7 @@ class _AILoadingIndicatorState extends State<AILoadingIndicator>
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                      colors: [Color(0xFF2563EB), Color(0xFF8B5CF6)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -83,7 +83,7 @@ class _AILoadingIndicatorState extends State<AILoadingIndicator>
                     boxShadow: [
                       BoxShadow(
                         color: const Color(
-                          0xFF6366F1,
+                          0xFF2563EB,
                         ).withValues(alpha: _opacityAnimation.value * 0.4),
                         blurRadius: 20,
                         spreadRadius: 2,

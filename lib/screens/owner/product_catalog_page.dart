@@ -213,26 +213,26 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
           'Product Catalog',
           style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF1F2937),
+            color: const Color(0xFF0F172A),
           ),
         ),
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1F2937),
+        foregroundColor: const Color(0xFF0F172A),
         elevation: 0,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Container(height: 1, color: const Color(0xFFE5E7EB)),
+          child: Container(height: 1, color: const Color(0xFFE2E8F0)),
         ),
         actions: [
           // 🔧 FLIPKART-LEVEL: Filter button
           IconButton(
-            icon: const Icon(Icons.tune, color: Color(0xFF1F2937)),
+            icon: const Icon(Icons.tune, color: Color(0xFF0F172A)),
             onPressed: _showFilterBottomSheet,
             tooltip: 'Filters',
           ),
           // 🔧 FLIPKART-LEVEL: Sort dropdown
           PopupMenuButton<String>(
-            icon: const Icon(Icons.sort, color: Color(0xFF1F2937)),
+            icon: const Icon(Icons.sort, color: Color(0xFF0F172A)),
             onSelected: (value) {
               setState(() => _sortBy = value);
               _filterProducts();
@@ -299,7 +299,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
                 padding: const EdgeInsets.all(20),
                 decoration: const BoxDecoration(
                   border: Border(
-                    bottom: BorderSide(color: Color(0xFFE5E7EB), width: 1),
+                    bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
                   ),
                 ),
                 child: Row(
@@ -310,7 +310,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
                       style: GoogleFonts.poppins(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF1F2937),
+                        color: const Color(0xFF0F172A),
                       ),
                     ),
                     Row(
@@ -327,7 +327,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
                           child: LiveTranslatedText(
                             'Clear All',
                             style: GoogleFonts.poppins(
-                              color: const Color(0xFF6366F1),
+                              color: const Color(0xFF2563EB),
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -363,7 +363,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
                 padding: const EdgeInsets.all(20),
                 decoration: const BoxDecoration(
                   border: Border(
-                    top: BorderSide(color: Color(0xFFE5E7EB), width: 1),
+                    top: BorderSide(color: Color(0xFFE2E8F0), width: 1),
                   ),
                 ),
                 child: SizedBox(
@@ -377,7 +377,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
                       Navigator.pop(context);
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6366F1),
+                      backgroundColor: const Color(0xFF2563EB),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
@@ -410,7 +410,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
           style: GoogleFonts.poppins(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF1F2937),
+            color: const Color(0xFF0F172A),
           ),
         ),
         const SizedBox(height: 12),
@@ -429,7 +429,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
               _selectedMaxPrice = values.end;
             });
           },
-          activeColor: const Color(0xFF6366F1),
+          activeColor: const Color(0xFF2563EB),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -440,14 +440,14 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
                 '₹${_selectedMinPrice.toInt()}',
                 style: GoogleFonts.poppins(
                   fontSize: 14,
-                  color: const Color(0xFF6B7280),
+                  color: const Color(0xFF64748B),
                 ),
               ),
               LiveTranslatedText(
                 '₹${_selectedMaxPrice.toInt()}',
                 style: GoogleFonts.poppins(
                   fontSize: 14,
-                  color: const Color(0xFF6B7280),
+                  color: const Color(0xFF64748B),
                 ),
               ),
             ],
@@ -464,21 +464,21 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
         style: GoogleFonts.poppins(
           fontSize: 16,
           fontWeight: FontWeight.w600,
-          color: const Color(0xFF1F2937),
+          color: const Color(0xFF0F172A),
         ),
       ),
       subtitle: LiveTranslatedText(
         'Show only products with available stock',
         style: GoogleFonts.poppins(
           fontSize: 14,
-          color: const Color(0xFF6B7280),
+          color: const Color(0xFF64748B),
         ),
       ),
       value: _inStockOnly,
       onChanged: (value) {
         setModalState(() => _inStockOnly = value);
       },
-      activeColor: const Color(0xFF6366F1),
+      activeColor: const Color(0xFF2563EB),
     );
   }
 
@@ -504,7 +504,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
           style: GoogleFonts.poppins(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF1F2937),
+            color: const Color(0xFF0F172A),
           ),
         ),
         const SizedBox(height: 12),
@@ -525,7 +525,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
                   }
                 });
               },
-              selectedColor: const Color(0xFF6366F1),
+              selectedColor: const Color(0xFF2563EB),
               checkmarkColor: Colors.white,
               labelStyle: GoogleFonts.poppins(
                 fontSize: 14,
@@ -556,10 +556,10 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
         decoration: InputDecoration(
           hint: LiveTranslatedText('Search products...'),
           hintStyle: GoogleFonts.poppins(color: const Color(0xFF9CA3AF)),
-          prefixIcon: const Icon(Icons.search, color: Color(0xFF6B7280)),
+          prefixIcon: const Icon(Icons.search, color: Color(0xFF64748B)),
           suffixIcon: _searchQuery.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.clear, color: Color(0xFF6B7280)),
+                  icon: const Icon(Icons.clear, color: Color(0xFF64748B)),
                   onPressed: () {
                     _searchController.clear();
                     _onSearch('');
@@ -567,7 +567,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
                 )
               : null,
           filled: true,
-          fillColor: const Color(0xFFF3F4F6),
+          fillColor: const Color(0xFFF1F5F9),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide.none,
@@ -588,7 +588,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
       padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(bottom: BorderSide(color: Color(0xFFE5E7EB), width: 1)),
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1)),
       ),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
@@ -645,11 +645,11 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
             color: isSelected
-                ? const Color(0xFF6366F1)
-                : const Color(0xFFF3F4F6),
+                ? const Color(0xFF2563EB)
+                : const Color(0xFFF1F5F9),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: isSelected ? const Color(0xFF6366F1) : Colors.transparent,
+              color: isSelected ? const Color(0xFF2563EB) : Colors.transparent,
               width: 2,
             ),
           ),
@@ -659,7 +659,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
               Icon(
                 icon,
                 size: 18,
-                color: isSelected ? Colors.white : const Color(0xFF6B7280),
+                color: isSelected ? Colors.white : const Color(0xFF64748B),
               ),
               const SizedBox(width: 8),
               LiveTranslatedText(
@@ -667,7 +667,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
                 style: GoogleFonts.poppins(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: isSelected ? Colors.white : const Color(0xFF1F2937),
+                  color: isSelected ? Colors.white : const Color(0xFF0F172A),
                 ),
               ),
             ],
@@ -687,7 +687,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
       padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(bottom: BorderSide(color: Color(0xFFE5E7EB), width: 1)),
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1)),
       ),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
@@ -714,7 +714,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
                 decoration: BoxDecoration(
                   color: isSelected
                       ? const Color(0xFF10B981)
-                      : const Color(0xFFF3F4F6),
+                      : const Color(0xFFF1F5F9),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: isSelected
@@ -801,7 +801,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xFFF3F4F6),
+                color: const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: imageUrl.isNotEmpty
@@ -836,7 +836,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
             style: GoogleFonts.poppins(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF0F172A),
             ),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -848,7 +848,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF6366F1),
+              color: const Color(0xFF2563EB),
             ),
           ),
           const SizedBox(height: 4),

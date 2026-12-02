@@ -91,7 +91,7 @@ class SwipeToArchive extends StatelessWidget {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
         decoration: BoxDecoration(
-          color: backgroundColor ?? const Color(0xFF6366F1),
+          color: backgroundColor ?? const Color(0xFF2563EB),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Icon(Icons.archive_rounded, color: iconColor ?? Colors.white),
@@ -172,7 +172,7 @@ class SwipeAction {
     required this.icon,
     required this.label,
     required this.onTap,
-    this.backgroundColor = const Color(0xFF6366F1),
+    this.backgroundColor = const Color(0xFF2563EB),
     this.iconColor = Colors.white,
     required this.position,
   });
@@ -199,7 +199,7 @@ class SwipeRefreshWithActions extends StatelessWidget {
   Widget build(BuildContext context) {
     return RefreshIndicator(
       onRefresh: onRefresh,
-      color: const Color(0xFF6366F1),
+      color: const Color(0xFF2563EB),
       child: ListView.builder(
         itemCount: children.length,
         itemBuilder: (context, index) {

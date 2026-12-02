@@ -165,7 +165,7 @@ class _PurchaseOrderPageState extends State<PurchaseOrderPage> {
         await _loadOrders();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: LiveTranslatedText('✅ Stock updated from Purchase Order'),
+            content: LiveTranslatedText('Stock updated from purchase order'),
             backgroundColor: Color(0xFF10B981),
           ),
         );
@@ -321,7 +321,7 @@ class _PurchaseOrderPageState extends State<PurchaseOrderPage> {
                   children: [
                     const Icon(
                       Icons.price_check_rounded,
-                      color: Color(0xFF4F46E5),
+                      color: Color(0xFF1D4ED8),
                       size: 28,
                     ),
                     const SizedBox(width: 10),
@@ -452,10 +452,10 @@ class _PurchaseOrderPageState extends State<PurchaseOrderPage> {
                               '',
                         );
                         final urgencyColor = urgency == 'CRITICAL'
-                            ? const Color(0xFFDC2626)
+                            ? const Color(0xFFEF4444)
                             : urgency == 'HIGH'
                             ? const Color(0xFFEA580C)
-                            : const Color(0xFF4F46E5);
+                            : const Color(0xFF1D4ED8);
 
                         return Card(
                           margin: const EdgeInsets.only(bottom: 12),
@@ -648,7 +648,7 @@ class _PurchaseOrderPageState extends State<PurchaseOrderPage> {
                                       'Create draft PO',
                                     ),
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: const Color(0xFF4F46E5),
+                                      backgroundColor: const Color(0xFF1D4ED8),
                                       foregroundColor: Colors.white,
                                     ),
                                     onPressed: () {
@@ -891,7 +891,7 @@ class _PurchaseOrderPageState extends State<PurchaseOrderPage> {
                     icon: const Icon(Icons.add),
                     label: const LiveTranslatedText('Add Item'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6366F1),
+                      backgroundColor: const Color(0xFF2563EB),
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -955,7 +955,7 @@ class _PurchaseOrderPageState extends State<PurchaseOrderPage> {
                         }
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF6366F1),
+                        backgroundColor: const Color(0xFF2563EB),
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -1089,7 +1089,7 @@ class _PurchaseOrderPageState extends State<PurchaseOrderPage> {
     return Scaffold(
       appBar: AppBar(
         title: const LiveTranslatedText('Purchase Orders'),
-        backgroundColor: const Color(0xFF6366F1),
+        backgroundColor: const Color(0xFF2563EB),
         actions: [
           IconButton(
             tooltip: 'Find low stock and compare online prices',
@@ -1125,7 +1125,7 @@ class _PurchaseOrderPageState extends State<PurchaseOrderPage> {
               ),
       ),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: const Color(0xFF6366F1),
+        backgroundColor: const Color(0xFF2563EB),
         foregroundColor: Colors.white,
         onPressed: _showCreateOrderDialog,
         child: const Icon(Icons.add_shopping_cart_rounded),

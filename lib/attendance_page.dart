@@ -18,6 +18,7 @@ import 'worker_local_storage.dart';
 import 'worker_attendance_detail_page.dart';
 import 'worker_pin_reset_page.dart';
 import 'attendance_offline_service.dart';
+import 'visual_widgets.dart';
 import 'sync_service.dart';
 
 class AttendancePage extends StatefulWidget {
@@ -28,10 +29,10 @@ class AttendancePage extends StatefulWidget {
 
 class _AttendancePageState extends State<AttendancePage>
     with TickerProviderStateMixin, WidgetsBindingObserver {
-  static const Color _primary = Color(0xFF6366F1);
-  static const Color _present = Color(0xFF10B981);
-  static const Color _absent = Color(0xFFEF4444);
-  static const Color _half = Color(0xFFF59E0B);
+  static const Color _primary = AppColors.upiBlue;
+  static const Color _present = AppColors.brandEmerald;
+  static const Color _absent = AppColors.danger;
+  static const Color _half = AppColors.kiranaAmber;
 
   static const int _lateGraceMinutes = 15;
 
@@ -701,14 +702,14 @@ class _AttendancePageState extends State<AttendancePage>
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
         title: LiveTranslatedText(
-          AppLocalizations.of(context).attendance,
+          'Attendance',
           style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
-            color: Colors.white,
+            color: const Color(0xFF0F172A),
           ),
         ),
-        backgroundColor: _primary,
-        foregroundColor: Colors.white,
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF0F172A),
         elevation: 0,
         actions: [
           _buildLanguageSwitcher(),
@@ -716,7 +717,7 @@ class _AttendancePageState extends State<AttendancePage>
         ],
         bottom: TabBar(
           controller: _tab,
-          indicatorColor: Colors.white,
+          indicatorColor: _primary,
           labelColor: Colors.white,
           unselectedLabelColor: Colors.white60,
           tabs: [
@@ -768,13 +769,8 @@ class _AttendancePageState extends State<AttendancePage>
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            color.withValues(alpha: 0.12),
-            color.withValues(alpha: 0.04),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(16),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: color.withValues(alpha: 0.16)),
       ),
       child: Row(
@@ -874,10 +870,9 @@ class _AttendancePageState extends State<AttendancePage>
             width: double.infinity,
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-              ),
-              borderRadius: BorderRadius.circular(16),
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -886,7 +881,7 @@ class _AttendancePageState extends State<AttendancePage>
                   children: [
                     const Icon(
                       Icons.calendar_today,
-                      color: Colors.white70,
+                      color: AppColors.textSecondary,
                       size: 18,
                     ),
                     const SizedBox(width: 10),
@@ -894,8 +889,8 @@ class _AttendancePageState extends State<AttendancePage>
                       child: LiveTranslatedText(
                         today,
                         style: GoogleFonts.poppins(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w500,
                           fontSize: 14,
                         ),
                       ),
@@ -985,7 +980,7 @@ class _AttendancePageState extends State<AttendancePage>
                 style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w800,
                   fontSize: 18,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF0F172A),
                 ),
               ),
               if (_staff.isNotEmpty)
@@ -1245,16 +1240,19 @@ class _AttendancePageState extends State<AttendancePage>
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: GoogleFonts.poppins(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
-              fontSize: 18,
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
             ),
           ),
           LiveTranslatedText(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.poppins(color: Colors.white70, fontSize: 10),
+            style: GoogleFonts.poppins(
+              color: AppColors.textSecondary,
+              fontSize: 12,
+            ),
           ),
         ],
       ),
@@ -1827,13 +1825,13 @@ class _AttendancePageState extends State<AttendancePage>
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+              color: const Color(0xFF2563EB).withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.fingerprint,
               size: 44,
-              color: Color(0xFF6366F1),
+              color: Color(0xFF2563EB),
             ),
           ),
           const SizedBox(height: 16),
@@ -1945,23 +1943,13 @@ class _AttendancePageState extends State<AttendancePage>
   }
 
   Widget _hoursCard(String hours, {bool isLive = false}) {
+    final color = isLive ? _present : _primary;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: isLive
-              ? [const Color(0xFF10B981), const Color(0xFF059669)]
-              : [const Color(0xFF6366F1), const Color(0xFF8B5CF6)],
-        ),
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: (isLive ? const Color(0xFF10B981) : const Color(0xFF6366F1))
-                .withValues(alpha: 0.3),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1974,23 +1962,26 @@ class _AttendancePageState extends State<AttendancePage>
                   height: 8,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white70,
+                    color: _present,
                   ),
                 ),
                 const SizedBox(width: 10),
               ],
               LiveTranslatedText(
                 isLive ? 'Live Working Hours' : 'Working Hours',
-                style: GoogleFonts.poppins(color: Colors.white70, fontSize: 13),
+                style: GoogleFonts.poppins(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                ),
               ),
             ],
           ),
           LiveTranslatedText(
             '$hours hrs',
             style: GoogleFonts.poppins(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
+              color: color,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -2252,24 +2243,26 @@ class _AttendancePageState extends State<AttendancePage>
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-            ),
-            borderRadius: BorderRadius.circular(16),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               LiveTranslatedText(
                 'Total Payroll · ${DateFormat('MMMM').format(DateTime.now())}',
-                style: GoogleFonts.poppins(color: Colors.white70, fontSize: 13),
+                style: GoogleFonts.poppins(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                ),
               ),
               LiveTranslatedText(
                 '₹${totalPayroll.toStringAsFixed(0)}',
                 style: GoogleFonts.poppins(
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   fontSize: 20,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],

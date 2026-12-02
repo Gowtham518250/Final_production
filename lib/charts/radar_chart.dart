@@ -24,7 +24,7 @@ class RevenueRadarChart extends StatelessWidget {
   }) : super(key: key);
 
   static const List<Color> _palette = [
-    Color(0xFF6366F1),
+    Color(0xFF2563EB),
     Color(0xFF06B6D4),
     Color(0xFF10B981),
     Color(0xFFF59E0B),
@@ -100,7 +100,7 @@ class RevenueRadarChart extends StatelessWidget {
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF6366F1).withValues(alpha: 0.20),
+                    color: const Color(0xFF2563EB).withValues(alpha: 0.20),
                     blurRadius: 30,
                     offset: const Offset(0, 10),
                   ),
@@ -118,7 +118,7 @@ class RevenueRadarChart extends StatelessWidget {
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF6366F1), Color(0xFF06B6D4)],
+                              colors: [Color(0xFF2563EB), Color(0xFF06B6D4)],
                             ),
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -164,7 +164,7 @@ class RevenueRadarChart extends StatelessWidget {
                             style: GoogleFonts.poppins(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
-                              color: const Color(0xFF6366F1),
+                              color: const Color(0xFF2563EB),
                             ),
                           ),
                         ),
@@ -229,9 +229,9 @@ class RevenueRadarChart extends StatelessWidget {
                             // Primary glow layer
                             RadarDataSet(
                               fillColor: const Color(
-                                0xFF6366F1,
+                                0xFF2563EB,
                               ).withValues(alpha: 0.30),
-                              borderColor: const Color(0xFF6366F1),
+                              borderColor: const Color(0xFF2563EB),
                               entryRadius: 5,
                               borderWidth: 2.5,
                               dataEntries: radarVals

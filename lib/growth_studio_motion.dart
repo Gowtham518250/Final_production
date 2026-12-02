@@ -9,7 +9,7 @@ import 'live_translated_text.dart';
 class GrowthStudioMotion {
   static const Color ink = Color(0xFF182230);
   static const Color muted = Color(0xFF64748B);
-  static const Color indigo = Color(0xFF4F46E5);
+  static const Color indigo = Color(0xFF1D4ED8);
   static const Color violet = Color(0xFF7C3AED);
   static const Color night = Color(0xFF11183F);
 }
@@ -45,7 +45,7 @@ class GrowthAmbientBackdrop extends StatelessWidget {
                   colors: [
                     Color(0xFF0F172A),
                     Color(0xFF312E81),
-                    Color(0xFF4F46E5),
+                    Color(0xFF1D4ED8),
                     Color(0xFF7C3AED),
                   ],
                 ),

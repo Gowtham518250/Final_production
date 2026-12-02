@@ -249,7 +249,7 @@ class _EnterpriseControlPanelState extends State<EnterpriseControlPanel>
               ),
               const Spacer(),
               if (_gstVerified)
-                _statusPill('Verified', const Color(0xFF16A34A)),
+                _statusPill('Verified', const Color(0xFF059669)),
             ],
           ),
           const SizedBox(height: 6),
@@ -325,7 +325,7 @@ class _EnterpriseControlPanelState extends State<EnterpriseControlPanel>
         content: Text(
           isValid ? 'GSTIN verified successfully' : 'Invalid GSTIN format',
         ),
-        backgroundColor: isValid ? const Color(0xFF16A34A) : Colors.red,
+        backgroundColor: isValid ? const Color(0xFF059669) : Colors.red,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
@@ -344,7 +344,7 @@ class _EnterpriseControlPanelState extends State<EnterpriseControlPanel>
         children: [
           const Icon(
             Icons.check_circle_rounded,
-            color: Color(0xFF16A34A),
+            color: Color(0xFF059669),
             size: 22,
           ),
           const SizedBox(width: 10),

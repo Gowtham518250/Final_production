@@ -181,7 +181,7 @@ class _EnhancedNavigationState extends State<EnhancedNavigation> {
   }
 
   Widget _buildNavItem(NavItem item, bool isActive, int index) {
-    final activeColor = widget.activeColor ?? const Color(0xFF6366F1);
+    final activeColor = widget.activeColor ?? const Color(0xFF2563EB);
 
     return Focus(
       focusNode: _focusNodes[index],
@@ -314,12 +314,12 @@ class _DrawerTile extends StatelessWidget {
         style: GoogleFonts.poppins(
           fontSize: AccessibilityHelper.minFontSize,
           fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-          color: isActive ? const Color(0xFF6366F1) : const Color(0xFF1E293B),
+          color: isActive ? const Color(0xFF2563EB) : const Color(0xFF1E293B),
         ),
       ),
       leading: Icon(
         isActive ? item.activeIcon : item.icon,
-        color: isActive ? const Color(0xFF6366F1) : const Color(0xFF64748B),
+        color: isActive ? const Color(0xFF2563EB) : const Color(0xFF64748B),
         size: 22,
       ),
       trailing: item.trailing,
@@ -440,7 +440,7 @@ class BreadcrumbNavigation extends StatelessWidget {
   }
 
   Color _getItemColor(bool isLast) {
-    return isLast ? const Color(0xFF6366F1) : const Color(0xFF64748B);
+    return isLast ? const Color(0xFF2563EB) : const Color(0xFF64748B);
   }
 }
 

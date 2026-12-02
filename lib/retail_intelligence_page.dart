@@ -82,13 +82,13 @@ class _RetailIntelligencePageState extends State<RetailIntelligencePage>
               shaderCallback: (bounds) => LinearGradient(
                 colors: [
                   Color.lerp(
-                    const Color(0xFF6366F1),
+                    const Color(0xFF2563EB),
                     const Color(0xFF8B5CF6),
                     _glowAnimation.value,
                   )!,
                   Color.lerp(
                     const Color(0xFF06B6D4),
-                    const Color(0xFF3B82F6),
+                    const Color(0xFF2563EB),
                     _glowAnimation.value,
                   )!,
                 ],
@@ -113,7 +113,7 @@ class _RetailIntelligencePageState extends State<RetailIntelligencePage>
         controller: _tabController,
         isScrollable: true,
         tabAlignment: TabAlignment.start,
-        indicatorColor: const Color(0xFF6366F1),
+        indicatorColor: const Color(0xFF2563EB),
         indicatorWeight: 3,
         labelColor: Colors.black, // Changed to black
         unselectedLabelColor: Colors.black38, // Changed to black
@@ -717,10 +717,6 @@ class _FlashSaleTabState extends State<_FlashSaleTab>
   }) {
     return TextField(
       controller: c,
-      style: GoogleFonts.poppins(
-        color: Colors.black,
-        fontWeight: FontWeight.w600,
-      ),
       keyboardType: keyboardType,
       decoration: InputDecoration(
         labelText: label,
@@ -953,7 +949,7 @@ class _ChurnRiskTabState extends State<_ChurnRiskTab> {
         Expanded(
           child: _isLoading
               ? const Center(
-                  child: CircularProgressIndicator(color: Color(0xFF6366F1)),
+                  child: CircularProgressIndicator(color: Color(0xFF2563EB)),
                 )
               : _hasFailed || _customers.isEmpty
               ? _buildEmptyState()
@@ -1124,7 +1120,7 @@ class _ChurnRiskTabState extends State<_ChurnRiskTab> {
           ElevatedButton(
             onPressed: _loadChurn,
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6366F1),
+              backgroundColor: const Color(0xFF2563EB),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -1208,19 +1204,19 @@ class _AutoPOTabState extends State<_AutoPOTab> {
     return Column(
       children: [
         _GlassCard(
-          borderColor: const Color(0xFF6366F1).withValues(alpha: 0.4),
+          borderColor: const Color(0xFF2563EB).withValues(alpha: 0.4),
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1).withValues(alpha: 0.2),
+                  color: const Color(0xFF2563EB).withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(
                   Icons.inventory_2_rounded,
-                  color: Color(0xFF6366F1),
+                  color: Color(0xFF2563EB),
                   size: 28,
                 ),
               ),
@@ -1273,7 +1269,7 @@ class _AutoPOTabState extends State<_AutoPOTab> {
         Expanded(
           child: _isLoading
               ? const Center(
-                  child: CircularProgressIndicator(color: Color(0xFF6366F1)),
+                  child: CircularProgressIndicator(color: Color(0xFF2563EB)),
                 )
               : _pos.isEmpty
               ? _buildHealthyState()

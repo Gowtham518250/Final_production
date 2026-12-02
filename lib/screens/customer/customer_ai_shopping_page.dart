@@ -140,23 +140,8 @@ class _CustomerAiShoppingPageState extends State<CustomerAiShoppingPage> {
           Container(
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [
-                  Color(0xFF0F172A),
-                  Color(0xFF312E81),
-                  Color(0xFF4F46E5),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(28),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x241E1B4B),
-                  blurRadius: 26,
-                  offset: Offset(0, 12),
-                ),
-              ],
+              color: const Color(0xFF0F172A),
+              borderRadius: BorderRadius.circular(8),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,7 +211,6 @@ class _CustomerAiShoppingPageState extends State<CustomerAiShoppingPage> {
                 TextField(
                   controller: _controller,
                   onSubmitted: (_) => _ask(),
-                  style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     hint: LiveTranslatedText(
                       'e.g. low price rice at Ganesh Store',
@@ -304,7 +288,7 @@ class _CustomerAiShoppingPageState extends State<CustomerAiShoppingPage> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: const Color(0xFFE5E7EB)),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
               ),
               child: Wrap(
                 spacing: 7,
@@ -338,22 +322,20 @@ class _CustomerAiShoppingPageState extends State<CustomerAiShoppingPage> {
               Icons.cloud_off_rounded,
               'Shopping AI unavailable',
               _error,
-              const Color(0xFFDC2626),
+              const Color(0xFFEF4444),
             )
           else if (!_loading && _message.isNotEmpty && _results.isEmpty)
             _stateCard(
               Icons.search_off_rounded,
               'Product unavailable',
               _message,
-              const Color(0xFFB45309),
+              const Color(0xFFD97706),
             ),
           if (_message.isNotEmpty && _results.isNotEmpty) ...[
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFEEF2FF), Color(0xFFF5F3FF)],
-                ),
+                color: const Color(0xFFF8FAFC),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: const Color(0xFFC7D2FE)),
               ),
@@ -442,7 +424,7 @@ class _CustomerAiShoppingPageState extends State<CustomerAiShoppingPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(21),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A0F172A),
@@ -531,7 +513,7 @@ class _CustomerAiShoppingPageState extends State<CustomerAiShoppingPage> {
                 stock > 0
                     ? '${stock.toStringAsFixed(0)} in stock'
                     : 'Unavailable',
-                stock > 0 ? const Color(0xFF059669) : const Color(0xFFDC2626),
+                stock > 0 ? const Color(0xFF059669) : const Color(0xFFEF4444),
               ),
             ],
           ),

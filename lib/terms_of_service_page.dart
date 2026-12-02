@@ -114,7 +114,7 @@ Last Updated: ${DateTime.now().year}
               child: ElevatedButton(
                 onPressed: () => Navigator.pop(context),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6366F1),
+                  backgroundColor: const Color(0xFF2563EB),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 40,
                     vertical: 15,

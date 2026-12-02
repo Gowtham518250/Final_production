@@ -10,6 +10,7 @@ import 'local_storage_service.dart';
 import 'analytics_engine.dart';
 import 'tally_export_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'visual_widgets.dart';
 
 class AnalyticsDashboard extends StatefulWidget {
   const AnalyticsDashboard({super.key});
@@ -19,7 +20,7 @@ class AnalyticsDashboard extends StatefulWidget {
 }
 
 class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
-  static const Color _primary = Color(0xFF6366F1);
+  static const Color _primary = AppColors.upiBlue;
 
   // ── Single source of truth for revenue / transactions / growth ──
   // Re-using AnalyticsEngine here (instead of recomputing independently)
@@ -194,7 +195,7 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
   Widget build(BuildContext context) {
     if (_loading) {
       return Scaffold(
-        appBar: AppBar(title: const LiveTranslatedText('Enterprise Analytics')),
+        appBar: AppBar(title: const LiveTranslatedText('Reports')),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -222,7 +223,7 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: LiveTranslatedText(
-          'Enterprise Analytics',
+          'Reports',
           style: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.bold,

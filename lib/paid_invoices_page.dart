@@ -774,7 +774,7 @@ class _PaidInvoicesPageState extends State<PaidInvoicesPage>
                             ),
                             child: const Icon(
                               Icons.check_rounded,
-                              color: Color(0xFF16A34A),
+                              color: Color(0xFF059669),
                               size: 40,
                             ),
                           ),
@@ -823,7 +823,7 @@ class _PaidInvoicesPageState extends State<PaidInvoicesPage>
                       children: [
                         const Icon(
                           Icons.verified_rounded,
-                          color: Color(0xFF16A34A),
+                          color: Color(0xFF059669),
                         ),
                         const SizedBox(width: 10),
                         Expanded(

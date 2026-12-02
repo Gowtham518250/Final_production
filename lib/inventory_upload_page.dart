@@ -19,7 +19,7 @@ class InventoryUploadPage extends StatefulWidget {
 }
 
 class _InventoryUploadPageState extends State<InventoryUploadPage> {
-  static const Color _accent = Color(0xFF6366F1);
+  static const Color _accent = Color(0xFF2563EB);
   static const List<String> _allowedExtensions = [
     'csv',
     'xlsx',
@@ -809,7 +809,7 @@ class _InventoryUploadPageState extends State<InventoryUploadPage> {
                 'Needs review',
                 invalidCount.toString(),
                 invalidCount > 0
-                    ? const Color(0xFFDC2626)
+                    ? const Color(0xFFEF4444)
                     : const Color(0xFF64748B),
               ),
             ),
@@ -940,7 +940,7 @@ class _InventoryUploadPageState extends State<InventoryUploadPage> {
         border: Border.all(
           color: issues.isEmpty
               ? Colors.grey.withValues(alpha: 0.22)
-              : const Color(0xFFDC2626).withValues(alpha: 0.55),
+              : const Color(0xFFEF4444).withValues(alpha: 0.55),
         ),
         boxShadow: isDark
             ? null
@@ -1019,7 +1019,7 @@ class _InventoryUploadPageState extends State<InventoryUploadPage> {
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFFDC2626).withValues(alpha: 0.08),
+                color: const Color(0xFFEF4444).withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Column(
@@ -1032,7 +1032,7 @@ class _InventoryUploadPageState extends State<InventoryUploadPage> {
                           '• ' + issue,
                           style: GoogleFonts.poppins(
                             fontSize: 11,
-                            color: const Color(0xFFDC2626),
+                            color: const Color(0xFFEF4444),
                           ),
                         ),
                       ),
@@ -1084,7 +1084,7 @@ class _InventoryUploadPageState extends State<InventoryUploadPage> {
     final color = success
         ? const Color(0xFF059669)
         : error
-        ? const Color(0xFFDC2626)
+        ? const Color(0xFFEF4444)
         : const Color(0xFF2563EB);
     return Container(
       padding: const EdgeInsets.all(12),

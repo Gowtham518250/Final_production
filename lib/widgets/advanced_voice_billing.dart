@@ -206,7 +206,7 @@ class _AdvancedVoiceBillingWidgetState extends State<AdvancedVoiceBillingWidget>
             children: [
               Row(
                 children: [
-                  Icon(Icons.mic_rounded, color: const Color(0xFF6366F1)),
+                  Icon(Icons.mic_rounded, color: const Color(0xFF2563EB)),
                   const SizedBox(width: AppSpacing.sm),
                   LiveTranslatedText(
                     'Voice Billing',
@@ -225,7 +225,7 @@ class _AdvancedVoiceBillingWidgetState extends State<AdvancedVoiceBillingWidget>
                   vertical: AppSpacing.xs,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+                  color: const Color(0xFF2563EB).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: DropdownButton<String>(
@@ -233,13 +233,13 @@ class _AdvancedVoiceBillingWidgetState extends State<AdvancedVoiceBillingWidget>
                   underline: const SizedBox.shrink(),
                   style: GoogleFonts.poppins(
                     fontSize: 12,
-                    color: const Color(0xFF6366F1),
+                    color: const Color(0xFF2563EB),
                     fontWeight: FontWeight.w600,
                   ),
                   icon: const Icon(
                     Icons.expand_more,
                     size: 16,
-                    color: Color(0xFF6366F1),
+                    color: Color(0xFF2563EB),
                   ),
                   items: _languages.entries.map((entry) {
                     return DropdownMenuItem(
@@ -278,21 +278,21 @@ class _AdvancedVoiceBillingWidgetState extends State<AdvancedVoiceBillingWidget>
                       height: 80,
                       decoration: BoxDecoration(
                         color: _isListening
-                            ? const Color(0xFF6366F1)
+                            ? const Color(0xFF2563EB)
                             : _isProcessing
                             ? const Color(0xFFF59E0B)
-                            : const Color(0xFF6366F1).withValues(alpha: 0.1),
+                            : const Color(0xFF2563EB).withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: _isListening
-                              ? const Color(0xFF6366F1)
-                              : const Color(0xFF6366F1).withValues(alpha: 0.3),
+                              ? const Color(0xFF2563EB)
+                              : const Color(0xFF2563EB).withValues(alpha: 0.3),
                           width: 2,
                         ),
                         boxShadow: [
                           BoxShadow(
                             color: const Color(
-                              0xFF6366F1,
+                              0xFF2563EB,
                             ).withValues(alpha: 0.3),
                             blurRadius: 20,
                             spreadRadius: _isListening ? 10 : 0,
@@ -315,7 +315,7 @@ class _AdvancedVoiceBillingWidgetState extends State<AdvancedVoiceBillingWidget>
                               size: 36,
                               color: _isListening
                                   ? Colors.white
-                                  : const Color(0xFF6366F1),
+                                  : const Color(0xFF2563EB),
                             ),
                     ),
                   ),
@@ -368,7 +368,7 @@ class _AdvancedVoiceBillingWidgetState extends State<AdvancedVoiceBillingWidget>
             decoration: BoxDecoration(
               color: _isListening
                   ? Color.lerp(
-                      const Color(0xFF6366F1),
+                      const Color(0xFF2563EB),
                       const Color(0xFF10B981),
                       index / _waveformData.length,
                     )
@@ -468,29 +468,29 @@ class _AdvancedVoiceBillingWidgetState extends State<AdvancedVoiceBillingWidget>
           vertical: AppSpacing.sm,
         ),
         decoration: BoxDecoration(
-          color: const Color(0xFF6366F1).withValues(alpha: 0.05),
+          color: const Color(0xFF2563EB).withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: const Color(0xFF6366F1).withValues(alpha: 0.2),
+            color: const Color(0xFF2563EB).withValues(alpha: 0.2),
           ),
         ),
         child: Row(
           children: [
-            Icon(Icons.lightbulb, color: const Color(0xFF6366F1), size: 16),
+            Icon(Icons.lightbulb, color: const Color(0xFF2563EB), size: 16),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: LiveTranslatedText(
                 'Tap to see voice commands',
                 style: GoogleFonts.poppins(
                   fontSize: 12,
-                  color: const Color(0xFF6366F1),
+                  color: const Color(0xFF2563EB),
                   fontWeight: FontWeight.w500,
                 ),
               ),
             ),
             Icon(
               _showSuggestions ? Icons.expand_less : Icons.expand_more,
-              color: const Color(0xFF6366F1),
+              color: const Color(0xFF2563EB),
               size: 16,
             ),
           ],
@@ -528,7 +528,7 @@ class _AdvancedVoiceBillingWidgetState extends State<AdvancedVoiceBillingWidget>
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(command.icon, color: const Color(0xFF6366F1), size: 20),
+                  Icon(command.icon, color: const Color(0xFF2563EB), size: 20),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Column(
@@ -677,12 +677,12 @@ class MultiLanguageIndicator extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
-        color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+        color: const Color(0xFF2563EB).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         children: [
-          Icon(Icons.language, size: 16, color: const Color(0xFF6366F1)),
+          Icon(Icons.language, size: 16, color: const Color(0xFF2563EB)),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Wrap(
@@ -694,7 +694,7 @@ class MultiLanguageIndicator extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF6366F1),
+                    color: const Color(0xFF2563EB),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: LiveTranslatedText(

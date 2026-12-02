@@ -37,12 +37,12 @@ class ShopProfilePage extends StatefulWidget {
 }
 
 class _ShopProfilePageState extends State<ShopProfilePage> {
-  static const _pageBackground = Color(0xFFF5F7FA);
+  static const _pageBackground = AppColors.surfaceOffWhite;
   static const _surfaceColor = Colors.white;
-  static const _primaryTextColor = Color(0xFF172033);
-  static const _secondaryTextColor = Color(0xFF667085);
-  static const _borderColor = Color(0xFFE4E8EF);
-  static const _fieldBackground = Color(0xFFF8FAFC);
+  static const _primaryTextColor = AppColors.primaryNavyDark;
+  static const _secondaryTextColor = AppColors.textSecondary;
+  static const _borderColor = AppColors.cardBorder;
+  static const _fieldBackground = AppColors.surface;
 
   final _formKey = GlobalKey<FormState>();
   final TextEditingController shopNameController = TextEditingController();
@@ -694,8 +694,8 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
             });
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: LiveTranslatedText('✅ UPI ID detected: $upiId'),
-                backgroundColor: const Color(0xFF10B981),
+                content: LiveTranslatedText('UPI ID detected: $upiId'),
+                backgroundColor: AppColors.brandEmerald,
               ),
             );
           } else {
@@ -711,7 +711,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
         }
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: LiveTranslatedText('❌ Could not read UPI ID: $e')),
+          SnackBar(content: LiveTranslatedText('Could not read UPI ID: $e')),
         );
       }
     }
@@ -1251,10 +1251,10 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
       setState(() {
         isLoading = false;
         if (success) {
-          successMessage = '✅ Sync completed successfully!';
+          successMessage = 'Sync completed successfully';
         } else {
           successMessage = null;
-          errorMessage = '⚠️ Sync still pending - will retry automatically';
+          errorMessage = 'Sync still pending - will retry automatically';
         }
       });
 
@@ -1297,7 +1297,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
         await prefs.setBool('online_shopping_enabled', enable);
         setState(() {
           successMessage = enable
-              ? 'Online store enabled ✅'
+              ? 'Online store enabled'
               : 'Online store disabled';
         });
       } else {
@@ -1433,21 +1433,21 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
 
       setState(() {
         if (synced && logoUploaded) {
-          successMessage = '✅ Shop profile & logo saved to cloud! 🎉';
+          successMessage = 'Shop profile and logo saved';
           errorMessage = null;
         } else if (synced && !logoUploaded && logoBytes != null) {
-          successMessage = '✅ Profile saved to cloud. Logo upload pending...';
+          successMessage = 'Profile saved to cloud. Logo upload pending';
           errorMessage = null;
         } else if (synced) {
-          successMessage = '✅ Shop profile saved to cloud! 🎉';
+          successMessage = 'Shop profile saved to cloud';
           errorMessage = null;
         } else {
           // Saved locally, waiting for sync
           successMessage =
               '💾 Profile saved locally. Will sync when internet is available.';
           errorMessage = syncResult['error'] != null
-              ? '⚠️ Backend sync failed: ${syncResult['error']}'
-              : '⚠️ Backend sync failed - will retry automatically';
+              ? 'Backend sync failed: ${syncResult['error']}'
+              : 'Backend sync failed - will retry automatically';
         }
       });
 
@@ -1457,12 +1457,12 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
             content: LiveTranslatedText(
               synced
                   ? (logoUploaded
-                        ? '✅ Profile & logo synced to backend!'
-                        : '✅ Profile synced to backend!')
-                  : '💾 Profile saved locally. Will sync online.',
+                        ? 'Profile and logo synced to backend'
+                        : 'Profile synced to backend')
+                  : 'Profile saved locally. It will sync online.',
             ),
             backgroundColor: synced
-                ? const Color(0xFF10B981)
+                ? AppColors.brandEmerald
                 : Colors.orange[600],
             duration: const Duration(seconds: 3),
           ),
@@ -2108,7 +2108,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
                           boxShadow: [
                             BoxShadow(
                               color: const Color(
-                                0xFF6366F1,
+                                0xFF2563EB,
                               ).withValues(alpha: 0.3),
                               blurRadius: 25,
                               spreadRadius: 2,
@@ -2299,9 +2299,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: LiveTranslatedText(
-              '✅ Backup created: ${result['size']} KB',
-            ),
+            content: LiveTranslatedText('Backup created: ${result['size']} KB'),
             backgroundColor: AppColors.secondary,
           ),
         );
@@ -2310,7 +2308,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: LiveTranslatedText('❌ Backup failed: $e'),
+            content: LiveTranslatedText('Backup failed: $e'),
             backgroundColor: Colors.redAccent,
           ),
         );
@@ -2411,7 +2409,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: LiveTranslatedText(
-                  '✅ Restore complete! Please restart the app.',
+                  'Restore complete. Please restart the app.',
                 ),
                 backgroundColor: AppColors.secondary,
               ),
@@ -2424,7 +2422,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: LiveTranslatedText('❌ Restore failed: $e'),
+            content: LiveTranslatedText('Restore failed: $e'),
             backgroundColor: Colors.redAccent,
           ),
         );
@@ -2567,7 +2565,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: LiveTranslatedText(
-              '✅ Biometric login enabled on this device.',
+              'Biometric login enabled on this device.',
             ),
             backgroundColor: AppColors.secondary,
           ),
@@ -2750,14 +2748,14 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: LiveTranslatedText('✅ Master PIN updated!'),
+                      content: LiveTranslatedText('Master PIN updated'),
                       backgroundColor: AppColors.secondary,
                     ),
                   );
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: LiveTranslatedText('❌ New PIN must be 4 digits'),
+                      content: LiveTranslatedText('New PIN must be 4 digits'),
                       backgroundColor: Colors.red,
                     ),
                   );
@@ -2765,7 +2763,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: LiveTranslatedText('❌ Current PIN is incorrect'),
+                    content: LiveTranslatedText('Current PIN is incorrect'),
                     backgroundColor: Colors.red,
                   ),
                 );

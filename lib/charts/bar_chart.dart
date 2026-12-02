@@ -124,7 +124,7 @@ class RevenueBarChart extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFF1F2937),
+                            color: const Color(0xFF0F172A),
                             letterSpacing: -0.3,
                           ),
                         ),
@@ -135,20 +135,20 @@ class RevenueBarChart extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
-                            color: Color(0xFF6366F1).withValues(alpha: 0.1),
+                            color: Color(0xFF2563EB).withValues(alpha: 0.1),
                           ),
                           child: Row(
                             children: [
                               const Icon(
                                 Icons.leaderboard,
                                 size: 14,
-                                color: Color(0xFF6366F1),
+                                color: Color(0xFF2563EB),
                               ),
                               const SizedBox(width: 6),
                               LiveTranslatedText(
                                 'Top ${topItems.length} product / price groups',
                                 style: const TextStyle(
-                                  color: Color(0xFF6366F1),
+                                  color: Color(0xFF2563EB),
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -197,7 +197,7 @@ class RevenueBarChart extends StatelessWidget {
                                     TextSpan(
                                       text: '₹${rod.toY.toStringAsFixed(0)}',
                                       style: const TextStyle(
-                                        color: Color(0xFF6366F1),
+                                        color: Color(0xFF2563EB),
                                         fontWeight: FontWeight.bold,
                                         fontSize: 12,
                                       ),

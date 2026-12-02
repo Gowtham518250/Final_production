@@ -814,7 +814,7 @@ class _RetailGrowthSuitePageState extends State<RetailGrowthSuitePage>
                             style: GoogleFonts.poppins(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
-                              color: const Color(0xFF1F2937),
+                              color: const Color(0xFF0F172A),
                             ),
                           ),
                           const SizedBox(height: 3),
@@ -885,7 +885,7 @@ class _RetailGrowthSuitePageState extends State<RetailGrowthSuitePage>
           style: GoogleFonts.poppins(fontWeight: FontWeight.w800),
         ),
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF111827),
+        foregroundColor: const Color(0xFF0F172A),
         elevation: 0,
         actions: [
           IconButton(
@@ -924,7 +924,7 @@ class _RetailGrowthSuitePageState extends State<RetailGrowthSuitePage>
                         Icons.currency_rupee_rounded,
                         'Month sales',
                         '₹' + d(sales['month']).toStringAsFixed(0),
-                        const Color(0xFF4F46E5),
+                        const Color(0xFF1D4ED8),
                       ),
                       _metric(
                         Icons.trending_up_rounded,
@@ -933,7 +933,7 @@ class _RetailGrowthSuitePageState extends State<RetailGrowthSuitePage>
                             d(
                               sales['month_profit_estimate'],
                             ).toStringAsFixed(0),
-                        const Color(0xFF16A34A),
+                        const Color(0xFF059669),
                       ),
                       _metric(
                         Icons.shopping_bag_rounded,
@@ -1105,7 +1105,7 @@ class _RetailGrowthSuitePageState extends State<RetailGrowthSuitePage>
         style: GoogleFonts.poppins(
           fontSize: 17,
           fontWeight: FontWeight.w800,
-          color: const Color(0xFF111827),
+          color: const Color(0xFF0F172A),
         ),
       ),
       const SizedBox(height: 2),
@@ -1247,7 +1247,7 @@ class _RetailGrowthSuitePageState extends State<RetailGrowthSuitePage>
               ),
               prefixIcon: const Icon(
                 Icons.psychology_rounded,
-                color: Color(0xFF6366F1),
+                color: Color(0xFF2563EB),
               ),
               suffixIcon: IconButton(
                 onPressed: () => ask(),
@@ -1396,7 +1396,7 @@ class _RetailGrowthSuitePageState extends State<RetailGrowthSuitePage>
           style: GoogleFonts.poppins(
             fontSize: 10.5,
             fontWeight: FontWeight.w800,
-            color: const Color(0xFF4F46E5),
+            color: const Color(0xFF1D4ED8),
           ),
         ),
       ],

@@ -31,8 +31,8 @@ class _GiftCardsPageState extends State<GiftCardsPage>
   bool _exporting = false;
   String _gstData = '';
 
-  static const _bg = Color(0xFF1A1A2E);
-  static const _card = Color(0xFF16213E);
+  static const _bg = Color(0xFFF8FAFC);
+  static const _card = Color(0xFFFFFFFF);
 
   @override
   void initState() {
@@ -67,10 +67,10 @@ class _GiftCardsPageState extends State<GiftCardsPage>
           showDialog(
             context: context,
             builder: (_) => AlertDialog(
-              backgroundColor: _card,
+              backgroundColor: Colors.white,
               title: const LiveTranslatedText(
                 'Gift Card Issued!',
-                style: TextStyle(color: Colors.white),
+                style: TextStyle(color: Color(0xFF0F172A)),
               ),
               content: SelectableText(
                 code,
@@ -167,7 +167,7 @@ class _GiftCardsPageState extends State<GiftCardsPage>
       child: TextField(
         controller: c,
         keyboardType: numeric ? TextInputType.number : TextInputType.text,
-        style: const TextStyle(color: Colors.white),
+
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: const TextStyle(color: Colors.white38),

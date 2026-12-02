@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../visual_widgets.dart';
 
 class OtpCodeInput extends StatefulWidget {
   final TextEditingController controller;
@@ -22,11 +23,11 @@ class OtpCodeInput extends StatefulWidget {
     this.onChanged,
     this.length = 6,
     this.enabled = true,
-    this.textColor = const Color(0xFF111827),
-    this.fillColor = const Color(0xFFF9FAFB),
-    this.borderColor = const Color(0xFFD1D5DB),
-    this.focusedBorderColor = const Color(0xFF6366F1),
-    this.placeholderColor = const Color(0xFF9CA3AF),
+    this.textColor = AppColors.primaryNavyDark,
+    this.fillColor = AppColors.surface,
+    this.borderColor = AppColors.cardBorder,
+    this.focusedBorderColor = AppColors.upiBlue,
+    this.placeholderColor = AppColors.textTertiary,
     this.placeholder = '•',
     this.boxHeight = 58,
   }) : assert(length > 0);
@@ -104,30 +105,38 @@ class _OtpCodeInputState extends State<OtpCodeInput> {
                           _focusNode.hasFocus &&
                           index == digits.length &&
                           digits.length < widget.length;
-                      return Container(
-                        width: boxWidth,
-                        height: widget.boxHeight,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: widget.enabled
-                              ? widget.fillColor
-                              : widget.fillColor.withValues(alpha: 0.55),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: isCurrent
-                                ? widget.focusedBorderColor
-                                : widget.borderColor,
-                            width: isCurrent ? 2 : 1,
+                      return GestureDetector(
+                        onTap: () {
+                          _focusNode.requestFocus();
+                          widget.controller.selection = TextSelection.collapsed(
+                            offset: widget.controller.text.length,
+                          );
+                        },
+                        child: Container(
+                          width: boxWidth,
+                          height: widget.boxHeight,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: widget.enabled
+                                ? widget.fillColor
+                                : widget.fillColor.withValues(alpha: 0.55),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: isCurrent
+                                  ? widget.focusedBorderColor
+                                  : widget.borderColor,
+                              width: isCurrent ? 2 : 1,
+                            ),
                           ),
-                        ),
-                        child: Text(
-                          hasDigit ? digits[index] : widget.placeholder,
-                          style: TextStyle(
-                            color: hasDigit
-                                ? widget.textColor
-                                : widget.placeholderColor,
-                            fontSize: 24,
-                            fontWeight: FontWeight.w700,
+                          child: Text(
+                            hasDigit ? digits[index] : widget.placeholder,
+                            style: TextStyle(
+                              color: hasDigit
+                                  ? widget.textColor
+                                  : widget.placeholderColor,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       );
@@ -154,8 +163,16 @@ class _OtpCodeInputState extends State<OtpCodeInput> {
                     showCursor: false,
                     decoration: const InputDecoration(
                       counterText: '',
+                      filled: false,
+                      fillColor: Colors.transparent,
                       border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
                       contentPadding: EdgeInsets.zero,
+                      isCollapsed: true,
                     ),
                     onTap: () {
                       widget.controller.selection = TextSelection.collapsed(

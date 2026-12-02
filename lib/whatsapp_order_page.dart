@@ -294,7 +294,7 @@ class _WhatsAppOrderPageState extends State<WhatsAppOrderPage>
     _shimmerCtrl = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 2),
-    )..repeat();
+    );
   }
 
   @override
@@ -426,12 +426,12 @@ class _WhatsAppOrderPageState extends State<WhatsAppOrderPage>
 
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
-      backgroundColor: const Color(0xFF0D1B2A),
+      backgroundColor: Colors.white,
       elevation: 0,
       leading: IconButton(
         icon: const Icon(
           Icons.arrow_back_ios_new_rounded,
-          color: Colors.white,
+          color: const Color(0xFF334155),
           size: 18,
         ),
         onPressed: () => Navigator.pop(context),
@@ -456,17 +456,17 @@ class _WhatsAppOrderPageState extends State<WhatsAppOrderPage>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               LiveTranslatedText(
-                'WhatsApp Order',
-                style: GoogleFonts.rajdhani(
-                  color: Colors.white,
+                'WhatsApp orders',
+                style: GoogleFonts.poppins(
+                  color: const Color(0xFF0F172A),
                   fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               LiveTranslatedText(
                 'Paste → Parse → Bill',
-                style: GoogleFonts.rajdhani(
-                  color: const Color(0xFF546E7A),
+                style: GoogleFonts.poppins(
+                  color: const Color(0xFF64748B),
                   fontSize: 11,
                 ),
               ),
@@ -650,11 +650,6 @@ class _WhatsAppOrderPageState extends State<WhatsAppOrderPage>
           TextField(
             controller: _textCtrl,
             maxLines: 7,
-            style: GoogleFonts.notoSans(
-              color: Colors.white,
-              fontSize: 14,
-              height: 1.6,
-            ),
             decoration: InputDecoration(
               hint: LiveTranslatedText(
                 'Paste customer\'s WhatsApp order here…\n\nE.g:\n2 kg Atta 60, 1 Oil 150\nSugar 1kg 45',
@@ -866,9 +861,7 @@ class _WhatsAppOrderPageState extends State<WhatsAppOrderPage>
                           child: TextField(
                             controller: _editCtrl[idx]!['name'],
                             style: GoogleFonts.notoSans(
-                              color: item.selected
-                                  ? Colors.white
-                                  : const Color(0xFF37474F),
+                              color: item.selected ? Colors.white : null,
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                             ),
@@ -980,11 +973,6 @@ class _WhatsAppOrderPageState extends State<WhatsAppOrderPage>
       child: TextField(
         controller: ctrl,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        style: GoogleFonts.rajdhani(
-          color: const Color(0xFF82B1FF),
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-        ),
         decoration: InputDecoration(
           isDense: true,
           contentPadding: EdgeInsets.zero,

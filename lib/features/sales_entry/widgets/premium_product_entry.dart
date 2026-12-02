@@ -8,6 +8,7 @@ import '../../../language_provider.dart';
 import '../../../voice_billing_localization.dart';
 import '../controllers/sales_entry_provider.dart';
 import '../models/sales_item.dart';
+import '../../../widgets/rm/rm_components.dart';
 
 class PremiumProductEntryList extends StatelessWidget {
   const PremiumProductEntryList({Key? key}) : super(key: key);
@@ -22,7 +23,7 @@ class PremiumProductEntryList extends StatelessWidget {
           itemCount: provider.entries.length,
           separatorBuilder: (_, __) => Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Divider(color: const Color(0xFFE5E7EB)),
+            child: Divider(color: const Color(0xFFE2E8F0)),
           ),
           itemBuilder: (context, index) {
             final item = provider.entries[index];
@@ -173,7 +174,7 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
                   icon: const Icon(
                     Icons.qr_code_scanner_rounded,
                     size: 20,
-                    color: Color(0xFF4F46E5),
+                    color: Color(0xFF1D4ED8),
                   ),
                   onPressed: () {}, // Optional scan logic
                   constraints: const BoxConstraints(),
@@ -241,7 +242,7 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
                               kind: DisplayKind.productName,
                               locale: selectedLocale,
                               style: GoogleFonts.poppins(
-                                color: const Color(0xFF4F46E5),
+                                color: const Color(0xFF1D4ED8),
                                 fontSize: 10,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -334,7 +335,7 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
       ],
     );
 
-    return cardContent;
+    return RmCard(padding: const EdgeInsets.all(12), child: cardContent);
   }
 }
 
@@ -364,7 +365,7 @@ class PremiumProductEntry extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F4F6),
+        color: const Color(0xFFF1F5F9),
         borderRadius: BorderRadius.circular(10),
       ),
       child: TextFormField(
@@ -374,14 +375,14 @@ class PremiumProductEntry extends StatelessWidget {
         onChanged: onChanged,
         validator: validator,
         style: GoogleFonts.poppins(
-          color: const Color(0xFF111827),
+          color: const Color(0xFF0F172A),
           fontSize: 13,
           fontWeight: FontWeight.w600,
         ),
         decoration: InputDecoration(
           labelText: label,
           labelStyle: GoogleFonts.poppins(
-            color: const Color(0xFF6B7280),
+            color: const Color(0xFF64748B),
             fontSize: 11,
             fontWeight: FontWeight.w500,
           ),

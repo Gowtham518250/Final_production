@@ -369,7 +369,7 @@ class _KpiMetricCard extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFF6366F1).withValues(alpha: 0.22),
+          color: const Color(0xFF2563EB).withValues(alpha: 0.22),
           width: 1.2,
         ),
         boxShadow: [

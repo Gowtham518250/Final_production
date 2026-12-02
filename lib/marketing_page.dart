@@ -70,7 +70,7 @@ class _MarketingPageState extends State<MarketingPage> {
       backgroundColor: Colors.grey[100],
       appBar: AppBar(
         title: LiveTranslatedText(
-          'Smart Remarketing',
+          'Marketing',
           style: GoogleFonts.inter(
             fontWeight: FontWeight.bold,
             color: Colors.black87,

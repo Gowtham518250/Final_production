@@ -8,6 +8,7 @@ import 'app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'language_provider.dart';
 import 'otp_service.dart';
+import 'visual_widgets.dart';
 
 class ForgotPasswordPage extends StatefulWidget {
   const ForgotPasswordPage({super.key});
@@ -75,8 +76,13 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           ),
         );
       } else {
+        final message = result['message']?.toString() ?? 'Failed to send OTP';
         setState(() {
-          _errorMessage = result['message']?.toString() ?? 'Failed to send OTP';
+          _errorMessage = message.toLowerCase().contains('not found') ||
+                  message.toLowerCase().contains('not registered') ||
+                  message.toLowerCase().contains('does not exist')
+              ? 'Email is not registered. Please register first.'
+              : message;
         });
       }
     } catch (e) {
@@ -211,9 +217,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     final topInset = MediaQuery.of(context).padding.top;
     const headerHeight = 235.0;
     const overlap = 36.0;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFE9EFFA),
+      backgroundColor: isDark ? const Color(0xFF0B1020) : const Color(0xFFE9EFFA),
       body: Stack(
         children: [
           Positioned(
@@ -340,7 +347,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                             const Icon(
                               Icons.verified_user_rounded,
                               size: 15,
-                              color: Color(0xFF16A34A),
+                              color: Color(0xFF059669),
                             ),
                             const SizedBox(width: 7),
                             Flexible(
@@ -506,18 +513,19 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   }
 
   Widget _buildSuccessState() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       children: [
         Container(
           width: 76,
           height: 76,
-          decoration: const BoxDecoration(
-            color: Color(0xFFDCFCE7),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF064E3B) : const Color(0xFFDCFCE7),
             shape: BoxShape.circle,
           ),
-          child: const Icon(
+          child: Icon(
             Icons.check_circle_rounded,
-            color: Color(0xFF16A34A),
+            color: AppColors.brandEmerald,
             size: 42,
           ),
         ),
@@ -528,7 +536,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           style: GoogleFonts.inter(
             fontSize: 22,
             fontWeight: FontWeight.w800,
-            color: const Color(0xFF0F2447),
+            color: isDark ? const Color(0xFFE2E8F0) : const Color(0xFF0F2447),
           ),
         ),
         const SizedBox(height: 10),
@@ -537,7 +545,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           textAlign: TextAlign.center,
           style: GoogleFonts.inter(
             fontSize: 13,
-            color: const Color(0xFF64748B),
+            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
             height: 1.6,
           ),
         ),
@@ -548,7 +556,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           child: FilledButton(
             onPressed: _goBackToPreviousPage,
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF1E3A6E),
+              backgroundColor: AppColors.brandEmerald,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(15),
@@ -568,6 +576,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   }
 
   Widget _buildStepProgress() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     const labels = ['Email', 'Verify', 'New password'];
     return Row(
       children: [
@@ -578,14 +587,14 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 CircleAvatar(
                   radius: 14,
                   backgroundColor: index + 1 <= _currentStep
-                      ? const Color(0xFF1E3A6E)
-                      : const Color(0xFFE6EAF5),
+                      ? AppColors.brandEmerald
+                      : (isDark ? const Color(0xFF2A3550) : const Color(0xFFE6EAF5)),
                   child: Text(
                     (index + 1).toString(),
                     style: GoogleFonts.inter(
                       color: index + 1 <= _currentStep
                           ? Colors.white
-                          : const Color(0xFF64748B),
+                          : (isDark ? const Color(0xFF64748B) : const Color(0xFF64748B)),
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                     ),
@@ -596,8 +605,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                   labels[index],
                   style: GoogleFonts.inter(
                     color: index + 1 <= _currentStep
-                        ? const Color(0xFF334155)
-                        : const Color(0xFF94A3B8),
+                        ? (isDark ? const Color(0xFFE2E8F0) : const Color(0xFF334155))
+                        : (isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8)),
                     fontSize: 9,
                     fontWeight: FontWeight.w600,
                   ),
@@ -610,16 +619,17 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   }
 
   Widget _buildHeader(String title, String subtitle, IconData icon) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       children: [
         Container(
           width: 68,
           height: 68,
           decoration: BoxDecoration(
-            color: const Color(0xFFEEF2FF),
+            color: isDark ? const Color(0xFF1E3A8A) : const Color(0xFFEEF2FF),
             borderRadius: BorderRadius.circular(22),
           ),
-          child: Icon(icon, color: const Color(0xFF4F46E5), size: 32),
+          child: Icon(icon, color: AppColors.upiBlue, size: 32),
         ),
         const SizedBox(height: 18),
         LiveTranslatedText(
@@ -628,7 +638,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           style: GoogleFonts.inter(
             fontSize: 23,
             fontWeight: FontWeight.w800,
-            color: const Color(0xFF0F2447),
+            color: isDark ? const Color(0xFFE2E8F0) : const Color(0xFF0F2447),
           ),
         ),
         const SizedBox(height: 8),
@@ -637,7 +647,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           textAlign: TextAlign.center,
           style: GoogleFonts.inter(
             fontSize: 12,
-            color: const Color(0xFF64748B),
+            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
             height: 1.55,
           ),
         ),
@@ -648,21 +658,24 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
 
   Widget _buildError() {
     if (_errorMessage.isEmpty) return const SizedBox.shrink();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
       decoration: BoxDecoration(
-        color: const Color(0xFFFEF2F2),
+        color: isDark ? const Color(0xFF3A1515) : const Color(0xFFFEF2F2),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFFECACA)),
+        border: Border.all(
+          color: isDark ? const Color(0xFF7F1D1D) : const Color(0xFFFECACA),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
+          Icon(
             Icons.error_outline_rounded,
-            color: Color(0xFFDC2626),
+            color: AppColors.danger,
             size: 18,
           ),
           const SizedBox(width: 9),
@@ -670,7 +683,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
             child: LiveTranslatedText(
               _errorMessage,
               style: GoogleFonts.inter(
-                color: const Color(0xFFB91C1C),
+                color: isDark ? const Color(0xFFFECACA) : const Color(0xFFB91C1C),
                 fontSize: 11,
                 height: 1.45,
               ),
@@ -704,7 +717,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           child: LiveTranslatedText(
             AppLocalizations.of(context).signIn,
             style: GoogleFonts.inter(
-              color: const Color(0xFF4F46E5),
+              color: const Color(0xFF1D4ED8),
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
@@ -770,7 +783,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           child: LiveTranslatedText(
             'Change Email',
             style: GoogleFonts.inter(
-              color: const Color(0xFF4F46E5),
+              color: const Color(0xFF1D4ED8),
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
@@ -824,25 +837,24 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     bool passwordVisible = false,
     VoidCallback? onTogglePasswordVisibility,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F9FE),
+        color: isDark ? const Color(0xFF1A2338) : const Color(0xFFF7F9FE),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE6EAF5)),
+        border: Border.all(
+          color: isDark ? const Color(0xFF2A3550) : const Color(0xFFE6EAF5),
+        ),
       ),
       child: TextField(
         controller: controller,
         enabled: !_isLoading,
         keyboardType: type,
         obscureText: isPassword && !passwordVisible,
-        style: GoogleFonts.inter(
-          color: const Color(0xFF0F172A),
-          fontSize: 14.5,
-        ),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: GoogleFonts.inter(
-            color: const Color(0xFF94A3B8),
+            color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
             fontSize: 14,
           ),
           border: InputBorder.none,
@@ -876,7 +888,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       child: ElevatedButton(
         onPressed: _isLoading ? null : onTap,
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF1E3A6E),
+          backgroundColor: AppColors.brandEmerald,
           foregroundColor: Colors.white,
           disabledBackgroundColor: const Color(0xFF7890B8),
           shape: RoundedRectangleBorder(
@@ -970,7 +982,7 @@ class _ResetLanguageButton extends StatelessWidget {
                       const Icon(
                         Icons.check,
                         size: 16,
-                        color: Color(0xFF4F46E5),
+                        color: Color(0xFF1D4ED8),
                       ),
                   ],
                 ),

@@ -12,7 +12,7 @@ class DataProtectionPage extends StatefulWidget {
 }
 
 class _DataProtectionPageState extends State<DataProtectionPage> {
-  static const Color _primary = Color(0xFF6366F1);
+  static const Color _primary = Color(0xFF2563EB);
 
   bool _checking = false;
   Map<String, dynamic> _integrityStatus = {};

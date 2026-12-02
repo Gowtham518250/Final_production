@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'local_storage_service.dart';
 import 'api_client.dart';
 import 'secure_token_storage.dart';
+import 'widgets/rm/rm_components.dart';
 
 class RecentTransaction {
   final String transactionId;
@@ -188,7 +189,7 @@ class _RecentTransactionsPageState extends State<RecentTransactionsPage>
       appBar: AppBar(
         title: LiveTranslatedText(
           'Transactions',
-          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         elevation: 0,
         backgroundColor: Colors.white,
@@ -201,10 +202,10 @@ class _RecentTransactionsPageState extends State<RecentTransactionsPage>
         ],
         bottom: TabBar(
           controller: _tabController,
-          labelColor: const Color(0xFF6366F1),
+          labelColor: const Color(0xFF2563EB),
           unselectedLabelColor: Colors.grey.shade600,
           indicator: const UnderlineTabIndicator(
-            borderSide: BorderSide(color: Color(0xFF6366F1), width: 3),
+            borderSide: BorderSide(color: Color(0xFF2563EB), width: 3),
           ),
           tabs: [
             Tab(text: 'All (${_allTransactions.length})'),
@@ -226,16 +227,7 @@ class _RecentTransactionsPageState extends State<RecentTransactionsPage>
 
   Widget _buildTransactionList(List<RecentTransaction> transactions) {
     if (transactions.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.history, size: 60, color: Colors.grey.shade300),
-            const SizedBox(height: 16),
-            LiveTranslatedText('No transactions', style: GoogleFonts.poppins()),
-          ],
-        ),
-      );
+      return const RmEmptyState(message: 'No transactions');
     }
 
     return ListView.builder(

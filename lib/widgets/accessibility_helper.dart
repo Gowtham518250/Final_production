@@ -217,7 +217,7 @@ class AccessibilityHelper {
       child: Switch(
         value: value,
         onChanged: onChanged,
-        activeColor: const Color(0xFF6366F1),
+        activeColor: const Color(0xFF2563EB),
       ),
     );
   }
@@ -249,7 +249,7 @@ class AccessibilityHelper {
         min: min,
         max: max,
         divisions: divisions,
-        activeColor: const Color(0xFF6366F1),
+        activeColor: const Color(0xFF2563EB),
       ),
     );
   }

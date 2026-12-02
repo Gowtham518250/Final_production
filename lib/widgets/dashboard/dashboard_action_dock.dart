@@ -105,11 +105,17 @@ class _DashboardActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const foreground = Color(0xFF1F2937);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF121A2B) : Colors.white;
+    final border = isDark ? const Color(0xFF2A3550) : const Color(0xFFE2E8F0);
+    final foreground = isDark ? const Color(0xFFE2E8F0) : const Color(0xFF0F172A);
+    final iconTileBg = isDark
+        ? const Color(0xFF1A2338)
+        : item.color.withValues(alpha: 0.11);
     return Tooltip(
       message: item.label,
       child: Material(
-        color: item.primary ? item.color : Colors.white,
+        color: item.primary ? item.color : cardBg,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onTap: item.onTap,
@@ -119,7 +125,7 @@ class _DashboardActionButton extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: item.primary ? item.color : const Color(0xFFE5E7EB),
+                color: item.primary ? item.color : border,
               ),
             ),
             child: Stack(
@@ -135,7 +141,7 @@ class _DashboardActionButton extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: item.primary
                               ? Colors.white.withValues(alpha: 0.16)
-                              : item.color.withValues(alpha: 0.11),
+                              : iconTileBg,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         alignment: Alignment.center,
@@ -179,7 +185,7 @@ class _DashboardActionButton extends StatelessWidget {
                         vertical: 1,
                       ),
                       decoration: const BoxDecoration(
-                        color: Color(0xFFDC2626),
+                        color: Color(0xFFEF4444),
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,

@@ -1123,7 +1123,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
     final bestPrice = _number(item['best_online_price'], -1);
     final urgency = (item['urgency'] ?? 'REORDER').toString().toUpperCase();
     final urgencyColor = urgency == 'CRITICAL'
-        ? const Color(0xFFDC2626)
+        ? const Color(0xFFEF4444)
         : urgency == 'HIGH'
         ? const Color(0xFFEA580C)
         : const Color(0xFFD97706);
@@ -1875,7 +1875,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
                             return ListTile(
                               title: LiveTranslatedText(
                                 p['product_name']?.toString() ?? 'Unknown',
-                                style: const TextStyle(color: Colors.white),
+                                
                               ),
                               subtitle: LiveTranslatedText(
                                 'Stock: ${p['current_stock'] ?? 0}',
@@ -1900,7 +1900,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
                 backgroundColor: _card,
                 title: LiveTranslatedText(
                   selected['product_name']?.toString() ?? 'Item',
-                  style: const TextStyle(color: Colors.white),
+                  
                 ),
                 content: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -1994,7 +1994,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
                           Expanded(
                             child: LiveTranslatedText(
                               '${it['product_name']}',
-                              style: const TextStyle(color: Colors.white),
+                              
                             ),
                           ),
                           LiveTranslatedText(
@@ -2095,7 +2095,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
     return TextField(
       controller: c,
       keyboardType: numeric ? TextInputType.number : TextInputType.text,
-      style: const TextStyle(color: Colors.white),
+      
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: const TextStyle(color: Colors.white38),

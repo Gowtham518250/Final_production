@@ -284,7 +284,7 @@ class ErrorSnackBar {
             ),
           ],
         ),
-        backgroundColor: const Color(0xFF6366F1),
+        backgroundColor: const Color(0xFF2563EB),
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 3),
       ),

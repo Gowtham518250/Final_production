@@ -27,7 +27,7 @@ class DayClosingExtended {
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        title: const LiveTranslatedText('💰 Actual Cash Handed Over'),
+        title: const LiveTranslatedText('Actual cash handed over'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,

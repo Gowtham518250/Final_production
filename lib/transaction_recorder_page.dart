@@ -13,7 +13,7 @@ class TransactionRecorderPage extends StatefulWidget {
 }
 
 class _TransactionRecorderPageState extends State<TransactionRecorderPage> {
-  static const Color _primary = Color(0xFF6366F1);
+  static const Color _primary = Color(0xFF2563EB);
 
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
@@ -68,7 +68,7 @@ class _TransactionRecorderPageState extends State<TransactionRecorderPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: LiveTranslatedText('✅ Transaction recorded successfully'),
+            content: LiveTranslatedText('Transaction recorded successfully'),
             backgroundColor: Color(0xFF10B981),
           ),
         );
@@ -78,7 +78,7 @@ class _TransactionRecorderPageState extends State<TransactionRecorderPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: LiveTranslatedText('❌ Error: $e'),
+            content: LiveTranslatedText('Error: $e'),
             backgroundColor: Colors.red,
           ),
         );

@@ -129,7 +129,7 @@ class _DayClosingPageState extends State<DayClosingPage> {
       backgroundColor: const Color(0xFFF9FAFB),
       appBar: AppBar(
         title: LiveTranslatedText(
-          'Daily Closing',
+          'Day closing',
           style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
         ),
         elevation: 0,
@@ -297,26 +297,16 @@ class _DayClosingPageState extends State<DayClosingPage> {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: const LinearAnimation(
-          colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF4F46E5).withValues(alpha: 0.3),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
       child: Column(
         children: [
           LiveTranslatedText(
             'Today\'s Total Revenue',
             style: GoogleFonts.poppins(
-              color: Colors.white.withValues(alpha: 0.8),
+              color: const Color(0xFF64748B),
               fontSize: 14,
             ),
           ),
@@ -324,7 +314,7 @@ class _DayClosingPageState extends State<DayClosingPage> {
           LiveTranslatedText(
             '₹${total.toStringAsFixed(0)}',
             style: GoogleFonts.poppins(
-              color: Colors.white,
+              color: const Color(0xFF0F172A),
               fontSize: 36,
               fontWeight: FontWeight.bold,
             ),
@@ -333,13 +323,13 @@ class _DayClosingPageState extends State<DayClosingPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(12),
+              color: const Color(0xFFEFF6FF),
+              borderRadius: BorderRadius.circular(6),
             ),
             child: LiveTranslatedText(
               '${_todaySales.length} Total Bills Generated',
               style: GoogleFonts.poppins(
-                color: Colors.white,
+                color: const Color(0xFF2563EB),
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -358,7 +348,7 @@ class _DayClosingPageState extends State<DayClosingPage> {
           style: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: const Color(0xFF1F2937),
+            color: const Color(0xFF0F172A),
           ),
         ),
         const SizedBox(height: 16),
@@ -397,7 +387,7 @@ class _DayClosingPageState extends State<DayClosingPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
       child: Row(
         children: [
@@ -441,7 +431,7 @@ class _DayClosingPageState extends State<DayClosingPage> {
           style: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: const Color(0xFF1F2937),
+            color: const Color(0xFF0F172A),
           ),
         ),
         const SizedBox(height: 16),
@@ -462,7 +452,7 @@ class _DayClosingPageState extends State<DayClosingPage> {
                   '₹${s['total_amount']}',
                   style: GoogleFonts.poppins(
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF4F46E5),
+                    color: const Color(0xFF1D4ED8),
                   ),
                 ),
               ),
@@ -478,7 +468,7 @@ class _DayClosingPageState extends State<DayClosingPage> {
       child: ElevatedButton(
         onPressed: () => _confirmClosing(),
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF111827),
+          backgroundColor: const Color(0xFF0F172A),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),

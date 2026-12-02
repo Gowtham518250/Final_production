@@ -2107,7 +2107,7 @@ class _GrowthAgentPageState extends State<GrowthAgentPage>
         child: const Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.add_photo_alternate_rounded, color: Color(0xFFB45309)),
+            Icon(Icons.add_photo_alternate_rounded, color: Color(0xFFD97706)),
             SizedBox(height: 8),
             LiveTranslatedText(
               'Add god image',
@@ -3570,7 +3570,7 @@ class _PosterArtwork extends StatelessWidget {
     final hasProduct = productName.trim().isNotEmpty;
     final hasOffer = offer.trim().isNotEmpty || discountPrice != null;
     final colors = style.colors;
-    final textColor = isMinimal ? const Color(0xFF111827) : Colors.white;
+    final textColor = isMinimal ? const Color(0xFF0F172A) : Colors.white;
     final mutedColor = isMinimal ? const Color(0xFF475569) : Colors.white70;
     final accentColor = style.accent;
     final accentTextColor = style.accentText;
@@ -4184,7 +4184,7 @@ class _MiniLogoDot extends StatelessWidget {
       size: 22,
       radius: 7,
       fallback: fallback,
-      accent: light ? const Color(0xFF111827) : Colors.white,
+      accent: light ? const Color(0xFF0F172A) : Colors.white,
       light: light,
     );
   }
@@ -4236,7 +4236,7 @@ class _PosterBrandMark extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: light
-            ? const Color(0xFF111827)
+            ? const Color(0xFF0F172A)
             : Colors.white.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(radius),
       ),
@@ -4285,7 +4285,7 @@ class _BlessingMark extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: light
-            ? const Color(0xFF111827)
+            ? const Color(0xFF0F172A)
             : Colors.white.withValues(alpha: 0.18),
         shape: BoxShape.circle,
         border: Border.all(

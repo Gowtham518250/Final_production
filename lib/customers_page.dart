@@ -17,7 +17,7 @@ class CustomersPage extends StatefulWidget {
 }
 
 class _CustomersPageState extends State<CustomersPage> {
-  static const Color _primary = Color(0xFF6366F1);
+  static const Color _primary = Color(0xFF2563EB);
 
   bool _loading = true;
   List<dynamic> _all = [], _filtered = [];
@@ -355,7 +355,7 @@ class _CustomersPageState extends State<CustomersPage> {
               controller: _search,
               decoration: InputDecoration(
                 hint: LiveTranslatedText('Search by name, phone or city...'),
-                prefixIcon: const Icon(Icons.search, color: Color(0xFF6366F1)),
+                prefixIcon: const Icon(Icons.search, color: Color(0xFF2563EB)),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide.none,
@@ -638,9 +638,9 @@ class _CustomersPageState extends State<CustomersPage> {
                     label: const LiveTranslatedText('Add Credit'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(
-                        0xFF6366F1,
+                        0xFF2563EB,
                       ).withValues(alpha: 0.15),
-                      foregroundColor: const Color(0xFF6366F1),
+                      foregroundColor: const Color(0xFF2563EB),
                       textStyle: GoogleFonts.poppins(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -1151,7 +1151,7 @@ class _CustomersPageState extends State<CustomersPage> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Color(0xFF6366F1), width: 2),
+            borderSide: const BorderSide(color: Color(0xFF2563EB), width: 2),
           ),
           filled: true,
           fillColor: Colors.grey.shade50,

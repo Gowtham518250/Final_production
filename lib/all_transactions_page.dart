@@ -340,9 +340,9 @@ class _AllTransactionsPageState extends State<AllTransactionsPage>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const LiveTranslatedText('📊 All Transactions'),
+        title: const LiveTranslatedText('All transactions'),
         elevation: 0,
-        backgroundColor: const Color(0xFF1F2937),
+        backgroundColor: const Color(0xFF0F172A),
         foregroundColor: Colors.white,
         actions: [
           IconButton(
@@ -379,8 +379,8 @@ class _AllTransactionsPageState extends State<AllTransactionsPage>
             Tab(text: '💵 Cash (${_cashTransactions.length})'),
             Tab(text: '💳 Online (${_onlineTransactions.length})'),
             Tab(text: '📔 Khata Ledger (${_khataTransactions.length})'),
-            Tab(text: '🧾 Invoice Records (${_invoiceTransactions.length})'),
-            Tab(text: '✅ Paid Customers (${_paidCustomers.length})'),
+            Tab(text: 'Bill records (${_invoiceTransactions.length})'),
+            Tab(text: 'Paid customers (${_paidCustomers.length})'),
           ],
         ),
       ),
@@ -493,7 +493,7 @@ class _AllTransactionsPageState extends State<AllTransactionsPage>
 
   Widget _buildSummaryHeader() {
     return Container(
-      color: const Color(0xFF111827),
+      color: const Color(0xFF0F172A),
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1188,8 +1188,8 @@ class _AllTransactionsPageState extends State<AllTransactionsPage>
           SnackBar(
             content: LiveTranslatedText(
               backendConfirmed
-                  ? '✅ Invoice marked as PAID'
-                  : '✅ Marked PAID — pending server sync',
+                  ? 'Invoice marked paid'
+                  : 'Marked paid — pending server sync',
             ),
             backgroundColor: const Color(0xFF10B981),
           ),
@@ -1310,7 +1310,7 @@ class _AllTransactionsPageState extends State<AllTransactionsPage>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: LiveTranslatedText('↩️ Invoice reverted to UNPAID'),
+            content: LiveTranslatedText('Invoice reverted to unpaid'),
             backgroundColor: Colors.orange,
             duration: Duration(seconds: 2),
           ),

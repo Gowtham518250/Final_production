@@ -136,7 +136,7 @@ class _EnhancedSearchBarState extends State<EnhancedSearchBar> {
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+                      color: const Color(0xFF2563EB).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: AccessibilityHelper.accessibleIconButton(
@@ -223,7 +223,7 @@ class _EnhancedSearchBarState extends State<EnhancedSearchBar> {
                       ? Icon(
                           suggestion.icon,
                           size: 20,
-                          color: const Color(0xFF6366F1),
+                          color: const Color(0xFF2563EB),
                         )
                       : null,
                   onTap: () {
@@ -271,7 +271,7 @@ class _EnhancedSearchBarState extends State<EnhancedSearchBar> {
                         'Clear',
                         style: GoogleFonts.poppins(
                           fontSize: 12,
-                          color: const Color(0xFF6366F1),
+                          color: const Color(0xFF2563EB),
                         ),
                       ),
                     ),
@@ -322,11 +322,11 @@ class _FilterChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF6366F1) : Colors.white,
+          color: isSelected ? const Color(0xFF2563EB) : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isSelected
-                ? const Color(0xFF6366F1)
+                ? const Color(0xFF2563EB)
                 : const Color(0xFFE2E8F0),
             width: 1.5,
           ),
@@ -520,9 +520,9 @@ class _AdvancedFilterSheetState extends State<AdvancedFilterSheet> {
             children: [
               SliderTheme(
                 data: SliderThemeData(
-                  activeTrackColor: const Color(0xFF6366F1),
+                  activeTrackColor: const Color(0xFF2563EB),
                   inactiveTrackColor: const Color(0xFFE2E8F0),
-                  thumbColor: const Color(0xFF6366F1),
+                  thumbColor: const Color(0xFF2563EB),
                 ),
                 child: RangeSlider(
                   values: _priceRange,
@@ -560,7 +560,7 @@ class _AdvancedFilterSheetState extends State<AdvancedFilterSheet> {
                 });
                 Navigator.pop(context);
               },
-              backgroundColor: const Color(0xFF6366F1),
+              backgroundColor: const Color(0xFF2563EB),
             ),
           ),
         ],

@@ -80,18 +80,18 @@ class _ShoppingCartPageState extends State<ShoppingCartPage> {
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
         title: LiveTranslatedText(
-          'Shopping Cart',
+          'Cart',
           style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF1F2937),
+            color: const Color(0xFF0F172A),
           ),
         ),
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1F2937),
+        foregroundColor: const Color(0xFF0F172A),
         elevation: 0,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Container(height: 1, color: const Color(0xFFE5E7EB)),
+          child: Container(height: 1, color: const Color(0xFFE2E8F0)),
         ),
         actions: [
           if (_cartItems.isNotEmpty)
@@ -145,7 +145,7 @@ class _ShoppingCartPageState extends State<ShoppingCartPage> {
             style: GoogleFonts.poppins(
               fontSize: 20,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF0F172A),
             ),
           ),
           const SizedBox(height: 8),
@@ -153,7 +153,7 @@ class _ShoppingCartPageState extends State<ShoppingCartPage> {
             'Add items to get started',
             style: GoogleFonts.poppins(
               fontSize: 14,
-              color: const Color(0xFF6B7280),
+              color: const Color(0xFF64748B),
             ),
           ),
           const SizedBox(height: 24),
@@ -162,7 +162,7 @@ class _ShoppingCartPageState extends State<ShoppingCartPage> {
             icon: const Icon(Icons.shopping_bag_outlined),
             label: const LiveTranslatedText('Continue Shopping'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6366F1),
+              backgroundColor: const Color(0xFF2563EB),
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             ),
@@ -192,7 +192,7 @@ class _ShoppingCartPageState extends State<ShoppingCartPage> {
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: const Color(0xFFF3F4F6),
+                color: const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: imageUrl.isNotEmpty
@@ -230,7 +230,7 @@ class _ShoppingCartPageState extends State<ShoppingCartPage> {
                     style: GoogleFonts.poppins(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF1F2937),
+                      color: const Color(0xFF0F172A),
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -241,7 +241,7 @@ class _ShoppingCartPageState extends State<ShoppingCartPage> {
                     style: GoogleFonts.poppins(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFF6366F1),
+                      color: const Color(0xFF2563EB),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -260,7 +260,7 @@ class _ShoppingCartPageState extends State<ShoppingCartPage> {
                         'Only $stock available',
                         style: GoogleFonts.poppins(
                           fontSize: 11,
-                          color: const Color(0xFFDC2626),
+                          color: const Color(0xFFEF4444),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -274,7 +274,7 @@ class _ShoppingCartPageState extends State<ShoppingCartPage> {
                 // Quantity controls
                 Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF3F4F6),
+                    color: const Color(0xFFF1F5F9),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
@@ -296,7 +296,7 @@ class _ShoppingCartPageState extends State<ShoppingCartPage> {
                         style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF1F2937),
+                          color: const Color(0xFF0F172A),
                         ),
                       ),
                       IconButton(
@@ -340,7 +340,7 @@ class _ShoppingCartPageState extends State<ShoppingCartPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -350,7 +350,7 @@ class _ShoppingCartPageState extends State<ShoppingCartPage> {
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF0F172A),
             ),
           ),
           const SizedBox(height: 12),
@@ -365,7 +365,7 @@ class _ShoppingCartPageState extends State<ShoppingCartPage> {
                       color: const Color(0xFF9CA3AF),
                     ),
                     filled: true,
-                    fillColor: const Color(0xFFF3F4F6),
+                    fillColor: const Color(0xFFF1F5F9),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide.none,
@@ -382,7 +382,7 @@ class _ShoppingCartPageState extends State<ShoppingCartPage> {
               ElevatedButton(
                 onPressed: _applyCoupon,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6366F1),
+                  backgroundColor: const Color(0xFF2563EB),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
@@ -440,7 +440,7 @@ class _ShoppingCartPageState extends State<ShoppingCartPage> {
             style: GoogleFonts.poppins(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF0F172A),
             ),
           ),
           const SizedBox(height: 16),
@@ -448,7 +448,7 @@ class _ShoppingCartPageState extends State<ShoppingCartPage> {
           if (_discount > 0)
             _buildPriceRow('Discount', -_discount, isDiscount: true),
           _buildPriceRow('Delivery Charges', 0.0),
-          const Divider(height: 24, color: Color(0xFFE5E7EB)),
+          const Divider(height: 24, color: Color(0xFFE2E8F0)),
           _buildPriceRow('Total Amount', finalTotal, isTotal: true),
           const SizedBox(height: 16),
           // 🔧 FLIPKART-LEVEL: Checkout button
@@ -503,8 +503,8 @@ class _ShoppingCartPageState extends State<ShoppingCartPage> {
               fontSize: 14,
               fontWeight: FontWeight.w500,
               color: isTotal
-                  ? const Color(0xFF1F2937)
-                  : const Color(0xFF6B7280),
+                  ? const Color(0xFF0F172A)
+                  : const Color(0xFF64748B),
             ),
           ),
           LiveTranslatedText(
@@ -517,8 +517,8 @@ class _ShoppingCartPageState extends State<ShoppingCartPage> {
               color: isDiscount
                   ? const Color(0xFF10B981)
                   : (isTotal
-                        ? const Color(0xFF1F2937)
-                        : const Color(0xFF1F2937)),
+                        ? const Color(0xFF0F172A)
+                        : const Color(0xFF0F172A)),
             ),
           ),
         ],

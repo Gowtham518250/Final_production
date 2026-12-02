@@ -205,10 +205,10 @@ class ProductBatch {
   }
 
   Color get expiryColor {
-    if (isExpired) return const Color(0xFFDC2626); // Red
-    if (daysUntilExpiry.inDays <= 7) return const Color(0xFFDC2626); // Red
+    if (isExpired) return const Color(0xFFEF4444); // Red
+    if (daysUntilExpiry.inDays <= 7) return const Color(0xFFEF4444); // Red
     if (isExpiringWithin30Days) return const Color(0xFFF97316); // Orange
-    return const Color(0xFF16A34A); // Green
+    return const Color(0xFF059669); // Green
   }
 
   DateTime get batchAge {

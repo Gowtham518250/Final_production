@@ -82,7 +82,7 @@ class _DataUploadPageState extends State<DataUploadPage> {
           children: [
             Icon(
               Icons.check_circle,
-              color: const Color(0xFF6366F1).withValues(alpha: 0.4),
+              color: const Color(0xFF2563EB).withValues(alpha: 0.4),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -93,7 +93,7 @@ class _DataUploadPageState extends State<DataUploadPage> {
             ),
           ],
         ),
-        backgroundColor: const Color(0xFF6366F1),
+        backgroundColor: const Color(0xFF2563EB),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
@@ -249,7 +249,7 @@ class _DataUploadPageState extends State<DataUploadPage> {
                     const SizedBox(height: 4),
                     LiveTranslatedText(
                       'Supported formats: CSV, Excel (XLSX/XLS), JSON',
-                      style: TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
+                      style: TextStyle(fontSize: 14, color: Color(0xFF64748B)),
                     ),
                   ],
                 ),
@@ -260,12 +260,12 @@ class _DataUploadPageState extends State<DataUploadPage> {
           Container(
             decoration: BoxDecoration(
               border: Border.all(
-                color: const Color(0xFF6366F1).withValues(alpha: 0.3),
+                color: const Color(0xFF2563EB).withValues(alpha: 0.3),
                 width: 2,
               ),
               borderRadius: BorderRadius.circular(16),
               color: selectedBytes != null
-                  ? const Color(0xFF6366F1).withValues(alpha: 0.05)
+                  ? const Color(0xFF2563EB).withValues(alpha: 0.05)
                   : Colors.transparent,
             ),
             child: InkWell(
@@ -281,7 +281,7 @@ class _DataUploadPageState extends State<DataUploadPage> {
                           : Icons.folder_open,
                       size: 48,
                       color: selectedBytes != null
-                          ? const Color(0xFF6366F1)
+                          ? const Color(0xFF2563EB)
                           : const Color(0xFF9CA3AF),
                     ),
                     const SizedBox(height: 12),
@@ -322,9 +322,9 @@ class _DataUploadPageState extends State<DataUploadPage> {
                   icon: const Icon(Icons.swap_horiz, size: 18),
                   label: const LiveTranslatedText('Change File'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF6366F1),
+                    foregroundColor: const Color(0xFF2563EB),
                     side: BorderSide(
-                      color: const Color(0xFF6366F1).withValues(alpha: 0.5),
+                      color: const Color(0xFF2563EB).withValues(alpha: 0.5),
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -349,12 +349,12 @@ class _DataUploadPageState extends State<DataUploadPage> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF3B82F6).withValues(alpha: 0.1),
+                  color: const Color(0xFF2563EB).withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.question_answer,
-                  color: Color(0xFF3B82F6),
+                  color: Color(0xFF2563EB),
                   size: 28,
                 ),
               ),
@@ -368,13 +368,13 @@ class _DataUploadPageState extends State<DataUploadPage> {
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF6366F1),
+                        color: Color(0xFF2563EB),
                       ),
                     ),
                     const SizedBox(height: 4),
                     LiveTranslatedText(
                       'Write a natural language question about your data',
-                      style: TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
+                      style: TextStyle(fontSize: 14, color: Color(0xFF64748B)),
                     ),
                   ],
                 ),
@@ -391,7 +391,6 @@ class _DataUploadPageState extends State<DataUploadPage> {
             child: TextFormField(
               controller: queryController,
               maxLines: 3,
-              style: const TextStyle(fontSize: 16, color: Color(0xFF1F2937)),
               decoration: InputDecoration(
                 hint: LiveTranslatedText(
                   'e.g., "Show total sales by product category"',
@@ -431,12 +430,12 @@ class _DataUploadPageState extends State<DataUploadPage> {
                   ),
                   decoration: BoxDecoration(
                     color: _selectedExampleIndex == index
-                        ? const Color(0xFF3B82F6).withValues(alpha: 0.1)
+                        ? const Color(0xFF2563EB).withValues(alpha: 0.1)
                         : const Color(0xFF1E1E28),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: _selectedExampleIndex == index
-                          ? const Color(0xFF3B82F6).withValues(alpha: 0.3)
+                          ? const Color(0xFF2563EB).withValues(alpha: 0.3)
                           : const Color(0xFF2A2A38),
                     ),
                   ),
@@ -503,7 +502,7 @@ class _DataUploadPageState extends State<DataUploadPage> {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                        color: const Color(0xFF2563EB).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
@@ -546,7 +545,7 @@ class _DataUploadPageState extends State<DataUploadPage> {
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1F2937),
+                          color: Color(0xFF0F172A),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -599,7 +598,7 @@ class _DataUploadPageState extends State<DataUploadPage> {
                         headingRowColor:
                             WidgetStateProperty.resolveWith<Color?>(
                               (states) => const Color(
-                                0xFF6366F1,
+                                0xFF2563EB,
                               ).withValues(alpha: 0.1),
                             ),
                         headingRowHeight: 60,
@@ -619,7 +618,7 @@ class _DataUploadPageState extends State<DataUploadPage> {
                               key.toString(),
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF6366F1),
+                                color: Color(0xFF2563EB),
                               ),
                             ),
                           );
@@ -668,7 +667,7 @@ class _DataUploadPageState extends State<DataUploadPage> {
                           color: Colors.white,
                         ),
                       ),
-                      backgroundColor: const Color(0xFF6366F1),
+                      backgroundColor: const Color(0xFF2563EB),
                     ),
                   ],
                 ),
@@ -689,8 +688,8 @@ class _DataUploadPageState extends State<DataUploadPage> {
 
     switch (messageType) {
       case 'success':
-        backgroundColor = const Color(0xFF6366F1).withValues(alpha: 0.1);
-        iconColor = const Color(0xFF6366F1);
+        backgroundColor = const Color(0xFF2563EB).withValues(alpha: 0.1);
+        iconColor = const Color(0xFF2563EB);
         icon = Icons.check_circle;
         break;
       case 'error':
@@ -789,7 +788,7 @@ class _DataUploadPageState extends State<DataUploadPage> {
                 // Content Card
                 Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFF111827).withValues(alpha: 0.96),
+                    color: const Color(0xFF0F172A).withValues(alpha: 0.96),
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
                       color: Colors.white.withValues(alpha: 0.08),
@@ -822,7 +821,7 @@ class _DataUploadPageState extends State<DataUploadPage> {
                             TextSpan(
                               text: 'your data',
                               style: const TextStyle(
-                                color: Color(0xFF6366F1),
+                                color: Color(0xFF2563EB),
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -863,7 +862,7 @@ class _DataUploadPageState extends State<DataUploadPage> {
                               ? null
                               : uploadFile,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF6366F1),
+                            backgroundColor: const Color(0xFF2563EB),
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 18),
                             shape: RoundedRectangleBorder(
@@ -871,7 +870,7 @@ class _DataUploadPageState extends State<DataUploadPage> {
                             ),
                             elevation: 4,
                             shadowColor: const Color(
-                              0xFF6366F1,
+                              0xFF2563EB,
                             ).withValues(alpha: 0.3),
                           ),
                           child: isLoading

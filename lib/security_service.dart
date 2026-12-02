@@ -252,7 +252,7 @@ class SecurityService {
                   ElevatedButton(
                     onPressed: () => Navigator.pop(ctx, true),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6366F1),
+                      backgroundColor: const Color(0xFF2563EB),
                     ),
                     child: const Text(
                       'SETUP NOW',
@@ -301,7 +301,7 @@ class SecurityService {
                 const Icon(
                   Icons.lock_outline_rounded,
                   size: 48,
-                  color: Color(0xFF6366F1),
+                  color: Color(0xFF2563EB),
                 ),
                 const SizedBox(height: 12),
                 Text(
@@ -345,7 +345,7 @@ class SecurityService {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     filled: true,
-                    fillColor: const Color(0xFF6366F1).withValues(alpha: 0.05),
+                    fillColor: const Color(0xFF2563EB).withValues(alpha: 0.05),
                   ),
                 ),
               ],
@@ -361,7 +361,7 @@ class SecurityService {
               ElevatedButton(
                 onPressed: () => Navigator.pop(ctx, controller.text),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6366F1),
+                  backgroundColor: const Color(0xFF2563EB),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),

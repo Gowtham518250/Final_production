@@ -30,21 +30,21 @@ import 'sales_restore_service.dart';
 import 'shop_profile_persistence_service.dart';
 import 'worker_verification_policy.dart';
 
-// ─── Design tokens ───────────────────────────────────────────────────────────
+// ─── Design tokens (mapped to the shared AppColors system) ──────────────────
 class _C {
-  static const navy = Color(0xFF0F2447);
-  static const navyMid = Color(0xFF1B3A6B);
-  static const navyBtn = Color(0xFF1E3A6E);
-  static const teal = Color(0xFF2DD4BF);
-  static const indigo = Color(0xFF4F46E5);
-  static const lavender = Color(0xFFEEF0FF);
-  static const fieldBg = Color(0xFFF7F9FE);
-  static const fieldBorder = Color(0xFFE6EAF5);
-  static const textDark = Color(0xFF0F172A);
-  static const textMuted = Color(0xFF64748B);
-  static const iconMuted = Color(0xFF94A3B8);
-  static const pageBg = Color(0xFFE9EFFA);
-  static const green = Color(0xFF16A34A);
+  static const navy = AppColors.primaryNavy;
+  static const navyMid = AppColors.primaryNavyDark;
+  static const navyBtn = AppColors.primaryNavyDark;
+  static const teal = AppColors.brandEmeraldLight;
+  static const indigo = AppColors.upiBlue;
+  static const lavender = AppColors.primaryLight;
+  static const fieldBg = AppColors.surfaceAlt;
+  static const fieldBorder = AppColors.cardBorder;
+  static const textDark = AppColors.textPrimary;
+  static const textMuted = AppColors.textSecondary;
+  static const iconMuted = AppColors.textTertiary;
+  static const pageBg = AppColors.surfaceOffWhite;
+  static const green = AppColors.brandEmerald;
 }
 
 class DecentLoginPage extends StatefulWidget {
@@ -654,7 +654,7 @@ class _DecentLoginPageState extends State<DecentLoginPage>
                 ),
                 const SizedBox(height: 2),
                 LiveTranslatedText(
-                  'Smart Analytics & Billing Platform',
+                  'Retail shop analytics and billing',
                   style: GoogleFonts.inter(
                     fontSize: 11,
                     color: Colors.white.withValues(alpha: 0.85),
@@ -978,15 +978,17 @@ class _DecentLoginPageState extends State<DecentLoginPage>
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFFFEF2F2),
+                color: AppColors.danger.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFFCA5A5)),
+                border: Border.all(
+                  color: AppColors.danger.withValues(alpha: 0.3),
+                ),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.error_outline_rounded,
-                    color: Color(0xFFEF4444),
+                    color: AppColors.danger,
                     size: 18,
                   ),
                   const SizedBox(width: 8),
@@ -994,7 +996,7 @@ class _DecentLoginPageState extends State<DecentLoginPage>
                     child: LiveTranslatedText(
                       errorMessage,
                       style: GoogleFonts.inter(
-                        color: const Color(0xFFDC2626),
+                        color: AppColors.danger,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w500,
                       ),
@@ -1013,7 +1015,6 @@ class _DecentLoginPageState extends State<DecentLoginPage>
               controller: emailController,
               enabled: !isLoading,
               keyboardType: TextInputType.text,
-              style: GoogleFonts.inter(color: _C.textDark, fontSize: 14.5),
               decoration: _fieldDecoration(
                 hint: l.translate('usernameOrEmail'),
                 icon: Icons.mail_outline_rounded,
@@ -1034,7 +1035,6 @@ class _DecentLoginPageState extends State<DecentLoginPage>
               controller: passwordController,
               enabled: !isLoading,
               obscureText: !isPasswordVisible,
-              style: GoogleFonts.inter(color: _C.textDark, fontSize: 14.5),
               decoration: _fieldDecoration(
                 hint: l.password,
                 icon: Icons.lock_outline_rounded,
@@ -1258,7 +1258,7 @@ class _DecentLoginPageState extends State<DecentLoginPage>
       title: l.translate('signingIn'),
       subtitle: l.translate('verifyingAccount'),
       icon: Icons.security_rounded,
-      accentColor: const Color(0xFF6366F1),
+      accentColor: AppColors.upiBlue,
       child: Scaffold(
         backgroundColor: _C.pageBg,
         body: Stack(
@@ -1270,13 +1270,7 @@ class _DecentLoginPageState extends State<DecentLoginPage>
               right: 0,
               height: topInset + headerHeight + overlap,
               child: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [_C.navy, _C.navyMid, Color(0xFF0A1628)],
-                  ),
-                ),
+                decoration: const BoxDecoration(color: Color(0xFF0F172A)),
               ),
             ),
             SafeArea(

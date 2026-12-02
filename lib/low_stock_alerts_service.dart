@@ -174,7 +174,7 @@ class LowStockProduct {
   Color get urgencyColor {
     switch (urgencyLevel) {
       case 'CRITICAL':
-        return const Color(0xFFDC2626); // Red
+        return const Color(0xFFEF4444); // Red
       case 'HIGH':
         return const Color(0xFFF97316); // Orange
       default:

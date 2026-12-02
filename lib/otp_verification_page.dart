@@ -5,6 +5,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'otp_service.dart';
 import 'loading_states.dart';
 import 'widgets/otp_code_input.dart';
+import 'visual_widgets.dart';
+import 'core/config/dev_tools.dart';
 
 /// OTP Verification Screen with email and OTP input
 class OTPVerificationPage extends StatefulWidget {
@@ -85,8 +87,10 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
               'not configured',
             ) ??
             false)) {
-      await Navigator.pushNamed(context, '/email-setup');
-      if (!mounted) return;
+      if (DevTools.isAvailable) {
+        await Navigator.pushNamed(context, '/email-setup');
+        if (!mounted) return;
+      }
       final retry = await OTPService.sendOTPToEmail(
         widget.email,
         title: '🔐 Account Verification',
@@ -106,7 +110,7 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
           content: LiveTranslatedText(
             'PIN dispatched to ${widget.email}. Check Inbox/Spam.',
           ),
-          backgroundColor: const Color(0xFF6366F1),
+          backgroundColor: AppColors.upiBlue,
           duration: const Duration(seconds: 4),
         ),
       );
@@ -182,7 +186,7 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
           content: LiveTranslatedText(
             'Verification code resent successfully! 📧',
           ),
-          backgroundColor: Color(0xFF6366F1),
+          backgroundColor: AppColors.upiBlue,
           duration: Duration(seconds: 4),
         ),
       );
@@ -209,7 +213,9 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
 
     if (_isLoading) {
       return Scaffold(
-        backgroundColor: isDarkMode ? Colors.black : Colors.white,
+        backgroundColor: isDarkMode
+            ? const Color(0xFF0F172A)
+            : AppColors.surfaceOffWhite,
         body: AnimatedLoadingWidget(
           message: 'Sending OTP to ${widget.email}...',
           type: LoadingType.pulse,
@@ -218,14 +224,20 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
     }
 
     return Scaffold(
-      backgroundColor: isDarkMode ? Colors.black : Colors.white,
+      backgroundColor: isDarkMode
+          ? const Color(0xFF1F2937)
+          : AppColors.surfaceOffWhite,
       appBar: AppBar(
         title: LiveTranslatedText(
           'Verify Email',
           style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
         ),
-        backgroundColor: isDarkMode ? Colors.grey[900] : Colors.white,
-        foregroundColor: isDarkMode ? Colors.white : Colors.black,
+        backgroundColor: isDarkMode
+            ? const Color(0xFF1F2937)
+            : AppColors.surfaceOffWhite,
+        foregroundColor: isDarkMode
+            ? const Color(0xFFF3F4F6)
+            : AppColors.primaryNavyDark,
         elevation: 0,
         leading: widget.onBack != null
             ? IconButton(
@@ -248,7 +260,9 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
                 style: GoogleFonts.poppins(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
-                  color: isDarkMode ? Colors.white : Colors.black87,
+                  color: isDarkMode
+                      ? const Color(0xFFF3F4F6)
+                      : AppColors.primaryNavyDark,
                 ),
               ),
               const SizedBox(height: 8),
@@ -256,7 +270,9 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
                 'We sent a 6-digit code to ${widget.email}',
                 style: GoogleFonts.poppins(
                   fontSize: 14,
-                  color: isDarkMode ? Colors.grey[400] : Colors.grey[600],
+                  color: isDarkMode
+                      ? const Color(0xFF9CA3AF)
+                      : AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -264,7 +280,9 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
                 'If you don’t receive it in 1–2 minutes, check Spam/Junk, then tap Resend.',
                 style: GoogleFonts.poppins(
                   fontSize: 12,
-                  color: isDarkMode ? Colors.grey[500] : Colors.grey[700],
+                  color: isDarkMode
+                      ? const Color(0xFF6B7280)
+                      : AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: 32),
@@ -282,11 +300,16 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
                   child: SizedBox(
                     width: double.infinity,
                     child: FilledButton(
-                      onPressed: () async {
-                        await Navigator.pushNamed(context, '/email-setup');
-                        if (!mounted) return;
-                        await _sendOTP();
-                      },
+                      onPressed: DevTools.isAvailable
+                          ? () async {
+                              await Navigator.pushNamed(
+                                context,
+                                '/email-setup',
+                              );
+                              if (!mounted) return;
+                              await _sendOTP();
+                            }
+                          : null,
                       child: const LiveTranslatedText('Setup Email & Send OTP'),
                     ),
                   ),
@@ -302,7 +325,9 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
                       fontSize: 12,
                       color: _remainingTime < 2
                           ? Colors.red
-                          : (isDarkMode ? Colors.grey[400] : Colors.grey[600]),
+                          : (isDarkMode
+                                ? const Color(0xFF9CA3AF)
+                                : AppColors.textSecondary),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -317,15 +342,15 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
                       ? _verifyOTP
                       : null,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6366F1),
+                    backgroundColor: AppColors.upiBlue,
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    disabledBackgroundColor: Colors.grey[400],
+                    disabledBackgroundColor: const Color(0xFF9CA3AF),
                   ),
                   child: LiveTranslatedText(
                     'Verify OTP',
                     style: GoogleFonts.poppins(
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: const Color(0xFFF3F4F6),
                     ),
                   ),
                 ),
@@ -339,14 +364,14 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
                   child: OutlinedButton(
                     onPressed: _isResending ? null : _resendOTP,
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFF6366F1)),
+                      side: const BorderSide(color: Color(0xFF2563EB)),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                     child: LiveTranslatedText(
                       _isResending ? 'Resending...' : 'Resend OTP',
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF6366F1),
+                        color: AppColors.upiBlue,
                       ),
                     ),
                   ),
@@ -357,14 +382,14 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
                   child: OutlinedButton(
                     onPressed: null,
                     style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: Colors.grey[400]!),
+                      side: BorderSide(color: const Color(0xFF9CA3AF)!),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                     child: LiveTranslatedText(
                       'Resend OTP',
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w600,
-                        color: Colors.grey[400],
+                        color: const Color(0xFF9CA3AF),
                       ),
                     ),
                   ),
@@ -380,9 +405,12 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
     return OtpCodeInput(
       controller: _otpController,
       focusNode: _otpFocusNode,
-      textColor: isDarkMode ? Colors.white : Colors.black87,
-      fillColor: isDarkMode ? Colors.grey[900]! : Colors.grey[50]!,
-      borderColor: isDarkMode ? Colors.grey[800]! : Colors.grey[300]!,
+      textColor: isDarkMode
+          ? const Color(0xFFF3F4F6)
+          : AppColors.primaryNavyDark,
+      fillColor: isDarkMode ? const Color(0xFF374151) : AppColors.surface,
+      borderColor: isDarkMode ? const Color(0xFF4B5563) : AppColors.cardBorder,
+      focusedBorderColor: AppColors.upiBlue,
       onChanged: (_) => setState(() {}),
     );
   }
@@ -392,10 +420,10 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
     final IconData icon;
 
     if (_messageType == 'success') {
-      boxColor = const Color(0xFF10B981).withValues(alpha: 0.1);
+      boxColor = AppColors.brandEmerald.withValues(alpha: 0.1);
       icon = Icons.check_circle_rounded;
     } else {
-      boxColor = const Color(0xFFEF4444).withValues(alpha: 0.1);
+      boxColor = AppColors.danger.withValues(alpha: 0.1);
       icon = Icons.error_rounded;
     }
 
@@ -406,8 +434,8 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: _messageType == 'success'
-              ? const Color(0xFF10B981).withValues(alpha: 0.3)
-              : const Color(0xFFEF4444).withValues(alpha: 0.3),
+              ? AppColors.brandEmerald.withValues(alpha: 0.3)
+              : AppColors.danger.withValues(alpha: 0.3),
         ),
       ),
       child: Row(
@@ -415,8 +443,8 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
           Icon(
             icon,
             color: _messageType == 'success'
-                ? const Color(0xFF10B981)
-                : const Color(0xFFEF4444),
+                ? AppColors.brandEmerald
+                : AppColors.danger,
             size: 20,
           ),
           const SizedBox(width: 10),
@@ -426,8 +454,8 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
               style: GoogleFonts.poppins(
                 fontSize: 12,
                 color: _messageType == 'success'
-                    ? const Color(0xFF10B981)
-                    : const Color(0xFFEF4444),
+                    ? AppColors.brandEmerald
+                    : AppColors.danger,
                 fontWeight: FontWeight.w500,
               ),
             ),

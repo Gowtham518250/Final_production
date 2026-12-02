@@ -6,7 +6,6 @@ import '../../app_localizations.dart';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../local_storage_service.dart';
-import '../../premium_ui.dart';
 import '../../visual_widgets.dart';
 import '../../screens/owner/online_store_hub_page.dart';
 
@@ -102,7 +101,7 @@ class _ShopModulesSectionState extends State<ShopModulesSection> {
                   style: GoogleFonts.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
-                    color: const Color(0xFF1F2937),
+                    color: const Color(0xFF0F172A),
                   ),
                 ),
               ),
@@ -158,7 +157,7 @@ class _ShopModulesSectionState extends State<ShopModulesSection> {
                       Navigator.pop(ctx);
                       Navigator.pushNamed(
                         navContext,
-                        '/invoices',
+                        '/khata',
                       ).then((_) => widget.onModuleClosed());
                     },
                   ),
@@ -261,8 +260,9 @@ class _ShopModulesSectionState extends State<ShopModulesSection> {
     String? subtitle,
     required VoidCallback onTap,
   }) {
-    return BouncingWidget(
+    return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
       child: SizedBox(
         width: (MediaQuery.of(context).size.width - 48 - 24) / 3, // 3 columns
         child: Column(
@@ -294,7 +294,7 @@ class _ShopModulesSectionState extends State<ShopModulesSection> {
                 style: GoogleFonts.poppins(
                   fontSize: 9,
                   fontWeight: FontWeight.w500,
-                  color: const Color(0xFF6B7280),
+                  color: const Color(0xFF64748B),
                 ),
               ),
             ],
@@ -312,10 +312,10 @@ class _ShopModulesSectionState extends State<ShopModulesSection> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF4F46E5).withValues(alpha: 0.06),
+            color: const Color(0xFF1D4ED8).withValues(alpha: 0.06),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -405,7 +405,7 @@ class _ShopModulesSectionState extends State<ShopModulesSection> {
                       '$_invoicesCount ${AppLocalizations.of(context).translate('Pending')}',
                   onTap: () => Navigator.pushNamed(
                     context,
-                    '/invoices',
+                    '/khata',
                   ).then((_) => widget.onModuleClosed()),
                 ),
               ),
@@ -437,14 +437,15 @@ class _ShopModulesSectionState extends State<ShopModulesSection> {
     required String subtitle,
     required VoidCallback onTap,
   }) {
-    return BouncingWidget(
+    return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
           boxShadow: [
             BoxShadow(
               color: color.withValues(alpha: 0.2),
@@ -473,7 +474,7 @@ class _ShopModulesSectionState extends State<ShopModulesSection> {
               style: GoogleFonts.poppins(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF1F2937),
+                color: const Color(0xFF0F172A),
                 height: 1.1,
               ),
             ),
@@ -486,7 +487,7 @@ class _ShopModulesSectionState extends State<ShopModulesSection> {
               style: GoogleFonts.poppins(
                 fontSize: 9,
                 fontWeight: FontWeight.w500,
-                color: const Color(0xFF6B7280),
+                color: const Color(0xFF64748B),
               ),
             ),
           ],

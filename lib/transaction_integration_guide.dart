@@ -35,7 +35,7 @@ class TransactionIntegrationGuide extends StatefulWidget {
 
 class _TransactionIntegrationGuideState
     extends State<TransactionIntegrationGuide> {
-  static const Color _primary = Color(0xFF6366F1);
+  static const Color _primary = Color(0xFF2563EB);
 
   @override
   Widget build(BuildContext context) {

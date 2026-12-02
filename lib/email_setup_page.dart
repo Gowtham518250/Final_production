@@ -211,7 +211,7 @@ class _EmailSetupPageState extends State<EmailSetupPage> {
                       _statusMessage!.startsWith('Test email sent') ||
                           _statusMessage!.startsWith('Saved')
                       ? const Color(0xFF10B981)
-                      : const Color(0xFFDC2626),
+                      : const Color(0xFFEF4444),
                 ),
               ),
             ],
@@ -220,7 +220,7 @@ class _EmailSetupPageState extends State<EmailSetupPage> {
               onPressed: _saving ? null : _save,
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                backgroundColor: const Color(0xFF6366F1),
+                backgroundColor: const Color(0xFF2563EB),
               ),
               child: LiveTranslatedText(
                 _saving ? 'Saving…' : 'Save credentials',

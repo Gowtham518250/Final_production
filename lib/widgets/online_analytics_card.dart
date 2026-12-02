@@ -33,7 +33,7 @@ class OnlineAnalyticsCard extends StatelessWidget {
     final localizations = AppLocalizations.of(context);
     final statusColor = hasPending
         ? const Color(0xFFF59E0B)
-        : const Color(0xFF16A34A);
+        : const Color(0xFF059669);
 
     return Material(
       color: Colors.transparent,
@@ -87,7 +87,7 @@ class OnlineAnalyticsCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.poppins(
-                              color: const Color(0xFF111827),
+                              color: const Color(0xFF0F172A),
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
                             ),
@@ -167,7 +167,7 @@ class OnlineAnalyticsCard extends StatelessWidget {
                     LiveTranslatedText(
                       'Open',
                       style: GoogleFonts.poppins(
-                        color: const Color(0xFF4F46E5),
+                        color: const Color(0xFF1D4ED8),
                         fontSize: 9.5,
                         fontWeight: FontWeight.w800,
                       ),
@@ -175,7 +175,7 @@ class OnlineAnalyticsCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     const Icon(
                       Icons.arrow_forward_rounded,
-                      color: Color(0xFF4F46E5),
+                      color: Color(0xFF1D4ED8),
                       size: 15,
                     ),
                   ],

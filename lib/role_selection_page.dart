@@ -1,13 +1,11 @@
 import 'live_translated_text.dart';
 import 'app_localizations.dart';
 import 'dart:async';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'otp_service.dart';
-import 'visual_widgets.dart';
 import 'widgets/otp_code_input.dart';
 import 'scoped_shared_preferences.dart';
 import 'security_service.dart';
@@ -17,6 +15,7 @@ import 'guided_voice_service.dart';
 import 'guided_field_controls.dart';
 import 'guided_dictation_overlay.dart';
 import 'worker_verification_policy.dart';
+import 'theme/rm_colors.dart';
 
 class RoleSelectionPage extends StatefulWidget {
   final String email;
@@ -241,7 +240,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: LiveTranslatedText('❌ Invalid Staff PIN'),
+              content: LiveTranslatedText('Invalid staff PIN'),
               backgroundColor: Colors.redAccent,
             ),
           );
@@ -489,7 +488,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
               ),
             ],
           ),
-          backgroundColor: const Color(0xFF6366F1),
+          backgroundColor: const Color(0xFF2563EB),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -567,27 +566,9 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: RmColors.slate50,
       body: Stack(
         children: [
-          // Background decorations (borrowed from login)
-          Positioned(
-            top: -100,
-            right: -50,
-            child: _Circle(
-              size: 300,
-              color: Colors.indigo.withValues(alpha: 0.15),
-            ),
-          ),
-          Positioned(
-            bottom: -50,
-            left: -50,
-            child: _Circle(
-              size: 250,
-              color: Colors.purple.withValues(alpha: 0.15),
-            ),
-          ),
-
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -625,10 +606,9 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
                           LiveTranslatedText(
                             'Identity Verification',
                             style: GoogleFonts.poppins(
-                              color: Colors.white,
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.5,
+                              color: RmColors.slate900,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -636,7 +616,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
                             'Are you the Owner or a Staff Member?',
                             textAlign: TextAlign.center,
                             style: GoogleFonts.poppins(
-                              color: Colors.white70,
+                              color: RmColors.slate600,
                               fontSize: 14,
                             ),
                           ),
@@ -658,11 +638,11 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
                             },
                             icon: const Icon(
                               Icons.volume_up_rounded,
-                              color: Colors.white,
+                              color: RmColors.primary,
                             ),
                             label: const LiveTranslatedText(
                               'Listen to this page',
-                              style: TextStyle(color: Colors.white),
+                              style: TextStyle(color: RmColors.primary),
                             ),
                           ),
                           const SizedBox(height: 48),
@@ -709,17 +689,17 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
             left: 8,
             child: SafeArea(
               child: Material(
-                color: Colors.white.withValues(alpha: 0.10),
+                color: Colors.white,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
+                  borderRadius: BorderRadius.circular(8),
+                  side: const BorderSide(color: RmColors.slate200),
                 ),
                 child: IconButton(
                   tooltip: 'Back to Login',
                   onPressed: _returnToLogin,
                   icon: const Icon(
                     Icons.arrow_back_rounded,
-                    color: Colors.white,
+                    color: RmColors.slate700,
                   ),
                 ),
               ),
@@ -738,7 +718,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
           title: localizations.translate('ownerRoleCardTitle'),
           subtitle: localizations.translate('ownerRoleCardSubtitle'),
           icon: Icons.admin_panel_settings_rounded,
-          color: Colors.indigoAccent,
+          color: RmColors.primary,
           onTap: _sendingOTP || _ownerEmailLoading
               ? null
               : _startOwnerVerification,
@@ -761,22 +741,22 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: RmColors.slate200),
       ),
       child: Column(
         children: [
           const Icon(
             Icons.mail_outline_rounded,
-            color: Colors.indigoAccent,
+            color: RmColors.primary,
             size: 48,
           ),
           const SizedBox(height: 16),
           LiveTranslatedText(
             'Check your Email',
             style: GoogleFonts.poppins(
-              color: Colors.white,
+              color: RmColors.slate900,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -784,7 +764,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
           LiveTranslatedText(
             'We sent a 6-digit PIN to $_ownerEmail',
             textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(color: Colors.white60, fontSize: 12),
+            style: GoogleFonts.poppins(color: RmColors.slate600, fontSize: 12),
           ),
           const SizedBox(height: 24),
           Row(
@@ -794,10 +774,10 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
                   child: OtpCodeInput(
                     controller: _otpController,
                     focusNode: _otpFocusNode,
-                    textColor: Colors.white,
-                    fillColor: Colors.black26,
-                    borderColor: Colors.white24,
-                    focusedBorderColor: Colors.indigoAccent,
+                    textColor: RmColors.slate900,
+                    fillColor: RmColors.slate50,
+                    borderColor: RmColors.slate300,
+                    focusedBorderColor: RmColors.primary,
                     onChanged: (_) {
                       if (_error != null) setState(() => _error = null);
                     },
@@ -812,7 +792,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
                     .read<LanguageProvider>()
                     .locale
                     .languageCode,
-                color: Colors.white70,
+                color: RmColors.slate600,
               ),
             ],
           ),
@@ -822,10 +802,11 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
             child: ElevatedButton(
               onPressed: _sendingOTP ? null : _verifyOTP,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.indigoAccent,
+                backgroundColor: RmColors.primary,
+                foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(8),
                 ),
               ),
               child: _sendingOTP
@@ -844,7 +825,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
             onPressed: () => setState(() => _isVerifying = false),
             child: const LiveTranslatedText(
               'Go Back',
-              style: TextStyle(color: Colors.white54),
+              style: TextStyle(color: RmColors.primary),
             ),
           ),
         ],
@@ -872,82 +853,71 @@ class _RoleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(12),
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(8),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: RmColors.slate200),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: isLoading
+                    ? SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: color,
+                        ),
+                      )
+                    : Icon(icon, color: color, size: 24),
               ),
-              child: isLoading
-                  ? SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: color,
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    LiveTranslatedText(
+                      title,
+                      style: GoogleFonts.poppins(
+                        color: RmColors.slate900,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 16,
                       ),
-                    )
-                  : Icon(icon, color: color, size: 24),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  LiveTranslatedText(
-                    title,
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  LiveTranslatedText(
-                    subtitle,
-                    style: GoogleFonts.poppins(
-                      color: Colors.white54,
-                      fontSize: 11,
+                    const SizedBox(height: 4),
+                    LiveTranslatedText(
+                      subtitle,
+                      style: GoogleFonts.poppins(
+                        color: RmColors.slate600,
+                        fontSize: 12,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const Icon(
-              Icons.arrow_forward_ios_rounded,
-              color: Colors.white24,
-              size: 14,
-            ),
-          ],
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: RmColors.slate500,
+                size: 16,
+              ),
+            ],
+          ),
         ),
       ),
-    );
-  }
-}
-
-class _Circle extends StatelessWidget {
-  final double size;
-  final Color color;
-  const _Circle({required this.size, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
     );
   }
 }

@@ -13,7 +13,7 @@ class TransactionsPage extends StatefulWidget {
 }
 
 class _TransactionsPageState extends State<TransactionsPage> {
-  static const Color _primary = Color(0xFF6366F1);
+  static const Color _primary = Color(0xFF2563EB);
 
   List<Transaction> _transactions = [];
   bool _loading = true;
@@ -83,7 +83,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: LiveTranslatedText('✅ Transaction deleted'),
+                    content: LiveTranslatedText('Transaction deleted'),
                     backgroundColor: Color(0xFF10B981),
                   ),
                 );
@@ -108,11 +108,11 @@ class _TransactionsPageState extends State<TransactionsPage> {
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: LiveTranslatedText(
-          'Transaction History',
-          style: GoogleFonts.poppins(
+          'Transactions',
+          style: const TextStyle(
             fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.black,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF0F172A),
           ),
         ),
         elevation: 0,
@@ -135,7 +135,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: _primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: _primary.withValues(alpha: 0.3)),
                   ),
                   child: Column(

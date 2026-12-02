@@ -122,10 +122,7 @@ import 'smart_notifications_service.dart';
 import 'widgets/dashboard/operations_reports_section.dart';
 import 'widgets/dashboard/shop_modules_section.dart';
 import 'widgets/shop_logo_mark.dart';
-import 'widgets/dashboard/compact_quick_actions.dart';
-import 'widgets/dashboard/printer_monetization_banner.dart';
 import 'widgets/dashboard/recent_bill_data.dart';
-import 'widgets/dashboard/dashboard_action_dock.dart';
 import 'widgets/dashboard/recent_bill_details_dialog.dart';
 import 'printer_settings_page.dart';
 import 'daily_summary_notification_service.dart';
@@ -136,26 +133,29 @@ import 'widgets/error_boundary.dart'; // Phase 3: Dashboard crash protection
 import 'performance_optimizations.dart'; // 🚀 Advanced performance optimizations
 import 'low_memory_performance.dart';
 import 'app_endpoints.dart';
+import 'features/home/widgets/home_overview.dart';
+import 'core/config/dev_tools.dart';
+import 'core/config/app_distribution.dart';
 
 // color constants for a cohesive shopkeeper-friendly theme
-const Color kPrimaryColor = Color(0xFF6366F1);
+const Color kPrimaryColor = Color(0xFF2563EB);
 const Color kSecondaryColor = Color(0xFF10B981); // Emerald instead of Cyan
 const Color kAccentColor = Color(0xFFF59E0B); // Amber
-const Color kInfoColor = Color(0xFF3B82F6); // Blue
+const Color kInfoColor = Color(0xFF2563EB); // Blue
 // dashboard theme tokens - REDESIGNED FOR CLEAN WHITE BACKGROUND
 const Color bg = Color(0xFFFFFFFF); // Changed from #0F172A to white
-const Color indigo = Color(0xFF4F46E5); // Primary color
+const Color indigo = Color(0xFF1D4ED8); // Primary color
 const Color violet = Color(0xFF6D28D9); // Secondary violet
-const Color cyan = Color(0xFF4F46E5); // Using indigo
+const Color cyan = Color(0xFF1D4ED8); // Using indigo
 const Color amber = Color(0xFFF59E0B);
 const Color orange = Color(0xFFF97316);
 const Color emerald = Color(0xFF10B981);
-const Color t1 = Color(0xFF1F2937); // Dark text for white bg
-const Color t2 = Color(0xFF6B7280); // Medium text
+const Color t1 = Color(0xFF0F172A); // Dark text for white bg
+const Color t2 = Color(0xFF64748B); // Medium text
 const Color t3 = Color(0xFF9CA3AF); // Light text
 const Color glass = Color(0xFFF5F7FA); // Light card background
-const Color glass2 = Color(0xFFF3F4F6);
-const Color border = Color(0xFFE5E7EB);
+const Color glass2 = Color(0xFFF1F5F9);
+const Color border = Color(0xFFE2E8F0);
 const Color border2 = Color(0xFFD1D5DB);
 const Color glowB = Color(0xFF10B981);
 const Color success = Color(0xFF10B981);
@@ -934,11 +934,11 @@ class _DashboardPageState extends State<DashboardPage>
                   return Padding(
                     padding: const EdgeInsets.only(top: 12),
                     child: LiveTranslatedText(
-                      '⚠ A ₹${earlier.amount.toStringAsFixed(0)} payment was '
+                      'A ₹${earlier.amount.toStringAsFixed(0)} payment was '
                       'already confirmed at $hh:$mm. This may be its late SMS or '
                       'notification. Record it only if it is a separate payment.',
                       style: const TextStyle(
-                        color: Color(0xFFB45309),
+                        color: Color(0xFFD97706),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -1256,7 +1256,9 @@ class _DashboardPageState extends State<DashboardPage>
     }
 
     try {
-      smsGranted = (await Permission.sms.status).isGranted;
+      smsGranted = AppDistribution.isDirect
+          ? (await Permission.sms.status).isGranted
+          : false;
     } catch (e) {
       if (kDebugMode) debugPrint('⚠️ SMS permission check failed: $e');
     }
@@ -1393,7 +1395,7 @@ class _DashboardPageState extends State<DashboardPage>
                 ),
                 child: const Icon(
                   Icons.notifications_active_rounded,
-                  color: Color(0xFFDC2626),
+                  color: Color(0xFFEF4444),
                   size: 24,
                 ),
               ),
@@ -1460,7 +1462,7 @@ class _DashboardPageState extends State<DashboardPage>
               child: LiveTranslatedText(
                 'USE MANUAL BILLING',
                 style: GoogleFonts.poppins(
-                  color: const Color(0xFF6B7280),
+                  color: const Color(0xFF64748B),
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -1516,7 +1518,7 @@ class _DashboardPageState extends State<DashboardPage>
                 ),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFDC2626),
+                backgroundColor: const Color(0xFFEF4444),
                 foregroundColor: Colors.white,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(
@@ -1964,7 +1966,7 @@ class _DashboardPageState extends State<DashboardPage>
                   children: [
                     const Icon(
                       Icons.local_shipping_outlined,
-                      color: Color(0xFFB45309),
+                      color: Color(0xFFD97706),
                       size: 21,
                     ),
                     const SizedBox(width: 10),
@@ -1984,7 +1986,7 @@ class _DashboardPageState extends State<DashboardPage>
                           const LiveTranslatedText(
                             'Review and update order status',
                             style: TextStyle(
-                              color: Color(0xFFB45309),
+                              color: Color(0xFFD97706),
                               fontSize: 11,
                             ),
                           ),
@@ -1993,7 +1995,7 @@ class _DashboardPageState extends State<DashboardPage>
                     ),
                     const Icon(
                       Icons.chevron_right_rounded,
-                      color: Color(0xFFB45309),
+                      color: Color(0xFFD97706),
                     ),
                   ],
                 ),
@@ -2741,7 +2743,7 @@ class _DashboardPageState extends State<DashboardPage>
                   style: GoogleFonts.poppins(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
-                    color: isDark ? Colors.white : const Color(0xFF1F2937),
+                    color: isDark ? Colors.white : const Color(0xFF0F172A),
                   ),
                 ),
               ),
@@ -2757,7 +2759,7 @@ class _DashboardPageState extends State<DashboardPage>
               color: isDark ? const Color(0xFF052E1A) : const Color(0xFFF0FDF4),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: const Color(0xFF16A34A).withValues(alpha: 0.32),
+                color: const Color(0xFF059669).withValues(alpha: 0.32),
               ),
             ),
             child: Column(
@@ -2782,7 +2784,7 @@ class _DashboardPageState extends State<DashboardPage>
                         ShopLogoMark(
                           imageBytes: logoBytes,
                           size: 48,
-                          fallbackColor: const Color(0xFF16A34A),
+                          fallbackColor: const Color(0xFF059669),
                         ),
                       ],
                     ),
@@ -2795,7 +2797,7 @@ class _DashboardPageState extends State<DashboardPage>
                             children: [
                               const Icon(
                                 Icons.check_circle_rounded,
-                                color: Color(0xFF16A34A),
+                                color: Color(0xFF059669),
                                 size: 21,
                               ),
                               const SizedBox(width: 8),
@@ -2818,7 +2820,7 @@ class _DashboardPageState extends State<DashboardPage>
                                 ),
                                 decoration: BoxDecoration(
                                   color: const Color(
-                                    0xFF16A34A,
+                                    0xFF059669,
                                   ).withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
@@ -2876,7 +2878,7 @@ class _DashboardPageState extends State<DashboardPage>
                         : Colors.white,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: const Color(0xFF16A34A).withValues(alpha: 0.18),
+                      color: const Color(0xFF059669).withValues(alpha: 0.18),
                     ),
                   ),
                   child: Row(
@@ -2884,7 +2886,7 @@ class _DashboardPageState extends State<DashboardPage>
                       const Icon(
                         Icons.language_rounded,
                         size: 19,
-                        color: Color(0xFF16A34A),
+                        color: Color(0xFF059669),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -2915,7 +2917,7 @@ class _DashboardPageState extends State<DashboardPage>
                         ).translate('Copy shop URL'),
                         onPressed: _copyOnlineStoreUrl,
                         icon: const Icon(Icons.copy_rounded, size: 19),
-                        color: const Color(0xFF16A34A),
+                        color: const Color(0xFF059669),
                       ),
                     ],
                   ),
@@ -2986,14 +2988,14 @@ class _DashboardPageState extends State<DashboardPage>
           borderRadius: BorderRadius.circular(22),
           border: Border.all(
             color: isDark
-                ? const Color(0xFF4F46E5).withValues(alpha: 0.4)
+                ? const Color(0xFF1D4ED8).withValues(alpha: 0.4)
                 : const Color(0xFFC7D2FE).withValues(alpha: 0.5),
             width: 1.5,
           ),
           boxShadow: [
             BoxShadow(
               color: const Color(
-                0xFF6366F1,
+                0xFF2563EB,
               ).withValues(alpha: isDark ? 0.15 : 0.05),
               blurRadius: 20,
               offset: const Offset(0, 8),
@@ -3008,7 +3010,7 @@ class _DashboardPageState extends State<DashboardPage>
                 ShopLogoMark(
                   imageBytes: logoBytes,
                   size: 50,
-                  fallbackColor: const Color(0xFF4F46E5),
+                  fallbackColor: const Color(0xFF1D4ED8),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -3022,7 +3024,7 @@ class _DashboardPageState extends State<DashboardPage>
                           fontWeight: FontWeight.bold,
                           color: isDark
                               ? Colors.white
-                              : const Color(0xFF1F2937),
+                              : const Color(0xFF0F172A),
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -3031,7 +3033,7 @@ class _DashboardPageState extends State<DashboardPage>
                         style: GoogleFonts.poppins(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF4F46E5),
+                          color: const Color(0xFF1D4ED8),
                         ),
                       ),
                     ],
@@ -3046,7 +3048,7 @@ class _DashboardPageState extends State<DashboardPage>
               children: [
                 const Icon(
                   Icons.public_rounded,
-                  color: Color(0xFF4F46E5),
+                  color: Color(0xFF1D4ED8),
                   size: 19,
                 ),
                 const SizedBox(width: 8),
@@ -3084,7 +3086,7 @@ class _DashboardPageState extends State<DashboardPage>
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF4F46E5),
+                    backgroundColor: const Color(0xFF1D4ED8),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
@@ -4008,9 +4010,7 @@ class _DashboardPageState extends State<DashboardPage>
     if (_prevRealtimeConnected && !isConnected) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const LiveTranslatedText(
-            '⚠️ No internet - Cloud sync paused',
-          ),
+          content: const LiveTranslatedText('No internet - cloud sync paused'),
           backgroundColor: Colors.red[600],
           duration: const Duration(seconds: 4),
         ),
@@ -4206,7 +4206,7 @@ class _DashboardPageState extends State<DashboardPage>
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: LiveTranslatedText('✅ Backup to Google Drive Successful!'),
+            content: LiveTranslatedText('Backup to Google Drive successful'),
             backgroundColor: Colors.green,
           ),
         );
@@ -4214,7 +4214,7 @@ class _DashboardPageState extends State<DashboardPage>
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: LiveTranslatedText(
-              '❌ Backup failed. Check your connection or Google Sign-In.',
+              'Backup failed. Check your connection or Google Sign-In.',
             ),
             backgroundColor: Colors.red,
           ),
@@ -4240,7 +4240,7 @@ class _DashboardPageState extends State<DashboardPage>
         _loadSales();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: LiveTranslatedText('✅ Restore Successful! Data reloaded.'),
+            content: LiveTranslatedText('Restore successful. Data reloaded'),
             backgroundColor: Colors.green,
           ),
         );
@@ -4248,7 +4248,7 @@ class _DashboardPageState extends State<DashboardPage>
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: LiveTranslatedText(
-              '❌ Restore failed. No backup found or network error.',
+              'Restore failed. No backup found or network error.',
             ),
             backgroundColor: Colors.red,
           ),
@@ -4340,10 +4340,10 @@ class _DashboardPageState extends State<DashboardPage>
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFF4F46E5).withValues(alpha: 0.1),
+                color: const Color(0xFF1D4ED8).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, size: 18, color: const Color(0xFF4F46E5)),
+              child: Icon(icon, size: 18, color: const Color(0xFF1D4ED8)),
             ),
             const SizedBox(width: 12),
           ],
@@ -4356,7 +4356,7 @@ class _DashboardPageState extends State<DashboardPage>
                   style: GoogleFonts.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1F2937),
+                    color: const Color(0xFF0F172A),
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -4367,7 +4367,7 @@ class _DashboardPageState extends State<DashboardPage>
                       subtitle,
                       style: GoogleFonts.poppins(
                         fontSize: 12,
-                        color: const Color(0xFF6B7280),
+                        color: const Color(0xFF64748B),
                         height: 1.25,
                       ),
                     ),
@@ -4449,7 +4449,7 @@ class _DashboardPageState extends State<DashboardPage>
                 style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF0F172A),
                 ),
               ),
             ),
@@ -4488,7 +4488,7 @@ class _DashboardPageState extends State<DashboardPage>
               leading: const Icon(
                 Icons.chat_bubble_outline_rounded,
                 semanticLabel: 'Chat Bubble Outline Rounded',
-                color: Color(0xFF4F46E5),
+                color: Color(0xFF1D4ED8),
               ),
               title: LiveTranslatedText(
                 'Ask AI assistant',
@@ -5286,7 +5286,7 @@ class _DashboardPageState extends State<DashboardPage>
               leading: const Icon(
                 Icons.account_balance_wallet_rounded,
                 semanticLabel: 'Account Balance Wallet Rounded',
-                color: Color(0xFF4F46E5),
+                color: Color(0xFF1D4ED8),
               ),
               title: LiveTranslatedText(
                 'Khata / ledger',
@@ -5404,13 +5404,13 @@ class _DashboardPageState extends State<DashboardPage>
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF4F46E5).withValues(alpha: 0.12),
+                      color: const Color(0xFF1D4ED8).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Icon(
                       Icons.rocket_launch_rounded,
                       semanticLabel: 'Rocket Launch Rounded',
-                      color: Color(0xFF4F46E5),
+                      color: Color(0xFF1D4ED8),
                       size: 22,
                     ),
                   ),
@@ -5744,7 +5744,7 @@ class _DashboardPageState extends State<DashboardPage>
                   style: GoogleFonts.poppins(
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
-                    color: const Color(0xFF111827),
+                    color: const Color(0xFF0F172A),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -6101,7 +6101,7 @@ class _DashboardPageState extends State<DashboardPage>
           title: LiveTranslatedText(
             l10n.howToUseTitle,
             style: const TextStyle(
-              color: Color(0xFF1F2937),
+              color: Color(0xFF0F172A),
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -6143,7 +6143,7 @@ class _DashboardPageState extends State<DashboardPage>
               onPressed: () => Navigator.pop(context),
               child: LiveTranslatedText(
                 l10n.gotIt,
-                style: const TextStyle(color: Color(0xFF6366F1)),
+                style: const TextStyle(color: Color(0xFF2563EB)),
               ),
             ),
           ],
@@ -6161,10 +6161,10 @@ class _DashboardPageState extends State<DashboardPage>
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Color(0xFF6366F1).withValues(alpha: 0.1),
+              color: Color(0xFF2563EB).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(icon, color: const Color(0xFF6366F1), size: 20),
+            child: Icon(icon, color: const Color(0xFF2563EB), size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -6183,7 +6183,7 @@ class _DashboardPageState extends State<DashboardPage>
                 LiveTranslatedText(
                   description,
                   style: const TextStyle(
-                    color: Color(0xFF6366F1),
+                    color: Color(0xFF2563EB),
                     fontSize: 13,
                   ),
                 ),
@@ -6227,7 +6227,7 @@ class _DashboardPageState extends State<DashboardPage>
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6366F1),
+              backgroundColor: const Color(0xFF2563EB),
             ),
             child: Text(
               AppLocalization.translateText(
@@ -6334,7 +6334,7 @@ class _DashboardPageState extends State<DashboardPage>
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: LiveTranslatedText('✅ Daily summary sent to $userEmail'),
+          content: LiveTranslatedText('Daily summary sent to $userEmail'),
           backgroundColor: const Color(0xFF10B981),
           duration: const Duration(seconds: 3),
         ),
@@ -6342,7 +6342,7 @@ class _DashboardPageState extends State<DashboardPage>
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: LiveTranslatedText('⚠️ Error: $e'),
+          content: LiveTranslatedText('Error: $e'),
           backgroundColor: Colors.orange,
         ),
       );
@@ -6407,20 +6407,22 @@ class _DashboardPageState extends State<DashboardPage>
             child: Tooltip(
               message: 'View Series A Investor Metrics',
               child: ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => InvestorAnalyticsDashboard(),
-                    ),
-                  );
-                },
+                onPressed: DevTools.isAvailable
+                    ? () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => InvestorAnalyticsDashboard(),
+                          ),
+                        );
+                      }
+                    : null,
                 icon: const Icon(
                   Icons.trending_up,
                   semanticLabel: 'Trending Up',
                   size: 18,
                 ),
-                label: const LiveTranslatedText('📊 Series A'),
+                label: const LiveTranslatedText('Investor metrics'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF6F46E0),
                   foregroundColor: Colors.white,
@@ -6623,7 +6625,7 @@ class _DashboardPageState extends State<DashboardPage>
               ),
             ),
             LiveTranslatedText(
-              'Smart Billing',
+              'Billing',
               style: GoogleFonts.poppins(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
@@ -7151,7 +7153,7 @@ class _DashboardPageState extends State<DashboardPage>
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF6B7280),
+                      color: Color(0xFF64748B),
                     ),
                   ),
                   Container(
@@ -7170,7 +7172,7 @@ class _DashboardPageState extends State<DashboardPage>
                       style: TextStyle(
                         color: isUp
                             ? const Color(0xFF059669)
-                            : const Color(0xFFDC2626),
+                            : const Color(0xFFEF4444),
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),
@@ -7184,7 +7186,7 @@ class _DashboardPageState extends State<DashboardPage>
                 style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF111827),
+                  color: Color(0xFF0F172A),
                   letterSpacing: -0.5,
                 ),
               ),
@@ -7318,13 +7320,13 @@ class _DashboardPageState extends State<DashboardPage>
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        Color(0xFF6366F1).withValues(alpha: 0.2),
-                        Color(0xFF6366F1).withValues(alpha: 0.1),
+                        Color(0xFF2563EB).withValues(alpha: 0.2),
+                        Color(0xFF2563EB).withValues(alpha: 0.1),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: Color(0xFF6366F1).withValues(alpha: 0.3),
+                      color: Color(0xFF2563EB).withValues(alpha: 0.3),
                     ),
                   ),
                   child: Column(
@@ -7332,13 +7334,13 @@ class _DashboardPageState extends State<DashboardPage>
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Color(0xFF6366F1).withValues(alpha: 0.15),
+                          color: Color(0xFF2563EB).withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           Icons.account_balance_wallet_rounded,
                           semanticLabel: 'Account Balance Wallet Rounded',
-                          color: Color(0xFF6366F1),
+                          color: Color(0xFF2563EB),
                           size: 24,
                         ),
                       ),
@@ -7420,13 +7422,13 @@ class _DashboardPageState extends State<DashboardPage>
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        Color(0xFF22C55E).withValues(alpha: 0.2),
-                        Color(0xFF22C55E).withValues(alpha: 0.1),
+                        Color(0xFF059669).withValues(alpha: 0.2),
+                        Color(0xFF059669).withValues(alpha: 0.1),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: Color(0xFF22C55E).withValues(alpha: 0.3),
+                      color: Color(0xFF059669).withValues(alpha: 0.3),
                     ),
                   ),
                   child: Column(
@@ -7434,13 +7436,13 @@ class _DashboardPageState extends State<DashboardPage>
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Color(0xFF22C55E).withValues(alpha: 0.15),
+                          color: Color(0xFF059669).withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           Icons.local_offer_rounded,
                           semanticLabel: 'Local Offer Rounded',
-                          color: Color(0xFF22C55E),
+                          color: Color(0xFF059669),
                           size: 24,
                         ),
                       ),
@@ -7502,13 +7504,13 @@ class _DashboardPageState extends State<DashboardPage>
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        const Color(0xFF4F46E5).withValues(alpha: 0.18),
+                        const Color(0xFF1D4ED8).withValues(alpha: 0.18),
                         const Color(0xFF22D3EE).withValues(alpha: 0.10),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: const Color(0xFF6366F1).withValues(alpha: 0.30),
+                      color: const Color(0xFF2563EB).withValues(alpha: 0.30),
                     ),
                   ),
                   child: Column(
@@ -7517,13 +7519,13 @@ class _DashboardPageState extends State<DashboardPage>
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: const Color(
-                            0xFF6366F1,
+                            0xFF2563EB,
                           ).withValues(alpha: 0.14),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           Icons.auto_awesome_rounded,
-                          color: Color(0xFF4F46E5),
+                          color: Color(0xFF1D4ED8),
                           size: 24,
                         ),
                       ),
@@ -7581,7 +7583,7 @@ class _DashboardPageState extends State<DashboardPage>
                     gradient: LinearGradient(
                       colors: [
                         Color(0xFF8B5CF6).withValues(alpha: 0.2),
-                        Color(0xFF6366F1).withValues(alpha: 0.1),
+                        Color(0xFF2563EB).withValues(alpha: 0.1),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(16),
@@ -7719,7 +7721,7 @@ class _DashboardPageState extends State<DashboardPage>
   Color _getChartTypeColor(int chartIndex) {
     switch (chartIndex) {
       case 0: // Bar Chart
-        return const Color(0xFF3B82F6); // Blue
+        return const Color(0xFF2563EB); // Blue
       case 1: // Line Chart
         return const Color(0xFF10B981); // Green
       case 2: // Pie Chart
@@ -7733,7 +7735,7 @@ class _DashboardPageState extends State<DashboardPage>
       case 6: // Year Chart
         return const Color(0xFFF97316); // Orange-Red
       default:
-        return const Color(0xFF6366F1);
+        return const Color(0xFF2563EB);
     }
   }
 
@@ -7799,7 +7801,7 @@ class _DashboardPageState extends State<DashboardPage>
                                     ? Colors.grey.withValues(alpha: 0.1)
                                     : (_growthPercentage >= 0
                                           ? Color(
-                                              0xFF6366F1,
+                                              0xFF2563EB,
                                             ).withValues(alpha: 0.1)
                                           : Colors.red.withValues(alpha: 0.1)),
                                 borderRadius: BorderRadius.circular(10),
@@ -7808,7 +7810,7 @@ class _DashboardPageState extends State<DashboardPage>
                                       ? Colors.transparent
                                       : (_growthPercentage >= 0
                                             ? Color(
-                                                0xFF6366F1,
+                                                0xFF2563EB,
                                               ).withValues(alpha: 0.3)
                                             : Colors.red.withValues(
                                                 alpha: 0.3,
@@ -7823,7 +7825,7 @@ class _DashboardPageState extends State<DashboardPage>
                                         ? Icons.trending_up
                                         : Icons.trending_down,
                                     color: _growthPercentage >= 0
-                                        ? const Color(0xFF6366F1)
+                                        ? const Color(0xFF2563EB)
                                         : Colors.red,
                                     size: 12,
                                   ),
@@ -7834,7 +7836,7 @@ class _DashboardPageState extends State<DashboardPage>
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                       color: _growthPercentage >= 0
-                                          ? const Color(0xFF6366F1)
+                                          ? const Color(0xFF2563EB)
                                           : Colors.red,
                                     ),
                                   ),
@@ -7860,7 +7862,7 @@ class _DashboardPageState extends State<DashboardPage>
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1F2937),
+                        color: Color(0xFF0F172A),
                         height: 1.1,
                       ),
                     ),
@@ -7907,9 +7909,9 @@ class _DashboardPageState extends State<DashboardPage>
     final labels = _chartLabels;
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F4F6),
+        color: const Color(0xFFF1F5F9),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
       padding: const EdgeInsets.all(4),
       child: SingleChildScrollView(
@@ -7946,8 +7948,8 @@ class _DashboardPageState extends State<DashboardPage>
                     fontSize: 13,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                     color: selected
-                        ? const Color(0xFF111827)
-                        : const Color(0xFF6B7280),
+                        ? const Color(0xFF0F172A)
+                        : const Color(0xFF64748B),
                   ),
                 ),
               ),
@@ -8029,7 +8031,7 @@ class _DashboardPageState extends State<DashboardPage>
                 style: GoogleFonts.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF0F172A),
                 ),
               ),
               const SizedBox(width: 4),
@@ -8116,7 +8118,7 @@ class _DashboardPageState extends State<DashboardPage>
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1F2937),
+                        color: Color(0xFF0F172A),
                         letterSpacing: -0.3,
                       ),
                     ),
@@ -8127,10 +8129,10 @@ class _DashboardPageState extends State<DashboardPage>
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: Color(0xFF6366F1).withValues(alpha: 0.12),
+                      color: Color(0xFF2563EB).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: Color(0xFF6366F1).withValues(alpha: 0.25),
+                        color: Color(0xFF2563EB).withValues(alpha: 0.25),
                       ),
                     ),
                     child: Row(
@@ -8139,13 +8141,13 @@ class _DashboardPageState extends State<DashboardPage>
                           Icons.calendar_month,
                           semanticLabel: 'Calendar Month',
                           size: 12,
-                          color: Color(0xFF6366F1),
+                          color: Color(0xFF2563EB),
                         ),
                         const SizedBox(width: 4),
                         LiveTranslatedText(
                           '${entries.length} months',
                           style: const TextStyle(
-                            color: Color(0xFF6366F1),
+                            color: Color(0xFF2563EB),
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                           ),
@@ -8186,7 +8188,7 @@ class _DashboardPageState extends State<DashboardPage>
                                 TextSpan(
                                   text: '₹${spot.y.toStringAsFixed(2)}',
                                   style: const TextStyle(
-                                    color: Color(0xFF6366F1),
+                                    color: Color(0xFF2563EB),
                                     fontSize: 13,
                                     fontWeight: FontWeight.w800,
                                   ),
@@ -8204,7 +8206,7 @@ class _DashboardPageState extends State<DashboardPage>
                         curveSmoothness: 0.3,
                         gradient: LinearGradient(
                           colors: [
-                            const Color(0xFF6366F1),
+                            const Color(0xFF2563EB),
                             const Color(0xFFB388FF),
                           ],
                           begin: Alignment.centerLeft,
@@ -8216,7 +8218,7 @@ class _DashboardPageState extends State<DashboardPage>
                           show: true,
                           gradient: LinearGradient(
                             colors: [
-                              Color(0xFF6366F1).withValues(alpha: 0.2),
+                              Color(0xFF2563EB).withValues(alpha: 0.2),
                               Color(0xFFB388FF).withValues(alpha: 0.0),
                             ],
                             begin: Alignment.topCenter,
@@ -8327,7 +8329,7 @@ class _DashboardPageState extends State<DashboardPage>
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1F2937),
+                      color: Color(0xFF0F172A),
                       letterSpacing: -0.3,
                     ),
                   ),
@@ -8469,7 +8471,7 @@ class _DashboardPageState extends State<DashboardPage>
               const SizedBox(height: 12),
               const LiveTranslatedText(
                 'Track your sales week-over-week to identify patterns',
-                style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
               ),
             ],
           ),
@@ -8507,7 +8509,7 @@ class _DashboardPageState extends State<DashboardPage>
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1F2937),
+                          color: Color(0xFF0F172A),
                           letterSpacing: -0.3,
                         ),
                       ),
@@ -8566,7 +8568,7 @@ class _DashboardPageState extends State<DashboardPage>
                                     gradient: const LinearGradient(
                                       colors: [
                                         Color(0xFFB388FF),
-                                        Color(0xFF6366F1),
+                                        Color(0xFF2563EB),
                                       ],
                                       begin: Alignment.bottomCenter,
                                       end: Alignment.topCenter,
@@ -8677,7 +8679,7 @@ class _DashboardPageState extends State<DashboardPage>
                           style: GoogleFonts.poppins(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF1F2937),
+                            color: const Color(0xFF0F172A),
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -8691,7 +8693,7 @@ class _DashboardPageState extends State<DashboardPage>
                                   e.key,
                                   style: const TextStyle(
                                     fontSize: 12,
-                                    color: Color(0xFF6B7280),
+                                    color: Color(0xFF64748B),
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
@@ -8700,7 +8702,7 @@ class _DashboardPageState extends State<DashboardPage>
                                   style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF6366F1),
+                                    color: Color(0xFF2563EB),
                                   ),
                                 ),
                               ],
@@ -8990,7 +8992,7 @@ class _DashboardPageState extends State<DashboardPage>
       'Dec',
     ];
     final colors = [
-      const Color(0xFF6366F1),
+      const Color(0xFF2563EB),
       const Color(0xFFFF4081),
       const Color(0xFFB388FF),
       const Color(0xFFFFAB40),
@@ -9031,7 +9033,7 @@ class _DashboardPageState extends State<DashboardPage>
             style: GoogleFonts.poppins(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF0F172A),
             ),
           ),
           const SizedBox(height: 16),
@@ -9068,7 +9070,7 @@ class _DashboardPageState extends State<DashboardPage>
                               monthNames[idx - 1],
                               style: TextStyle(
                                 fontSize: compactMonthLabels ? 9 : 11,
-                                color: Color(0xFF6B7280),
+                                color: Color(0xFF64748B),
                               ),
                             ),
                           );
@@ -9087,7 +9089,7 @@ class _DashboardPageState extends State<DashboardPage>
                           '\u20b9${value >= 1000 ? (value / 1000).toStringAsFixed(1) + 'k' : value.toStringAsFixed(0)}',
                           style: const TextStyle(
                             fontSize: 11,
-                            color: Color(0xFF6B7280),
+                            color: Color(0xFF64748B),
                           ),
                           textAlign: TextAlign.right,
                         ),
@@ -9153,7 +9155,7 @@ class _DashboardPageState extends State<DashboardPage>
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF1F2937),
+                          color: Color(0xFF0F172A),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -9229,7 +9231,7 @@ class _DashboardPageState extends State<DashboardPage>
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF1F2937),
+                            color: Color(0xFF0F172A),
                             letterSpacing: -0.3,
                           ),
                         ),
@@ -9247,13 +9249,13 @@ class _DashboardPageState extends State<DashboardPage>
                                 Icons.leaderboard,
                                 semanticLabel: 'Leaderboard',
                                 size: 14,
-                                color: Color(0xFF6366F1),
+                                color: Color(0xFF2563EB),
                               ),
                               const SizedBox(width: 6),
                               LiveTranslatedText(
                                 'Top ${topItems.length} ${AppLocalizations.of(context).products}',
                                 style: const TextStyle(
-                                  color: Color(0xFF6366F1),
+                                  color: Color(0xFF2563EB),
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -9297,7 +9299,7 @@ class _DashboardPageState extends State<DashboardPage>
                                           text:
                                               '₹${rod.toY.toStringAsFixed(0)}',
                                           style: const TextStyle(
-                                            color: Color(0xFF6366F1),
+                                            color: Color(0xFF2563EB),
                                             fontWeight: FontWeight.bold,
                                             fontSize: 16,
                                           ),
@@ -9530,7 +9532,7 @@ class _DashboardPageState extends State<DashboardPage>
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1F2937),
+                          color: Color(0xFF0F172A),
                           letterSpacing: -0.3,
                         ),
                       ),
@@ -9540,7 +9542,7 @@ class _DashboardPageState extends State<DashboardPage>
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+                          color: const Color(0xFF2563EB).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
@@ -9549,13 +9551,13 @@ class _DashboardPageState extends State<DashboardPage>
                               Icons.timeline,
                               semanticLabel: 'Timeline',
                               size: 14,
-                              color: Color(0xFF6366F1),
+                              color: Color(0xFF2563EB),
                             ),
                             const SizedBox(width: 6),
                             LiveTranslatedText(
                               AppLocalizations.of(context).last7Days,
                               style: const TextStyle(
-                                color: Color(0xFF6366F1),
+                                color: Color(0xFF2563EB),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -9595,7 +9597,7 @@ class _DashboardPageState extends State<DashboardPage>
                                     TextSpan(
                                       text: '₹${spot.y.toStringAsFixed(0)}',
                                       style: const TextStyle(
-                                        color: Color(0xFF6366F1),
+                                        color: Color(0xFF2563EB),
                                         fontWeight: FontWeight.bold,
                                         fontSize: 16,
                                       ),
@@ -9635,7 +9637,7 @@ class _DashboardPageState extends State<DashboardPage>
                                   radius: 4,
                                   color: Colors.white,
                                   strokeWidth: 2,
-                                  strokeColor: const Color(0xFF6366F1),
+                                  strokeColor: const Color(0xFF2563EB),
                                 );
                               },
                             ),
@@ -9728,7 +9730,7 @@ class _DashboardPageState extends State<DashboardPage>
                             ? Icons.trending_up
                             : Icons.trending_down,
                         color: _calculateTrend(recentEntries) >= 0
-                            ? const Color(0xFF6366F1)
+                            ? const Color(0xFF2563EB)
                             : Colors.red,
                         size: 16,
                       ),
@@ -9740,7 +9742,7 @@ class _DashboardPageState extends State<DashboardPage>
                         style: TextStyle(
                           fontSize: 12,
                           color: _calculateTrend(recentEntries) >= 0
-                              ? const Color(0xFF6366F1)
+                              ? const Color(0xFF2563EB)
                               : Colors.red,
                           fontWeight: FontWeight.w500,
                         ),
@@ -9861,7 +9863,7 @@ class _DashboardPageState extends State<DashboardPage>
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF6366F1).withValues(alpha: 0.08),
+                    color: const Color(0xFF2563EB).withValues(alpha: 0.08),
                     blurRadius: 24,
                     offset: const Offset(0, 8),
                   ),
@@ -9879,7 +9881,7 @@ class _DashboardPageState extends State<DashboardPage>
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                              colors: [Color(0xFF2563EB), Color(0xFF8B5CF6)],
                             ),
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -9898,7 +9900,7 @@ class _DashboardPageState extends State<DashboardPage>
                               style: GoogleFonts.poppins(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
-                                color: const Color(0xFF111827),
+                                color: const Color(0xFF0F172A),
                               ),
                             ),
                             LiveTranslatedText(
@@ -9917,7 +9919,7 @@ class _DashboardPageState extends State<DashboardPage>
                             vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF3F4F6),
+                            color: const Color(0xFFF1F5F9),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: LiveTranslatedText(
@@ -9925,7 +9927,7 @@ class _DashboardPageState extends State<DashboardPage>
                             style: GoogleFonts.poppins(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
-                              color: const Color(0xFF6366F1),
+                              color: const Color(0xFF2563EB),
                               letterSpacing: 0.5,
                             ),
                           ),
@@ -9993,7 +9995,7 @@ class _DashboardPageState extends State<DashboardPage>
                                       style: GoogleFonts.poppins(
                                         fontSize: 20,
                                         fontWeight: FontWeight.w800,
-                                        color: const Color(0xFF111827),
+                                        color: const Color(0xFF0F172A),
                                       ),
                                     ),
                                     LiveTranslatedText(
@@ -10232,7 +10234,7 @@ class _DashboardPageState extends State<DashboardPage>
                   borderRadius: BorderRadius.circular(24),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF6366F1).withValues(alpha: 0.18),
+                      color: const Color(0xFF2563EB).withValues(alpha: 0.18),
                       blurRadius: 28,
                       offset: const Offset(0, 10),
                     ),
@@ -10250,7 +10252,7 @@ class _DashboardPageState extends State<DashboardPage>
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [Color(0xFF6366F1), Color(0xFF06B6D4)],
+                                colors: [Color(0xFF2563EB), Color(0xFF06B6D4)],
                               ),
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -10296,7 +10298,7 @@ class _DashboardPageState extends State<DashboardPage>
                               style: GoogleFonts.poppins(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
-                                color: const Color(0xFF6366F1),
+                                color: const Color(0xFF2563EB),
                               ),
                             ),
                           ),
@@ -10357,9 +10359,9 @@ class _DashboardPageState extends State<DashboardPage>
                             dataSets: [
                               RadarDataSet(
                                 fillColor: const Color(
-                                  0xFF6366F1,
+                                  0xFF2563EB,
                                 ).withValues(alpha: 0.35),
-                                borderColor: const Color(0xFF6366F1),
+                                borderColor: const Color(0xFF2563EB),
                                 entryRadius: 5,
                                 dataEntries: radarEntries
                                     .map(
@@ -10413,7 +10415,7 @@ class _DashboardPageState extends State<DashboardPage>
                               final qty = product.value;
                               final pct = maxQty > 0 ? qty / maxQty : 0.0;
                               final colors = [
-                                const Color(0xFF6366F1),
+                                const Color(0xFF2563EB),
                                 const Color(0xFF06B6D4),
                                 const Color(0xFF10B981),
                                 const Color(0xFFF59E0B),
@@ -10641,7 +10643,7 @@ class _DashboardPageState extends State<DashboardPage>
                     style: GoogleFonts.poppins(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF1F2937),
+                      color: const Color(0xFF0F172A),
                       letterSpacing: -0.3,
                     ),
                   ),
@@ -10792,7 +10794,7 @@ class _DashboardPageState extends State<DashboardPage>
         const SizedBox(width: 6),
         LiveTranslatedText(
           label,
-          style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+          style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
         ),
       ],
     );
@@ -10854,7 +10856,7 @@ class _DashboardPageState extends State<DashboardPage>
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1F2937),
+                        color: Color(0xFF0F172A),
                       ),
                     ),
                     IconButton(
@@ -10917,7 +10919,7 @@ class _DashboardPageState extends State<DashboardPage>
                                     decoration: BoxDecoration(
                                       gradient: const LinearGradient(
                                         colors: [
-                                          Color(0xFF6366F1),
+                                          Color(0xFF2563EB),
                                           Color(0xFF8B5CF6),
                                         ],
                                         begin: Alignment.topLeft,
@@ -10947,7 +10949,7 @@ class _DashboardPageState extends State<DashboardPage>
                                           style: const TextStyle(
                                             fontWeight: FontWeight.w600,
                                             fontSize: 15,
-                                            color: Color(0xFF1F2937),
+                                            color: Color(0xFF0F172A),
                                           ),
                                           overflow: TextOverflow.ellipsis,
                                         ),
@@ -10997,7 +10999,7 @@ class _DashboardPageState extends State<DashboardPage>
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 16,
-                                      color: Color(0xFF6366F1),
+                                      color: Color(0xFF2563EB),
                                     ),
                                   ),
                                 ],
@@ -11040,7 +11042,7 @@ class _DashboardPageState extends State<DashboardPage>
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF1F2937),
+                            color: Color(0xFF0F172A),
                             letterSpacing: -0.3,
                           ),
                         ),
@@ -11059,7 +11061,7 @@ class _DashboardPageState extends State<DashboardPage>
                               ),
                             ),
                             backgroundColor: const Color(
-                              0xFF6366F1,
+                              0xFF2563EB,
                             ).withValues(alpha: 0.1),
                           ),
                           child: Row(
@@ -11067,7 +11069,7 @@ class _DashboardPageState extends State<DashboardPage>
                               LiveTranslatedText(
                                 AppLocalizations.of(context).reports,
                                 style: TextStyle(
-                                  color: const Color(0xFF6366F1),
+                                  color: const Color(0xFF2563EB),
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -11077,7 +11079,7 @@ class _DashboardPageState extends State<DashboardPage>
                                 Icons.arrow_forward_ios,
                                 semanticLabel: 'Arrow Forward Ios',
                                 size: 12,
-                                color: const Color(0xFF6366F1),
+                                color: const Color(0xFF2563EB),
                               ),
                             ],
                           ),
@@ -11101,7 +11103,7 @@ class _DashboardPageState extends State<DashboardPage>
                               width: 40,
                               height: 40,
                               child: CircularProgressIndicator(
-                                color: Color(0xFF6366F1),
+                                color: Color(0xFF2563EB),
                                 strokeWidth: 3,
                               ),
                             ),
@@ -11155,7 +11157,7 @@ class _DashboardPageState extends State<DashboardPage>
                               'DUE',
                               'OVERDUE',
                             }.contains(normalizedStatus)
-                          ? const Color(0xFFB45309)
+                          ? const Color(0xFFD97706)
                           : const Color(0xFF64748B);
                       final itemCountLabel = bill.items.length == 1
                           ? '1 item'
@@ -11199,7 +11201,7 @@ class _DashboardPageState extends State<DashboardPage>
                                         decoration: BoxDecoration(
                                           gradient: const LinearGradient(
                                             colors: [
-                                              Color(0xFF6366F1),
+                                              Color(0xFF2563EB),
                                               Color(0xFF8B5CF6),
                                             ],
                                             begin: Alignment.topLeft,
@@ -11230,7 +11232,7 @@ class _DashboardPageState extends State<DashboardPage>
                                               style: const TextStyle(
                                                 fontWeight: FontWeight.w700,
                                                 fontSize: 14,
-                                                color: Color(0xFF1F2937),
+                                                color: Color(0xFF0F172A),
                                               ),
                                             ),
                                             const SizedBox(height: 3),
@@ -11258,7 +11260,7 @@ class _DashboardPageState extends State<DashboardPage>
                                           style: const TextStyle(
                                             fontWeight: FontWeight.w800,
                                             fontSize: 14,
-                                            color: Color(0xFF4F46E5),
+                                            color: Color(0xFF1D4ED8),
                                           ),
                                         ),
                                       ),
@@ -11348,12 +11350,12 @@ class _DashboardPageState extends State<DashboardPage>
                         child: OutlinedButton(
                           onPressed: _showAllTransactionsModal,
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF6366F1),
+                            foregroundColor: const Color(0xFF2563EB),
                             backgroundColor: const Color(
-                              0xFF6366F1,
+                              0xFF2563EB,
                             ).withValues(alpha: 0.08),
                             side: const BorderSide(
-                              color: Color(0xFF6366F1),
+                              color: Color(0xFF2563EB),
                               width: 1.2,
                             ),
                             padding: const EdgeInsets.symmetric(vertical: 12),
@@ -11441,7 +11443,7 @@ class _DashboardPageState extends State<DashboardPage>
                     style: GoogleFonts.poppins(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF1F2937),
+                      color: const Color(0xFF0F172A),
                     ),
                   ),
                   LiveTranslatedText(
@@ -11507,7 +11509,7 @@ class _DashboardPageState extends State<DashboardPage>
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1F2937),
+                          color: Color(0xFF0F172A),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -11596,10 +11598,10 @@ class _DashboardPageState extends State<DashboardPage>
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: const Color(0xFFE5E7EB)),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF4F46E5).withValues(alpha: 0.08),
+                  color: const Color(0xFF1D4ED8).withValues(alpha: 0.08),
                   blurRadius: 22,
                   offset: const Offset(0, 10),
                 ),
@@ -11613,7 +11615,7 @@ class _DashboardPageState extends State<DashboardPage>
                   decoration: const BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        Color(0xFF4F46E5),
+                        Color(0xFF1D4ED8),
                         Color(0xFF10B981),
                         Color(0xFFF59E0B),
                       ],
@@ -11632,7 +11634,7 @@ class _DashboardPageState extends State<DashboardPage>
                               gradient: LinearGradient(
                                 colors: [
                                   const Color(
-                                    0xFF4F46E5,
+                                    0xFF1D4ED8,
                                   ).withValues(alpha: 0.15),
                                   const Color(
                                     0xFF10B981,
@@ -11644,7 +11646,7 @@ class _DashboardPageState extends State<DashboardPage>
                             child: const Icon(
                               Icons.insights_rounded,
                               semanticLabel: 'Insights Rounded',
-                              color: Color(0xFF4F46E5),
+                              color: Color(0xFF1D4ED8),
                               size: 22,
                             ),
                           ),
@@ -11658,14 +11660,14 @@ class _DashboardPageState extends State<DashboardPage>
                                   style: GoogleFonts.poppins(
                                     fontSize: 17,
                                     fontWeight: FontWeight.w800,
-                                    color: const Color(0xFF1F2937),
+                                    color: const Color(0xFF0F172A),
                                   ),
                                 ),
                                 LiveTranslatedText(
                                   'Today vs yesterday at a glance',
                                   style: GoogleFonts.poppins(
                                     fontSize: 12,
-                                    color: const Color(0xFF6B7280),
+                                    color: const Color(0xFF64748B),
                                   ),
                                 ),
                               ],
@@ -11718,14 +11720,14 @@ class _DashboardPageState extends State<DashboardPage>
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                             colors: [
-                              const Color(0xFF4F46E5).withValues(alpha: 0.06),
+                              const Color(0xFF1D4ED8).withValues(alpha: 0.06),
                               const Color(0xFFF59E0B).withValues(alpha: 0.06),
                             ],
                           ),
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: const Color(
-                              0xFF4F46E5,
+                              0xFF1D4ED8,
                             ).withValues(alpha: 0.12),
                           ),
                         ),
@@ -11815,7 +11817,7 @@ class _DashboardPageState extends State<DashboardPage>
             fontWeight: FontWeight.w700,
             color: Theme.of(context).brightness == Brightness.dark
                 ? Colors.white
-                : const Color(0xFF1F2937),
+                : const Color(0xFF0F172A),
           ),
         ),
         const SizedBox(height: 12),
@@ -11830,7 +11832,7 @@ class _DashboardPageState extends State<DashboardPage>
             _buildGridActionItem(
               icon: Icons.add_shopping_cart,
               label: 'Add Sale',
-              color: const Color(0xFF6366F1),
+              color: const Color(0xFF2563EB),
               onTap: () => Navigator.pushNamed(
                 context,
                 '/sales-entry',
@@ -11857,7 +11859,7 @@ class _DashboardPageState extends State<DashboardPage>
             _buildGridActionItem(
               icon: Icons.history_rounded,
               label: 'History',
-              color: const Color(0xFF3B82F6),
+              color: const Color(0xFF2563EB),
               onTap: () => _scrollToSalesList(),
             ),
             _buildGridActionItem(
@@ -11968,7 +11970,7 @@ class _DashboardPageState extends State<DashboardPage>
                     Container(
                       padding: const EdgeInsets.all(9),
                       decoration: const BoxDecoration(
-                        color: Color(0xFFDC2626),
+                        color: Color(0xFFEF4444),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -12003,7 +12005,7 @@ class _DashboardPageState extends State<DashboardPage>
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFDC2626),
+                                  color: const Color(0xFFEF4444),
                                   borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: LiveTranslatedText(
@@ -12119,11 +12121,11 @@ class _DashboardPageState extends State<DashboardPage>
                       ),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFDC2626),
+                      backgroundColor: const Color(0xFFEF4444),
                       foregroundColor: Colors.white,
                       elevation: 4,
                       shadowColor: const Color(
-                        0xFFDC2626,
+                        0xFFEF4444,
                       ).withValues(alpha: 0.35),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(13),
@@ -12322,7 +12324,7 @@ class _DashboardPageState extends State<DashboardPage>
                 offset: const Offset(0, 5),
               ),
             ],
-            border: Border.all(color: const Color(0xFFF3F4F6), width: 2),
+            border: Border.all(color: const Color(0xFFF1F5F9), width: 2),
           ),
           child: ClipOval(
             child: logoBytes != null
@@ -12335,7 +12337,7 @@ class _DashboardPageState extends State<DashboardPage>
                 : Container(
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [Color(0xFF6366F1), Color(0xFF4F46E5)],
+                        colors: [Color(0xFF2563EB), Color(0xFF1D4ED8)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -12597,14 +12599,14 @@ class _DashboardPageState extends State<DashboardPage>
                   if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: LiveTranslatedText('✅ Master PIN updated!'),
+                      content: LiveTranslatedText('Master PIN updated'),
                       backgroundColor: Color(0xFF10B981),
                     ),
                   );
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: LiveTranslatedText('❌ New PIN must be 4 digits'),
+                      content: LiveTranslatedText('New PIN must be 4 digits'),
                       backgroundColor: Colors.red,
                     ),
                   );
@@ -12612,14 +12614,14 @@ class _DashboardPageState extends State<DashboardPage>
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: LiveTranslatedText('❌ Current PIN is incorrect'),
+                    content: LiveTranslatedText('Current PIN is incorrect'),
                     backgroundColor: Colors.red,
                   ),
                 );
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF4F46E5),
+              backgroundColor: const Color(0xFF1D4ED8),
             ),
             child: const LiveTranslatedText('UPDATE'),
           ),
@@ -12780,7 +12782,7 @@ class _DashboardPageState extends State<DashboardPage>
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: LiveTranslatedText(
-                            '✅ Biometric authentication enabled!',
+                            'Biometric authentication enabled',
                             style: GoogleFonts.poppins(
                               fontWeight: FontWeight.w600,
                             ),
@@ -12796,7 +12798,7 @@ class _DashboardPageState extends State<DashboardPage>
                       ScaffoldMessenger.of(ctx).showSnackBar(
                         SnackBar(
                           content: LiveTranslatedText(
-                            '❌ Biometric verification failed',
+                            'Biometric verification failed',
                             style: GoogleFonts.poppins(
                               fontWeight: FontWeight.w600,
                             ),
@@ -12812,7 +12814,7 @@ class _DashboardPageState extends State<DashboardPage>
                     ScaffoldMessenger.of(ctx).showSnackBar(
                       SnackBar(
                         content: LiveTranslatedText(
-                          '⚠️ Error: $e',
+                          'Error: $e',
                           style: GoogleFonts.poppins(
                             fontWeight: FontWeight.w600,
                           ),
@@ -12845,14 +12847,14 @@ class _DashboardPageState extends State<DashboardPage>
       if (!mounted) return;
 
       final prefs = await SharedPreferences.getInstance();
-      final email = [
-        prefs.getString('user_email'),
-        prefs.getString('email'),
-        prefs.getString('owner_email'),
-      ].map((value) => value?.trim() ?? '').firstWhere(
-        (value) => value.isNotEmpty,
-        orElse: () => '',
-      );
+      final email =
+          [
+                prefs.getString('user_email'),
+                prefs.getString('email'),
+                prefs.getString('owner_email'),
+              ]
+              .map((value) => value?.trim() ?? '')
+              .firstWhere((value) => value.isNotEmpty, orElse: () => '');
 
       if (!isStaffMode) {
         await Navigator.push<void>(
@@ -12864,9 +12866,7 @@ class _DashboardPageState extends State<DashboardPage>
         return;
       }
 
-      await _requestOwnerModeAuthentication(
-        ownerEmail: email,
-      );
+      await _requestOwnerModeAuthentication(ownerEmail: email);
     } catch (error, stackTrace) {
       if (kDebugMode) {
         debugPrint('Owner mode switch failed: $error');
@@ -12890,7 +12890,8 @@ class _DashboardPageState extends State<DashboardPage>
   }) async {
     final biometricEnabled = await SecurityService.isBiometricEnabled();
     final biometricAvailable =
-        biometricEnabled && await SecurityService.isBiometricHardwareAvailable();
+        biometricEnabled &&
+        await SecurityService.isBiometricHardwareAvailable();
     final pinIsSet = await SecurityService.isPinSet();
 
     if (!mounted) return;
@@ -13024,7 +13025,7 @@ class _DashboardPageState extends State<DashboardPage>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: LiveTranslatedText(
-                '✅ Backup created: ${result['size']} KB',
+                'Backup created: ${result['size']} KB',
               ),
               backgroundColor: const Color(0xFF10B981),
             ),
@@ -13034,7 +13035,7 @@ class _DashboardPageState extends State<DashboardPage>
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: LiveTranslatedText('⚠️ No backup file found'),
+              content: LiveTranslatedText('No backup file found'),
               backgroundColor: Color(0xFFFB923C),
             ),
           );
@@ -13044,7 +13045,7 @@ class _DashboardPageState extends State<DashboardPage>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: LiveTranslatedText('❌ Backup failed: $e'),
+            content: LiveTranslatedText('Backup failed: $e'),
             backgroundColor: Colors.redAccent,
           ),
         );
@@ -13245,7 +13246,7 @@ class _DashboardPageState extends State<DashboardPage>
         children: [
           const Icon(
             Icons.warning_amber_rounded,
-            color: Color(0xFFB45309),
+            color: Color(0xFFD97706),
             size: 22,
           ),
           const SizedBox(width: 10),
@@ -13295,23 +13296,11 @@ class _DashboardPageState extends State<DashboardPage>
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Colors.white,
-            const Color(0xFFF5F7FA).withValues(alpha: 0.95),
-          ],
+        color: isDarkMode ? const Color(0xFF374151) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDarkMode ? const Color(0xFF4B5563) : AppColors.cardBorder,
         ),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF4F46E5).withValues(alpha: 0.07),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -13324,7 +13313,9 @@ class _DashboardPageState extends State<DashboardPage>
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF4F46E5).withValues(alpha: 0.1),
+                  color: AppColors.upiBlue.withValues(
+                    alpha: isDarkMode ? 0.22 : 0.1,
+                  ),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: LiveTranslatedText(
@@ -13332,7 +13323,7 @@ class _DashboardPageState extends State<DashboardPage>
                   style: GoogleFonts.poppins(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF4F46E5),
+                    color: AppColors.upiBlue,
                     letterSpacing: 0.2,
                   ),
                 ),
@@ -13343,7 +13334,7 @@ class _DashboardPageState extends State<DashboardPage>
                 onPressed: () => Navigator.pushNamed(context, '/subscriptions'),
                 icon: const Icon(
                   Icons.workspace_premium_rounded,
-                  color: Color(0xFF4F46E5),
+                  color: AppColors.upiBlue,
                 ),
               ),
               if (_staffModeLoaded)
@@ -13371,10 +13362,10 @@ class _DashboardPageState extends State<DashboardPage>
                       style: TextButton.styleFrom(
                         foregroundColor: _isStaffMode
                             ? Colors.white
-                            : const Color(0xFF1E293B),
+                            : AppColors.primaryNavyDark,
                         backgroundColor: _isStaffMode
-                            ? const Color(0xFF4F46E5)
-                            : const Color(0xFFE0E7FF),
+                            ? AppColors.upiBlue
+                            : AppColors.upiBlue.withValues(alpha: 0.1),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 9,
                           vertical: 7,
@@ -13395,11 +13386,13 @@ class _DashboardPageState extends State<DashboardPage>
           LiveTranslatedText(
             _getGreeting(),
             style: GoogleFonts.poppins(
-              fontSize: 26,
-              fontWeight: FontWeight.w800,
-              color: const Color(0xFF1F2937),
-              letterSpacing: -0.6,
-              height: 1.15,
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              color: isDarkMode
+                  ? const Color(0xFFF3F4F6)
+                  : AppColors.primaryNavyDark,
+              letterSpacing: -0.3,
+              height: 1.2,
             ),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -13408,9 +13401,9 @@ class _DashboardPageState extends State<DashboardPage>
           LiveTranslatedText(
             shopName,
             style: GoogleFonts.poppins(
-              fontSize: 16,
+              fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF6366F1),
+              color: isDarkMode ? const Color(0xFF60A5FA) : AppColors.upiBlue,
             ),
           ),
           const SizedBox(height: 12),
@@ -13424,7 +13417,7 @@ class _DashboardPageState extends State<DashboardPage>
                       'Total Sales',
                       salesMetricValue,
                       Icons.currency_rupee_rounded,
-                      const Color(0xFF10B981),
+                      AppColors.brandEmerald,
                     ), // 🔒 CHANGED: "Today's Revenue" to "Total Sales"
                   ),
                   const SizedBox(width: 8),
@@ -13433,7 +13426,7 @@ class _DashboardPageState extends State<DashboardPage>
                       'Total Bills',
                       ordersMetricValue,
                       Icons.shopping_cart,
-                      const Color(0xFF3B82F6),
+                      AppColors.upiBlue,
                     ),
                   ),
                 ],
@@ -13446,7 +13439,7 @@ class _DashboardPageState extends State<DashboardPage>
                       'Total Online Orders',
                       onlineOrdersMetricValue,
                       Icons.language,
-                      const Color(0xFF6366F1),
+                      AppColors.upiBlue,
                     ), // 🔒 NEW: Added Online Orders
                   ),
                   const SizedBox(width: 8),
@@ -13455,7 +13448,7 @@ class _DashboardPageState extends State<DashboardPage>
                       'Low Stock',
                       lowStockCount,
                       Icons.warning,
-                      const Color(0xFFF59E0B),
+                      AppColors.kiranaAmber,
                       isWarning:
                           _lowStockLoaded && _lowStockProducts.isNotEmpty,
                     ),
@@ -13479,9 +13472,9 @@ class _DashboardPageState extends State<DashboardPage>
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
+        color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.2)),
+        border: Border.all(color: color.withValues(alpha: 0.15)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -13492,7 +13485,9 @@ class _DashboardPageState extends State<DashboardPage>
             label,
             style: GoogleFonts.poppins(
               fontSize: 10,
-              color: const Color(0xFF64748B),
+              color: isDarkMode
+                  ? const Color(0xFF94A3B8)
+                  : AppColors.textSecondary,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -13502,8 +13497,10 @@ class _DashboardPageState extends State<DashboardPage>
             style: GoogleFonts.poppins(
               fontSize: 14,
               color: isWarning
-                  ? const Color(0xFFEF4444)
-                  : const Color(0xFF1E293B),
+                  ? AppColors.danger
+                  : (isDarkMode
+                        ? const Color(0xFFF3F4F6)
+                        : AppColors.primaryNavyDark),
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -13550,7 +13547,7 @@ class _DashboardPageState extends State<DashboardPage>
         children: [
           LiveTranslatedText(
             label,
-            style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+            style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
           ),
           const SizedBox(width: 4),
           LiveTranslatedText(
@@ -13558,7 +13555,7 @@ class _DashboardPageState extends State<DashboardPage>
             style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF111827),
+              color: Color(0xFF0F172A),
             ),
           ),
         ],
@@ -13581,7 +13578,7 @@ class _DashboardPageState extends State<DashboardPage>
             offset: const Offset(0, 2),
           ),
         ],
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -13592,7 +13589,7 @@ class _DashboardPageState extends State<DashboardPage>
                 Icons.timeline,
                 semanticLabel: 'Timeline',
                 size: 20,
-                color: Color(0xFF6366F1),
+                color: Color(0xFF2563EB),
               ),
               const SizedBox(width: 8),
               LiveTranslatedText(
@@ -13600,7 +13597,7 @@ class _DashboardPageState extends State<DashboardPage>
                 style: GoogleFonts.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF0F172A),
                 ),
               ),
             ],
@@ -13647,12 +13644,12 @@ class _DashboardPageState extends State<DashboardPage>
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+          colors: [Color(0xFF2563EB), Color(0xFF8B5CF6)],
         ),
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6366F1).withValues(alpha: 0.3),
+            color: const Color(0xFF2563EB).withValues(alpha: 0.3),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -13757,7 +13754,7 @@ class _DashboardPageState extends State<DashboardPage>
                   style: GoogleFonts.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
-                    color: const Color(0xFF111827),
+                    color: const Color(0xFF0F172A),
                     letterSpacing: -0.3,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -13817,7 +13814,7 @@ class _DashboardPageState extends State<DashboardPage>
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF6366F1).withValues(alpha: 0.08),
+                  color: const Color(0xFF2563EB).withValues(alpha: 0.08),
                   blurRadius: 30,
                   spreadRadius: 10,
                 ),
@@ -13831,7 +13828,7 @@ class _DashboardPageState extends State<DashboardPage>
                   width: 100,
                   height: 100,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF6366F1).withValues(alpha: 0.05),
+                    color: const Color(0xFF2563EB).withValues(alpha: 0.05),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -13839,7 +13836,7 @@ class _DashboardPageState extends State<DashboardPage>
                   Icons.auto_graph_rounded,
                   semanticLabel: 'Auto Graph Rounded',
                   size: 64,
-                  color: Color(0xFF6366F1),
+                  color: Color(0xFF2563EB),
                 ),
               ],
             ),
@@ -13851,7 +13848,7 @@ class _DashboardPageState extends State<DashboardPage>
             style: GoogleFonts.poppins(
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF0F172A),
               letterSpacing: -0.5,
             ),
           ),
@@ -13861,7 +13858,7 @@ class _DashboardPageState extends State<DashboardPage>
             textAlign: TextAlign.center,
             style: GoogleFonts.poppins(
               fontSize: 14,
-              color: const Color(0xFF6B7280),
+              color: const Color(0xFF64748B),
               height: 1.5,
             ),
           ),
@@ -13873,14 +13870,14 @@ class _DashboardPageState extends State<DashboardPage>
               '/sales-entry',
             ).then((_) => _loadSales()),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6366F1),
+              backgroundColor: const Color(0xFF2563EB),
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 18),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
               elevation: 8,
-              shadowColor: const Color(0xFF6366F1).withValues(alpha: 0.4),
+              shadowColor: const Color(0xFF2563EB).withValues(alpha: 0.4),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -13913,7 +13910,7 @@ class _DashboardPageState extends State<DashboardPage>
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            const Color(0xFF6366F1).withValues(alpha: 0.12),
+            const Color(0xFF2563EB).withValues(alpha: 0.12),
             const Color(0xFF8B5CF6).withValues(alpha: 0.08),
           ],
           begin: Alignment.topLeft,
@@ -13921,7 +13918,7 @@ class _DashboardPageState extends State<DashboardPage>
         ),
         borderRadius: BorderRadius.circular(32),
         border: Border.all(
-          color: const Color(0xFF6366F1).withValues(alpha: 0.2),
+          color: const Color(0xFF2563EB).withValues(alpha: 0.2),
           width: 2,
         ),
         boxShadow: [
@@ -13944,7 +13941,7 @@ class _DashboardPageState extends State<DashboardPage>
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                      color: const Color(0xFF2563EB).withValues(alpha: 0.15),
                       blurRadius: 12,
                     ),
                   ],
@@ -13952,7 +13949,7 @@ class _DashboardPageState extends State<DashboardPage>
                 child: const Icon(
                   Icons.auto_awesome_rounded,
                   semanticLabel: 'Auto Awesome Rounded',
-                  color: Color(0xFF6366F1),
+                  color: Color(0xFF2563EB),
                   size: 26,
                 ),
               ),
@@ -13966,7 +13963,7 @@ class _DashboardPageState extends State<DashboardPage>
                       style: GoogleFonts.poppins(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
-                        color: const Color(0xFF1F2937),
+                        color: const Color(0xFF0F172A),
                         letterSpacing: -0.5,
                       ),
                     ),
@@ -13974,7 +13971,7 @@ class _DashboardPageState extends State<DashboardPage>
                       'Personalize your shop experience',
                       style: GoogleFonts.poppins(
                         fontSize: 13,
-                        color: const Color(0xFF6B7280),
+                        color: const Color(0xFF64748B),
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -14042,12 +14039,12 @@ class _DashboardPageState extends State<DashboardPage>
               decoration: BoxDecoration(
                 color: isComplete
                     ? Colors.green[50]
-                    : const Color(0xFF6366F1).withValues(alpha: 0.08),
+                    : const Color(0xFF2563EB).withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 isComplete ? Icons.check_circle_rounded : icon,
-                color: isComplete ? Colors.green[600] : const Color(0xFF6366F1),
+                color: isComplete ? Colors.green[600] : const Color(0xFF2563EB),
                 size: 20,
               ),
             ),
@@ -14063,7 +14060,7 @@ class _DashboardPageState extends State<DashboardPage>
                       fontSize: 14,
                       color: isComplete
                           ? Colors.grey[500]
-                          : const Color(0xFF1F2937),
+                          : const Color(0xFF0F172A),
                     ),
                   ),
                   LiveTranslatedText(
@@ -14131,7 +14128,7 @@ class _DashboardPageState extends State<DashboardPage>
   // ENHANCED TIME FILTER
   Widget _buildEnhancedTimeFilter() {
     final List<Map<String, dynamic>> filters = [
-      {'label': 'Today', 'icon': Icons.today, 'color': const Color(0xFF3B82F6)},
+      {'label': 'Today', 'icon': Icons.today, 'color': const Color(0xFF2563EB)},
       {
         'label': 'Week',
         'icon': Icons.calendar_view_week,
@@ -14689,13 +14686,13 @@ class _DashboardPageState extends State<DashboardPage>
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF22C55E).withValues(alpha: 0.15),
+                  color: const Color(0xFF059669).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
                   Icons.qr_code_2,
                   semanticLabel: 'Qr Code 2',
-                  color: Color(0xFF22C55E),
+                  color: Color(0xFF059669),
                   size: 22,
                 ),
               ),
@@ -14721,7 +14718,7 @@ class _DashboardPageState extends State<DashboardPage>
                   LiveTranslatedText(
                     'Upload your UPI / bank QR code so customers can scan and pay you directly.',
                     style: GoogleFonts.poppins(
-                      color: const Color(0xFF6B7280),
+                      color: const Color(0xFF64748B),
                       fontSize: 13,
                     ),
                     textAlign: TextAlign.center,
@@ -14738,7 +14735,7 @@ class _DashboardPageState extends State<DashboardPage>
                         boxShadow: [
                           BoxShadow(
                             color: const Color(
-                              0xFF22C55E,
+                              0xFF059669,
                             ).withValues(alpha: 0.3),
                             blurRadius: 20,
                             spreadRadius: 2,
@@ -14767,7 +14764,7 @@ class _DashboardPageState extends State<DashboardPage>
                         boxShadow: [
                           BoxShadow(
                             color: const Color(
-                              0xFF22C55E,
+                              0xFF059669,
                             ).withValues(alpha: 0.24),
                             blurRadius: 18,
                             spreadRadius: 1,
@@ -14853,10 +14850,10 @@ class _DashboardPageState extends State<DashboardPage>
                         width: 220,
                         height: 180,
                         decoration: BoxDecoration(
-                          color: Color(0xFF22C55E).withValues(alpha: 0.07),
+                          color: Color(0xFF059669).withValues(alpha: 0.07),
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: Color(0xFF22C55E).withValues(alpha: 0.4),
+                            color: Color(0xFF059669).withValues(alpha: 0.4),
                             width: 2,
                             strokeAlign: BorderSide.strokeAlignInside,
                           ),
@@ -14868,13 +14865,13 @@ class _DashboardPageState extends State<DashboardPage>
                               Icons.add_photo_alternate_outlined,
                               semanticLabel: 'Add Photo Alternate Outlined',
                               size: 48,
-                              color: Color(0xFF22C55E),
+                              color: Color(0xFF059669),
                             ),
                             const SizedBox(height: 10),
                             LiveTranslatedText(
                               'Tap to upload QR',
                               style: GoogleFonts.poppins(
-                                color: const Color(0xFF22C55E),
+                                color: const Color(0xFF059669),
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -14932,7 +14929,7 @@ class _DashboardPageState extends State<DashboardPage>
                             ),
                             Switch(
                               value: _paymentSoundEnabled,
-                              activeColor: const Color(0xFF22C55E),
+                              activeColor: const Color(0xFF059669),
                               onChanged: (v) async {
                                 final prefs =
                                     await SharedPreferences.getInstance();
@@ -14997,11 +14994,11 @@ class _DashboardPageState extends State<DashboardPage>
                                       bool granted = snapshot.data ?? false;
                                       return LiveTranslatedText(
                                         granted
-                                            ? 'Permission Granted ✅'
-                                            : 'Access Required ⚠️',
+                                            ? 'Permission granted'
+                                            : 'Access required',
                                         style: GoogleFonts.poppins(
                                           color: granted
-                                              ? const Color(0xFF22C55E)
+                                              ? const Color(0xFF059669)
                                               : Colors.orangeAccent,
                                           fontSize: 12,
                                         ),
@@ -15063,11 +15060,11 @@ class _DashboardPageState extends State<DashboardPage>
                                       bool ignored = snapshot.data ?? false;
                                       return LiveTranslatedText(
                                         ignored
-                                            ? 'Optimized for Reliability ✅'
-                                            : 'Enable for seamless detection ⚠️',
+                                            ? 'Optimized for reliability'
+                                            : 'Enable for seamless detection',
                                         style: GoogleFonts.poppins(
                                           color: ignored
-                                              ? const Color(0xFF22C55E)
+                                              ? const Color(0xFF059669)
                                               : Colors.orangeAccent,
                                           fontSize: 12,
                                         ),
@@ -15127,11 +15124,11 @@ class _DashboardPageState extends State<DashboardPage>
                                       bool granted = snapshot.data ?? false;
                                       return LiveTranslatedText(
                                         granted
-                                            ? 'Ultra Detection Active 🚀'
-                                            : 'Disabled ⚠️',
+                                            ? 'Detection active'
+                                            : 'Disabled',
                                         style: GoogleFonts.poppins(
                                           color: granted
-                                              ? const Color(0xFF22C55E)
+                                              ? const Color(0xFF059669)
                                               : Colors.white24,
                                           fontSize: 12,
                                         ),
@@ -15186,7 +15183,7 @@ class _DashboardPageState extends State<DashboardPage>
                                   const Icon(
                                     Icons.verified_user_rounded,
                                     semanticLabel: 'Verified User Rounded',
-                                    color: Color(0xFF22C55E),
+                                    color: Color(0xFF059669),
                                     size: 14,
                                   ),
                                   const SizedBox(width: 8),
@@ -15279,12 +15276,12 @@ class _DashboardPageState extends State<DashboardPage>
                         Icons.swap_horiz,
                         semanticLabel: 'Swap Horiz',
                         size: 18,
-                        color: Color(0xFF22C55E),
+                        color: Color(0xFF059669),
                       ),
                       label: LiveTranslatedText(
                         'Change QR',
                         style: GoogleFonts.poppins(
-                          color: const Color(0xFF22C55E),
+                          color: const Color(0xFF059669),
                           fontSize: 13,
                         ),
                       ),
@@ -15298,7 +15295,7 @@ class _DashboardPageState extends State<DashboardPage>
               onPressed: () => Navigator.pop(ctx),
               child: LiveTranslatedText(
                 'Close',
-                style: GoogleFonts.poppins(color: const Color(0xFF6B7280)),
+                style: GoogleFonts.poppins(color: const Color(0xFF64748B)),
               ),
             ),
           ],
@@ -15476,10 +15473,10 @@ class _DashboardPageState extends State<DashboardPage>
                   )
                 : Container(
                     decoration: BoxDecoration(
-                      color: const Color(0xFF6366F1).withValues(alpha: 0.2),
+                      color: const Color(0xFF2563EB).withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: const Color(0xFF6366F1).withValues(alpha: 0.4),
+                        color: const Color(0xFF2563EB).withValues(alpha: 0.4),
                         width: 2,
                       ),
                     ),
@@ -15487,7 +15484,7 @@ class _DashboardPageState extends State<DashboardPage>
                       child: Icon(
                         Icons.storefront,
                         semanticLabel: 'Storefront',
-                        color: Color(0xFF6366F1),
+                        color: Color(0xFF2563EB),
                         size: 80,
                       ),
                     ),
@@ -15502,7 +15499,7 @@ class _DashboardPageState extends State<DashboardPage>
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1F2937),
+                  color: Color(0xFF0F172A),
                   letterSpacing: -0.5,
                 ),
               ),
@@ -15511,7 +15508,7 @@ class _DashboardPageState extends State<DashboardPage>
                 AppLocalizations.of(context).dashboard,
                 style: TextStyle(
                   fontSize: 11,
-                  color: const Color(0xFF6366F1).withValues(alpha: 0.8),
+                  color: const Color(0xFF2563EB).withValues(alpha: 0.8),
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -15708,12 +15705,12 @@ class _DashboardPageState extends State<DashboardPage>
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF6366F1).withValues(alpha: 0.15)
+              ? const Color(0xFF2563EB).withValues(alpha: 0.15)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected
-                ? const Color(0xFF6366F1).withValues(alpha: 0.3)
+                ? const Color(0xFF2563EB).withValues(alpha: 0.3)
                 : Colors.transparent,
           ),
         ),
@@ -15722,8 +15719,8 @@ class _DashboardPageState extends State<DashboardPage>
             Icon(
               icon,
               color: isSelected
-                  ? const Color(0xFF6366F1)
-                  : const Color(0xFF6B7280),
+                  ? const Color(0xFF2563EB)
+                  : const Color(0xFF64748B),
               size: 22,
             ),
             const SizedBox(width: 16),
@@ -15734,8 +15731,8 @@ class _DashboardPageState extends State<DashboardPage>
                   fontSize: 16,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                   color: isSelected
-                      ? const Color(0xFF6366F1)
-                      : const Color(0xFF6B7280),
+                      ? const Color(0xFF2563EB)
+                      : const Color(0xFF64748B),
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -15747,11 +15744,11 @@ class _DashboardPageState extends State<DashboardPage>
                 width: 6,
                 height: 6,
                 decoration: const BoxDecoration(
-                  color: Color(0xFF6366F1),
+                  color: Color(0xFF2563EB),
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Color(0xFF6366F1),
+                      color: Color(0xFF2563EB),
                       blurRadius: 4,
                       spreadRadius: 1,
                     ),
@@ -15848,7 +15845,7 @@ class _DashboardPageState extends State<DashboardPage>
                         style: GoogleFonts.poppins(
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
-                          color: const Color(0xFF111827),
+                          color: const Color(0xFF0F172A),
                         ),
                       ),
                       if (helper != null) ...[
@@ -15903,7 +15900,7 @@ class _DashboardPageState extends State<DashboardPage>
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+                          colors: [Color(0xFF1D4ED8), Color(0xFF7C3AED)],
                         ),
                         borderRadius: BorderRadius.circular(15),
                       ),
@@ -15923,7 +15920,7 @@ class _DashboardPageState extends State<DashboardPage>
                             style: GoogleFonts.poppins(
                               fontSize: 21,
                               fontWeight: FontWeight.w800,
-                              color: const Color(0xFF111827),
+                              color: const Color(0xFF0F172A),
                             ),
                           ),
                           LiveTranslatedText(
@@ -15968,8 +15965,8 @@ class _DashboardPageState extends State<DashboardPage>
                           ? Icons.insights_rounded
                           : Icons.warning_amber_rounded,
                       color: profit >= 0
-                          ? const Color(0xFF4F46E5)
-                          : const Color(0xFFDC2626),
+                          ? const Color(0xFF1D4ED8)
+                          : const Color(0xFFEF4444),
                       helper: 'Revenue minus expense',
                     ),
                     metric(
@@ -15988,7 +15985,7 @@ class _DashboardPageState extends State<DashboardPage>
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0xFFE5E7EB)),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
                   ),
                   child: Row(
                     children: [
@@ -16026,7 +16023,7 @@ class _DashboardPageState extends State<DashboardPage>
                               style: GoogleFonts.poppins(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w800,
-                                color: const Color(0xFF111827),
+                                color: const Color(0xFF0F172A),
                               ),
                             ),
                           ],
@@ -16076,7 +16073,7 @@ class _DashboardPageState extends State<DashboardPage>
                         icon: const Icon(Icons.lock_clock_rounded),
                         label: const LiveTranslatedText('Close day'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF111827),
+                          backgroundColor: const Color(0xFF0F172A),
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
@@ -16351,82 +16348,70 @@ class _DashboardPageState extends State<DashboardPage>
   @override
   Widget build(BuildContext context) {
     // convert HTML dashboard layout into Flutter widgets
-    final appColors = Theme.of(context).colorScheme;
+    var cashReceived = 0.0;
+    var upiReceived = 0.0;
+    var udhaarGiven = 0.0;
+    final now = DateTime.now();
+    for (final sale in sales) {
+      final saleDate = SaleDateParser.parse(sale);
+      if (saleDate.year != now.year ||
+          saleDate.month != now.month ||
+          saleDate.day != now.day) {
+        continue;
+      }
+      final rawAmount =
+          sale['invoice_total'] ??
+          sale['total_amount'] ??
+          sale['grand_total'] ??
+          sale['total'] ??
+          sale['amount'] ??
+          0;
+      final amount = rawAmount is num
+          ? rawAmount.toDouble()
+          : double.tryParse(rawAmount.toString()) ?? 0;
+      final method =
+          (sale['payment_method'] ??
+                  sale['paymentMethod'] ??
+                  sale['payment_mode'] ??
+                  sale['method'] ??
+                  '')
+              .toString()
+              .toLowerCase();
+      if (method.contains('cash')) {
+        cashReceived += amount;
+      } else if (method.contains('upi') ||
+          method.contains('qr') ||
+          method.contains('phonepe') ||
+          method.contains('gpay')) {
+        upiReceived += amount;
+      } else if (method.contains('udhaar') || method.contains('credit')) {
+        udhaarGiven += amount;
+      }
+    }
     final surfaceColor = isDarkMode
         ? const Color(0xFF0B1020)
         : const Color(0xFFF7F9FC);
-    const navigationSurface = Colors.white;
-    final dashboardActions = [
-      DashboardActionItem(
-        icon: Icons.add_shopping_cart_rounded,
-        label: 'Sale',
-        color: AppColors.brandEmerald,
-        primary: true,
-        onTap: () => _openSalesEntryFromCoach(),
-      ),
-      DashboardActionItem(
-        icon: Icons.translate_rounded,
-        label: 'Language',
-        color: AppColors.upiBlue,
-        onTap: _showLanguageDialog,
-      ),
-      DashboardActionItem(
-        icon: Icons.mic_rounded,
-        label: 'Voice bill',
-        color: AppColors.brandEmerald,
-        targetKey: _voiceBillCoachKey,
-        onTap: () => _openSalesEntryFromCoach(openVoice: true),
-      ),
-      DashboardActionItem(
-        icon: Icons.headset_mic_outlined,
-        label: 'Help & Support',
-        color: AppColors.upiBlue,
-        onTap: () => Navigator.pushNamed(context, '/chatbot-help'),
-      ),
-      if (_staffModeLoaded && !_isStaffMode) ...[
-        DashboardActionItem(
-          icon: Icons.local_shipping_outlined,
-          label: 'Online orders',
-          color: AppColors.kiranaAmber,
-          badgeCount: _onlinePendingOrders,
-          onTap: () => Navigator.pushNamed(context, '/online-orders'),
-        ),
-        DashboardActionItem(
-          icon: Icons.chat_bubble_outline_rounded,
-          label: 'AI Ask',
-          color: const Color(0xFF7C3AED),
-          onTap: () => Navigator.pushNamed(context, '/query'),
-        ),
-        DashboardActionItem(
-          icon: Icons.receipt_long_outlined,
-          label: 'Khata',
-          color: AppColors.kiranaAmber,
-          onTap: () => Navigator.pushNamed(context, '/invoices'),
-        ),
-        DashboardActionItem(
-          icon: Icons.redeem_rounded,
-          label: 'Gift cards',
-          color: const Color(0xFFDB2777),
-          onTap: () => Navigator.pushNamed(context, '/gift-card'),
-        ),
-        DashboardActionItem(
-          icon: Icons.more_horiz_rounded,
-          label: 'More',
-          color: AppColors.primaryNavy,
-          onTap: () => Navigator.pushNamed(context, '/more'),
-        ),
-      ],
-      DashboardActionItem(
-        icon: Icons.logout_rounded,
-        label: 'Logout',
-        color: AppColors.danger,
-        onTap: () => _performLogout(context),
-      ),
-    ];
-    final bottomNavigationBar = DashboardActionDock(
-      backgroundColor: navigationSurface,
-      borderColor: appColors.outlineVariant.withValues(alpha: 0.7),
-      items: dashboardActions,
+    final bottomNavigationBar = AppBottomNav(
+      currentIndex: 0,
+      onTap: (index) {
+        if (_isStaffMode) {
+          const routes = ['/sales-entry', '/attendance', '/inventory'];
+          if (index >= 0 && index < routes.length) {
+            Navigator.pushNamed(context, routes[index]);
+          }
+          return;
+        }
+        const routes = [
+          '/dashboard',
+          '/sales-entry',
+          '/khata',
+          '/inventory',
+          '/more',
+        ];
+        if (index >= 0 && index < routes.length) {
+          Navigator.pushNamed(context, routes[index]);
+        }
+      },
     );
 
     return Stack(
@@ -16450,15 +16435,31 @@ class _DashboardPageState extends State<DashboardPage>
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(16, 56, 16, 16),
                   children: [
-                    _buildGreetingHeader(),
-
-                    // Put the owner's daily results and actions before setup and
-                    // reporting content so the most time-sensitive work is visible
-                    // near the top of the dashboard.
-                    _buildLowStockBanner(),
-                    if (!_isStaffMode) _buildPendingOnlineOrdersNotice(),
-                    if (_pendingInvoices.isNotEmpty) _buildPendingInvoices(),
-                    if (!_isStaffMode) _buildModernPerformanceOverview(),
+                    HomeOverview(
+                      shopName: shopName,
+                      isOffline: !_realtimeConnected,
+                      todaySales: _todayRevenue,
+                      billCount: _todayTransactions,
+                      cashReceived: cashReceived,
+                      upiReceived: upiReceived,
+                      udhaarGiven: udhaarGiven,
+                      onlineOrders: _onlineTodayOrders,
+                      recentBills: RecentBillData.fromSales(
+                        sales,
+                      ).take(5).toList(),
+                      lowStockCount: _lowStockProducts.length,
+                      pendingUdhaarCount: _pendingInvoices.length,
+                      pendingOnlineOrders: _onlinePendingOrders,
+                      onNewBill: _openSalesEntryFromCoach,
+                      onVoiceBill: () =>
+                          _openSalesEntryFromCoach(openVoice: true),
+                      onKhata: () => Navigator.pushNamed(context, '/khata'),
+                      onStock: () => Navigator.pushNamed(context, '/inventory'),
+                      onOnlineOrders: () =>
+                          Navigator.pushNamed(context, '/online-orders'),
+                      onRecentBills: () =>
+                          Navigator.pushNamed(context, '/recent-transactions'),
+                    ),
 
                     // Keep the local payment detection history easy to reach.
                     Card(
@@ -16572,7 +16573,7 @@ class _DashboardPageState extends State<DashboardPage>
                                     'Please fill your profile details to get started.',
                                     style: GoogleFonts.poppins(
                                       fontSize: 12,
-                                      color: const Color(0xFF3B82F6),
+                                      color: const Color(0xFF2563EB),
                                     ),
                                   ),
                                 ],
@@ -16627,7 +16628,6 @@ class _DashboardPageState extends State<DashboardPage>
                     if (!_isStaffMode) _buildDailyHealthScoreCard(),
 
                     // Today's business summary was removed to keep the dashboard lean.
-                    if (!_isStaffMode) _buildMarketingBanner(),
 
                     // 0.4 ASK RETAIL MIND (AI NATURAL LANGUAGE QUERY)
                     if (!_isStaffMode) ...[
@@ -16659,13 +16659,13 @@ class _DashboardPageState extends State<DashboardPage>
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                              colors: [Color(0xFF2563EB), Color(0xFF8B5CF6)],
                             ),
                             borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
                                 color: const Color(
-                                  0xFF6366F1,
+                                  0xFF2563EB,
                                 ).withValues(alpha: 0.3),
                                 blurRadius: 15,
                                 offset: const Offset(0, 5),
@@ -16809,16 +16809,6 @@ class _DashboardPageState extends State<DashboardPage>
                         onWorkerManagementClosed: _loadSales,
                       ),
                       const SizedBox(height: 16),
-                      const PrinterMonetizationBanner(),
-                      if (!kIsWeb) ...[
-                        const SizedBox(height: 14),
-                        const CompactQuickActions(),
-                        const SizedBox(height: 16),
-
-                        // 7. RECENT BILLS
-                        _buildEnhancedRecentTransactions(),
-                        const SizedBox(height: 16),
-                      ],
                     ],
                   ],
                 ),
@@ -17335,7 +17325,7 @@ class _DashboardPageState extends State<DashboardPage>
                   Navigator.pop(context);
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF22C55E),
+                  backgroundColor: const Color(0xFF059669),
                 ),
                 child: const LiveTranslatedText(
                   'SAVE SETTINGS',
@@ -17646,7 +17636,7 @@ class _DashboardPageState extends State<DashboardPage>
           value: value,
           min: 0.5,
           max: 1.5,
-          activeColor: const Color(0xFF4F46E5),
+          activeColor: const Color(0xFF1D4ED8),
           inactiveColor: Colors.white12,
           onChanged: onChanged,
         ),
@@ -17894,7 +17884,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFFE5E7EB)),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
                     ),
                     child: ListView.separated(
                       shrinkWrap: true,
@@ -18032,7 +18022,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
               'Voice preferences and spoken payment announcements',
               Icons.record_voice_over_rounded,
               widget.onVoiceSettings,
-              color: const Color(0xFF6366F1),
+              color: const Color(0xFF2563EB),
             ),
             _buildFeatureTile(
               'How to Use App',
@@ -18060,7 +18050,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
               'Save all sales to local storage',
               Icons.backup_rounded,
               widget.onBackupSettings,
-              color: const Color(0xFF3B82F6),
+              color: const Color(0xFF2563EB),
             ),
             _buildFeatureTile(
               'Restore Data',
@@ -18124,7 +18114,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
                         style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF1F2937),
+                          color: const Color(0xFF0F172A),
                         ),
                       ),
                     ),
@@ -18141,7 +18131,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
                         child: const LiveTranslatedText(
                           'AUTO',
                           style: TextStyle(
-                            color: Color(0xFF4F46E5),
+                            color: Color(0xFF1D4ED8),
                             fontSize: 8,
                             fontWeight: FontWeight.w800,
                           ),
@@ -18258,7 +18248,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
                   : Container(
                       decoration: const BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [Color(0xFF6366F1), Color(0xFF4F46E5)],
+                          colors: [Color(0xFF2563EB), Color(0xFF1D4ED8)],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
@@ -18282,7 +18272,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
             style: GoogleFonts.poppins(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF0F172A),
             ),
           ),
           LiveTranslatedText(
@@ -18299,14 +18289,14 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: const Color(0xFF1F2937)),
+          Icon(icon, size: 18, color: const Color(0xFF0F172A)),
           const SizedBox(width: 10),
           LiveTranslatedText(
             title,
             style: GoogleFonts.poppins(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF0F172A),
             ),
           ),
         ],
@@ -18350,7 +18340,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Color(0xFF6366F1), width: 1.5),
+            borderSide: const BorderSide(color: Color(0xFF2563EB), width: 1.5),
           ),
           contentPadding: const EdgeInsets.all(16),
         ),
@@ -18373,7 +18363,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
             label,
             style: GoogleFonts.poppins(
               fontSize: 13,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF0F172A),
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -18427,7 +18417,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
                               Icons.edit,
                               semanticLabel: 'Edit',
                               size: 16,
-                              color: Color(0xFF6366F1),
+                              color: Color(0xFF2563EB),
                             ),
                           ),
                         ),
@@ -18486,7 +18476,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
           style: GoogleFonts.poppins(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF1F2937),
+            color: const Color(0xFF0F172A),
           ),
         ),
         subtitle: LiveTranslatedText(
@@ -18622,7 +18612,7 @@ class _AiFeatureCard extends StatelessWidget {
                     style: GoogleFonts.poppins(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF1F2937),
+                      color: const Color(0xFF0F172A),
                     ),
                   ),
                   LiveTranslatedText(

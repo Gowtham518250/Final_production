@@ -19,10 +19,10 @@ class KhataPageAdvanced extends StatefulWidget {
 
 class _KhataPageAdvancedState extends State<KhataPageAdvanced> {
   static const _primary = AppColors.primary;
-  static const _danger = Color(0xFFEF4444);
-  static const _success = Color(0xFF10B981);
-  static const _warning = Color(0xFFF59E0B);
-  static const _info = Color(0xFF3B82F6);
+  static const _danger = AppColors.danger;
+  static const _success = AppColors.brandEmerald;
+  static const _warning = AppColors.kiranaAmber;
+  static const _info = AppColors.upiBlue;
 
   List<Map<String, dynamic>> _customers = [];
   List<Map<String, dynamic>> _filteredCustomers = [];
@@ -413,7 +413,7 @@ class _KhataPageAdvancedState extends State<KhataPageAdvanced> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF4F46E5), Color(0xFF635BFF)],
+          colors: [Color(0xFF1D4ED8), Color(0xFF635BFF)],
         ),
         borderRadius: BorderRadius.circular(20),
       ),

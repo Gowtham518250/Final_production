@@ -229,7 +229,7 @@ class _FestivalAlertsPageState extends State<FestivalAlertsPage> {
                 );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6366F1),
+                backgroundColor: const Color(0xFF2563EB),
               ),
               child: LiveTranslatedText(
                 'Reorder Now',

@@ -79,7 +79,7 @@ class _EnhancedBillingScreenState extends State<EnhancedBillingScreen>
                         vertical: AppSpacing.xs,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+                        color: const Color(0xFF2563EB).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
@@ -89,7 +89,7 @@ class _EnhancedBillingScreenState extends State<EnhancedBillingScreen>
                             'Ctrl+G Generate Bill  Ctrl+S Save',
                             style: GoogleFonts.poppins(
                               fontSize: 10,
-                              color: const Color(0xFF6366F1),
+                              color: const Color(0xFF2563EB),
                             ),
                           ),
                         ],
@@ -210,7 +210,7 @@ class _EnhancedBillingScreenState extends State<EnhancedBillingScreen>
                     Icon(
                       Icons.payment_rounded,
                       size: 28,
-                      color: const Color(0xFF6366F1),
+                      color: const Color(0xFF2563EB),
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     LiveTranslatedText(
@@ -241,7 +241,7 @@ class _EnhancedBillingScreenState extends State<EnhancedBillingScreen>
                     const SizedBox(height: AppSpacing.md),
                     _buildPaymentOption(
                       icon: Icons.qr_code_scanner_rounded,
-                      iconColor: const Color(0xFF6366F1),
+                      iconColor: const Color(0xFF2563EB),
                       label: 'UPI / QR Code',
                       isSelected: provider.selectedPaymentMethod == 'UPI',
                       onTap: () {
@@ -348,7 +348,7 @@ class _EnhancedBillingScreenState extends State<EnhancedBillingScreen>
               Icon(
                 Icons.wallet_rounded,
                 size: 28,
-                color: const Color(0xFF6366F1),
+                color: const Color(0xFF2563EB),
               ),
               const SizedBox(width: AppSpacing.sm),
               LiveTranslatedText(
@@ -363,7 +363,7 @@ class _EnhancedBillingScreenState extends State<EnhancedBillingScreen>
               Switch(
                 value: provider.partialPaymentEnabled,
                 onChanged: provider.setPartialPaymentEnabled,
-                activeColor: const Color(0xFF6366F1),
+                activeColor: const Color(0xFF2563EB),
               ),
             ],
           ),
@@ -390,7 +390,7 @@ class _EnhancedBillingScreenState extends State<EnhancedBillingScreen>
                         color: const Color(0xFFF8FAFC),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: const Color(0xFF6366F1),
+                          color: const Color(0xFF2563EB),
                           width: 2,
                         ),
                       ),
@@ -402,7 +402,7 @@ class _EnhancedBillingScreenState extends State<EnhancedBillingScreen>
                           children: [
                             const Icon(
                               Icons.currency_rupee,
-                              color: Color(0xFF6366F1),
+                              color: Color(0xFF2563EB),
                             ),
                             const SizedBox(width: AppSpacing.sm),
                             Expanded(
@@ -474,7 +474,7 @@ class _EnhancedBillingScreenState extends State<EnhancedBillingScreen>
                 icon: Icons.receipt_long_rounded,
                 iconSize: 24,
                 label: 'Generate Bill',
-                backgroundColor: const Color(0xFF6366F1),
+                backgroundColor: const Color(0xFF2563EB),
                 isLoading: provider.isGeneratingBill,
                 onPressed: () async {
                   HapticFeedback.lightImpact();
@@ -523,7 +523,7 @@ class _EnhancedBillingScreenState extends State<EnhancedBillingScreen>
                 icon: Icons.qr_code_scanner_rounded,
                 iconSize: 20,
                 label: 'UPI / QR',
-                color: const Color(0xFF6366F1),
+                color: const Color(0xFF2563EB),
                 onPressed: () {
                   provider.setPaymentMethod('UPI');
                   HapticFeedback.lightImpact();
@@ -567,19 +567,19 @@ class _EnhancedBillingScreenState extends State<EnhancedBillingScreen>
         Container(
           padding: const EdgeInsets.all(AppSpacing.sm),
           decoration: BoxDecoration(
-            color: const Color(0xFF6366F1).withValues(alpha: 0.05),
+            color: const Color(0xFF2563EB).withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.keyboard, size: 16, color: const Color(0xFF6366F1)),
+              Icon(Icons.keyboard, size: 16, color: const Color(0xFF2563EB)),
               const SizedBox(width: AppSpacing.sm),
               LiveTranslatedText(
                 'Shortcuts: Ctrl+G Generate Bill | Ctrl+S Save | Ctrl+P Print | Esc Cancel',
                 style: GoogleFonts.poppins(
                   fontSize: 11,
-                  color: const Color(0xFF6366F1),
+                  color: const Color(0xFF2563EB),
                 ),
               ),
             ],
@@ -749,7 +749,7 @@ class KeyboardShortcutsDialog extends StatelessWidget {
     return AlertDialog(
       title: Row(
         children: [
-          Icon(Icons.keyboard, color: const Color(0xFF6366F1)),
+          Icon(Icons.keyboard, color: const Color(0xFF2563EB)),
           const SizedBox(width: AppSpacing.sm),
           LiveTranslatedText(
             'Keyboard Shortcuts',
@@ -770,10 +770,10 @@ class KeyboardShortcutsDialog extends StatelessWidget {
                 width: 60,
                 height: 30,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+                  color: const Color(0xFF2563EB).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
-                    color: const Color(0xFF6366F1).withValues(alpha: 0.3),
+                    color: const Color(0xFF2563EB).withValues(alpha: 0.3),
                   ),
                 ),
                 alignment: Alignment.center,
@@ -782,7 +782,7 @@ class KeyboardShortcutsDialog extends StatelessWidget {
                   style: GoogleFonts.poppins(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF6366F1),
+                    color: const Color(0xFF2563EB),
                   ),
                 ),
               ),

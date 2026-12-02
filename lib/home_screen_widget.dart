@@ -233,7 +233,7 @@ class _HomeScreenWidgetPageState extends State<HomeScreenWidgetPage> {
                     style: GoogleFonts.poppins(
                       fontSize: 48,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF6366F1),
+                      color: const Color(0xFF2563EB),
                     ),
                   ),
                   LiveTranslatedText(
@@ -248,7 +248,7 @@ class _HomeScreenWidgetPageState extends State<HomeScreenWidgetPage> {
                     icon: const Icon(Icons.volume_up),
                     label: const LiveTranslatedText('Speak Summary'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6366F1),
+                      backgroundColor: const Color(0xFF2563EB),
                     ),
                   ),
                 ],

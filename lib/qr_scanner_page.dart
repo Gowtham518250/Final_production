@@ -336,7 +336,7 @@ class _QrScannerPageState extends State<QrScannerPage>
                   decoration: BoxDecoration(
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF4F46E5).withValues(alpha: 0.5),
+                        color: const Color(0xFF1D4ED8).withValues(alpha: 0.5),
                         blurRadius: 10,
                         spreadRadius: 2,
                       ),
@@ -344,7 +344,7 @@ class _QrScannerPageState extends State<QrScannerPage>
                     gradient: const LinearGradient(
                       colors: [
                         Colors.transparent,
-                        Color(0xFF4F46E5),
+                        Color(0xFF1D4ED8),
                         Colors.transparent,
                       ],
                     ),
@@ -501,7 +501,7 @@ class _QrScannerPageState extends State<QrScannerPage>
           ),
           Slider(
             value: _zoomFactor,
-            activeColor: const Color(0xFF4F46E5),
+            activeColor: const Color(0xFF1D4ED8),
             inactiveColor: Colors.white24,
             onChanged: (v) {
               setState(() {
@@ -533,7 +533,7 @@ class _QrScannerPageState extends State<QrScannerPage>
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFF22C55E).withValues(alpha: 0.9),
+          color: const Color(0xFF059669).withValues(alpha: 0.9),
           borderRadius: BorderRadius.circular(12),
           boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10)],
         ),
@@ -673,7 +673,7 @@ class ScannerOverlayPainter extends CustomPainter {
     canvas.drawPath(backgroundWithCutout, backgroundPaint);
 
     final borderPaint = Paint()
-      ..color = const Color(0xFF4F46E5)
+      ..color = const Color(0xFF1D4ED8)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.0;
 

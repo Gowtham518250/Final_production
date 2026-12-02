@@ -18,7 +18,7 @@ class EmptyStateWidget extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.icon,
-    this.iconColor = const Color(0xFF6366F1),
+    this.iconColor = const Color(0xFF2563EB),
     this.onAction,
     this.actionLabel = 'Add Item',
     this.animated = true,
@@ -304,7 +304,7 @@ class NoDataWidget extends StatelessWidget {
               icon: const Icon(Icons.refresh_rounded),
               label: const LiveTranslatedText('Refresh'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6366F1),
+                backgroundColor: const Color(0xFF2563EB),
               ),
             ),
           ],

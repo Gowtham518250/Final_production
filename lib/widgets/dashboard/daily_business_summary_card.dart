@@ -72,7 +72,7 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
     required String label,
     required String value,
     String? detail,
-    Color tint = const Color(0xFF4F46E5),
+    Color tint = const Color(0xFF1D4ED8),
   }) {
     return Container(
       padding: const EdgeInsets.all(12),
@@ -105,7 +105,7 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 15,
-                    color: Color(0xFF111827),
+                    color: Color(0xFF0F172A),
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -283,7 +283,7 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF111827),
+                          color: Color(0xFF0F172A),
                         ),
                       ),
                       SizedBox(height: 2),
@@ -361,7 +361,7 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
                     icon: Icons.assignment_return_outlined,
                     label: 'Returns',
                     value: _money(report['returns']),
-                    tint: const Color(0xFFB45309),
+                    tint: const Color(0xFFD97706),
                   ),
                   _metric(
                     icon: Icons.payments_outlined,
@@ -410,7 +410,7 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
                         )
                         .where((name) => name.isNotEmpty)
                         .join(', '),
-                    tint: const Color(0xFFDC2626),
+                    tint: const Color(0xFFEF4444),
                   ),
                 ],
               ),
@@ -429,7 +429,7 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
                       const Icon(
                         Icons.event_busy_rounded,
                         size: 17,
-                        color: Color(0xFFB45309),
+                        color: Color(0xFFD97706),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -472,7 +472,7 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
                     'Refund required: ${_money(report['refund_required_collections'])}. These receipts are not treated as sale revenue.',
                     style: const TextStyle(
                       fontSize: 11,
-                      color: Color(0xFFB45309),
+                      color: Color(0xFFD97706),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -483,7 +483,7 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
                   'Showing the last loaded figures; refresh failed.',
                   style: const TextStyle(
                     fontSize: 10,
-                    color: Color(0xFFB45309),
+                    color: Color(0xFFD97706),
                   ),
                 ),
             ],

@@ -197,7 +197,7 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
         border: Border.all(color: const Color(0xFFC7D2FE)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF4F46E5).withValues(alpha: 0.05),
+            color: const Color(0xFF1D4ED8).withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -210,7 +210,7 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
             children: [
               const Icon(
                 Icons.graphic_eq_rounded,
-                color: Color(0xFF4F46E5),
+                color: Color(0xFF1D4ED8),
                 size: 19,
               ),
               const SizedBox(width: 8),
@@ -251,7 +251,7 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
                 languageCode: selectedLocale.languageCode,
               ),
               style: GoogleFonts.poppins(
-                color: const Color(0xFF111827),
+                color: const Color(0xFF0F172A),
                 fontSize: 13,
                 height: 1.4,
               ),
@@ -473,12 +473,12 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF6366F1).withOpacity(0.1),
+                          color: const Color(0xFF2563EB).withOpacity(0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Icon(
                           Icons.qr_code_scanner,
-                          color: Color(0xFF6366F1),
+                          color: Color(0xFF2563EB),
                           size: 24,
                         ),
                       ),
@@ -492,7 +492,7 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF4F46E5), Color(0xFF6366F1)],
+                      colors: [Color(0xFF1D4ED8), Color(0xFF2563EB)],
                     ),
                     borderRadius: BorderRadius.circular(16),
                   ),
@@ -632,8 +632,8 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
                     icon: const Icon(Icons.add_rounded, size: 18),
                     label: const LiveTranslatedText('Add Product Row'),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF4F46E5),
-                      side: const BorderSide(color: Color(0xFF4F46E5)),
+                      foregroundColor: const Color(0xFF1D4ED8),
+                      side: const BorderSide(color: Color(0xFF1D4ED8)),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -713,7 +713,7 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
                           icon: Icons.receipt_long_rounded,
                           label: 'Generate Bill',
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                            colors: [Color(0xFF2563EB), Color(0xFF8B5CF6)],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
@@ -844,7 +844,7 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
                         child: _buildPaymentMethodButton(
                           icon: Icons.qr_code_scanner_rounded,
                           label: 'UPI',
-                          color: const Color(0xFF6366F1),
+                          color: const Color(0xFF2563EB),
                           onTap: () {
                             HapticFeedback.lightImpact();
                             provider.setPaymentMethod('UPI');
@@ -1012,7 +1012,7 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
                             }
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF6366F1),
+                            backgroundColor: const Color(0xFF2563EB),
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
@@ -1245,7 +1245,6 @@ class _CustomerField extends StatelessWidget {
       ),
       child: TextField(
         controller: controller,
-        style: GoogleFonts.poppins(fontSize: 13),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: GoogleFonts.poppins(

@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'theme/rm_colors.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 🎨 MODERN SAAS DESIGN SYSTEM - Startup Grade Product
@@ -11,59 +12,61 @@ import 'package:google_fonts/google_fonts.dart';
 // ═══════════════════════════════════════════════════════════════════════════
 
 // ── PRIMARY COLOR PALETTE ─────────────────────────────────────────────────
+@Deprecated('Use RmColors and Theme.of(context).colorScheme instead')
 class AppColors {
-  // ── Fintech Startup Design System Tokens ─────────────────────────
-  static const primaryNavy = Color(0xFF0F172A); // #0F172A - Deep SaaS/Fintech Navy
-  static const primaryNavyDark = Color(0xFF1E293B); // #1E293B - Dark Slate/Card Surface
-  static const brandEmerald = Color(0xFF059669); // #059669 - Payment success, primary actions
-  static const brandEmeraldLight = Color(0xFF10B981); // #10B981 - Voice active, confirmed badge
-  static const upiBlue = Color(0xFF2563EB); // #2563EB - Digital UPI payments, banking sync
-  static const kiranaAmber = Color(0xFFD97706); // #D97706 - Low stock alerts, credit/udhaar
-  static const kiranaAmberLight = Color(0xFFF59E0B); // #F59E0B - Caution / unconfirmed items
-  static const surfaceOffWhite = Color(0xFFF8FAFC); // #F8FAFC - Anti-glare background
-  static const cardBorder = Color(0xFFE2E8F0); // #E2E8F0 - Crisp subtle card border
+  static const primaryNavy = RmColors.navy;
+  static const primaryNavyDark = RmColors.navy;
+  static const brandEmerald = RmColors.success;
+  static const brandEmeraldLight = RmColors.success;
+  static const upiBlue = RmColors.primary;
+  static const kiranaAmber = RmColors.warning;
+  static const kiranaAmberLight = RmColors.warning;
+  static const success = RmColors.success;
+  static const warning = RmColors.warning;
+  static const danger = RmColors.error;
+  static const error = RmColors.error;
+  static const info = RmColors.info;
+  // ── Legacy compatibility aliases ───────────────────────────────────
+  static const surfaceOffWhite = RmColors.slate50;
+  static const cardBorder = RmColors.slate200;
 
   // Semantic tokens for SalesEntryPage
-  static const brand = Color(0xFF2563EB); // Modernized to UPI Blue
-  static const brandLight = Color(0xFFEFF6FF);
+  static const brand = RmColors.primary;
+  static const brandLight = RmColors.infoTint;
   static const brandHover = Color(0xFF1D4ED8);
   static const brandSubtle = Color(0xFF60A5FA);
   static const positive = brandEmerald;
   static const listening = brandEmeraldLight;
   static const caution = kiranaAmber;
-  static const critical = Color(0xFFEF4444);
+  static const critical = RmColors.error;
   static const rowSurface = surfaceOffWhite;
   static const rowBorder = cardBorder;
-  static const subtotalSurface = Color(0xFFF1F5F9);
-  static const subtotalText = primaryNavy;
+  static const subtotalSurface = Color(0xFFF9FAFB);
+  static const subtotalText = primaryNavyDark;
 
-  // Brand Colors (Professional Navy Theme)
-  static const primary = primaryNavy; // #0F172A - Main Brand
-  static const primaryHover = primaryNavyDark; // #1E293B - Darker Navy
-  static const primaryLight = Color(0xFFF1F5F9); // Navy Tint
+  // Brand Colors (Professional Royal Blue Theme)
+  static const primary = upiBlue;
+  static const primaryHover = brandHover; // #2A4DBF - Darker blue
+  static const primaryLight = Color(0xFFF5F7FA); // Blue Tint
 
   // Status Colors
-  static const success = brandEmerald; // #059669 - Green
-  static const warning = kiranaAmber; // #D97706 - Amber
-  static const danger = Color(0xFFEF4444); // Red
-  static const info = upiBlue; // #2563EB - Blue
 
   // Background & Surface
-  static const background = surfaceOffWhite; // #F8FAFC - Light Slate Gray
-  static const surface = Color(0xFFFFFFFF); // Pure White
-  static const surfaceAlt = Color(0xFFF1F5F9); // Slate 100
-  static const surfaceHover = cardBorder; // #E2E8F0 - Slate 200
+  static const background = surfaceOffWhite; // #F5F7FA - Soft neutral
+  static const surface = Color(0xFFFFFFFF);
+  static const surfaceAlt = RmColors.slate50;
+  static const surfaceHover = cardBorder; // #D1D5DB - Border
 
   // Text Colors
-  static const textPrimary = primaryNavy; // #0F172A - Slate 900
-  static const textSecondary = Color(0xFF475569); // Slate 600
-  static const textTertiary = Color(0xFF94A3B8); // Slate 400
+  static const textPrimary = RmColors.navy;
+  static const textSecondary = RmColors.slate600;
+  static const textTertiary = RmColors.slate500;
   static const textMuted = textTertiary;
   static const textInverse = Color(0xFFFFFFFF); // White Text
 
   // Borders & Dividers
-  static const border = cardBorder; // #E2E8F0 - Light Border
-  static const borderDark = Color(0xFFCBD5E1); // Darker Border
+  static const border = cardBorder; // #D1D5DB - Light Border
+  static const borderDark = RmColors.slate400;
   static const divider = cardBorder; // Divider Color
 
   // Legacy Aliases (for compatibility)
@@ -71,21 +74,24 @@ class AppColors {
   static const accent = brandEmerald;
   static const electric = primary;
   static const coral = danger;
-  static const cardDark = primaryNavyDark; // #1E293B - Slate 800
-  static const surfaceDark = primaryNavy; // #0F172A - Slate 900
-  static const surfaceDark2 = primaryNavyDark; // #1E293B - Slate 800
-  static const borderDark2 = Color(0xFF334155); // Slate 700
+  static const cardDark = primaryNavyDark; // #202938 - Dark charcoal
+  static const surfaceDark = primaryNavy; // #1D2942 - Deep navy
+  static const surfaceDark2 = primaryNavyDark; // #202938 - Dark charcoal
+  static const borderDark2 = Color(0xFF374151); // Darker border
   static const text1 = textPrimary;
   static const text2 = textSecondary;
-  static const error = danger;
 }
 
 // ── SPACING SYSTEM (ONLY 8, 16, 24, 32) ──────────────────────────────────
 class AppSpacing {
-  static const double xs = 8.0; // Extra Small
-  static const double sm = 16.0; // Small
-  static const double md = 24.0; // Medium
-  static const double lg = 32.0; // Large
+  static const double unit = 4.0;
+  static const double xs = 8.0;
+  static const double sm = 16.0;
+  static const double md = 24.0;
+  static const double lg = 32.0;
+  static const double xxs = 4.0;
+  static const double sm12 = 12.0;
+  static const double xxl = 48.0;
 
   // Common combinations
   static const EdgeInsets paddingXs = EdgeInsets.all(8);
@@ -147,11 +153,7 @@ class AppIconBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * 0.3),
       ),
       child: Center(
-        child: Icon(
-          icon,
-          color: iconColor,
-          size: iconSize,
-        ),
+        child: Icon(icon, color: iconColor, size: iconSize),
       ),
     );
   }
@@ -160,7 +162,7 @@ class AppIconBadge extends StatelessWidget {
 // ── TYPOGRAPHY SYSTEM (Google Fonts Inter) ─────────────────────────────
 class AppTypography {
   // Dashboard Title - 32px Bold
-  static TextStyle titleLarge = GoogleFonts.inter(
+  static TextStyle titleLarge = GoogleFonts.poppins(
     fontSize: 32,
     fontWeight: FontWeight.w800,
     color: AppColors.textPrimary,
@@ -169,7 +171,7 @@ class AppTypography {
   );
 
   // Section Title - 22px SemiBold
-  static TextStyle titleMedium = GoogleFonts.inter(
+  static TextStyle titleMedium = GoogleFonts.poppins(
     fontSize: 22,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
@@ -177,34 +179,34 @@ class AppTypography {
   );
 
   // Card Title - 18px SemiBold
-  static TextStyle titleSmall = GoogleFonts.inter(
+  static TextStyle titleSmall = GoogleFonts.poppins(
     fontSize: 18,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
   );
 
   // Body Text - 16px
-  static TextStyle bodyLarge = GoogleFonts.inter(
+  static TextStyle bodyLarge = GoogleFonts.poppins(
     fontSize: 16,
     fontWeight: FontWeight.w500,
     color: AppColors.textPrimary,
   );
 
-  static TextStyle bodyMedium = GoogleFonts.inter(
+  static TextStyle bodyMedium = GoogleFonts.poppins(
     fontSize: 16,
     fontWeight: FontWeight.w400,
     color: AppColors.textSecondary,
   );
 
   // Small Text - 13px
-  static TextStyle bodySmall = GoogleFonts.inter(
+  static TextStyle bodySmall = GoogleFonts.poppins(
     fontSize: 13,
     fontWeight: FontWeight.w500,
     color: AppColors.textSecondary,
   );
 
   // Caption - 12px
-  static TextStyle caption = GoogleFonts.inter(
+  static TextStyle caption = GoogleFonts.poppins(
     fontSize: 12,
     fontWeight: FontWeight.w400,
     color: AppColors.textTertiary,
@@ -237,11 +239,11 @@ class AppShadows {
 
 // ── BORDER RADIUS ─────────────────────────────────────────────────────────
 class AppRadii {
-  static const double card = 24.0; // Card radius
-  static const double button = 16.0; // Button radius
+  static const double card = 16.0; // Card radius
+  static const double button = 12.0; // Button radius
   static const double input = 12.0; // Input radius
   static const double small = 8.0; // Small elements
-  static const double large = 32.0; // Large elements
+  static const double large = 24.0; // Large elements
 }
 
 // ── COMPONENT STYLES ─────────────────────────────────────────────────────
@@ -288,7 +290,7 @@ class SaasCard extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
   final VoidCallback? onTap;
-  final Color backgroundColor;
+  final Color? backgroundColor;
   final bool elevated;
   final bool interactive;
 
@@ -297,13 +299,18 @@ class SaasCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(24),
     this.onTap,
-    this.backgroundColor = AppColors.surface,
+    this.backgroundColor,
     this.elevated = false,
     this.interactive = true,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg =
+        backgroundColor ??
+        (isDark ? const Color(0xFF121A2B) : AppColors.surface);
+    final border = isDark ? const Color(0xFF2A3550) : AppColors.border;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -311,10 +318,12 @@ class SaasCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadii.card),
         child: Container(
           decoration: BoxDecoration(
-            color: backgroundColor,
+            color: bg,
             borderRadius: BorderRadius.circular(AppRadii.card),
-            border: Border.all(color: AppColors.border),
-            boxShadow: elevated ? AppShadows.elevated : AppShadows.subtle,
+            border: Border.all(color: border),
+            boxShadow: elevated
+                ? (isDark ? <BoxShadow>[] : AppShadows.elevated)
+                : (isDark ? <BoxShadow>[] : AppShadows.subtle),
           ),
           padding: padding,
           child: child,
@@ -349,20 +358,39 @@ class SaasButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = color ?? AppColors.primary;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = color ?? AppColors.brandEmerald;
+    final labelColor = outlined
+        ? (isDark ? const Color(0xFFE2E8F0) : AppColors.textPrimary)
+        : Colors.white;
+    final spinnerColor = outlined
+        ? (isDark ? AppColors.brandEmeraldLight : AppColors.brandEmerald)
+        : Colors.white;
 
     return Material(
       child: InkWell(
         onTap: isEnabled && !isLoading ? onPressed : null,
         borderRadius: BorderRadius.circular(AppRadii.button),
         child: Container(
-          height: 56,
+          height: 52,
           width: fullWidth ? double.infinity : null,
           decoration: BoxDecoration(
-            color: outlined ? AppColors.surface : bgColor,
-            border: outlined ? Border.all(color: AppColors.border) : null,
+            color: outlined
+                ? (isDark ? const Color(0xFF1A2338) : AppColors.surface)
+                : (isEnabled
+                      ? bgColor
+                      : (isDark
+                            ? const Color(0xFF243049)
+                            : const Color(0xFFE2E8F0))),
+            border: outlined
+                ? Border.all(
+                    color: isDark ? const Color(0xFF2A3550) : AppColors.border,
+                  )
+                : null,
             borderRadius: BorderRadius.circular(AppRadii.button),
-            boxShadow: !outlined && isEnabled ? AppShadows.subtle : [],
+            boxShadow: !outlined && isEnabled && !isDark
+                ? AppShadows.subtle
+                : const <BoxShadow>[],
           ),
           child: Center(
             child: isLoading
@@ -371,9 +399,7 @@ class SaasButton extends StatelessWidget {
                     height: 24,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        outlined ? AppColors.primary : AppColors.textInverse,
-                      ),
+                      valueColor: AlwaysStoppedAnimation<Color>(spinnerColor),
                     ),
                   )
                 : Row(
@@ -381,23 +407,25 @@ class SaasButton extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (icon != null) ...[
-                        Icon(
-                          icon,
-                          color: outlined
-                              ? AppColors.textPrimary
-                              : AppColors.textInverse,
-                          size: 20,
-                        ),
+                        Icon(icon, color: labelColor, size: 20),
                         const SizedBox(width: 8),
                       ],
                       LiveTranslatedText(
                         label,
                         style: GoogleFonts.poppins(
-                          fontSize: 16,
+                          fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: outlined
-                              ? AppColors.textPrimary
-                              : AppColors.textInverse,
+                              ? (isEnabled
+                                    ? labelColor
+                                    : (isDark
+                                          ? const Color(0xFF64748B)
+                                          : const Color(0xFF94A3B8)))
+                              : (isEnabled
+                                    ? labelColor
+                                    : (isDark
+                                          ? const Color(0xFF64748B)
+                                          : const Color(0xFF94A3B8))),
                         ),
                       ),
                     ],
@@ -475,7 +503,7 @@ class _BackendLoadingOverlayState extends State<BackendLoadingOverlay> {
                             LiveTranslatedText(
                               widget.title,
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.poppins(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.textPrimary,
@@ -485,7 +513,7 @@ class _BackendLoadingOverlayState extends State<BackendLoadingOverlay> {
                             LiveTranslatedText(
                               widget.subtitle,
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.poppins(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
                                 color: AppColors.textSecondary,
@@ -1412,7 +1440,7 @@ class _SalesFieldState extends State<SalesField> {
         hintText: widget.hint,
         labelStyle: GoogleFonts.poppins(
           fontSize: 14,
-          color: _focused ? widget.accentColor : const Color(0xFF6B7280),
+          color: _focused ? widget.accentColor : const Color(0xFF64748B),
         ),
         prefixIcon: Icon(
           widget.icon,
@@ -1430,7 +1458,7 @@ class _SalesFieldState extends State<SalesField> {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),

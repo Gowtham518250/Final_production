@@ -155,13 +155,7 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
 
     return Scaffold(
       body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFFF5F7FF), Color(0xFFE9F4FF), Color(0xFFF8FAFC)],
-          ),
-        ),
+        decoration: const BoxDecoration(color: Color(0xFFF8FAFC)),
         child: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -226,7 +220,7 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
                           Text(
                             _labels['hint']!,
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: const Color(0xFF6B7280),
+                              color: const Color(0xFF64748B),
                             ),
                           ),
                           const SizedBox(height: 12),

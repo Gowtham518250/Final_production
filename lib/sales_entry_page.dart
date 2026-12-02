@@ -557,14 +557,14 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 style: GoogleFonts.poppins(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
-                  color: const Color(0xFF111827),
+                  color: const Color(0xFF0F172A),
                 ),
               ),
             ),
             ListTile(
               leading: const Icon(
                 Icons.smart_display_rounded,
-                color: Color(0xFF4F46E5),
+                color: Color(0xFF1D4ED8),
               ),
               title: LiveTranslatedText(
                 'Guided line items',
@@ -1239,12 +1239,12 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+                color: AppColors.upiBlue.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(
                 Icons.mic_rounded,
-                color: Color(0xFF6366F1),
+                color: Color(0xFF2563EB),
                 size: 20,
               ),
             ),
@@ -1297,14 +1297,14 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFF6366F1).withValues(alpha: 0.08),
+                color: AppColors.upiBlue.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: LiveTranslatedText(
                 '✍️¨ All items will be auto-added to the bill!',
                 style: GoogleFonts.poppins(
                   fontSize: 12,
-                  color: const Color(0xFF4338CA),
+                  color: AppColors.primaryNavy,
                 ),
               ),
             ),
@@ -1325,7 +1325,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
               style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6366F1),
+              backgroundColor: AppColors.upiBlue,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -1351,12 +1351,12 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 const Icon(Icons.check_circle, color: Colors.white),
                 const SizedBox(width: 8),
                 LiveTranslatedText(
-                  '✅ ${segments.length} items added by Voice AI!',
+                  '${segments.length} items added by voice',
                   style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
                 ),
               ],
             ),
-            backgroundColor: const Color(0xFF10B981),
+            backgroundColor: AppColors.brandEmerald,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -1384,10 +1384,8 @@ class _SalesEntryPageState extends State<SalesEntryPage>
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: LiveTranslatedText(
-              '🎯 Payment mode set to ${entry.value}!',
-            ),
-            backgroundColor: const Color(0xFF10B981),
+            content: LiveTranslatedText('Payment mode set to ${entry.value}'),
+            backgroundColor: AppColors.brandEmerald,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -1407,8 +1405,8 @@ class _SalesEntryPageState extends State<SalesEntryPage>
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: LiveTranslatedText('🎯 Borrow mode activated!'),
-          backgroundColor: const Color(0xFF4338CA),
+          content: LiveTranslatedText('Udhaar mode activated'),
+          backgroundColor: AppColors.primaryNavy,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -1683,7 +1681,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
           ),
           title: Row(
             children: [
-              const Icon(Icons.psychology_outlined, color: Color(0xFF6366F1)),
+              const Icon(Icons.psychology_outlined, color: Color(0xFF2563EB)),
               const SizedBox(width: 10),
               const LiveTranslatedText('AI Suggestion'),
             ],
@@ -1706,7 +1704,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 padding: const EdgeInsets.all(12),
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+                  color: AppColors.upiBlue.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Column(
@@ -1719,14 +1717,14 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       style: GoogleFonts.poppins(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFF4338CA),
+                        color: AppColors.primaryNavy,
                       ),
                     ),
                     LiveTranslatedText(
                       'Qty: $qty $unitFound | Price: ₹$finalPrice',
                       style: GoogleFonts.poppins(
                         fontSize: 12,
-                        color: const Color(0xFF6366F1),
+                        color: AppColors.upiBlue,
                       ),
                     ),
                   ],
@@ -1772,7 +1770,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 Navigator.pop(ctx);
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6366F1),
+                backgroundColor: AppColors.upiBlue,
                 foregroundColor: Colors.white,
               ),
               child: const LiveTranslatedText('YES, ADD'),
@@ -1927,7 +1925,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   const SizedBox(width: 8),
                   Expanded(
                     child: LiveTranslatedText(
-                      '⚠️ LOW STOCK: $pName (Only $stockQty left)',
+                      'Low stock: $pName (only $stockQty left)',
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
@@ -1975,7 +1973,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: LiveTranslatedText(
-                  '⚠️ Enter a valid 10-digit Indian mobile number',
+                  'Enter a valid 10-digit Indian mobile number',
                 ),
                 backgroundColor: Color(0xFFEF4444),
               ),
@@ -2038,10 +2036,10 @@ class _SalesEntryPageState extends State<SalesEntryPage>
               SnackBar(
                 content: LiveTranslatedText(
                   wasBorrowRequest
-                      ? '✅ Customer added. Preparing borrow…'
-                      : '✅ Customer added!',
+                      ? 'Customer added. Preparing Udhaar'
+                      : 'Customer added',
                 ),
-                backgroundColor: const Color(0xFF10B981),
+                backgroundColor: AppColors.brandEmerald,
                 duration: const Duration(seconds: 4),
               ),
             );
@@ -2059,8 +2057,8 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: LiveTranslatedText('❌ Could not add customer: $e'),
-                  backgroundColor: const Color(0xFFEF4444),
+                  content: LiveTranslatedText('Could not add customer: $e'),
+                  backgroundColor: AppColors.danger,
                   behavior: SnackBarBehavior.floating,
                 ),
               );
@@ -2084,7 +2082,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       'New Customer',
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF4F46E5),
+                        color: AppColors.upiBlue,
                       ),
                     ),
                   ),
@@ -2111,7 +2109,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                               label: LiveTranslatedText('Name *'),
                               prefixIcon: const Icon(
                                 Icons.person,
-                                color: Color(0xFF4F46E5),
+                                color: Color(0xFF1D4ED8),
                               ),
                               suffixIcon: GuidedFieldControls(
                                 step: 'inputField',
@@ -2135,7 +2133,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                               label: LiveTranslatedText('Phone *'),
                               prefixIcon: const Icon(
                                 Icons.phone,
-                                color: Color(0xFF4F46E5),
+                                color: Color(0xFF1D4ED8),
                               ),
                               suffixIcon: GuidedFieldControls(
                                 step: 'inputField',
@@ -2159,7 +2157,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                               label: LiveTranslatedText('Address'),
                               prefixIcon: const Icon(
                                 Icons.location_on,
-                                color: Color(0xFF4F46E5),
+                                color: Color(0xFF1D4ED8),
                               ),
                               suffixIcon: GuidedFieldControls(
                                 step: 'inputField',
@@ -2194,7 +2192,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                                 height: 52,
                                 decoration: BoxDecoration(
                                   color: const Color(
-                                    0xFF4F46E5,
+                                    0xFF1D4ED8,
                                   ).withValues(alpha: 0.10),
                                   shape: BoxShape.circle,
                                 ),
@@ -2202,7 +2200,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                                   padding: EdgeInsets.all(14),
                                   child: CircularProgressIndicator(
                                     strokeWidth: 3,
-                                    color: Color(0xFF4F46E5),
+                                    color: Color(0xFF1D4ED8),
                                   ),
                                 ),
                               ),
@@ -2229,7 +2227,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF4F46E5),
+                    backgroundColor: AppColors.upiBlue,
                     foregroundColor: Colors.white,
                     minimumSize: const Size(108, 46),
                     shape: RoundedRectangleBorder(
@@ -2287,9 +2285,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
       msg,
       style: GoogleFonts.poppins(fontSize: 13, color: Colors.black),
     ),
-    backgroundColor: isError
-        ? const Color(0xFFEF4444)
-        : const Color(0xFF10B981),
+    backgroundColor: isError ? AppColors.danger : AppColors.brandEmerald,
     behavior: SnackBarBehavior.floating,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     margin: const EdgeInsets.all(16),
@@ -3328,7 +3324,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF10B981),
+              backgroundColor: AppColors.brandEmerald,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -3520,7 +3516,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF111827),
+        backgroundColor: const Color(0xFF0F172A),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
@@ -3557,7 +3553,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
               onConfirm();
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF10B981),
+              backgroundColor: AppColors.brandEmerald,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -3859,7 +3855,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             backgroundColor: event.isFailed
                 ? Colors.red
                 : (_paymentConfirmed
-                      ? const Color(0xFF10B981)
+                      ? AppColors.brandEmerald
                       : Colors.orange.shade800),
           ),
         );
@@ -4267,7 +4263,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Color(0xFF22C55E).withValues(alpha: 0.05),
+                color: Color(0xFF059669).withValues(alpha: 0.05),
                 borderRadius: const BorderRadius.vertical(
                   bottom: Radius.circular(24),
                 ),
@@ -4278,7 +4274,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 children: [
                   const Icon(
                     Icons.verified_user,
-                    color: Color(0xFF22C55E),
+                    color: Color(0xFF059669),
                     size: 18,
                   ),
                   const SizedBox(width: 8),
@@ -4756,13 +4752,15 @@ class _SalesEntryPageState extends State<SalesEntryPage>
     try {
       final validEntries = entries
           .where((e) => e['item']?.text.trim().isNotEmpty ?? false)
-          .map((e) => {
-                'item': e['item']?.text ?? '',
-                'qty': e['qty']?.text ?? '',
-                'price': e['price']?.text ?? '',
-                'gst': e['gst']?.text ?? '18',
-                'barcode': e['barcode']?.text ?? '',
-              })
+          .map(
+            (e) => {
+              'item': e['item']?.text ?? '',
+              'qty': e['qty']?.text ?? '',
+              'price': e['price']?.text ?? '',
+              'gst': e['gst']?.text ?? '18',
+              'barcode': e['barcode']?.text ?? '',
+            },
+          )
           .toList();
       final prefs = await SharedPreferences.getInstance();
       if (validEntries.isEmpty) {
@@ -4800,74 +4798,95 @@ class _SalesEntryPageState extends State<SalesEntryPage>
       final rawEntries = data['entries'] as List<dynamic>?;
       if (rawEntries == null || rawEntries.isEmpty) return;
 
-      final currentHasItems =
-          entries.any((e) => e['item']?.text.trim().isNotEmpty ?? false);
+      final currentHasItems = entries.any(
+        (e) => e['item']?.text.trim().isNotEmpty ?? false,
+      );
       if (currentHasItems) return;
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: LiveTranslatedText(
-            'Unfinished bill found (${rawEntries.length} items). Restore?',
-          ),
-          backgroundColor: AppColors.primaryNavy,
-          duration: const Duration(seconds: 8),
-          action: SnackBarAction(
-            label: 'Restore',
-            textColor: AppColors.brandEmeraldLight,
-            onPressed: () {
-              setState(() {
-                for (final e in entries) {
-                  e['item']?.dispose();
-                  e['qty']?.dispose();
-                  e['price']?.dispose();
-                  e['gst']?.dispose();
-                  e['barcode']?.dispose();
-                }
-                entries.clear();
+      ScaffoldMessenger.of(context)
+          .showSnackBar(
+            SnackBar(
+              content: LiveTranslatedText(
+                'Unfinished bill found (${rawEntries.length} items). Restore?',
+              ),
+              backgroundColor: AppColors.primaryNavy,
+              duration: const Duration(seconds: 15),
+              action: SnackBarAction(
+                label: 'Restore',
+                textColor: AppColors.brandEmeraldLight,
+                onPressed: () {
+                  setState(() {
+                    for (final e in entries) {
+                      e['item']?.dispose();
+                      e['qty']?.dispose();
+                      e['price']?.dispose();
+                      e['gst']?.dispose();
+                      e['barcode']?.dispose();
+                    }
+                    entries.clear();
 
-                for (final item in rawEntries) {
-                  final row = item as Map<String, dynamic>;
-                  final itemCtrl = TextEditingController(text: row['item']?.toString() ?? '');
-                  final qtyCtrl = TextEditingController(text: row['qty']?.toString() ?? '1');
-                  final priceCtrl = TextEditingController(text: row['price']?.toString() ?? '');
-                  final gstCtrl = TextEditingController(text: row['gst']?.toString() ?? '18');
-                  final barcodeCtrl = TextEditingController(text: row['barcode']?.toString() ?? '');
+                    for (final item in rawEntries) {
+                      final row = item as Map<String, dynamic>;
+                      final itemCtrl = TextEditingController(
+                        text: row['item']?.toString() ?? '',
+                      );
+                      final qtyCtrl = TextEditingController(
+                        text: row['qty']?.toString() ?? '1',
+                      );
+                      final priceCtrl = TextEditingController(
+                        text: row['price']?.toString() ?? '',
+                      );
+                      final gstCtrl = TextEditingController(
+                        text: row['gst']?.toString() ?? '18',
+                      );
+                      final barcodeCtrl = TextEditingController(
+                        text: row['barcode']?.toString() ?? '',
+                      );
 
-                  itemCtrl.addListener(() {
-                    calculateTotal();
-                    _autoSaveBillDraft();
-                  });
-                  qtyCtrl.addListener(() {
-                    calculateTotal();
-                    _autoSaveBillDraft();
-                  });
-                  priceCtrl.addListener(() {
-                    calculateTotal();
-                    _autoSaveBillDraft();
-                  });
+                      itemCtrl.addListener(() {
+                        calculateTotal();
+                        _autoSaveBillDraft();
+                      });
+                      qtyCtrl.addListener(() {
+                        calculateTotal();
+                        _autoSaveBillDraft();
+                      });
+                      priceCtrl.addListener(() {
+                        calculateTotal();
+                        _autoSaveBillDraft();
+                      });
 
-                  entries.add({
-                    'item': itemCtrl,
-                    'qty': qtyCtrl,
-                    'price': priceCtrl,
-                    'gst': gstCtrl,
-                    'barcode': barcodeCtrl,
+                      entries.add({
+                        'item': itemCtrl,
+                        'qty': qtyCtrl,
+                        'price': priceCtrl,
+                        'gst': gstCtrl,
+                        'barcode': barcodeCtrl,
+                      });
+                    }
+                    if (data['customer_name'] != null &&
+                        customerNameController.text.isEmpty) {
+                      customerNameController.text = data['customer_name']
+                          .toString();
+                    }
+                    if (data['customer_phone'] != null &&
+                        customerPhoneController.text.isEmpty) {
+                      customerPhoneController.text = data['customer_phone']
+                          .toString();
+                    }
+                    calculateTotal();
                   });
-                }
-                if (data['customer_name'] != null && customerNameController.text.isEmpty) {
-                  customerNameController.text = data['customer_name'].toString();
-                }
-                if (data['customer_phone'] != null && customerPhoneController.text.isEmpty) {
-                  customerPhoneController.text = data['customer_phone'].toString();
-                }
-                calculateTotal();
-              });
-              HapticFeedback.mediumImpact();
-            },
-          ),
-        ),
-      );
+                  unawaited(_clearBillDraft());
+                  HapticFeedback.mediumImpact();
+                },
+              ),
+            ),
+          )
+          .closed
+          .then((_) {
+            unawaited(_clearBillDraft());
+          });
     } catch (e) {
       debugPrint('[DraftRecovery] Error offering draft recovery: $e');
     }
@@ -5476,7 +5495,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                           ? Icons.cloud_done_rounded
                           : Icons.phone_android_rounded,
                       color: cloudConfirmed
-                          ? const Color(0xFF10B981)
+                          ? AppColors.brandEmerald
                           : const Color(0xFFD97706),
                       size: 60,
                     ),
@@ -5527,7 +5546,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                           children: [
                             Icon(
                               Icons.celebration_rounded,
-                              color: const Color(0xFF6366F1),
+                              color: AppColors.upiBlue,
                               size: 34,
                             ),
                             const SizedBox(height: 6),
@@ -5536,7 +5555,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                               style: GoogleFonts.poppins(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w900,
-                                color: const Color(0xFF111827),
+                                color: const Color(0xFF0F172A),
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -5557,7 +5576,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFF111827),
+                        color: const Color(0xFF0F172A),
                       ),
                     ),
                     if (capturedBillPath.isNotEmpty) ...[
@@ -5566,7 +5585,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         '✅ Bill PDF saved to Downloads/RetailMind',
                         style: GoogleFonts.poppins(
                           fontSize: 10,
-                          color: const Color(0xFF10B981),
+                          color: AppColors.brandEmerald,
                         ),
                       ),
                     ],
@@ -5606,7 +5625,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 1,
-                              color: const Color(0xFF4338CA),
+                              color: AppColors.primaryNavy,
                             ),
                           ),
                           LiveTranslatedText(
@@ -5678,7 +5697,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                           'PRINT RECEIPT',
                           style: GoogleFonts.poppins(
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFF10B981),
+                            color: AppColors.brandEmerald,
                           ),
                         ),
                         style: OutlinedButton.styleFrom(
@@ -5704,7 +5723,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       }
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6366F1),
+                      backgroundColor: AppColors.upiBlue,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -5888,7 +5907,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 'Borrow Limit Exceeded!',
                 style: GoogleFonts.poppins(
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFFEF4444),
+                  color: AppColors.danger,
                 ),
               ),
             ],
@@ -5934,7 +5953,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             ElevatedButton(
               onPressed: () => Navigator.pop(context),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF4F46E5),
+                backgroundColor: AppColors.upiBlue,
                 foregroundColor: Colors.white,
               ),
               child: const LiveTranslatedText('OK'),
@@ -5972,7 +5991,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6366F1),
+              backgroundColor: AppColors.upiBlue,
               foregroundColor: Colors.white,
             ),
             child: const LiveTranslatedText('CONFIRM BORROW'),
@@ -6195,7 +6214,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
       duration: const Duration(milliseconds: 200),
       height: 50,
       decoration: BoxDecoration(
-        color: isEnabled ? color : const Color(0xFFE5E7EB),
+        color: isEnabled ? color : const Color(0xFFE2E8F0),
         borderRadius: BorderRadius.circular(14),
         boxShadow: isEnabled
             ? [
@@ -6265,6 +6284,15 @@ class _SalesEntryPageState extends State<SalesEntryPage>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         LiveTranslatedText(
+          '${entries.length} item${entries.length == 1 ? '' : 's'}',
+          style: GoogleFonts.poppins(
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+            color: const Color(0xFF64748B),
+          ),
+        ),
+        const SizedBox(height: 2),
+        LiveTranslatedText(
           'TOTAL',
           style: GoogleFonts.poppins(
             fontSize: 10,
@@ -6278,7 +6306,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
           style: GoogleFonts.spaceMono(
             fontSize: 18,
             fontWeight: FontWeight.w900,
-            color: const Color(0xFF111827),
+            color: const Color(0xFF0F172A),
           ),
         ),
       ],
@@ -6286,18 +6314,18 @@ class _SalesEntryPageState extends State<SalesEntryPage>
     final saveSalesButton = KeyedSubtree(
       key: _saveCoachKey,
       child: _buildBottomButton(
-        label: 'Save Sales',
+        label: 'Save bill',
         icon: Icons.save_rounded,
-        color: const Color(0xFF10B981),
+        color: AppColors.brandEmerald,
         isEnabled: totalAmount > 0 && !isLoading && billReady,
         isLoading: isLoading,
         onTap: (isLoading || !billReady) ? null : submitAllSales,
       ),
     );
     final generateBillButton = _buildBottomButton(
-      label: 'Generate Bill',
+      label: 'Collect ₹${totalAmount.toStringAsFixed(0)}',
       icon: Icons.receipt_long_rounded,
-      color: const Color(0xFF4F46E5),
+      color: AppColors.upiBlue,
       isEnabled: totalAmount > 0 && !isLoading && billReady,
       isLoading: false,
       onTap: (isLoading || !billReady) ? null : generateBill,
@@ -6307,7 +6335,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
           ? 'Recording...'
           : (_borrowWaitingForCustomer ? 'Record Borrow' : 'Borrow'),
       icon: Icons.assignment_late_rounded,
-      color: const Color(0xFF8B5CF6),
+      color: const Color(0xFFD97706),
       isEnabled: !isLoading,
       isLoading: isLoading,
       onTap: isLoading ? null : borrowSale,
@@ -6331,14 +6359,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             ),
             decoration: BoxDecoration(
               color: Colors.white,
-              border: Border(top: BorderSide(color: const Color(0xFFE5E7EB))),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 16,
-                  offset: const Offset(0, -4),
-                ),
-              ],
+              border: Border(top: BorderSide(color: const Color(0xFFE2E8F0))),
             ),
             child: compactBottomLayout
                 ? Row(
@@ -6386,7 +6407,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                                 style: GoogleFonts.spaceMono(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w900,
-                                  color: const Color(0xFF111827),
+                                  color: const Color(0xFF0F172A),
                                 ),
                               ),
                             ],
@@ -6401,9 +6422,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                                   children: [
                                     Expanded(
                                       child: _buildBottomButton(
-                                        label: 'Save Sales',
+                                        label: 'Save bill',
                                         icon: Icons.save_rounded,
-                                        color: const Color(0xFF10B981),
+                                        color: AppColors.brandEmerald,
                                         isEnabled:
                                             totalAmount > 0 &&
                                             !isLoading &&
@@ -6417,9 +6438,10 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: _buildBottomButton(
-                                        label: 'Generate Bill',
+                                        label:
+                                            'Collect ₹${totalAmount.toStringAsFixed(0)}',
                                         icon: Icons.receipt_long_rounded,
-                                        color: const Color(0xFF4F46E5),
+                                        color: AppColors.upiBlue,
                                         isEnabled:
                                             totalAmount > 0 &&
                                             !isLoading &&
@@ -6478,7 +6500,8 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 if (_scanFlashOpacity > 0)
                   AnimatedOpacity(
                     opacity: _scanFlashOpacity,
-                    duration: const Duration(milliseconds: 300),
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeOut,
                     child: Container(
                       color: Colors.green.withValues(alpha: 0.3),
                     ),
@@ -6522,12 +6545,12 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                                               height: 100,
                                               decoration: BoxDecoration(
                                                 color: const Color(
-                                                  0xFF6366F1,
+                                                  0xFF2563EB,
                                                 ).withValues(alpha: 0.3),
                                                 shape: BoxShape.circle,
                                                 border: Border.all(
                                                   color: const Color(
-                                                    0xFF6366F1,
+                                                    0xFF2563EB,
                                                   ).withValues(alpha: 0.6),
                                                   width: 3,
                                                 ),
@@ -6544,8 +6567,8 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                                     decoration: BoxDecoration(
                                       gradient: const LinearGradient(
                                         colors: [
-                                          Color(0xFF6366F1),
-                                          Color(0xFF4F46E5),
+                                          Color(0xFF2563EB),
+                                          Color(0xFF1D4ED8),
                                         ],
                                         begin: Alignment.topLeft,
                                         end: Alignment.bottomRight,
@@ -6554,7 +6577,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                                       boxShadow: [
                                         BoxShadow(
                                           color: const Color(
-                                            0xFF6366F1,
+                                            0xFF2563EB,
                                           ).withValues(alpha: 0.5),
                                           blurRadius: 30,
                                           spreadRadius: 5,
@@ -6615,7 +6638,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                                               ? const Color(
                                                   0xFF10B981,
                                                 ).withValues(alpha: 0.2)
-                                              : Colors.orange.withValues(alpha: 0.2),
+                                              : Colors.orange.withValues(
+                                                  alpha: 0.2,
+                                                ),
                                           borderRadius: BorderRadius.circular(
                                             12,
                                           ),
@@ -6624,7 +6649,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                                           'Confidence: ${(_voiceConfidence * 100).toStringAsFixed(0)}%',
                                           style: GoogleFonts.poppins(
                                             color: _voiceConfidence > 0.7
-                                                ? const Color(0xFF10B981)
+                                                ? AppColors.brandEmerald
                                                 : Colors.orange,
                                             fontSize: 13,
                                             fontWeight: FontWeight.w600,
@@ -6741,15 +6766,13 @@ class _SalesEntryPageState extends State<SalesEntryPage>
         style: GoogleFonts.poppins(
           fontWeight: FontWeight.w700,
           fontSize: 18,
-          color: Colors.white,
+          color: const Color(0xFF0F172A),
         ),
       ),
       flexibleSpace: Container(
-        decoration: const BoxDecoration(
-          color: Color(0xFF4F46E5), // Dashboard Indigo
-        ),
+        decoration: const BoxDecoration(color: Colors.white),
       ),
-      iconTheme: const IconThemeData(color: Colors.white),
+      iconTheme: const IconThemeData(color: Color(0xFF334155)),
       leading: _AppBarIconBtn(
         icon: Icons.arrow_back_ios_new_rounded,
         onTap: () {
@@ -6893,7 +6916,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -6911,12 +6934,12 @@ class _SalesEntryPageState extends State<SalesEntryPage>
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF4F46E5).withValues(alpha: 0.08),
+                  color: AppColors.upiBlue.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
                   Icons.receipt,
-                  color: Color(0xFF4F46E5),
+                  color: Color(0xFF1D4ED8),
                   size: 18,
                 ),
               ),
@@ -6926,7 +6949,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 style: GoogleFonts.poppins(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF6B7280),
+                  color: const Color(0xFF64748B),
                   letterSpacing: 1.2,
                 ),
               ),
@@ -6945,13 +6968,13 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   ),
                   decoration: BoxDecoration(
                     color: _withTax
-                        ? const Color(0xFF10B981).withValues(alpha: 0.1)
-                        : const Color(0xFFEF4444).withValues(alpha: 0.1),
+                        ? AppColors.brandEmerald.withValues(alpha: 0.1)
+                        : AppColors.danger.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                       color: _withTax
-                          ? const Color(0xFF10B981).withValues(alpha: 0.4)
-                          : const Color(0xFFEF4444).withValues(alpha: 0.4),
+                          ? AppColors.brandEmerald.withValues(alpha: 0.4)
+                          : AppColors.danger.withValues(alpha: 0.4),
                     ),
                   ),
                   child: Row(
@@ -6962,7 +6985,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         size: 11,
                         color: _withTax
                             ? const Color(0xFF059669)
-                            : const Color(0xFFDC2626),
+                            : AppColors.danger,
                       ),
                       const SizedBox(width: 4),
                       LiveTranslatedText(
@@ -6972,7 +6995,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                           fontWeight: FontWeight.w700,
                           color: _withTax
                               ? const Color(0xFF059669)
-                              : const Color(0xFFDC2626),
+                              : AppColors.danger,
                         ),
                       ),
                     ],
@@ -6993,7 +7016,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   style: GoogleFonts.spaceMono(
                     fontSize: 32,
                     fontWeight: FontWeight.w900,
-                    color: const Color(0xFF111827),
+                    color: const Color(0xFF0F172A),
                   ),
                 ),
               ),
@@ -7028,7 +7051,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             decoration: BoxDecoration(
               color: const Color(0xFFF9FAFB),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE5E7EB)),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
             ),
             child: Row(
               children: [
@@ -7040,7 +7063,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         'Received',
                         style: GoogleFonts.poppins(
                           fontSize: 11,
-                          color: const Color(0xFF6B7280),
+                          color: const Color(0xFF64748B),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -7056,7 +7079,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                     ],
                   ),
                 ),
-                Container(width: 1, height: 34, color: const Color(0xFFE5E7EB)),
+                Container(width: 1, height: 34, color: const Color(0xFFE2E8F0)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -7066,7 +7089,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         'Still to pay',
                         style: GoogleFonts.poppins(
                           fontSize: 11,
-                          color: const Color(0xFF6B7280),
+                          color: const Color(0xFF64748B),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -7077,7 +7100,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: remainingDue > 0
-                              ? const Color(0xFFB45309)
+                              ? const Color(0xFFD97706)
                               : const Color(0xFF059669),
                         ),
                       ),
@@ -7115,7 +7138,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   _MetaChip(
                     icon: Icons.local_offer_rounded,
                     label: 'Scheme: -₹${_schemeDiscount.toStringAsFixed(0)}',
-                    color: const Color(0xFF10B981),
+                    color: AppColors.brandEmerald,
                   ),
                 if (_flashSaleDiscount > 0)
                   _MetaChip(
@@ -7128,7 +7151,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
           ),
           if (_withTax && subtotalCalc > 0) ...[
             const SizedBox(height: 12),
-            const Divider(height: 1, color: Color(0xFFF3F4F6)),
+            const Divider(height: 1, color: Color(0xFFF1F5F9)),
             const SizedBox(height: 10),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -7147,7 +7170,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 _TaxRow(
                   label: 'CGST',
                   value: '₹${cgst.toStringAsFixed(0)}',
-                  color: const Color(0xFF6366F1),
+                  color: AppColors.upiBlue,
                 ),
               ],
             ),
@@ -7158,7 +7181,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 _TaxRow(
                   label: 'SGST',
                   value: '₹${sgst.toStringAsFixed(0)}',
-                  color: const Color(0xFF6366F1),
+                  color: AppColors.upiBlue,
                 ),
               ],
             ),
@@ -7177,7 +7200,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
       lastDate: DateTime.now().add(const Duration(days: 365)),
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: const ColorScheme.light(primary: Color(0xFF6366F1)),
+          colorScheme: const ColorScheme.light(primary: Color(0xFF2563EB)),
         ),
         child: child!,
       ),
@@ -7343,12 +7366,12 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF4F46E5).withValues(alpha: 0.08),
+                    color: AppColors.upiBlue.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(
                     Icons.shopping_cart_checkout,
-                    color: Color(0xFF4F46E5),
+                    color: Color(0xFF1D4ED8),
                     size: 18,
                   ),
                 ),
@@ -7364,7 +7387,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         style: GoogleFonts.poppins(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFF6B7280),
+                          color: const Color(0xFF64748B),
                           letterSpacing: 1.2,
                         ),
                       ),
@@ -7392,7 +7415,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         scale: scale,
                         child: Material(
                           color: const Color(
-                            0xFF4F46E5,
+                            0xFF1D4ED8,
                           ).withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(10),
                           child: InkWell(
@@ -7404,7 +7427,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                               padding: EdgeInsets.all(8),
                               child: Icon(
                                 Icons.mic,
-                                color: Color(0xFF4F46E5),
+                                color: Color(0xFF1D4ED8),
                                 size: 20,
                               ),
                             ),
@@ -7418,7 +7441,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             ),
 
             const SizedBox(height: 12),
-            const Divider(color: Color(0xFFF3F4F6)),
+            const Divider(color: Color(0xFFF1F5F9)),
             const SizedBox(height: 10),
 
             // Customer phone & Name
@@ -7436,7 +7459,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                     suffixIcon: IconButton(
                       icon: const Icon(
                         Icons.person_add_rounded,
-                        color: Color(0xFF6366F1),
+                        color: Color(0xFF2563EB),
                         size: 18,
                       ),
                       onPressed: _showQuickAddCustomer,
@@ -7496,7 +7519,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         child: Material(
                           elevation: 8,
                           borderRadius: BorderRadius.circular(12),
-                          color: const Color(0xFFF3F4F6),
+                          color: const Color(0xFFF1F5F9),
                           child: Container(
                             constraints: const BoxConstraints(maxHeight: 200),
                             width: MediaQuery.of(ctx).size.width - 180,
@@ -7510,7 +7533,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                                   dense: true,
                                   leading: const Icon(
                                     Icons.person_rounded,
-                                    color: Color(0xFF6366F1),
+                                    color: Color(0xFF2563EB),
                                     size: 18,
                                   ),
                                   title: LiveTranslatedText(
@@ -7549,7 +7572,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
               itemCount: entries.length,
               separatorBuilder: (_, __) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Divider(color: const Color(0xFFE5E7EB)),
+                child: Divider(color: const Color(0xFFE2E8F0)),
               ),
               itemBuilder: (context, index) {
                 final card = _ProductEntryCard(
@@ -7589,9 +7612,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        (ev.isFailed ? Colors.red : const Color(0xFF6366F1))
+                        (ev.isFailed ? Colors.red : AppColors.upiBlue)
                             .withValues(alpha: 0.12),
-                        (ev.isFailed ? Colors.red : const Color(0xFF6366F1))
+                        (ev.isFailed ? Colors.red : AppColors.upiBlue)
                             .withValues(alpha: 0.04),
                       ],
                       begin: Alignment.topLeft,
@@ -7599,9 +7622,8 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                     ),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color:
-                          (ev.isFailed ? Colors.red : const Color(0xFF6366F1))
-                              .withValues(alpha: 0.3),
+                      color: (ev.isFailed ? Colors.red : AppColors.upiBlue)
+                          .withValues(alpha: 0.3),
                       width: 0.8,
                     ),
                     boxShadow: [
@@ -7618,11 +7640,8 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color:
-                              (ev.isFailed
-                                      ? Colors.red
-                                      : const Color(0xFF6366F1))
-                                  .withValues(alpha: 0.2),
+                          color: (ev.isFailed ? Colors.red : AppColors.upiBlue)
+                              .withValues(alpha: 0.2),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -7707,15 +7726,15 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 ),
                 style: OutlinedButton.styleFrom(
                   padding: EdgeInsets.zero,
-                  foregroundColor: const Color(0xFF6366F1),
+                  foregroundColor: AppColors.upiBlue,
                   side: BorderSide(
-                    color: const Color(0xFF6366F1).withValues(alpha: 0.5),
+                    color: AppColors.upiBlue.withValues(alpha: 0.5),
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
                   backgroundColor: const Color(
-                    0xFF6366F1,
+                    0xFF2563EB,
                   ).withValues(alpha: 0.05),
                 ),
               ),
@@ -7762,7 +7781,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                               fontSize: _posHighContrast ? 24 : 16,
                               fontWeight: FontWeight.bold,
                               color: Colors.black,
-                              fontFeatures: const [ui.FontFeature.tabularFigures()],
+                              fontFeatures: const [
+                                ui.FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
                         ],
@@ -7790,7 +7811,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                               fontSize: _posHighContrast ? 22 : 16,
                               fontWeight: FontWeight.bold,
                               color: const Color(0xFF059669),
-                              fontFeatures: const [ui.FontFeature.tabularFigures()],
+                              fontFeatures: const [
+                                ui.FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
                         ],
@@ -7819,9 +7842,11 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                               style: GoogleFonts.spaceMono(
                                 fontSize: _posHighContrast ? 22 : 16,
                                 fontWeight: FontWeight.bold,
-                                fontFeatures: const [ui.FontFeature.tabularFigures()],
-                                color: Colors.redAccent.withValues(alpha: 
-                                  _paidAmount > 0 && !_paymentConfirmed
+                                fontFeatures: const [
+                                  ui.FontFeature.tabularFigures(),
+                                ],
+                                color: Colors.redAccent.withValues(
+                                  alpha: _paidAmount > 0 && !_paymentConfirmed
                                       ? 0.5 + (0.5 * _totalPulse.value)
                                       : 1.0,
                                 ),
@@ -7843,7 +7868,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   gradient: const LinearGradient(
                     colors: [Color(0xFFFEF3C7), Color(0xFFFDE68A)],
                   ),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(8),
                   border: Border.all(
                     color: const Color(0xFFF59E0B),
                     width: 1.5,
@@ -7937,17 +7962,17 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF6366F1).withValues(alpha: 0.05),
+                      color: AppColors.upiBlue.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: const Color(0xFF6366F1).withValues(alpha: 0.2),
+                        color: AppColors.upiBlue.withValues(alpha: 0.2),
                       ),
                     ),
                     child: Row(
                       children: [
                         const Icon(
                           Icons.calendar_month,
-                          color: Color(0xFF6366F1),
+                          color: Color(0xFF2563EB),
                           size: 20,
                         ),
                         const SizedBox(width: 12),
@@ -8055,10 +8080,10 @@ class _SalesEntryPageState extends State<SalesEntryPage>
     final color = switch (lane) {
       PosPaymentLane.paid ||
       PosPaymentLane.cashReady => const Color(0xFF059669),
-      PosPaymentLane.waiting => const Color(0xFF4F46E5),
+      PosPaymentLane.waiting => AppColors.upiBlue,
       PosPaymentLane.partial ||
-      PosPaymentLane.cashierOverride => const Color(0xFFB45309),
-      PosPaymentLane.credit => const Color(0xFF6B7280),
+      PosPaymentLane.cashierOverride => const Color(0xFFD97706),
+      PosPaymentLane.credit => const Color(0xFF64748B),
     };
     return Container(
       width: double.infinity,
@@ -8086,7 +8111,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
       decoration: BoxDecoration(
         color: const Color(0xFFF9FAFB),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
       padding: const EdgeInsets.all(14),
       child: Column(
@@ -8106,7 +8131,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
           // â”€â”€ Premium segmented payment control â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
           Container(
             decoration: BoxDecoration(
-              color: const Color(0xFFF3F4F6),
+              color: const Color(0xFFF1F5F9),
               borderRadius: BorderRadius.circular(12),
             ),
             padding: const EdgeInsets.all(4),
@@ -8146,14 +8171,14 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         boxShadow: [
                           BoxShadow(
                             color: const Color(
-                              0xFF4F46E5,
+                              0xFF1D4ED8,
                             ).withValues(alpha: 0.25),
                             blurRadius: 20,
                             spreadRadius: 2,
                           ),
                         ],
                         border: Border.all(
-                          color: const Color(0xFF4F46E5).withValues(alpha: 0.1),
+                          color: AppColors.upiBlue.withValues(alpha: 0.1),
                           width: 2,
                         ),
                       ),
@@ -8180,7 +8205,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFF4F46E5),
+                        color: AppColors.upiBlue,
                       ),
                     ),
                   ],
@@ -8192,10 +8217,10 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   width: double.infinity,
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF6366F1).withValues(alpha: 0.05),
+                    color: AppColors.upiBlue.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                      color: AppColors.upiBlue.withValues(alpha: 0.15),
                       width: 2,
                     ),
                     boxShadow: [
@@ -8224,7 +8249,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       LiveTranslatedText(
                         'Online Payment Not Setup',
                         style: GoogleFonts.poppins(
-                          color: const Color(0xFF1F2937),
+                          color: const Color(0xFF0F172A),
                           fontWeight: FontWeight.w800,
                           fontSize: 16,
                         ),
@@ -8238,19 +8263,19 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                             vertical: 10,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(
-                              0xFF22C55E,
-                            ).withValues(alpha: 0.06 + (0.06 * _totalPulse.value)),
+                            color: const Color(0xFF059669).withValues(
+                              alpha: 0.06 + (0.06 * _totalPulse.value),
+                            ),
                             borderRadius: BorderRadius.circular(24),
                             border: Border.all(
-                              color: const Color(
-                                0xFF22C55E,
-                              ).withValues(alpha: 0.2 + (0.2 * _totalPulse.value)),
+                              color: const Color(0xFF059669).withValues(
+                                alpha: 0.2 + (0.2 * _totalPulse.value),
+                              ),
                             ),
                             boxShadow: [
                               BoxShadow(
                                 color: const Color(
-                                  0xFF22C55E,
+                                  0xFF059669,
                                 ).withValues(alpha: 0.15 * _totalPulse.value),
                                 blurRadius: 16,
                                 spreadRadius: 2,
@@ -8270,7 +8295,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                                   height: 8 + (4 * v),
                                   decoration: BoxDecoration(
                                     color: const Color(
-                                      0xFF22C55E,
+                                      0xFF059669,
                                     ).withValues(alpha: v),
                                     shape: BoxShape.circle,
                                   ),
@@ -8335,7 +8360,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         textAlign: TextAlign.center,
                         style: GoogleFonts.poppins(
                           fontSize: 12,
-                          color: const Color(0xFFB45309),
+                          color: const Color(0xFFD97706),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -8402,7 +8427,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                               'Enable SMS & Notification Access to Auto-Detect Payments',
                               style: GoogleFonts.poppins(
                                 fontSize: 11,
-                                color: const Color(0xFFEF4444),
+                                color: AppColors.danger,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -8413,7 +8438,8 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   ],
                   if (!kIsWeb && !_paymentConfirmed && _isOnlinePayment)
                     FutureBuilder<bool>(
-                      future: PaymentDetectionService.isIgnoringBatteryOptimizations(),
+                      future:
+                          PaymentDetectionService.isIgnoringBatteryOptimizations(),
                       builder: (context, snapshot) {
                         final isIgnored = snapshot.data ?? true;
                         if (isIgnored) return const SizedBox.shrink();
@@ -8522,7 +8548,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         'Cashier override (not UPI verified)',
                         style: GoogleFonts.poppins(
                           fontSize: 11,
-                          color: const Color(0xFFB45309),
+                          color: const Color(0xFFD97706),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -8575,7 +8601,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
               child: LiveTranslatedText(
                 '${AppLocalizations.of(context).total}: Rs.${totalAmount.toStringAsFixed(2)}',
                 style: GoogleFonts.spaceMono(
-                  color: const Color(0xFF22C55E),
+                  color: const Color(0xFF059669),
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
                 ),
@@ -8592,14 +8618,14 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       height: 8,
                       child: CircularProgressIndicator(
                         strokeWidth: 1.5,
-                        color: Color(0xFF22C55E),
+                        color: Color(0xFF059669),
                       ),
                     ),
                     const SizedBox(width: 8),
                     LiveTranslatedText(
                       'Auto-detecting payments...',
                       style: GoogleFonts.poppins(
-                        color: const Color(0xFF22C55E),
+                        color: const Color(0xFF059669),
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
                       ),
@@ -8624,10 +8650,10 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF22C55E).withValues(alpha: 0.12),
+                  color: const Color(0xFF059669).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: const Color(0xFF22C55E).withValues(alpha: 0.4),
+                    color: const Color(0xFF059669).withValues(alpha: 0.4),
                   ),
                 ),
                 child: Column(
@@ -8637,14 +8663,14 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       children: [
                         const Icon(
                           Icons.verified_rounded,
-                          color: Color(0xFF22C55E),
+                          color: Color(0xFF059669),
                           size: 18,
                         ),
                         const SizedBox(width: 8),
                         LiveTranslatedText(
                           '${AppLocalizations.of(context).paymentConfirmed} ✍️“',
                           style: GoogleFonts.poppins(
-                            color: const Color(0xFF22C55E),
+                            color: const Color(0xFF059669),
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
@@ -8655,7 +8681,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                     LiveTranslatedText(
                       'Generating bill automatically...',
                       style: GoogleFonts.poppins(
-                        color: const Color(0xFF22C55E).withValues(alpha: 0.8),
+                        color: const Color(0xFF059669).withValues(alpha: 0.8),
                         fontSize: 11,
                       ),
                     ),
@@ -8727,13 +8753,13 @@ class _SalesEntryPageState extends State<SalesEntryPage>
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: _paymentConfirmed
-                ? const Color(0xFF10B981).withValues(alpha: 0.08)
-                : const Color(0xFFF3F4F6),
+                ? AppColors.brandEmerald.withValues(alpha: 0.08)
+                : const Color(0xFFF1F5F9),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: _paymentConfirmed
-                  ? const Color(0xFF10B981).withValues(alpha: 0.4)
-                  : const Color(0xFFE5E7EB),
+                  ? AppColors.brandEmerald.withValues(alpha: 0.4)
+                  : const Color(0xFFE2E8F0),
             ),
           ),
           child: Column(
@@ -8749,7 +8775,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         style: GoogleFonts.poppins(
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFF6B7280),
+                          color: const Color(0xFF64748B),
                           letterSpacing: 0.8,
                         ),
                       ),
@@ -8759,7 +8785,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         style: GoogleFonts.spaceMono(
                           fontSize: 20,
                           fontWeight: FontWeight.w900,
-                          color: const Color(0xFF111827),
+                          color: const Color(0xFF0F172A),
                           fontFeatures: const [ui.FontFeature.tabularFigures()],
                         ),
                       ),
@@ -8767,12 +8793,15 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   ),
                   if (changeToReturn > 0)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF22C55E).withValues(alpha: 0.15),
+                        color: const Color(0xFF059669).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: const Color(0xFF22C55E).withValues(alpha: 0.4),
+                          color: const Color(0xFF059669).withValues(alpha: 0.4),
                         ),
                       ),
                       child: Column(
@@ -8792,7 +8821,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                               fontSize: 16,
                               fontWeight: FontWeight.w900,
                               color: const Color(0xFF15803D),
-                              fontFeatures: const [ui.FontFeature.tabularFigures()],
+                              fontFeatures: const [
+                                ui.FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
                         ],
@@ -8804,7 +8835,11 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 16),
+                    const Icon(
+                      Icons.check_circle_rounded,
+                      color: Color(0xFF10B981),
+                      size: 16,
+                    ),
                     const SizedBox(width: 6),
                     LiveTranslatedText(
                       'Cash Payment Confirmed',
@@ -8856,8 +8891,14 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             child: Row(
               children: [
                 ActionChip(
-                  avatar: const Icon(Icons.flash_on_rounded, size: 14, color: Color(0xFF059669)),
-                  label: LiveTranslatedText('Exact ₹${totalAmount.toStringAsFixed(0)}'),
+                  avatar: const Icon(
+                    Icons.flash_on_rounded,
+                    size: 14,
+                    color: Color(0xFF059669),
+                  ),
+                  label: LiveTranslatedText(
+                    'Exact ₹${totalAmount.toStringAsFixed(0)}',
+                  ),
                   labelStyle: GoogleFonts.poppins(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -8898,7 +8939,11 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 ],
                 const SizedBox(width: 8),
                 ActionChip(
-                  avatar: const Icon(Icons.edit_note_rounded, size: 14, color: Color(0xFF4B5563)),
+                  avatar: const Icon(
+                    Icons.edit_note_rounded,
+                    size: 14,
+                    color: Color(0xFF4B5563),
+                  ),
                   label: const LiveTranslatedText('Custom'),
                   labelStyle: GoogleFonts.poppins(
                     fontSize: 12,
@@ -8919,7 +8964,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
 
   Widget _payModeBtn(String label, IconData icon, bool isOnline) {
     final selected = _isOnlinePayment == isOnline;
-    final color = isOnline ? const Color(0xFF22C55E) : const Color(0xFFF59E0B);
+    final color = isOnline ? const Color(0xFF059669) : const Color(0xFFF59E0B);
     return GestureDetector(
       onTap: () => setState(() {
         _isOnlinePayment = isOnline;
@@ -9141,22 +9186,15 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: isHighlighted
-            ? const Color(0xFF10B981).withValues(alpha: 0.06)
+            ? AppColors.brandEmerald.withValues(alpha: 0.06)
             : Colors.white,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: isHighlighted
-              ? const Color(0xFF10B981)
-              : const Color(0xFFE5E7EB),
+              ? AppColors.brandEmerald
+              : const Color(0xFFE2E8F0),
           width: isHighlighted ? 1.5 : 1,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -9168,10 +9206,10 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF4F46E5).withValues(alpha: 0.08),
+                  color: AppColors.upiBlue.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
-                    color: const Color(0xFF4F46E5).withValues(alpha: 0.2),
+                    color: AppColors.upiBlue.withValues(alpha: 0.2),
                   ),
                 ),
                 child: LiveTranslatedText(
@@ -9179,7 +9217,7 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
                   style: GoogleFonts.poppins(
                     fontWeight: FontWeight.w700,
                     fontSize: 10,
-                    color: const Color(0xFF4F46E5),
+                    color: AppColors.upiBlue,
                   ),
                 ),
               ),
@@ -9303,7 +9341,7 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
                       icon: const Icon(
                         Icons.language_rounded,
                         size: 18,
-                        color: Color(0xFF6366F1),
+                        color: Color(0xFF2563EB),
                       ),
                       onPressed: () {
                         if (state != null) {
@@ -9318,7 +9356,7 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
                             ? Icons.graphic_eq_rounded
                             : Icons.mic_none_rounded,
                         size: 18,
-                        color: const Color(0xFF6366F1),
+                        color: AppColors.upiBlue,
                       ),
                       onPressed: () {
                         if (state != null) {
@@ -9379,7 +9417,7 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: const Color(0xFFE5E7EB),
+                              color: const Color(0xFFE2E8F0),
                               width: 1,
                             ),
                           ),
@@ -9394,13 +9432,13 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
                               height: 44,
                               decoration: BoxDecoration(
                                 color: const Color(
-                                  0xFF6366F1,
+                                  0xFF2563EB,
                                 ).withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Icon(
                                 Icons.inventory_2_rounded,
-                                color: const Color(0xFF6366F1),
+                                color: AppColors.upiBlue,
                                 size: 22,
                               ),
                             ),
@@ -9470,7 +9508,7 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
                             ),
                             trailing: const Icon(
                               Icons.add_circle_outline_rounded,
-                              color: Color(0xFF6366F1),
+                              color: Color(0xFF2563EB),
                               size: 20,
                             ),
                             onTap: () => onSelect(option),
@@ -9536,9 +9574,9 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFFF3F4F6),
+              color: const Color(0xFFF1F5F9),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFE5E7EB)),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -9553,7 +9591,7 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
                             'Subtotal',
                             style: TextStyle(
                               fontSize: 11,
-                              color: Color(0xFF6B7280),
+                              color: Color(0xFF64748B),
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -9562,7 +9600,7 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
                             '₹${subtotal.toStringAsFixed(2)}',
                             style: GoogleFonts.poppins(
                               fontSize: 11,
-                              color: const Color(0xFF6B7280),
+                              color: const Color(0xFF64748B),
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -9576,7 +9614,7 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF4F46E5),
+                                color: Color(0xFF1D4ED8),
                               ),
                             ),
                             const SizedBox(width: 4),
@@ -9585,7 +9623,7 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
                               style: GoogleFonts.poppins(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
-                                color: const Color(0xFF4F46E5),
+                                color: AppColors.upiBlue,
                               ),
                             ),
                           ],
@@ -9601,7 +9639,7 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
                       'Line total',
                       style: TextStyle(
                         fontSize: 11,
-                        color: Color(0xFF6B7280),
+                        color: Color(0xFF64748B),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -9610,7 +9648,7 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
                       style: GoogleFonts.poppins(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
-                        color: const Color(0xFF111827),
+                        color: const Color(0xFF0F172A),
                       ),
                     ),
                   ],
@@ -9632,7 +9670,7 @@ class _SalesField extends StatefulWidget {
     this.validator,
     this.onChanged,
     this.keyboardType,
-    this.accentColor = const Color(0xFF6366F1),
+    this.accentColor = AppColors.upiBlue,
     this.suffixIcon,
     this.hint,
     this.focusNode,
@@ -9726,7 +9764,7 @@ class _SalesFieldState extends State<_SalesField> {
         hintText: widget.hint,
         labelStyle: GoogleFonts.poppins(
           fontSize: 14,
-          color: _focused ? widget.accentColor : const Color(0xFF6B7280),
+          color: _focused ? widget.accentColor : const Color(0xFF64748B),
         ),
         prefixIcon: Icon(
           widget.icon,
@@ -9744,7 +9782,7 @@ class _SalesFieldState extends State<_SalesField> {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: const Color(0xFFE5E7EB)),
+          borderSide: BorderSide(color: const Color(0xFFE2E8F0)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -9758,10 +9796,7 @@ class _SalesFieldState extends State<_SalesField> {
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: Color(0xFFEF4444), width: 2.0),
         ),
-        errorStyle: GoogleFonts.poppins(
-          fontSize: 11,
-          color: const Color(0xFFEF4444),
-        ),
+        errorStyle: GoogleFonts.poppins(fontSize: 11, color: AppColors.danger),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 12,
           vertical: 10,
@@ -9793,9 +9828,7 @@ class _MessageBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _isSuccess
-        ? const Color(0xFF10B981)
-        : const Color(0xFFEF4444);
+    final color = _isSuccess ? AppColors.brandEmerald : AppColors.danger;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       decoration: BoxDecoration(
@@ -10073,7 +10106,7 @@ class _QrDialog extends StatelessWidget {
           child: LiveTranslatedText(
             'Close',
             style: GoogleFonts.poppins(
-              color: const Color(0xFF6366F1),
+              color: AppColors.upiBlue,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -10100,11 +10133,9 @@ class _TextBtn extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: const Color(0xFF6366F1).withValues(alpha: 0.12),
+          color: AppColors.upiBlue.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: const Color(0xFF6366F1).withValues(alpha: 0.3),
-          ),
+          border: Border.all(color: AppColors.upiBlue.withValues(alpha: 0.3)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -10180,7 +10211,7 @@ Widget _buildSetupStep(String number, String text) {
         width: 20,
         height: 20,
         decoration: const BoxDecoration(
-          color: Color(0xFF4F46E5),
+          color: Color(0xFF1D4ED8),
           shape: BoxShape.circle,
         ),
         child: Center(
@@ -10199,7 +10230,7 @@ Widget _buildSetupStep(String number, String text) {
         child: LiveTranslatedText(
           text,
           style: GoogleFonts.poppins(
-            color: const Color(0xFF1F2937),
+            color: const Color(0xFF0F172A),
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
@@ -11376,7 +11407,7 @@ class _StickySecondaryBtn extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool enabled = onTap != null && !isLoading;
     return Material(
-      color: enabled ? color.withValues(alpha: 0.08) : const Color(0xFFF3F4F6),
+      color: enabled ? color.withValues(alpha: 0.08) : const Color(0xFFF1F5F9),
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -11388,7 +11419,7 @@ class _StickySecondaryBtn extends StatelessWidget {
             border: Border.all(
               color: enabled
                   ? color.withValues(alpha: 0.25)
-                  : const Color(0xFFE5E7EB),
+                  : const Color(0xFFE2E8F0),
             ),
           ),
           child: Column(
@@ -11429,7 +11460,7 @@ class _MetaChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final chipColor = color ?? const Color(0xFF6B7280);
+    final chipColor = color ?? const Color(0xFF64748B);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(

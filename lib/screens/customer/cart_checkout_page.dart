@@ -127,10 +127,10 @@ class _CustomerCartPageState extends State<CustomerCartPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surfaceDark,
+      backgroundColor: AppColors.surfaceOffWhite,
       appBar: AppBar(
         title: const LiveTranslatedText(
-          'Your Cart',
+          'Cart',
           style: TextStyle(color: Colors.white),
         ),
         backgroundColor: Colors.transparent,

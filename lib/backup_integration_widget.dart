@@ -67,7 +67,7 @@ class _BackupManagementSectionState extends State<BackupManagementSection> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: LiveTranslatedText('✅ Backup created successfully'),
+              content: LiveTranslatedText('Backup created successfully'),
               duration: Duration(seconds: 3),
             ),
           );
@@ -77,7 +77,7 @@ class _BackupManagementSectionState extends State<BackupManagementSection> {
       setState(() => _backupStatus = '❌ Backup failed: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: LiveTranslatedText('❌ Backup failed: $e')),
+          SnackBar(content: LiveTranslatedText('Backup failed: $e')),
         );
       }
     } finally {

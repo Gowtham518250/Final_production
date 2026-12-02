@@ -141,7 +141,7 @@ class _ShopBrowserPageState extends State<ShopBrowserPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF6F7FB),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF111827),
+        backgroundColor: const Color(0xFF0F172A),
         foregroundColor: Colors.white,
         elevation: 0,
         title: LiveTranslatedText(
@@ -194,7 +194,7 @@ class _ShopBrowserPageState extends State<ShopBrowserPage> {
         borderRadius: BorderRadius.circular(26),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF4F46E5).withValues(alpha: 0.22),
+            color: const Color(0xFF1D4ED8).withValues(alpha: 0.22),
             blurRadius: 22,
             offset: const Offset(0, 10),
           ),
@@ -245,7 +245,7 @@ class _ShopBrowserPageState extends State<ShopBrowserPage> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFFE5E7EB)),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
             ),
             child: TextField(
               controller: _searchController,
@@ -255,7 +255,7 @@ class _ShopBrowserPageState extends State<ShopBrowserPage> {
                 border: InputBorder.none,
                 prefixIcon: const Icon(
                   Icons.search_rounded,
-                  color: Color(0xFF4F46E5),
+                  color: Color(0xFF1D4ED8),
                 ),
                 hint: LiveTranslatedText('Search shop name or product name'),
                 hintStyle: GoogleFonts.poppins(
@@ -298,14 +298,14 @@ class _ShopBrowserPageState extends State<ShopBrowserPage> {
           setState(() => _mode = value);
           if (_searchController.text.trim().isNotEmpty) _runSearch();
         },
-        selectedColor: const Color(0xFF4F46E5),
+        selectedColor: const Color(0xFF1D4ED8),
         backgroundColor: Colors.white,
         labelStyle: GoogleFonts.poppins(
           color: selected ? Colors.white : const Color(0xFF374151),
           fontSize: 11,
           fontWeight: FontWeight.w700,
         ),
-        side: const BorderSide(color: Color(0xFFE5E7EB)),
+        side: const BorderSide(color: Color(0xFFE2E8F0)),
       ),
     );
   }
@@ -409,7 +409,7 @@ class _ShopBrowserPageState extends State<ShopBrowserPage> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.auto_awesome_rounded, color: Color(0xFF4F46E5)),
+          const Icon(Icons.auto_awesome_rounded, color: Color(0xFF1D4ED8)),
           const SizedBox(width: 10),
           Expanded(
             child: LiveTranslatedText(
@@ -433,7 +433,7 @@ class _ShopBrowserPageState extends State<ShopBrowserPage> {
       child: LiveTranslatedText(
         value,
         style: GoogleFonts.poppins(
-          color: const Color(0xFF111827),
+          color: const Color(0xFF0F172A),
           fontSize: 17,
           fontWeight: FontWeight.w800,
         ),
@@ -450,7 +450,7 @@ class _ShopBrowserPageState extends State<ShopBrowserPage> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.04),
@@ -467,7 +467,7 @@ class _ShopBrowserPageState extends State<ShopBrowserPage> {
               backgroundColor: const Color(0xFFEEF2FF),
               child: const Icon(
                 Icons.storefront_rounded,
-                color: Color(0xFF4F46E5),
+                color: Color(0xFF1D4ED8),
               ),
             ),
             const SizedBox(height: 11),
@@ -518,7 +518,7 @@ class _ShopBrowserPageState extends State<ShopBrowserPage> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
         ),
         child: Row(
           children: [
@@ -526,7 +526,7 @@ class _ShopBrowserPageState extends State<ShopBrowserPage> {
               backgroundColor: const Color(0xFFEEF2FF),
               child: const Icon(
                 Icons.storefront_rounded,
-                color: Color(0xFF4F46E5),
+                color: Color(0xFF1D4ED8),
               ),
             ),
             const SizedBox(width: 12),
@@ -554,7 +554,7 @@ class _ShopBrowserPageState extends State<ShopBrowserPage> {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: Color(0xFF4F46E5)),
+            const Icon(Icons.chevron_right_rounded, color: Color(0xFF1D4ED8)),
           ],
         ),
       ),
@@ -570,7 +570,7 @@ class _ShopBrowserPageState extends State<ShopBrowserPage> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
         ),
         child: Row(
           children: [
@@ -578,12 +578,12 @@ class _ShopBrowserPageState extends State<ShopBrowserPage> {
               width: 52,
               height: 52,
               decoration: BoxDecoration(
-                color: const Color(0xFFF3F4F6),
+                color: const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: const Icon(
                 Icons.inventory_2_rounded,
-                color: Color(0xFF4F46E5),
+                color: Color(0xFF1D4ED8),
               ),
             ),
             const SizedBox(width: 12),
@@ -598,7 +598,7 @@ class _ShopBrowserPageState extends State<ShopBrowserPage> {
                   LiveTranslatedText(
                     product['shop_name']?.toString() ?? 'Shop',
                     style: GoogleFonts.poppins(
-                      color: const Color(0xFF4F46E5),
+                      color: const Color(0xFF1D4ED8),
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                     ),
@@ -618,7 +618,7 @@ class _ShopBrowserPageState extends State<ShopBrowserPage> {
               ),
             ),
             const SizedBox(width: 5),
-            const Icon(Icons.chevron_right_rounded, color: Color(0xFF4F46E5)),
+            const Icon(Icons.chevron_right_rounded, color: Color(0xFF1D4ED8)),
           ],
         ),
       ),
@@ -643,7 +643,7 @@ class _ShopBrowserPageState extends State<ShopBrowserPage> {
               child: LiveTranslatedText(
                 (index + 1).toString(),
                 style: GoogleFonts.poppins(
-                  color: const Color(0xFF4F46E5),
+                  color: const Color(0xFF1D4ED8),
                   fontWeight: FontWeight.w900,
                 ),
               ),

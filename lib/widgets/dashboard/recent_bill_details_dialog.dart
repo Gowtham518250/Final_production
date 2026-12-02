@@ -9,9 +9,9 @@ class RecentBillDetailsDialog extends StatelessWidget {
 
   final RecentBillData bill;
 
-  static const _ink = Color(0xFF1F2937);
+  static const _ink = Color(0xFF0F172A);
   static const _muted = Color(0xFF64748B);
-  static const _accent = Color(0xFF6366F1);
+  static const _accent = Color(0xFF2563EB);
 
   double _number(
     Map<String, dynamic> values,
@@ -209,7 +209,7 @@ class RecentBillDetailsDialog extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         itemCount: bill.items.length,
                         separatorBuilder: (_, _) =>
-                            const Divider(height: 1, color: Color(0xFFE5E7EB)),
+                            const Divider(height: 1, color: Color(0xFFE2E8F0)),
                         itemBuilder: (context, index) {
                           final item = bill.items[index];
                           final name = _text(item, const [

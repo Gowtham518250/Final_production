@@ -192,7 +192,7 @@ class _OwnerBiometricRegisterPageState
         content: LiveTranslatedText(
           'Biometric login is off. You can turn it on again here or from Shop Details.',
         ),
-        backgroundColor: Color(0xFF6B7280),
+        backgroundColor: Color(0xFF64748B),
       ),
     );
   }
@@ -207,7 +207,7 @@ class _OwnerBiometricRegisterPageState
         content: LiveTranslatedText(
           'Biometric login is off. Enable later from Shop Details or the dashboard shortcut.',
         ),
-        backgroundColor: Color(0xFF6B7280),
+        backgroundColor: Color(0xFF64748B),
       ),
     );
     _goLeave();
@@ -251,7 +251,7 @@ class _OwnerBiometricRegisterPageState
             child: ElevatedButton(
               onPressed: _submitting ? null : _registerBiometric,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF4F46E5),
+                backgroundColor: const Color(0xFF1D4ED8),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -362,7 +362,7 @@ class _OwnerBiometricRegisterPageState
             child: ElevatedButton(
               onPressed: _submitting ? null : _testBiometric,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF4F46E5),
+                backgroundColor: const Color(0xFF1D4ED8),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -441,7 +441,7 @@ class _OwnerBiometricRegisterPageState
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: const Color(0xFF4F46E5).withValues(alpha: 0.15),
+                color: const Color(0xFF1D4ED8).withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
               child: const Icon(

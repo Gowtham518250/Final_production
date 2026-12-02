@@ -490,7 +490,7 @@ class _RegisterPageState extends State<RegisterPage>
                           height: 72,
                           decoration: const BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Color(0xFF111827),
+                            color: Color(0xFF0F172A),
                           ),
                           child: const Icon(
                             Icons.shopping_bag_outlined,
@@ -529,7 +529,7 @@ class _RegisterPageState extends State<RegisterPage>
                         width: double.infinity,
                         decoration: BoxDecoration(
                           color: const Color(
-                            0xFF111827,
+                            0xFF0F172A,
                           ).withValues(alpha: 0.96),
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(
@@ -587,7 +587,7 @@ class _RegisterPageState extends State<RegisterPage>
                                       borderRadius: BorderRadius.circular(999),
                                       gradient: const LinearGradient(
                                         colors: [
-                                          Color(0xFF6366F1),
+                                          Color(0xFF2563EB),
                                           Color(0xFF10B981),
                                         ],
                                       ),
@@ -1023,7 +1023,7 @@ class _RegisterPageState extends State<RegisterPage>
                                             strokeWidth: 2.5,
                                             valueColor:
                                                 AlwaysStoppedAnimation<Color>(
-                                                  Color(0xFF6366F1),
+                                                  Color(0xFF2563EB),
                                                 ),
                                           ),
                                         ),

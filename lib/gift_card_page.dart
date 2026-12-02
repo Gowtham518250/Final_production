@@ -160,7 +160,7 @@ class _GiftCardPageState extends State<GiftCardPage>
       border: const Color(0xFF818CF8),
       text: Colors.white,
       subtext: Colors.white70,
-      accent: const Color(0xFF6366F1),
+      accent: const Color(0xFF2563EB),
       layout: CardLayout.professional,
     ),
     GiftCardTheme(
@@ -169,7 +169,7 @@ class _GiftCardPageState extends State<GiftCardPage>
       gradient: [
         const Color(0xFF000000),
         const Color(0xFF1A0033),
-        const Color(0xFF4F46E5),
+        const Color(0xFF1D4ED8),
       ],
       border: const Color(0xFF00F2FF),
       text: Colors.white,
@@ -699,7 +699,7 @@ class _GiftCardPageState extends State<GiftCardPage>
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF6366F1).withValues(alpha: 0.5),
+                color: const Color(0xFF2563EB).withValues(alpha: 0.5),
                 blurRadius: 25,
                 spreadRadius: 4,
               ),
@@ -715,7 +715,7 @@ class _GiftCardPageState extends State<GiftCardPage>
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
-                    colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                    colors: [Color(0xFF2563EB), Color(0xFF8B5CF6)],
                   ),
                 ),
                 child: const Icon(
@@ -1507,7 +1507,7 @@ class _GiftCardPageState extends State<GiftCardPage>
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+          colors: [Color(0xFF2563EB), Color(0xFF8B5CF6)],
         ),
       ),
       child: Center(
@@ -1533,7 +1533,7 @@ class _GiftCardPageState extends State<GiftCardPage>
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+          colors: [Color(0xFF2563EB), Color(0xFF8B5CF6)],
         ),
       ),
       child: Center(
@@ -1710,7 +1710,7 @@ class _GiftCardPageState extends State<GiftCardPage>
                 Icon(
                   Icons.format_quote_rounded,
                   size: 14,
-                  color: const Color(0xFF6366F1).withValues(alpha: 0.5),
+                  color: const Color(0xFF2563EB).withValues(alpha: 0.5),
                 ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -1756,7 +1756,7 @@ class _GiftCardPageState extends State<GiftCardPage>
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: const Color(0xFFF3F4F6),
+                color: const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
               ),
@@ -1766,11 +1766,11 @@ class _GiftCardPageState extends State<GiftCardPage>
                 size: 260.0,
                 eyeStyle: const QrEyeStyle(
                   eyeShape: QrEyeShape.square,
-                  color: Color(0xFF1F2937),
+                  color: Color(0xFF0F172A),
                 ),
                 dataModuleStyle: const QrDataModuleStyle(
                   dataModuleShape: QrDataModuleShape.square,
-                  color: Color(0xFF1F2937),
+                  color: Color(0xFF0F172A),
                 ),
               ),
             ),
@@ -1789,7 +1789,7 @@ class _GiftCardPageState extends State<GiftCardPage>
               style: GoogleFonts.playfairDisplay(
                 fontSize: 18,
                 fontWeight: FontWeight.w900,
-                color: const Color(0xFF111827),
+                color: const Color(0xFF0F172A),
               ),
             ),
           ],
@@ -1831,7 +1831,7 @@ class _GiftCardPageState extends State<GiftCardPage>
                 height: 50,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF6366F1), Color(0xFF10B981)],
+                    colors: [Color(0xFF2563EB), Color(0xFF10B981)],
                   ),
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -2187,7 +2187,7 @@ class _DetailRow extends StatelessWidget {
         GiftCardTheme(
           name: 'Default',
           mindsetName: 'The Professional',
-          gradient: [const Color(0xFF6366F1), const Color(0xFF8B5CF6)],
+          gradient: [const Color(0xFF2563EB), const Color(0xFF8B5CF6)],
           border: const Color(0xFF818CF8),
           text: Colors.white,
           subtext: Colors.white70,
@@ -2601,7 +2601,7 @@ class _Particle {
   });
 
   static final _colors = [
-    const Color(0xFF6366F1),
+    const Color(0xFF2563EB),
     const Color(0xFF10B981),
     const Color(0xFFF59E0B),
   ];

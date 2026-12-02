@@ -390,7 +390,7 @@ class _DataExportWidgetState extends State<DataExportWidget> {
             children: [
               Expanded(
                 child: _FormatRadio(
-                  label: '📊 Excel',
+                  label: 'Excel',
                   isSelected: _selectedFormat == ExportFormat.excel,
                   onTap: () =>
                       setState(() => _selectedFormat = ExportFormat.excel),
@@ -408,7 +408,7 @@ class _DataExportWidgetState extends State<DataExportWidget> {
               const SizedBox(width: 8),
               Expanded(
                 child: _FormatRadio(
-                  label: '🏛️ GSTR-1',
+                  label: 'GSTR-1',
                   isSelected: _selectedFormat == ExportFormat.gstr1,
                   onTap: () =>
                       setState(() => _selectedFormat = ExportFormat.gstr1),

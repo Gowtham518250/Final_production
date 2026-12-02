@@ -14,6 +14,7 @@ import 'ai_features_service.dart';
 import 'language_provider.dart';
 import 'live_translated_text.dart';
 import 'retail_mind_promo_player_page.dart';
+import 'core/config/dev_tools.dart';
 
 class ChatbotPage extends StatefulWidget {
   const ChatbotPage({super.key});
@@ -25,13 +26,14 @@ class ChatbotPage extends StatefulWidget {
 class _ChatbotPageState extends State<ChatbotPage> {
   static const Color _ink = Color(0xFF172554);
   static const Color _muted = Color(0xFF64748B);
-  static const Color _primary = Color(0xFF4F46E5);
+  static const Color _primary = Color(0xFF1D4ED8);
 
   final TextEditingController _msgController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final List<Map<String, dynamic>> _messages = [
     {
-      'msg': "Hello! I'm your Retail Mind assistant. Ask me how to use the app or get help with a shop task.",
+      'msg':
+          "Hello! I'm your Retail Mind assistant. Ask me how to use the app or get help with a shop task.",
       'isMe': false,
     },
   ];
@@ -63,10 +65,11 @@ class _ChatbotPageState extends State<ChatbotPage> {
   @override
   void initState() {
     super.initState();
-    _speechCompleteSubscription =
-        _assistantAudioPlayer.onPlayerComplete.listen((_) {
-      if (mounted) setState(() => _speakingMessage = null);
-    });
+    _speechCompleteSubscription = _assistantAudioPlayer.onPlayerComplete.listen(
+      (_) {
+        if (mounted) setState(() => _speakingMessage = null);
+      },
+    );
     _loadGreeting();
     _loadAgentCapabilities();
   }
@@ -88,15 +91,20 @@ class _ChatbotPageState extends State<ChatbotPage> {
       String? statusMessage;
       if (!enabled) {
         if (status == 'platform_disabled') {
-          statusMessage = 'Retail Mind AI is not enabled by the platform yet. Your saved shop preferences will take effect once platform setup is complete.';
+          statusMessage =
+              'Retail Mind AI is not enabled by the platform yet. Your saved shop preferences will take effect once platform setup is complete.';
         } else if (status == 'provider_configuration_missing') {
-          statusMessage = 'The Retail Mind AI provider is not configured on the platform yet.';
+          statusMessage =
+              'The Retail Mind AI provider is not configured on the platform yet.';
         } else if (status == 'plan_required') {
-          statusMessage = 'The shop assistant is not included in $planName. Open Agent Control Center to review your plan.';
+          statusMessage =
+              'The shop assistant is not included in $planName. Open Agent Control Center to review your plan.';
         } else if (status == 'owner_disabled') {
-          statusMessage = 'The AI assistant is switched off for this shop. Open Agent Control Center to enable it.';
+          statusMessage =
+              'The AI assistant is switched off for this shop. Open Agent Control Center to enable it.';
         } else {
-          statusMessage = 'The Retail Mind AI assistant is currently unavailable.';
+          statusMessage =
+              'The Retail Mind AI assistant is currently unavailable.';
         }
       }
 
@@ -111,7 +119,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
           }
         }
         try {
-          latestConversation = await AgentAssistantService.getLatestConversation();
+          latestConversation =
+              await AgentAssistantService.getLatestConversation();
         } catch (_) {
           // A failed history restore must not disable new assistant requests.
         }
@@ -122,16 +131,17 @@ class _ChatbotPageState extends State<ChatbotPage> {
           ..clear()
           ..addAll(pending);
         if (latestConversation != null) {
-          _conversationId =
-              latestConversation['conversation_id']?.toString();
+          _conversationId = latestConversation['conversation_id']?.toString();
           final history = latestConversation['messages'];
           if (history is List) {
             final restored = history
                 .whereType<Map>()
-                .map((item) => <String, dynamic>{
-                      'msg': (item['content'] ?? '').toString(),
-                      'isMe': item['role'] == 'user',
-                    })
+                .map(
+                  (item) => <String, dynamic>{
+                    'msg': (item['content'] ?? '').toString(),
+                    'isMe': item['role'] == 'user',
+                  },
+                )
                 .where((item) => (item['msg'] as String).isNotEmpty)
                 .toList();
             if (restored.isNotEmpty) {
@@ -200,10 +210,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
           'retail_mind_agent_${DateTime.now().microsecondsSinceEpoch}.m4a',
         );
       }
-      await _audioRecorder.start(
-        path: pendingPath,
-        bitRate: 96000,
-      );
+      await _audioRecorder.start(path: pendingPath, bitRate: 96000);
       if (!mounted) {
         await _audioRecorder.stop();
         return;
@@ -227,9 +234,9 @@ class _ChatbotPageState extends State<ChatbotPage> {
     } catch (error) {
       if (mounted) {
         setState(() => _isRecording = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString())),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
       }
     }
   }
@@ -257,8 +264,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
           'The voice recording could not be saved. Please try again.',
         );
       }
-      final languageCode =
-          context.read<LanguageProvider>().locale.languageCode;
+      final languageCode = context.read<LanguageProvider>().locale.languageCode;
       final response = await AgentAssistantService.sendVoice(
         recordingPath,
         conversationId: _conversationId,
@@ -276,10 +282,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
         if (transcript.isNotEmpty) {
           _messages.add({'msg': '🎙️ ' + transcript, 'isMe': true});
         }
-        _messages.add({
-          'msg': assistantReply,
-          'isMe': false,
-        });
+        _messages.add({'msg': assistantReply, 'isMe': false});
         for (final action in response.pendingActions) {
           final actionId = action['action_id']?.toString();
           if (actionId != null &&
@@ -370,8 +373,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
       await _assistantAudioPlayer.stop();
       if (!mounted) return;
       setState(() => _speakingMessage = cleanText);
-      final languageCode =
-          context.read<LanguageProvider>().locale.languageCode;
+      final languageCode = context.read<LanguageProvider>().locale.languageCode;
       final bytes = await AgentAssistantService.synthesizeSpeech(
         cleanText,
         languageCode: languageCode,
@@ -391,7 +393,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
     if (!_actionsEnabled) return;
     final actionId = action['action_id']?.toString() ?? '';
     final previewHash = action['preview_hash']?.toString() ?? '';
-    if (actionId.isEmpty || previewHash.isEmpty ||
+    if (actionId.isEmpty ||
+        previewHash.isEmpty ||
         _busyActionIds.contains(actionId)) {
       return;
     }
@@ -437,7 +440,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
       setState(() {
         _pendingActions.removeWhere((item) => item['action_id'] == actionId);
         _messages.add({
-          'msg': 'The pending action was cancelled. No business data was changed.',
+          'msg':
+              'The pending action was cancelled. No business data was changed.',
           'isMe': false,
         });
       });
@@ -460,11 +464,10 @@ class _ChatbotPageState extends State<ChatbotPage> {
     final preview = rawPreview is Map
         ? Map<String, dynamic>.from(rawPreview)
         : <String, dynamic>{};
-    final operation = (preview['operation'] ??
-            action['action_type'] ??
-            'PENDING ACTION')
-        .toString()
-        .replaceAll('_', ' ');
+    final operation =
+        (preview['operation'] ?? action['action_type'] ?? 'PENDING ACTION')
+            .toString()
+            .replaceAll('_', ' ');
     final isBusy = _busyActionIds.contains(actionId);
     const visibleFields = [
       'invoice_number',
@@ -500,7 +503,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
 
     String displayValue(String key, dynamic value) {
       if (value is num &&
-          (key.contains('amount') || key.startsWith('balance_') ||
+          (key.contains('amount') ||
+              key.startsWith('balance_') ||
               key.startsWith('outstanding_'))) {
         return '₹' + value.toStringAsFixed(2);
       }
@@ -718,18 +722,15 @@ class _ChatbotPageState extends State<ChatbotPage> {
             margin: const EdgeInsets.fromLTRB(14, 14, 14, 8),
             padding: const EdgeInsets.all(15),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF4338CA), Color(0xFF6366F1)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(20),
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
             ),
             child: Row(
               children: [
                 const Icon(
                   Icons.auto_awesome_rounded,
-                  color: Colors.white,
+                  color: const Color(0xFF2563EB),
                   size: 26,
                 ),
                 const SizedBox(width: 12),
@@ -740,7 +741,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
                       LiveTranslatedText(
                         'Ask Retail Mind',
                         style: GoogleFonts.poppins(
-                          color: Colors.white,
+                          color: const Color(0xFF0F172A),
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
                         ),
@@ -749,7 +750,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
                       Text(
                         'Get app guidance or ask about your shop data.',
                         style: GoogleFonts.poppins(
-                          color: Colors.white.withValues(alpha: 0.88),
+                          color: const Color(0xFF64748B),
                           fontSize: 10.5,
                         ),
                       ),
@@ -759,10 +760,16 @@ class _ChatbotPageState extends State<ChatbotPage> {
                 IconButton(
                   tooltip: 'Agent Control Center',
                   onPressed: () async {
-                    await Navigator.of(context).pushNamed('/agent-control-center');
+                    await Navigator.of(
+                      context,
+                    ).pushNamed('/agent-control-center');
                     if (mounted) _loadAgentCapabilities();
                   },
-                  icon: const Icon(Icons.tune_rounded, color: Colors.white, size: 21),
+                  icon: const Icon(
+                    Icons.tune_rounded,
+                    color: Colors.white,
+                    size: 21,
+                  ),
                   style: IconButton.styleFrom(
                     backgroundColor: Colors.white.withValues(alpha: 0.16),
                     shape: const CircleBorder(),
@@ -800,11 +807,13 @@ class _ChatbotPageState extends State<ChatbotPage> {
         borderRadius: BorderRadius.circular(20),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => const RetailMindPromoPlayerPage(),
-            ),
-          ),
+          onTap: DevTools.isAvailable
+              ? () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const RetailMindPromoPlayerPage(),
+                  ),
+                )
+              : null,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -943,7 +952,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
             child: Text(
               _isLoadingAgent
                   ? 'Checking Retail Mind Agent availability…'
-                  : (_agentStatusMessage ?? 'The Retail Mind Agent is currently unavailable.'),
+                  : (_agentStatusMessage ??
+                        'The Retail Mind Agent is currently unavailable.'),
               style: GoogleFonts.poppins(
                 color: const Color(0xFF78350F),
                 fontSize: 10,
@@ -961,7 +971,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
             ),
           if (!_isLoadingAgent)
             TextButton.icon(
-              onPressed: () => Navigator.of(context).pushNamed('/agent-control-center'),
+              onPressed: () =>
+                  Navigator.of(context).pushNamed('/agent-control-center'),
               icon: const Icon(Icons.tune_rounded, size: 16),
               label: const Text('Manage'),
               style: TextButton.styleFrom(
@@ -979,8 +990,9 @@ class _ChatbotPageState extends State<ChatbotPage> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
-        mainAxisAlignment:
-            isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: isMe
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (!isMe)
@@ -992,8 +1004,11 @@ class _ChatbotPageState extends State<ChatbotPage> {
                 color: _primary.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.auto_awesome_rounded,
-                  size: 17, color: _primary),
+              child: const Icon(
+                Icons.auto_awesome_rounded,
+                size: 17,
+                color: _primary,
+              ),
             ),
           Flexible(
             child: Container(
@@ -1014,8 +1029,9 @@ class _ChatbotPageState extends State<ChatbotPage> {
                     : Border.all(color: const Color(0xFFE5EAF3)),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF172554)
-                        .withValues(alpha: isMe ? 0.08 : 0.035),
+                    color: const Color(
+                      0xFF172554,
+                    ).withValues(alpha: isMe ? 0.08 : 0.035),
                     blurRadius: 10,
                     offset: const Offset(0, 3),
                   ),
@@ -1135,7 +1151,9 @@ class _ChatbotPageState extends State<ChatbotPage> {
         decoration: BoxDecoration(
           color: Colors.white,
           border: Border(
-            top: BorderSide(color: const Color(0xFFCBD5E1).withValues(alpha: 0.55)),
+            top: BorderSide(
+              color: const Color(0xFFCBD5E1).withValues(alpha: 0.55),
+            ),
           ),
         ),
         child: Row(
@@ -1157,8 +1175,10 @@ class _ChatbotPageState extends State<ChatbotPage> {
                   hintStyle: GoogleFonts.poppins(color: _muted, fontSize: 11),
                   filled: true,
                   fillColor: const Color(0xFFF4F7FC),
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 13,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(18),
                     borderSide: BorderSide.none,
@@ -1181,15 +1201,19 @@ class _ChatbotPageState extends State<ChatbotPage> {
               child: IconButton.filledTonal(
                 onPressed: (_isSending || !_voiceEnabled)
                     ? null
-                    : (_isRecording ? _stopAgentRecording : _startAgentRecording),
+                    : (_isRecording
+                          ? _stopAgentRecording
+                          : _startAgentRecording),
                 tooltip: _isRecording
                     ? 'Stop voice recording'
                     : (_voiceEnabled
-                        ? 'Record voice request'
-                        : 'Enable Voice conversations in Agent Control Center'),
+                          ? 'Record voice request'
+                          : 'Enable Voice conversations in Agent Control Center'),
                 style: IconButton.styleFrom(
                   foregroundColor: _isRecording ? Colors.white : _primary,
-                  backgroundColor: _isRecording ? Colors.redAccent : const Color(0xFFEEF2FF),
+                  backgroundColor: _isRecording
+                      ? Colors.redAccent
+                      : const Color(0xFFEEF2FF),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(15),
                   ),
@@ -1206,7 +1230,9 @@ class _ChatbotPageState extends State<ChatbotPage> {
               width: 47,
               height: 47,
               child: FilledButton(
-                onPressed: (_isSending || _isRecording || !_agentEnabled) ? null : _sendMessage,
+                onPressed: (_isSending || _isRecording || !_agentEnabled)
+                    ? null
+                    : _sendMessage,
                 style: FilledButton.styleFrom(
                   backgroundColor: _primary,
                   foregroundColor: Colors.white,

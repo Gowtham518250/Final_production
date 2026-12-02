@@ -626,7 +626,7 @@ class _ExpenseTrackerPageState extends State<ExpenseTrackerPage>
       backgroundColor: const Color(0xFFF9FAFB),
       appBar: AppBar(
         title: LiveTranslatedText(
-          'Expense Tracker',
+          'Expenses',
           style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
         ),
         elevation: 0,
@@ -742,7 +742,7 @@ class _ExpenseTrackerPageState extends State<ExpenseTrackerPage>
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF6366F1),
+        color: const Color(0xFF2563EB),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -859,13 +859,13 @@ class _ExpenseTrackerPageState extends State<ExpenseTrackerPage>
         setState(() => _filterBy = value);
       },
       backgroundColor: Colors.white,
-      selectedColor: const Color(0xFF6366F1),
+      selectedColor: const Color(0xFF2563EB),
       labelStyle: GoogleFonts.poppins(
         color: isSelected ? Colors.white : Colors.grey.shade600,
         fontWeight: FontWeight.w500,
       ),
       side: BorderSide(
-        color: isSelected ? const Color(0xFF6366F1) : Colors.grey.shade300,
+        color: isSelected ? const Color(0xFF2563EB) : Colors.grey.shade300,
       ),
     );
   }
@@ -933,7 +933,7 @@ class _ExpenseTrackerPageState extends State<ExpenseTrackerPage>
                   '₹${row.dayTotal.toStringAsFixed(0)}',
                   style: GoogleFonts.poppins(
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF6366F1),
+                    color: const Color(0xFF2563EB),
                   ),
                 ),
               ],
@@ -1259,7 +1259,7 @@ class _ExpenseTrackerPageState extends State<ExpenseTrackerPage>
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6366F1),
+                backgroundColor: const Color(0xFF2563EB),
               ),
               child: const LiveTranslatedText('Add'),
             ),

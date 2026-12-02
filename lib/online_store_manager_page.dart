@@ -286,7 +286,7 @@ class _OnlineStoreManagerPageState extends State<OnlineStoreManagerPage> {
                       ),
                       child: const Icon(
                         Icons.travel_explore_rounded,
-                        color: Color(0xFF4F46E5),
+                        color: Color(0xFF1D4ED8),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -431,7 +431,7 @@ class _OnlineStoreManagerPageState extends State<OnlineStoreManagerPage> {
                       children: [
                         const Icon(
                           Icons.tune_rounded,
-                          color: Color(0xFF4F46E5),
+                          color: Color(0xFF1D4ED8),
                         ),
                         const SizedBox(width: 10),
                         Expanded(

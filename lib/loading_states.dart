@@ -100,11 +100,11 @@ class _PulseLoader extends StatelessWidget {
             height: 60,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0xFF6366F1).withValues(alpha: 0.3),
+              color: const Color(0xFF2563EB).withValues(alpha: 0.3),
             ),
             child: const Icon(
               Icons.shopping_bag_rounded,
-              color: Color(0xFF6366F1),
+              color: Color(0xFF2563EB),
               size: 32,
             ),
           ),
@@ -130,13 +130,13 @@ class _SpinLoader extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: Border.all(
-            color: const Color(0xFF6366F1).withValues(alpha: 0.3),
+            color: const Color(0xFF2563EB).withValues(alpha: 0.3),
             width: 4,
           ),
           borderRadius: BorderRadius.circular(30),
         ),
         child: const CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF6366F1)),
+          valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF2563EB)),
           strokeWidth: 2,
         ),
       ),
@@ -170,7 +170,7 @@ class _BounceLoader extends StatelessWidget {
               height: 12,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: Color(0xFF6366F1),
+                color: Color(0xFF2563EB),
               ),
             ),
           ),
@@ -208,7 +208,7 @@ class _WaveLoader extends StatelessWidget {
               width: 8,
               height: 24,
               decoration: BoxDecoration(
-                color: const Color(0xFF6366F1),
+                color: const Color(0xFF2563EB),
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
@@ -250,7 +250,7 @@ class _DotsLoader extends StatelessWidget {
                   height: 10,
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Color(0xFF6366F1),
+                    color: Color(0xFF2563EB),
                   ),
                 ),
               );

@@ -31,7 +31,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       description:
           'Your complete point of sale solution with inventory management, billing, and analytics.',
       icon: Icons.store_rounded,
-      color: const Color(0xFF6366F1),
+      color: const Color(0xFF2563EB),
     ),
     OnboardingSlide(
       title: 'Quick Sales',
@@ -52,7 +52,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       description:
           'Monitor your sales, revenue, and business growth with comprehensive analytics and reports.',
       icon: Icons.analytics_rounded,
-      color: const Color(0xFF3B82F6),
+      color: const Color(0xFF2563EB),
     ),
     OnboardingSlide(
       title: 'Let\'s Get Started!',
@@ -402,17 +402,17 @@ class _QuickTipState extends State<QuickTip>
               margin: const EdgeInsets.all(AppSpacing.md),
               padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
-                color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+                color: const Color(0xFF2563EB).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: const Color(0xFF6366F1).withValues(alpha: 0.3),
+                  color: const Color(0xFF2563EB).withValues(alpha: 0.3),
                 ),
               ),
               child: Row(
                 children: [
                   Icon(
                     widget.icon ?? Icons.tips_and_updates,
-                    color: const Color(0xFF6366F1),
+                    color: const Color(0xFF2563EB),
                     size: 20,
                   ),
                   const SizedBox(width: AppSpacing.sm),

@@ -125,7 +125,7 @@ class _QueryPageState extends State<QueryPage> {
                     children: [
                       TextField(
                         controller: queryController,
-                        style: const TextStyle(color: Colors.white),
+                        
                         decoration: InputDecoration(
                           labelText: AppLocalizations.of(
                             context,
@@ -142,7 +142,7 @@ class _QueryPageState extends State<QueryPage> {
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
                             borderSide: const BorderSide(
-                              color: Color(0xFF6366F1),
+                              color: Color(0xFF2563EB),
                               width: 1.6,
                             ),
                           ),
@@ -163,15 +163,15 @@ class _QueryPageState extends State<QueryPage> {
                               ),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(
-                                  0xFF6366F1,
+                                  0xFF2563EB,
                                 ).withValues(alpha: 0.2),
-                                foregroundColor: const Color(0xFF6366F1),
+                                foregroundColor: const Color(0xFF2563EB),
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
                                   side: BorderSide(
                                     color: const Color(
-                                      0xFF6366F1,
+                                      0xFF2563EB,
                                     ).withValues(alpha: 0.5),
                                   ),
                                 ),
@@ -190,7 +190,7 @@ class _QueryPageState extends State<QueryPage> {
                             child: ElevatedButton(
                               onPressed: isLoading ? null : askQuery,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF6366F1),
+                                backgroundColor: const Color(0xFF2563EB),
                                 foregroundColor: Colors.white,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),

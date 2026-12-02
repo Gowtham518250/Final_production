@@ -3,6 +3,27 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test(
+    'Android Play and Direct manifests use flavor-specific payment access',
+    () {
+      final mainManifest = File(
+        'android/app/src/main/AndroidManifest.xml',
+      ).readAsStringSync();
+      final playManifest = File(
+        'android/app/src/play/AndroidManifest.xml',
+      ).readAsStringSync();
+      final directManifest = File(
+        'android/app/src/direct/AndroidManifest.xml',
+      ).readAsStringSync();
+
+      expect(mainManifest.contains('RECEIVE_SMS'), isFalse);
+      expect(mainManifest.contains('READ_SMS'), isFalse);
+      expect(playManifest.contains('tools:node="remove"'), isTrue);
+      expect(directManifest.contains('RECEIVE_SMS'), isTrue);
+      expect(directManifest.contains('READ_SMS'), isTrue);
+    },
+  );
+
   test('Android AccessibilityService is bound with Play-safe limits', () {
     final manifest = File(
       'android/app/src/main/AndroidManifest.xml',
@@ -29,8 +50,8 @@ void main() {
       isTrue,
     );
     expect(manifest.contains('BIND_NOTIFICATION_LISTENER_SERVICE'), isTrue);
-    expect(manifest.contains('RECEIVE_SMS'), isTrue);
-    expect(manifest.contains('READ_SMS'), isTrue);
+    expect(manifest.contains('RECEIVE_SMS'), isFalse);
+    expect(manifest.contains('READ_SMS'), isFalse);
     expect(manifest.contains('@string/app_sensitive_access_purpose'), isTrue);
   });
 
