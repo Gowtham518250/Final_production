@@ -66,5 +66,12 @@ void main() {
 
       expect(cached.confirmedHasActiveWorkers, isTrue);
     });
+
+    test('cached roster lookup is empty without a stored shop roster', () async {
+      expect(
+        await WorkerVerificationPolicy.hasActiveWorkersFromCache(userId: 0),
+        isNull,
+      );
+    });
   });
 }

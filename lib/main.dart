@@ -137,7 +137,6 @@ import 'all_transactions_page.dart';
 import 'expense_tracker_page.dart';
 import 'smart_notifications_service.dart';
 import 'push_notification_service.dart';
-import 'package:permission_handler/permission_handler.dart' as ph;
 import 'uuid_service.dart';
 import 'operation_queue_service.dart';
 import 'enhanced_local_storage_service.dart';
@@ -147,6 +146,180 @@ import 'input_validation_service.dart';
 import 'timeout_config.dart';
 import 'data_validation_service.dart';
 import 'low_memory_performance.dart';
+import 'on_device_translation_policy.dart';
+
+Future<void> _initializeFirebaseForStartup() async {
+  bool firebaseInitialized = false;
+  try {
+    if (kIsWeb) {
+      final webApiKey = const String.fromEnvironment(
+        'FIREBASE_WEB_API_KEY',
+        defaultValue: '',
+      );
+      final authDomain = const String.fromEnvironment(
+        'FIREBASE_AUTH_DOMAIN',
+        defaultValue: '',
+      );
+      final projectId = const String.fromEnvironment(
+        'FIREBASE_PROJECT_ID',
+        defaultValue: '',
+      );
+      final storageBucket = const String.fromEnvironment(
+        'FIREBASE_STORAGE_BUCKET',
+        defaultValue: '',
+      );
+      final messagingSenderId = const String.fromEnvironment(
+        'FIREBASE_SENDER_ID',
+        defaultValue: '',
+      );
+      final appId = const String.fromEnvironment(
+        'FIREBASE_WEB_APP_ID',
+        defaultValue: '',
+      );
+
+      if (webApiKey.isNotEmpty &&
+          projectId.isNotEmpty &&
+          appId.isNotEmpty &&
+          messagingSenderId.isNotEmpty) {
+        await Firebase.initializeApp(
+          options: FirebaseOptions(
+            apiKey: webApiKey,
+            authDomain: authDomain.isNotEmpty
+                ? authDomain
+                : '$projectId.firebaseapp.com',
+            projectId: projectId,
+            storageBucket: storageBucket.isNotEmpty
+                ? storageBucket
+                : '$projectId.appspot.com',
+            messagingSenderId: messagingSenderId,
+            appId: appId,
+          ),
+        ).timeout(const Duration(seconds: 4));
+        firebaseInitialized = true;
+        debugPrint('✅ Firebase initialized for web with environment config');
+      } else {
+        debugPrint(
+          '⚠️ Firebase web credentials not provided in environment variables. Firebase features disabled.',
+        );
+        firebaseInitialized = false;
+      }
+
+      debugPrint('⚠️ Crashlytics not supported on web, skipping.');
+    } else {
+      try {
+        await Firebase.initializeApp().timeout(const Duration(seconds: 4));
+        firebaseInitialized = true;
+        debugPrint('✅ Firebase initialized for mobile');
+
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('firebase_initialized', true);
+
+        FlutterError.onError = (FlutterErrorDetails details) {
+          if (firebaseInitialized) {
+            FirebaseCrashlytics.instance.recordFlutterError(details);
+          }
+          if (kDebugMode) {
+            FlutterError.presentError(details);
+          }
+        };
+
+        PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+          if (firebaseInitialized) {
+            FirebaseCrashlytics.instance.recordError(error, stack);
+          }
+          if (kDebugMode) {
+            debugPrint('Uncaught async error: $error\n$stack');
+          }
+          return true;
+        };
+
+        if (kDebugMode) {
+          if (firebaseInitialized) {
+            await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
+              false,
+            );
+          }
+        } else if (firebaseInitialized) {
+          await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
+            true,
+          );
+        }
+
+        unawaited(() async {
+          try {
+            await PushNotificationService.initialize();
+            debugPrint('✅ Push Notification Service initialized');
+          } catch (e) {
+            debugPrint('⚠️ Push Notification init error: $e');
+            await prefs.setBool('push_notifications_enabled', false);
+          }
+        }());
+
+        debugPrint('✅ Firebase & Crashlytics initialized');
+      } catch (firebaseError) {
+        debugPrint('🚨 Firebase mobile initialization failed: $firebaseError');
+        firebaseInitialized = false;
+
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('firebase_initialized', false);
+        await prefs.setString('firebase_init_error', firebaseError.toString());
+        await prefs.setInt(
+          'firebase_init_error_timestamp',
+          DateTime.now().millisecondsSinceEpoch,
+        );
+
+        FlutterError.onError = (FlutterErrorDetails details) {
+          if (kDebugMode) {
+            FlutterError.presentError(details);
+          }
+        };
+
+        PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+          if (kDebugMode) {
+            debugPrint(
+              'Uncaught async error (Firebase unavailable): $error\n$stack',
+            );
+          }
+          return true;
+        };
+
+        debugPrint(
+          '⚠️ Running without Firebase - crash reporting and push notifications disabled',
+        );
+      }
+    }
+  } catch (e) {
+    debugPrint('🚨 Firebase outer initialization error: $e');
+    firebaseInitialized = false;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('firebase_initialized', false);
+    await prefs.setString('firebase_init_error', e.toString());
+    await prefs.setInt(
+      'firebase_init_error_timestamp',
+      DateTime.now().millisecondsSinceEpoch,
+    );
+
+    FlutterError.onError = (FlutterErrorDetails details) {
+      if (kDebugMode) {
+        FlutterError.presentError(details);
+      }
+    };
+
+    PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+      if (kDebugMode) {
+        debugPrint(
+          'Uncaught async error (Firebase unavailable): $error\n$stack',
+        );
+      }
+      return true;
+    };
+  }
+
+  final firebasePrefs = await SharedPreferences.getInstance();
+  if (!firebasePrefs.containsKey('firebase_initialized')) {
+    await firebasePrefs.setBool('firebase_initialized', firebaseInitialized);
+  }
+}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -176,9 +349,14 @@ void main() async {
   runApp(_StartupGate(ready: bootstrapReady.future));
 
   try {
-    // 🚨 FIREBASE & CRASHLYTICS INITIALIZATION
-    bool firebaseInitialized = false;
-    try {
+    // Let the boot splash paint before platform-channel work.
+    await Future<void>.delayed(const Duration(milliseconds: 16));
+
+    // Firebase/Crashlytics must not block Hive or the first interactive frame.
+    // A hung Play Services connection previously froze opening for minutes.
+    unawaited(_initializeFirebaseForStartup());
+
+    // 🛡️ SAFE HIVE INITIALIZATION WITH PROPER BACKUP AND ROLLBACK (100/100 STABILITY)
       if (kIsWeb) {
         // Web Firebase options - use environment variables or actual config
         final webApiKey = const String.fromEnvironment(
@@ -223,7 +401,7 @@ void main() async {
               messagingSenderId: messagingSenderId,
               appId: appId,
             ),
-          );
+          ).timeout(const Duration(seconds: 4));
           firebaseInitialized = true;
           debugPrint('✅ Firebase initialized for web with environment config');
         } else {
@@ -238,7 +416,7 @@ void main() async {
       } else {
         // Mobile Firebase initialization with proper error handling and retry logic
         try {
-          await Firebase.initializeApp();
+          await Firebase.initializeApp().timeout(const Duration(seconds: 4));
           firebaseInitialized = true;
           debugPrint('✅ Firebase initialized for mobile');
 
@@ -372,8 +550,10 @@ void main() async {
     if (!firebasePrefs.containsKey('firebase_initialized')) {
       await firebasePrefs.setBool('firebase_initialized', firebaseInitialized);
     }
-
-    // 🔊 Background service initialization deferred to post-frame callback in MyApp to prevent startup crashes
+  } catch (e) {
+    debugPrint('🚨 Firebase startup initialization error: $e');
+  }
+}
 
     // 🛡️ SAFE HIVE INITIALIZATION WITH PROPER BACKUP AND ROLLBACK (100/100 STABILITY)
     bool hiveRecoveryNeeded = false;
@@ -385,7 +565,7 @@ void main() async {
       // throwaway box, writing it, closing it and deleting it on every launch
       // added synchronous startup I/O but did not validate the real user boxes.
       // Actual application boxes are opened by their owning storage services.
-      await Hive.initFlutter();
+      await Hive.initFlutter().timeout(const Duration(seconds: 5));
       hiveInitSuccess = true;
       if (kDebugMode) debugPrint('✅ Hive initialized successfully');
     } catch (e) {
@@ -591,12 +771,20 @@ void main() async {
       hiveInitSuccess || !hiveRecoveryNeeded,
     );
 
+    // Hive path bootstrap is enough for the first interactive frame. Opening
+    // every UUID box here blocked the boot splash for minutes on shops with
+    // large local histories. Continue storage warmup after MyApp can mount.
+    if (!bootstrapReady.isCompleted) bootstrapReady.complete();
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+
     // 🚀 PRODUCTION ARCHITECTURE INITIALIZATION (Ultra-Fast + Zero Data Loss)
     try {
       // EnhancedLocalStorageService.initialize also initializes the persistent
       // operation queue. Initialize through that owner once, avoiding the
       // duplicate Hive open/cleanup pass that previously ran on every launch.
-      await EnhancedLocalStorageService.initialize();
+      await EnhancedLocalStorageService.initialize().timeout(
+        const Duration(seconds: 8),
+      );
       debugPrint(
         '✅ Enhanced Local Storage Service and operation queue initialized',
       );
@@ -776,6 +964,16 @@ void main() async {
             debugPrint('⚠️ SmartNotificationsService init error: $e');
         }
 
+        OnDeviceTranslationPolicy.enableBackgroundModelDownloads();
+
+        if (!kIsWeb) {
+          try {
+            await initializeBackgroundService();
+          } catch (e) {
+            debugPrint('⚠️ Deferred background service start failed: $e');
+          }
+        }
+
         if (kDebugMode)
           debugPrint('✅ Background services initialized successfully');
       } catch (e) {
@@ -931,22 +1129,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       SharingIntentService.init();
     }
 
-    // � Start session expiry monitoring
+    // Start session expiry monitoring
     SessionManagementService.startSessionExpiryMonitoring();
-
-    // �🔊 Initialize background service after the app has drawn its first frame
-    // (guarantees activity is in the foreground, avoiding ForegroundServiceStartNotAllowedException on Android 12+)
-    if (!kIsWeb) {
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        try {
-          // Request notification permission on the UI thread first before starting the service
-          await ph.Permission.notification.request();
-          await initializeBackgroundService();
-        } catch (e) {
-          debugPrint('⚠️ Deferred background service start failed: $e');
-        }
-      });
-    }
 
     // FIX-1: Listen for session expiry - OFFLINE-FIRST MODE
     // Only logout if user explicitly logs out or if there's a critical auth error
@@ -1492,53 +1676,16 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     }
 
     // The local seven-day timestamp is a cache guard, not the only login
-    // path. If it expires, try the persisted refresh token before showing Login.
-    // A rejected/expired refresh token is cleared by autoLogin(); a network or
-    // 5xx failure keeps credentials so the local dashboard can still open offline.
+    // path. If it expires, retained tokens still open the local dashboard.
+    // Token refresh runs in the deferred startup block so a slow/offline
+    // backend cannot freeze the first screen for several seconds.
     var isValid = await SecureTokenStorage.isSessionValid();
     if (!isValid) {
       final refreshToken = await SecureTokenStorage.getRefreshToken();
       final existingAccessToken = await SecureTokenStorage.getToken();
-      if ((refreshToken ?? '').isNotEmpty &&
-          (existingAccessToken ?? '').isNotEmpty) {
-        try {
-          final refreshed = await SessionManagementService.autoLogin().timeout(
-            const Duration(seconds: 7),
-            onTimeout: () => null,
-          );
-          isValid =
-              refreshed?['success'] == true &&
-              await SecureTokenStorage.isSessionValid();
-
-          if (!isValid) {
-            // autoLogin preserves tokens on network/5xx failure, but clears
-            // them on 401/403. Preserve access to local sales while temporarily
-            // offline; queued writes still require backend acknowledgement.
-            final retainedRefresh = await SecureTokenStorage.getRefreshToken();
-            final retainedAccess = await SecureTokenStorage.getToken();
-            isValid =
-                (retainedRefresh ?? '').isNotEmpty &&
-                (retainedAccess ?? '').isNotEmpty;
-            if (isValid && kDebugMode) {
-              debugPrint(
-                '⚠️ Refresh could not be confirmed at boot; opening local dashboard '
-                'with queued sync paused/retrying when the backend is reachable.',
-              );
-            }
-          }
-        } catch (e) {
-          if (kDebugMode) {
-            debugPrint(
-              '⚠️ Boot refresh unavailable; checking retained session: ${e.runtimeType}',
-            );
-          }
-          final retainedRefresh = await SecureTokenStorage.getRefreshToken();
-          final retainedAccess = await SecureTokenStorage.getToken();
-          isValid =
-              (retainedRefresh ?? '').isNotEmpty &&
-              (retainedAccess ?? '').isNotEmpty;
-        }
-      }
+      isValid =
+          (refreshToken ?? '').isNotEmpty &&
+          (existingAccessToken ?? '').isNotEmpty;
     }
 
     // Restore shop profile from SharedPreferences if available
@@ -1610,7 +1757,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       // verification screen; an offline/unknown roster still keeps the gate.
       final hasActiveWorkers =
           !booting && authenticated && role == 'OWNER' && !staffMode
-          ? await WorkerVerificationPolicy.hasActiveWorkersForShop(
+          ? await WorkerVerificationPolicy.hasActiveWorkersFromCache(
               userId: userId,
             )
           : null;
@@ -1741,7 +1888,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                       );
                     },
                     key: ValueKey<String>(
-                      booting ? 'boot' : '${authed}_${resolvedRoute}',
+                      languageProvider.isInitialized && !booting
+                          ? 'app'
+                          : 'boot',
                     ),
                     debugShowCheckedModeBanner: false,
                     title: 'RETAIL MIND',

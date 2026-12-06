@@ -54,6 +54,15 @@ class WorkerVerificationPolicy {
     return snapshot.confirmedHasActiveWorkers;
   }
 
+  /// Cold-start routing must not wait on the network. A cached roster is
+  /// enough to skip or keep the staff gate; an unknown cache fails closed.
+  static Future<bool?> hasActiveWorkersFromCache({required int userId}) async {
+    if (userId <= 0) return null;
+    final cached = await _readCachedRoster(userId);
+    if (cached == null) return null;
+    return cached.any(isActiveWorker);
+  }
+
   /// Reads the authenticated backend first. A successful empty response is
   /// authoritative; network/auth/API failures are not treated as "no workers".
   static Future<WorkerRosterSnapshot> loadRoster({required int userId}) async {

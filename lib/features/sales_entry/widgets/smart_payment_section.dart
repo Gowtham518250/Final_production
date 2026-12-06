@@ -1,153 +1,92 @@
-import '../../../live_translated_text.dart';
-import '../../../low_memory_performance.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+
+import '../../../live_translated_text.dart';
 import '../controllers/sales_entry_provider.dart';
 
-class SmartPaymentSection extends StatefulWidget {
-  const SmartPaymentSection({Key? key}) : super(key: key);
-
-  @override
-  State<SmartPaymentSection> createState() => _SmartPaymentSectionState();
-}
-
-class _SmartPaymentSectionState extends State<SmartPaymentSection>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _pulseController;
-
-  @override
-  void initState() {
-    super.initState();
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 2),
-    );
-    // Decorative pulsing adds continuous frame work. Keep the amount and QR
-    // visible, but leave the animation stopped on low-memory devices.
-    if (!LowMemoryPerformance.useReducedMotion) {
-      _pulseController.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    super.dispose();
-  }
+class SmartPaymentSection extends StatelessWidget {
+  const SmartPaymentSection({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Selector<SalesEntryProvider, String>(
-      // The payment area does not need rebuilding for every product-name edit
-      // while Cash is selected. For UPI, include amount/shop name so the QR
-      // updates when its actual payment payload changes.
       selector: (_, state) => state.isOnlinePayment
           ? 'upi:${state.shopName}:${state.totalAmount.toStringAsFixed(2)}'
           : 'cash',
       builder: (context, _, child) {
         final provider = context.read<SalesEntryProvider>();
+        final colors = Theme.of(context).colorScheme;
+        final amount = NumberFormat.currency(
+          locale: 'en_IN',
+          symbol: '₹',
+          decimalDigits: 2,
+        ).format(provider.totalAmount);
+
         return Container(
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFFF9FAFB),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE5E7EB)),
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: colors.outlineVariant),
           ),
-          padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               LiveTranslatedText(
-                'PAYMENT METHOD',
-                style: GoogleFonts.poppins(
-                  color: const Color(0xFF4B5563),
-                  fontSize: 10,
-                  letterSpacing: 1.0,
-                  fontWeight: FontWeight.w700,
-                ),
+                'Payment method',
+                style: Theme.of(context).textTheme.titleSmall,
               ),
-              const SizedBox(height: 10),
-
-              // Segmented payment control
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF3F4F6),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                padding: const EdgeInsets.all(4),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _PayModeSegment(
-                        label: 'Cash',
-                        icon: Icons.money_rounded,
-                        isSelected: !provider.isOnlinePayment,
-                        onTap: () => provider.setOnlinePayment(false),
-                      ),
-                    ),
-                    Expanded(
-                      child: _PayModeSegment(
-                        label: 'UPI / QR',
-                        icon: Icons.qr_code_2_rounded,
-                        isSelected: provider.isOnlinePayment,
-                        onTap: () => provider.setOnlinePayment(true),
-                      ),
-                    ),
-                  ],
-                ),
+              const SizedBox(height: 12),
+              SegmentedButton<bool>(
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment<bool>(
+                    value: false,
+                    icon: Icon(Icons.payments_outlined),
+                    label: LiveTranslatedText('Cash'),
+                  ),
+                  ButtonSegment<bool>(
+                    value: true,
+                    icon: Icon(Icons.qr_code_2_rounded),
+                    label: LiveTranslatedText('UPI / QR'),
+                  ),
+                ],
+                selected: {provider.isOnlinePayment},
+                onSelectionChanged: (selection) {
+                  provider.setPaymentMethod(selection.first ? 'UPI' : 'Cash');
+                },
               ),
-
               if (provider.isOnlinePayment) ...[
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
                 Center(
                   child: Column(
                     children: [
                       Container(
                         width: 200,
                         height: 200,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(
-                                0xFF4F46E5,
-                              ).withValues(alpha: 0.15),
-                              blurRadius: 20,
-                              spreadRadius: 2,
-                            ),
-                          ],
-                          border: Border.all(
-                            color: const Color(
-                              0xFF4F46E5,
-                            ).withValues(alpha: 0.1),
-                            width: 2,
-                          ),
-                        ),
                         padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: colors.surface,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: colors.outlineVariant),
+                        ),
                         child: QrImageView(
                           data:
                               'upi://pay?pa=test@upi&pn=${Uri.encodeComponent(provider.shopName)}&am=${provider.totalAmount.toStringAsFixed(2)}&cu=INR',
                           version: QrVersions.auto,
-                          size: 160.0,
-                          backgroundColor: Colors.white,
+                          size: 168,
+                          backgroundColor: colors.surface,
                         ),
                       ),
                       const SizedBox(height: 12),
-                      AnimatedBuilder(
-                        animation: _pulseController,
-                        builder: (context, child) => LiveTranslatedText(
-                          'Scan to Pay Exactly ₹${provider.totalAmount.toStringAsFixed(2)}',
-                          style: GoogleFonts.poppins(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: Color.lerp(
-                              const Color(0xFF4F46E5),
-                              const Color(0xFF6366F1),
-                              _pulseController.value,
-                            ),
-                          ),
+                      LiveTranslatedText(
+                        'Scan to Pay Exactly $amount',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurface,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -158,67 +97,6 @@ class _SmartPaymentSectionState extends State<SmartPaymentSection>
           ),
         );
       },
-    );
-  }
-}
-
-class _PayModeSegment extends StatelessWidget {
-  const _PayModeSegment({
-    required this.label,
-    required this.icon,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected ? Colors.white : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : [],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 16,
-              color: isSelected
-                  ? const Color(0xFF111827)
-                  : const Color(0xFF9CA3AF),
-            ),
-            const SizedBox(width: 6),
-            LiveTranslatedText(
-              label,
-              style: GoogleFonts.poppins(
-                fontSize: 12,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected
-                    ? const Color(0xFF111827)
-                    : const Color(0xFF9CA3AF),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -15,7 +15,6 @@ import '../../speech_locale_policy.dart';
 import '../../voice_billing_localization.dart';
 import '../../app_motion.dart';
 import 'controllers/sales_entry_provider.dart';
-import 'widgets/compact_total_card.dart';
 import 'widgets/premium_product_entry.dart';
 import 'widgets/smart_payment_section.dart';
 import 'widgets/bill_preview_dialog.dart';
@@ -398,27 +397,21 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
   Widget build(BuildContext context) {
     final provider = context.read<SalesEntryProvider>();
     final selectedLocale = context.watch<LanguageProvider>().locale;
+    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: colors.surface,
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: Colors.white,
-        centerTitle: true,
+        backgroundColor: colors.surface,
+        foregroundColor: colors.onSurface,
+        centerTitle: false,
         title: LiveTranslatedText(
           'New Sale',
-          style: GoogleFonts.poppins(
-            color: const Color(0xFF1E293B),
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
         ),
-        actions: [
-          IconButton(
-            icon: Icon(Icons.settings_outlined, color: const Color(0xFF64748B)),
-            onPressed: () {},
-          ),
-        ],
       ),
       body: Stack(
         children: [
@@ -427,30 +420,27 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
               left: 16,
               right: 16,
               top: 16,
-              bottom: 200,
+              bottom: 224,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Large Search Bar with Barcode Support
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.05),
-                        blurRadius: 10,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: colors.outlineVariant),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.search,
-                        color: Color(0xFF64748B),
+                        color: colors.onSurfaceVariant,
                         size: 24,
                       ),
                       const SizedBox(width: 12),
@@ -460,25 +450,21 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
                             hint: LiveTranslatedText(
                               'Search products or scan barcode...',
                             ),
-                            hintStyle: GoogleFonts.poppins(
-                              fontSize: 14,
-                              color: const Color(0xFF94A3B8),
-                            ),
                             border: InputBorder.none,
                           ),
-                          style: GoogleFonts.poppins(fontSize: 14),
+                          style: Theme.of(context).textTheme.bodyLarge,
                         ),
                       ),
                       const SizedBox(width: 12),
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF6366F1).withOpacity(0.1),
+                          color: colors.primaryContainer,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.qr_code_scanner,
-                          color: Color(0xFF6366F1),
+                          color: colors.onPrimaryContainer,
                           size: 24,
                         ),
                       ),
@@ -489,12 +475,11 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
 
                 // Voice Command Section
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF4F46E5), Color(0xFF6366F1)],
-                    ),
-                    borderRadius: BorderRadius.circular(16),
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: colors.outlineVariant),
                   ),
                   child: Row(
                     children: [
@@ -503,12 +488,8 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             LiveTranslatedText(
-                              'Smart Voice Input',
-                              style: GoogleFonts.poppins(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 16,
-                              ),
+                              'Voice billing',
+                              style: Theme.of(context).textTheme.titleSmall,
                             ),
                             const SizedBox(height: 4),
                             Selector<SalesEntryProvider, bool>(
@@ -522,10 +503,12 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
                                           : _isListening
                                           ? 'Recording… $seconds s. Tap the mic to finish.'
                                           : 'Speak product names, quantities and optional prices.',
-                                      style: GoogleFonts.poppins(
-                                        color: Colors.white70,
-                                        fontSize: 12,
-                                      ),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                            color: colors.onSurfaceVariant,
+                                          ),
                                     ),
                                   ),
                             ),
@@ -573,10 +556,10 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
                   padding: const EdgeInsets.fromLTRB(4, 0, 4, 18),
                   child: Text(
                     _voiceExampleFor(selectedLocale.languageCode),
-                    style: GoogleFonts.poppins(
-                      fontSize: 11,
+                    locale: selectedLocale,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       height: 1.35,
-                      color: const Color(0xFF64748B),
+                      color: colors.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -584,13 +567,8 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
 
                 // Customer Section
                 LiveTranslatedText(
-                  'CUSTOMER DETAILS',
-                  style: GoogleFonts.poppins(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF64748B),
-                    letterSpacing: 1.0,
-                  ),
+                  'Customer details',
+                  style: Theme.of(context).textTheme.titleSmall,
                 ),
                 const SizedBox(height: 8),
                 Row(
@@ -626,21 +604,19 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
                 const PremiumProductEntryList(),
 
                 const SizedBox(height: 12),
-                Center(
+                SizedBox(
+                  width: double.infinity,
                   child: OutlinedButton.icon(
                     onPressed: provider.addEntry,
                     icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const LiveTranslatedText('Add Product Row'),
+                    label: const LiveTranslatedText('Add item'),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF4F46E5),
-                      side: const BorderSide(color: Color(0xFF4F46E5)),
+                      foregroundColor: colors.primary,
+                      side: BorderSide(color: colors.outline),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 12,
-                      ),
+                      minimumSize: const Size.fromHeight(48),
                     ),
                   ),
                 ),
@@ -656,211 +632,170 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
             left: 0,
             right: 0,
             bottom: 0,
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, -4),
+            child: Consumer<SalesEntryProvider>(
+              builder: (context, actionProvider, _) => SafeArea(
+                top: false,
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    border: Border(
+                      top: BorderSide(color: colors.outlineVariant),
+                    ),
                   ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Grand Total Display
-                  Row(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            LiveTranslatedText(
-                              'Grand Total',
-                              style: GoogleFonts.poppins(
-                                fontSize: 11,
-                                color: const Color(0xFF64748B),
-                              ),
+                      // Grand Total Display
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                LiveTranslatedText(
+                                  'Grand Total',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 11,
+                                    color: const Color(0xFF64748B),
+                                  ),
+                                ),
+                                Selector<SalesEntryProvider, double>(
+                                  selector: (_, state) => state.totalAmount,
+                                  builder: (context, total, _) =>
+                                      AnimatedAmountText(
+                                        value: total,
+                                        style: GoogleFonts.spaceMono(
+                                          fontSize: 24,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                ),
+                              ],
                             ),
-                            Selector<SalesEntryProvider, double>(
-                              selector: (_, state) => state.totalAmount,
-                              builder: (context, total, _) =>
-                                  AnimatedAmountText(
-                                    value: total,
-                                    style: GoogleFonts.spaceMono(
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.w800,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildActionButton(
+                              icon: Icons.receipt_long_rounded,
+                              label: 'Generate Bill',
+                              isPrimary: false,
+                              isLoading: false,
+                              onPressed: () async {
+                                HapticFeedback.lightImpact();
+                                // Preview and saved invoice must use the same stable bill number.
+                                final invoiceNumber = await provider
+                                    .ensureDraftBillNumber();
+                                if (!mounted) return;
+                                showDialog(
+                                  context: context,
+                                  builder: (_) => ChangeNotifierProvider.value(
+                                    value: provider,
+                                    child: BillPreviewDialog(
+                                      invoiceNumber: invoiceNumber,
                                     ),
                                   ),
+                                );
+                              },
                             ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  // 🚨 NEW: Premium Action Buttons Layout
-
-                  // TOP ROW: Generate Bill + Save Sale
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildPremiumActionButton(
-                          icon: Icons.receipt_long_rounded,
-                          label: 'Generate Bill',
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
                           ),
-                          isLoading: false,
-                          onPressed: () async {
-                            HapticFeedback.lightImpact();
-                            // Preview and saved invoice must use the same stable bill number.
-                            final invoiceNumber = await provider
-                                .ensureDraftBillNumber();
-                            if (!mounted) return;
-                            showDialog(
-                              context: context,
-                              builder: (_) => ChangeNotifierProvider.value(
-                                value: provider,
-                                child: BillPreviewDialog(
-                                  invoiceNumber: invoiceNumber,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _buildPremiumActionButton(
-                          icon: Icons.check_circle_rounded,
-                          label: 'Save Sale',
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF10B981), Color(0xFF34D399)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _buildActionButton(
+                              icon: Icons.check_circle_rounded,
+                              label: 'Save Sale',
+                              isPrimary: true,
+                              isLoading: actionProvider.isSaving,
+                              onPressed: () async {
+                                if (provider.isSaving) return;
+                                HapticFeedback.mediumImpact();
+                                // Save Sale: Persists invoice + updates dashboard instantly
+                                // Show loading indicator
+                                if (mounted) {
+                                  showDialog(
+                                    context: context,
+                                    barrierDismissible: false,
+                                    builder: (ctx) => const Center(
+                                      child: CircularProgressIndicator(
+                                        color: Color(0xFF10B981),
+                                      ),
+                                    ),
+                                  );
+                                }
+
+                                final success = await provider.submitSale(
+                                  refreshDashboard: false,
+                                );
+
+                                if (!mounted) return;
+                                Navigator.of(context).pop();
+
+                                if (success) {
+                                  HapticFeedback.heavyImpact();
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: const Row(
+                                        children: [
+                                          Icon(
+                                            Icons.check_circle,
+                                            color: Colors.white,
+                                          ),
+                                          SizedBox(width: 8),
+                                          LiveTranslatedText(
+                                            'Sale saved successfully',
+                                          ),
+                                        ],
+                                      ),
+                                      backgroundColor: const Color(0xFF10B981),
+                                      duration: const Duration(seconds: 2),
+                                      behavior: SnackBarBehavior.floating,
+                                    ),
+                                  );
+                                  Navigator.pop(context);
+                                } else {
+                                  HapticFeedback.vibrate();
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: const Row(
+                                        children: [
+                                          Icon(
+                                            Icons.error_outline,
+                                            color: Colors.white,
+                                          ),
+                                          SizedBox(width: 8),
+                                          LiveTranslatedText(
+                                            'Failed to save sale. Please try again.',
+                                          ),
+                                        ],
+                                      ),
+                                      backgroundColor: const Color(0xFFEF4444),
+                                      duration: const Duration(seconds: 3),
+                                      behavior: SnackBarBehavior.floating,
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
                           ),
-                          isLoading: provider.isSaving,
+                        ],
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      SizedBox(
+                        width: double.infinity,
+                        child: _buildActionButton(
+                          icon: Icons.account_balance_wallet_outlined,
+                          label: 'Save as credit',
+                          isPrimary: false,
+                          isLoading: actionProvider.isSaving,
                           onPressed: () async {
-                            if (provider.isSaving) return;
                             HapticFeedback.mediumImpact();
-                            // Save Sale: Persists invoice + updates dashboard instantly
-                            // Show loading indicator
-                            if (mounted) {
-                              showDialog(
-                                context: context,
-                                barrierDismissible: false,
-                                builder: (ctx) => const Center(
-                                  child: CircularProgressIndicator(
-                                    color: Color(0xFF10B981),
-                                  ),
-                                ),
-                              );
-                            }
-
-                            final success = await provider.submitSale(
-                              refreshDashboard: false,
-                            );
-
-                            // Remove loading indicator
-                            if (mounted) {
-                              Navigator.of(context).pop();
-                            }
-
-                            if (success && mounted) {
-                              HapticFeedback.heavyImpact();
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: const Row(
-                                    children: [
-                                      Icon(
-                                        Icons.check_circle,
-                                        color: Colors.white,
-                                      ),
-                                      SizedBox(width: 8),
-                                      LiveTranslatedText(
-                                        'Sale saved successfully',
-                                      ),
-                                    ],
-                                  ),
-                                  backgroundColor: const Color(0xFF10B981),
-                                  duration: const Duration(seconds: 2),
-                                  behavior: SnackBarBehavior.floating,
-                                ),
-                              );
-                              Navigator.pop(context);
-                            } else if (mounted) {
-                              HapticFeedback.vibrate();
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: const Row(
-                                    children: [
-                                      Icon(
-                                        Icons.error_outline,
-                                        color: Colors.white,
-                                      ),
-                                      SizedBox(width: 8),
-                                      LiveTranslatedText(
-                                        'Failed to save sale. Please try again.',
-                                      ),
-                                    ],
-                                  ),
-                                  backgroundColor: const Color(0xFFEF4444),
-                                  duration: const Duration(seconds: 3),
-                                  behavior: SnackBarBehavior.floating,
-                                ),
-                              );
-                            }
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  // BOTTOM ROW: Payment Methods
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildPaymentMethodButton(
-                          icon: Icons.payments_rounded,
-                          label: 'Cash',
-                          color: const Color(0xFF10B981),
-                          onTap: () {
-                            HapticFeedback.lightImpact();
-                            provider.setPaymentMethod('Cash');
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _buildPaymentMethodButton(
-                          icon: Icons.qr_code_scanner_rounded,
-                          label: 'UPI',
-                          color: const Color(0xFF6366F1),
-                          onTap: () {
-                            HapticFeedback.lightImpact();
-                            provider.setPaymentMethod('UPI');
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _buildPaymentMethodButton(
-                          icon: Icons.account_balance_wallet_rounded,
-                          label: 'Credit',
-                          color: const Color(0xFFF59E0B),
-                          onTap: () async {
-                            HapticFeedback.mediumImpact();
-                            // Borrow/Credit: Save as credit sale
-                            // Show loading indicator
                             if (mounted) {
                               showDialog(
                                 context: context,
@@ -877,195 +812,24 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
                               refreshDashboard: false,
                             );
 
-                            // Remove loading indicator
-                            if (mounted) {
-                              Navigator.of(context).pop();
-                            }
-
-                            if (success && mounted) {
-                              HapticFeedback.heavyImpact();
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: const Row(
-                                    children: [
-                                      Icon(
-                                        Icons.check_circle,
-                                        color: Colors.white,
-                                      ),
-                                      SizedBox(width: 8),
-                                      LiveTranslatedText(
-                                        'Credit sale saved successfully',
-                                      ),
-                                    ],
-                                  ),
-                                  backgroundColor: const Color(0xFFF59E0B),
-                                  duration: const Duration(seconds: 2),
-                                  behavior: SnackBarBehavior.floating,
-                                ),
-                              );
-                              Navigator.pop(context);
-                            } else if (mounted) {
-                              HapticFeedback.vibrate();
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: const Row(
-                                    children: [
-                                      Icon(
-                                        Icons.error_outline,
-                                        color: Colors.white,
-                                      ),
-                                      SizedBox(width: 8),
-                                      LiveTranslatedText(
-                                        'Failed to save credit sale. Please try again.',
-                                      ),
-                                    ],
-                                  ),
-                                  backgroundColor: const Color(0xFFEF4444),
-                                  duration: const Duration(seconds: 3),
-                                  behavior: SnackBarBehavior.floating,
-                                ),
-                              );
-                            }
-                          },
-                        ),
-                      ),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            final invoiceNumber = await provider
-                                .ensureDraftBillNumber();
                             if (!mounted) return;
-                            showDialog(
-                              context: context,
-                              builder: (_) => ChangeNotifierProvider.value(
-                                value: provider,
-                                child: BillPreviewDialog(
-                                  invoiceNumber: invoiceNumber,
-                                ),
-                              ),
-                            );
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF10B981),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            elevation: 0,
-                          ),
-                          child: LiveTranslatedText(
-                            'GENERATE BILL',
-                            style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            // Show loading indicator
-                            if (context.mounted) {
-                              showDialog(
-                                context: context,
-                                barrierDismissible: false,
-                                builder: (ctx) => const Center(
-                                  child: CircularProgressIndicator(),
-                                ),
-                              );
-                            }
+                            Navigator.of(context).pop();
 
-                            final success = await provider.submitSale(
-                              refreshDashboard: false,
-                            );
-
-                            // Remove loading indicator
-                            if (context.mounted) {
-                              Navigator.of(context).pop();
-                            }
-
-                            if (success && context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: LiveTranslatedText(
-                                    'Sale saved successfully',
-                                  ),
-                                  backgroundColor: Color(0xFF10B981),
-                                  duration: Duration(seconds: 2),
-                                ),
-                              );
-                              Navigator.pop(context);
-                            } else if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: LiveTranslatedText(
-                                    'Failed to save sale. Please try again.',
-                                  ),
-                                  backgroundColor: Color(0xFFEF4444),
-                                  duration: Duration(seconds: 3),
-                                ),
-                              );
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF6366F1),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            elevation: 0,
-                          ),
-                          child: LiveTranslatedText(
-                            'SAVE SALE',
-                            style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            // Show loading indicator
-                            if (context.mounted) {
-                              showDialog(
-                                context: context,
-                                barrierDismissible: false,
-                                builder: (ctx) => const Center(
-                                  child: CircularProgressIndicator(),
-                                ),
-                              );
-                            }
-
-                            final success = await provider.saveAsCredit(
-                              refreshDashboard: false,
-                            );
-
-                            // Remove loading indicator
-                            if (context.mounted) {
-                              Navigator.of(context).pop();
-                            }
-
-                            if (success && context.mounted) {
+                            if (success) {
+                              HapticFeedback.heavyImpact();
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: LiveTranslatedText(
                                     'Credit sale saved successfully',
                                   ),
-                                  backgroundColor: Color(0xFF10B981),
+                                  backgroundColor: Color(0xFFF59E0B),
                                   duration: Duration(seconds: 2),
+                                  behavior: SnackBarBehavior.floating,
                                 ),
                               );
                               Navigator.pop(context);
-                            } else if (context.mounted) {
+                            } else {
+                              HapticFeedback.vibrate();
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: LiveTranslatedText(
@@ -1073,32 +837,16 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
                                   ),
                                   backgroundColor: Color(0xFFEF4444),
                                   duration: Duration(seconds: 3),
+                                  behavior: SnackBarBehavior.floating,
                                 ),
                               );
                             }
                           },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFF59E0B),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            elevation: 0,
-                          ),
-                          child: LiveTranslatedText(
-                            'SAVE AS CREDIT',
-                            style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
                         ),
                       ),
                     ],
                   ),
-                ],
+                ),
               ),
             ),
           ),
@@ -1107,119 +855,62 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
     );
   }
 
-  // 🚨 NEW: Premium Action Button Widget
-  Widget _buildPremiumActionButton({
+  Widget _buildActionButton({
     required IconData icon,
     required String label,
-    required Gradient gradient,
+    required bool isPrimary,
     required VoidCallback onPressed,
     bool isLoading = false,
   }) {
-    return AnimatedScale(
-      scale: isLoading ? 0.95 : 1.0,
-      duration: const Duration(milliseconds: 200),
-      child: Container(
-        height: 56,
-        decoration: BoxDecoration(
-          gradient: gradient,
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: [
-            BoxShadow(
-              color: gradient.colors.first.withValues(alpha: 0.3),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
+    final colors = Theme.of(context).colorScheme;
+    final buttonStyle = isPrimary
+        ? FilledButton.styleFrom(
+            backgroundColor: colors.primary,
+            foregroundColor: colors.onPrimary,
+            minimumSize: const Size.fromHeight(48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
             ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: isLoading ? null : onPressed,
-            borderRadius: BorderRadius.circular(14),
-            splashColor: Colors.white.withValues(alpha: 0.2),
-            child: Center(
-              child: isLoading
-                  ? const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                      ),
-                    )
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(icon, color: Colors.white, size: 20),
-                        const SizedBox(width: 8),
-                        LiveTranslatedText(
-                          label,
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ],
-                    ),
+          )
+        : OutlinedButton.styleFrom(
+            foregroundColor: colors.onSurface,
+            side: BorderSide(color: colors.outline),
+            minimumSize: const Size.fromHeight(48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
             ),
-          ),
-        ),
-      ),
+          );
+    final buttonIcon = isLoading
+        ? SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: isPrimary ? colors.onPrimary : colors.primary,
+            ),
+          )
+        : Icon(icon, size: 18);
+    final buttonLabel = LiveTranslatedText(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
     );
-  }
 
-  // 🚨 NEW: Payment Method Button Widget
-  Widget _buildPaymentMethodButton({
-    required IconData icon,
-    required String label,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return AnimatedScale(
-      scale: 1.0,
-      duration: const Duration(milliseconds: 200),
-      child: Container(
-        height: 52,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.3), width: 1.5),
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: 0.1),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+    return SizedBox(
+      height: 48,
+      child: isPrimary
+          ? FilledButton.icon(
+              onPressed: isLoading ? null : onPressed,
+              style: buttonStyle,
+              icon: buttonIcon,
+              label: buttonLabel,
+            )
+          : OutlinedButton.icon(
+              onPressed: isLoading ? null : onPressed,
+              style: buttonStyle,
+              icon: buttonIcon,
+              label: buttonLabel,
             ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(12),
-            splashColor: color.withValues(alpha: 0.1),
-            child: Center(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, color: color, size: 18),
-                  const SizedBox(width: 6),
-                  LiveTranslatedText(
-                    label,
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: color,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -1237,22 +928,22 @@ class _CustomerField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: TextField(
         controller: controller,
-        style: GoogleFonts.poppins(fontSize: 13),
+        style: Theme.of(context).textTheme.bodyMedium,
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: GoogleFonts.poppins(
-            fontSize: 13,
-            color: const Color(0xFF94A3B8),
-          ),
-          prefixIcon: Icon(icon, size: 18, color: const Color(0xFF94A3B8)),
+          hintStyle: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+          prefixIcon: Icon(icon, size: 18, color: colors.onSurfaceVariant),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 12,

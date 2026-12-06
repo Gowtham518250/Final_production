@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:google_mlkit_translation/google_mlkit_translation.dart';
 
+import 'on_device_translation_policy.dart';
+
 class NativeLanguageService {
   static final ModelManager _modelManager = OnDeviceTranslatorModelManager();
   static OnDeviceTranslator? _hindiTranslator;
@@ -47,11 +49,21 @@ class NativeLanguageService {
         TranslateLanguage.hindi.bcpCode,
       );
       if (!_isModelDownloaded) {
+        if (!OnDeviceTranslationPolicy.shouldDownloadMissingModel(
+          alreadyDownloaded: false,
+        )) {
+          if (kDebugMode) {
+            debugPrint(
+              'Skipping Hindi model download until after first-screen idle',
+            );
+          }
+          return;
+        }
         if (kDebugMode)
           debugPrint('Downloading Hindi Translation Model (~30MB)...');
-        _isModelDownloaded = await _modelManager.downloadModel(
-          TranslateLanguage.hindi.bcpCode,
-        );
+        _isModelDownloaded = await _modelManager
+            .downloadModel(TranslateLanguage.hindi.bcpCode)
+            .timeout(const Duration(seconds: 20), onTimeout: () => false);
       }
 
       if (_isModelDownloaded) {

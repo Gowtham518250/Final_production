@@ -31,6 +31,7 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'inventory_management_service.dart';
 import 'local_storage_service.dart';
 import 'inventory_stock_helper.dart';
+import 'features/inventory/widgets/inventory_product_tile.dart';
 import 'low_memory_performance.dart';
 import 'sync_queue_manager.dart';
 import 'sync_service.dart';
@@ -51,8 +52,7 @@ class InventoryPage extends StatefulWidget {
 
 class _InventoryPageState extends State<InventoryPage>
     with WidgetsBindingObserver {
-  // Modern SaaS Colors - synced with visual_widgets.dart
-  static const Color _primary = AppColors.primary; // #635BFF
+  static const Color _primary = AppColors.primaryNavy;
   static const Color _warning = AppColors.warning; // #F59E0B
   static const Color _success = AppColors.success; // #22C55E
 
@@ -2271,24 +2271,25 @@ class _InventoryPageState extends State<InventoryPage>
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
     final lowStock = _products.where((raw) {
       if (raw is! Map) return false;
       return InventoryStockHelper.isLowStock(Map<String, dynamic>.from(raw));
     }).length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: colors.surface,
       appBar: AppBar(
+        centerTitle: false,
         title: LiveTranslatedText(
-          AppLocalizations.of(context).inventory,
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w800,
-            color: const Color(0xFF172554),
-          ),
+          l.inventory,
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
         ),
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF172554),
-        surfaceTintColor: Colors.white,
+        backgroundColor: colors.surface,
+        foregroundColor: colors.onSurface,
+        surfaceTintColor: colors.surface,
         elevation: 0,
         actions: [
           IconButton(
@@ -2328,7 +2329,7 @@ class _InventoryPageState extends State<InventoryPage>
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: LiveTranslatedText(
-                        '✅ Product found in local inventory!',
+                        'Product found in local inventory.',
                       ),
                       backgroundColor: Colors.green,
                     ),
@@ -2340,7 +2341,7 @@ class _InventoryPageState extends State<InventoryPage>
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: LiveTranslatedText(
-                      'Product not found locally. Querying Global CDN for $code...',
+                      'Product not found locally. Checking the product catalogue.',
                     ),
                   ),
                 );
@@ -2363,7 +2364,7 @@ class _InventoryPageState extends State<InventoryPage>
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: LiveTranslatedText(
-                        '✨ Auto-filled ${magicProduct.name} from CDN!',
+                        'Product details filled in from barcode.',
                       ),
                       backgroundColor: Colors.green,
                     ),
@@ -2373,7 +2374,7 @@ class _InventoryPageState extends State<InventoryPage>
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: LiveTranslatedText(
-                        '❌ Not found in Local Inventory or Global CDN.',
+                        'Product not found. Check the barcode and try again.',
                       ),
                       backgroundColor: Colors.red,
                     ),
@@ -2390,95 +2391,87 @@ class _InventoryPageState extends State<InventoryPage>
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? Center(child: CircularProgressIndicator(color: colors.primary))
           : _products.isEmpty
           ? _emptyState()
           : _buildList(lowStock),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddDialog,
-        backgroundColor: _primary,
+        backgroundColor: colors.primary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
         label: LiveTranslatedText(
-          AppLocalizations.of(context).addProduct,
-          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+          l.addProduct,
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            color: colors.onPrimary,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );
   }
 
   Widget _emptyState() {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(28, 34, 28, 40),
+        padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              width: 126,
-              height: 126,
+              width: 56,
+              height: 56,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    _primary.withValues(alpha: 0.12),
-                    _primary.withValues(alpha: 0.05),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                shape: BoxShape.circle,
+                color: colors.primaryContainer,
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
                 Icons.inventory_2_outlined,
-                size: 62,
-                color: _primary,
+                size: 28,
+                color: colors.onPrimaryContainer,
               ),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 16),
             LiveTranslatedText(
               'Your inventory is empty',
               textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                fontSize: 23,
-                fontWeight: FontWeight.w700,
-                color: Colors.black87,
-              ),
+              style: theme.textTheme.titleLarge,
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 6),
             LiveTranslatedText(
-              'Add your first product and it will appear here instantly.',
+              'Add your first product to start tracking stock.',
               textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                fontSize: 13,
-                color: Colors.grey.shade600,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
               ),
             ),
             if (_lastFetchFailed) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               Container(
-                constraints: const BoxConstraints(maxWidth: 430),
+                constraints: const BoxConstraints(maxWidth: 480),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(14),
+                  color: colors.errorContainer,
+                  borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: Colors.orange.withValues(alpha: 0.22),
+                    color: colors.error.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.cloud_off_rounded,
                       size: 18,
-                      color: Colors.orange,
+                      color: colors.onErrorContainer,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: LiveTranslatedText(
                         'The server could not be refreshed just now. Your local data is untouched. Retry to sync again.',
-                        style: GoogleFonts.poppins(
-                          fontSize: 11,
-                          color: Colors.brown,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onErrorContainer,
                           height: 1.4,
                         ),
                       ),
@@ -2492,87 +2485,31 @@ class _InventoryPageState extends State<InventoryPage>
                 icon: const Icon(Icons.refresh_rounded),
                 label: const LiveTranslatedText('Retry Sync'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: _primary,
-                  side: BorderSide(color: _primary.withValues(alpha: 0.35)),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 11,
+                  foregroundColor: colors.onSurface,
+                  side: BorderSide(color: colors.outline),
+                  minimumSize: const Size.fromHeight(48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
                   ),
                 ),
               ),
             ],
-            const SizedBox(height: 26),
-            Container(
-              constraints: const BoxConstraints(maxWidth: 460),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 18,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-                border: Border.all(color: Colors.grey.withValues(alpha: 0.08)),
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: _showAddDialog,
+              icon: const Icon(Icons.add),
+              label: LiveTranslatedText(
+                AppLocalizations.of(context).addProduct,
               ),
-              child: Column(
-                children: [
-                  _guideStep(
-                    '1',
-                    'Tap + Add Product',
-                    Icons.add_circle_outline,
-                  ),
-                  _guideStep(
-                    '2',
-                    'Enter name, price and stock',
-                    Icons.edit_outlined,
-                  ),
-                  _guideStep(
-                    '3',
-                    'Your product syncs to the server',
-                    Icons.cloud_done_outlined,
-                  ),
-                ],
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _guideStep(String num, String text, IconData icon) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(color: _primary, shape: BoxShape.circle),
-            child: Center(
-              child: LiveTranslatedText(
-                num,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Icon(icon, size: 20, color: _primary),
-          const SizedBox(width: 8),
-          LiveTranslatedText(
-            text,
-            style: GoogleFonts.poppins(
-              fontSize: 13,
-              color: Colors.grey.shade700,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -2600,6 +2537,8 @@ class _InventoryPageState extends State<InventoryPage>
   }
 
   Widget _stockFilterChip(String filter) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final selected = _stockFilter == filter;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
@@ -2610,24 +2549,24 @@ class _InventoryPageState extends State<InventoryPage>
         selected: selected,
         onSelected: (_) => setState(() => _stockFilter = filter),
         showCheckmark: false,
-        selectedColor: const Color(0xFFEDE9FE),
-        backgroundColor: const Color(0xFFF7F8FC),
+        selectedColor: colors.primaryContainer,
+        backgroundColor: colors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         side: BorderSide(
-          color: selected
-              ? _primary.withValues(alpha: 0.3)
-              : const Color(0xFFE5E7EB),
+          color: selected ? colors.primary : colors.outlineVariant,
         ),
-        labelStyle: GoogleFonts.poppins(
-          color: selected ? _primary : const Color(0xFF64748B),
-          fontSize: 11,
+        labelStyle: theme.textTheme.labelLarge?.copyWith(
+          color: selected ? colors.onPrimaryContainer : colors.onSurfaceVariant,
           fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       ),
     );
   }
 
   Widget _buildList(int lowStock) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final outOfStock = _inventoryFilterCount('Out of Stock');
     final filteredProducts = _products
         .where((raw) {
@@ -2656,11 +2595,12 @@ class _InventoryPageState extends State<InventoryPage>
 
     return Column(
       children: [
+        if (_lastFetchFailed) _offlineInventoryNotice(),
         Container(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            border: Border(bottom: BorderSide(color: Color(0xFFE8ECF4))),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            border: Border(bottom: BorderSide(color: colors.outlineVariant)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -2697,7 +2637,7 @@ class _InventoryPageState extends State<InventoryPage>
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               TextField(
                 controller: _inventorySearchController,
                 onChanged: (value) => setState(() => _inventorySearch = value),
@@ -2706,13 +2646,12 @@ class _InventoryPageState extends State<InventoryPage>
                   hint: LiveTranslatedText(
                     'Search products, barcode, or category',
                   ),
-                  hintStyle: GoogleFonts.poppins(
-                    fontSize: 12,
-                    color: const Color(0xFF94A3B8),
+                  hintStyle: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
                   ),
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.search_rounded,
-                    color: Color(0xFF64748B),
+                    color: colors.onSurfaceVariant,
                     size: 21,
                   ),
                   suffixIcon: GuidedFieldControls(
@@ -2734,29 +2673,29 @@ class _InventoryPageState extends State<InventoryPage>
                         : null,
                   ),
                   filled: true,
-                  fillColor: const Color(0xFFF8FAFC),
+                  fillColor: colors.surface,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 12,
                   ),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: colors.outlineVariant),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: colors.outlineVariant),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: _primary, width: 1.5),
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: colors.primary, width: 1.5),
                   ),
                 ),
               ),
               const SizedBox(height: 12),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
+                physics: const ClampingScrollPhysics(),
                 child: Row(
                   children: [
                     _stockFilterChip('All'),
@@ -2778,33 +2717,28 @@ class _InventoryPageState extends State<InventoryPage>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(18),
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFEDE9FE),
-                            shape: BoxShape.circle,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: colors.primaryContainer,
+                            borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.search_off_rounded,
-                            color: _primary,
-                            size: 34,
+                            color: colors.onPrimaryContainer,
+                            size: 24,
                           ),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 12),
                         LiveTranslatedText(
                           'No matching products',
-                          style: GoogleFonts.poppins(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF172554),
-                          ),
+                          style: theme.textTheme.titleMedium,
                         ),
                         const SizedBox(height: 5),
                         LiveTranslatedText(
                           'Try another search or stock filter.',
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.poppins(
-                            fontSize: 12,
-                            color: const Color(0xFF64748B),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colors.onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -2823,7 +2757,7 @@ class _InventoryPageState extends State<InventoryPage>
                 )
               : ListView.builder(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 110),
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
                   itemCount: filteredProducts.length,
                   itemBuilder: (_, i) => _productCard(filteredProducts[i]),
                 ),
@@ -2838,60 +2772,75 @@ class _InventoryPageState extends State<InventoryPage>
     IconData icon, {
     Color color = _primary,
   }) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: const Color(0xFFE8ECF4)),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF172554).withValues(alpha: 0.035),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: colors.outlineVariant),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            padding: const EdgeInsets.all(7),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, size: 17, color: color),
-          ),
-          const SizedBox(width: 7),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                LiveTranslatedText(
+          Row(
+            children: [
+              Icon(icon, size: 16, color: color),
+              const SizedBox(width: 6),
+              Expanded(
+                child: LiveTranslatedText(
                   val,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.poppins(
-                    fontSize: 17,
-                    height: 1.2,
-                    fontWeight: FontWeight.w800,
-                    color: const Color(0xFF172554),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: colors.onSurface,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
-                const SizedBox(height: 2),
-                LiveTranslatedText(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.poppins(
-                    fontSize: 9.5,
-                    color: const Color(0xFF64748B),
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          LiveTranslatedText(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colors.onSurfaceVariant,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _offlineInventoryNotice() {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(bottom: BorderSide(color: colors.outlineVariant)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.cloud_off_outlined, color: colors.onSurfaceVariant),
+          const SizedBox(width: 8),
+          Expanded(
+            child: LiveTranslatedText(
+              'Could not sync inventory. Showing saved data.',
+              maxLines: 2,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+            ),
+          ),
+          TextButton(
+            onPressed: () => _fetch(forceRemote: true),
+            child: const LiveTranslatedText('Retry'),
           ),
         ],
       ),
@@ -2900,277 +2849,34 @@ class _InventoryPageState extends State<InventoryPage>
 
   Widget _productCard(Map<String, dynamic> p) {
     final isLow = InventoryStockHelper.isLowStock(p);
-    final isOut = InventoryStockHelper.isOutOfStock(p);
-    final statusColor = isOut ? Colors.red : (isLow ? _warning : _success);
-    final statusText = isOut ? 'OUT' : (isLow ? 'LOW' : 'OK');
+    return InventoryProductTile(
+      product: p,
+      image: _productImagePreview(null, p['image_url']?.toString(), size: 44),
+      onEdit: () => _showEditDialog(p),
+      onEditImage: () => _showProductImageDialog(Map<String, dynamic>.from(p)),
+      onShareLowStock: isLow
+          ? () async {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: LiveTranslatedText(
+                    'Preparing a message to your supplier...',
+                  ),
+                ),
+              );
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: (isLow || isOut)
-            ? Border.all(color: statusColor.withValues(alpha: 0.5))
-            : null,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            // ✨ Enhanced Stock Status Icon with Animation
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              width: 50,
-              height: 50,
-              decoration: BoxDecoration(
-                color: statusColor.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: statusColor.withValues(alpha: 0.3),
-                  width: 2,
-                ),
-              ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  _productImagePreview(
-                    null,
-                    p['image_url']?.toString(),
-                    size: 46,
-                  ),
-                  // ✨ Pulse animation for low stock
-                  if (isLow)
-                    Positioned.fill(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: statusColor.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  LiveTranslatedText(
-                    '${p['product_name'] ?? ''}',
-                    style: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  LiveTranslatedText(
-                    '${p['sku'] != null && p['sku'].toString().isNotEmpty ? 'Barcode: ${p['sku']} · ' : ''}${p['category'] ?? 'General'}',
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      color: Colors.grey.shade500,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  LiveTranslatedText(
-                    '\u20b9${p['unit_price'] ?? 0}',
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      color: _primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                // ✨ Enhanced Status Badge with Animation
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: statusColor.withValues(alpha: 0.4),
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Status Icon
-                      Icon(
-                        isOut
-                            ? Icons.block
-                            : isLow
-                            ? Icons.warning_amber_rounded
-                            : Icons.check_circle_rounded,
-                        size: 12,
-                        color: statusColor,
-                      ),
-                      const SizedBox(width: 4),
-                      LiveTranslatedText(
-                        statusText,
-                        style: GoogleFonts.poppins(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: statusColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 6),
-                // ✨ Animated Stock Count
-                AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 300),
-                  style: GoogleFonts.poppins(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    color: statusColor,
-                  ),
-                  child: LiveTranslatedText('${p['current_stock']}'),
-                ),
-                LiveTranslatedText(
-                  '${p['unit'] ?? 'pcs'}',
-                  style: GoogleFonts.poppins(
-                    fontSize: 10,
-                    color: Colors.grey.shade400,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    GestureDetector(
-                      onTap: () => _showEditDialog(p),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: _primary.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(
-                          Icons.edit_rounded,
-                          size: 16,
-                          color: _primary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    GestureDetector(
-                      onTap: () =>
-                          _showProductImageDialog(Map<String, dynamic>.from(p)),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.teal.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(
-                          (p['image_url']?.toString().isNotEmpty ?? false)
-                              ? Icons.photo_camera_back_rounded
-                              : Icons.add_photo_alternate_outlined,
-                          size: 16,
-                          color: Colors.teal.shade700,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    if (isLow)
-                      GestureDetector(
-                        onTap: () async {
-                          // Show a quick loading toast/snackbar
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: LiveTranslatedText(
-                                '🤖 AI is thinking... generating negotiation message.',
-                              ),
-                            ),
-                          );
+              final msg = await AiNegotiationService.generateNegotiationMessage(
+                productName: p['product_name'] ?? 'Product',
+                currentStock: (p['current_stock'] as num).toDouble(),
+                minStock: (p['min_stock'] as num).toDouble(),
+                unitPrice: (p['unit_price'] as num).toDouble(),
+                category: p['category'] ?? 'Retail',
+              );
 
-                          final msg =
-                              await AiNegotiationService.generateNegotiationMessage(
-                                productName: p['product_name'] ?? 'Product',
-                                currentStock: (p['current_stock'] as num)
-                                    .toDouble(),
-                                minStock: (p['min_stock'] as num).toDouble(),
-                                unitPrice: (p['unit_price'] as num).toDouble(),
-                                category: p['category'] ?? 'Retail',
-                              );
-
-                          if (mounted) {
-                            Share.share(
-                              msg,
-                              subject: 'Negotiation for ${p['product_name']}',
-                            );
-                          }
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.blue.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: Colors.blue.withValues(alpha: 0.3),
-                            ),
-                          ),
-                          child: const Icon(
-                            Icons.auto_awesome_rounded,
-                            size: 16,
-                            color: Colors.blueAccent,
-                          ),
-                        ),
-                      ),
-                    GestureDetector(
-                      onTap: () => _confirmDelete(p),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.red.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(
-                          Icons.delete_outline_rounded,
-                          size: 16,
-                          color: Colors.redAccent,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+              if (!mounted) return;
+              Share.share(msg, subject: 'Negotiation for ${p['product_name']}');
+            }
+          : null,
+      onDelete: () => _confirmDelete(p),
     );
   }
 

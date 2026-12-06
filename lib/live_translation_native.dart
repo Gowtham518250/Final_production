@@ -6,6 +6,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'live_translation_remote.dart';
 import 'translation_fallback_policy.dart';
 import 'device_capability_service.dart';
+import 'on_device_translation_policy.dart';
 
 final OnDeviceTranslatorModelManager _modelManager =
     OnDeviceTranslatorModelManager();
@@ -49,9 +50,18 @@ Future<void> _ensureModelDownloaded(String languageCode) async {
   }
 
   final task = () async {
-    if (!await _modelManager.isModelDownloaded(languageCode)) {
-      await _modelManager.downloadModel(languageCode);
+    final downloaded = await _modelManager.isModelDownloaded(languageCode);
+    if (downloaded) return;
+    if (!OnDeviceTranslationPolicy.shouldDownloadMissingModel(
+      alreadyDownloaded: false,
+    )) {
+      throw StateError(
+        'On-device translation model for $languageCode is not installed yet',
+      );
     }
+    await _modelManager.downloadModel(languageCode).timeout(
+      const Duration(seconds: 20),
+    );
   }();
   _modelDownloads[languageCode] = task;
 
