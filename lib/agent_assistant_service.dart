@@ -60,9 +60,15 @@ class AgentAssistantService {
 
   static Never _throwResponseError(http.Response response) {
     final payload = _decodeMap(response);
-    final conversationId =
-        response.headers['x-agent-conversation-id']?.trim();
     final rawDetail = payload['detail'] ?? payload['message'] ?? payload['error'];
+    final detailMap = rawDetail is Map
+        ? Map<String, dynamic>.from(rawDetail)
+        : <String, dynamic>{};
+    final conversationId = (
+      payload['conversation_id'] ??
+      detailMap['conversation_id'] ??
+      response.headers['x-agent-conversation-id']
+    )?.toString().trim();
     final detail = rawDetail is Map
         ? (rawDetail['message'] ?? rawDetail['detail'])?.toString().trim()
         : rawDetail?.toString().trim();
