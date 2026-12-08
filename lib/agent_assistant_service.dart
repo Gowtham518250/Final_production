@@ -256,7 +256,7 @@ class AgentAssistantService {
     if (conversationId.isEmpty) return null;
 
     final historyResponse = await ApiClient.getJson(
-      '$_base/conversations/$conversationId/messages?limit=50',
+      '$_base/conversations/$conversationId/messages?limit=100',
     );
     if (historyResponse.statusCode < 200 ||
         historyResponse.statusCode >= 300) {
