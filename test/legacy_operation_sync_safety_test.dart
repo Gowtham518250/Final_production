@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retail_mind/background_sync_worker.dart';
-import 'package:final_production/operation_queue_service.dart';
+import 'package:retail_mind/operation_queue_service.dart';
 
 void main() {
   group('legacy operation sync safety', () {
