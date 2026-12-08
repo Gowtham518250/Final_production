@@ -602,9 +602,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      (item['product_name'] ?? 'Item').toString() +
-                          ' × ' +
-                          (item['quantity'] ?? '').toString(),
+                      '${item['product_name'] ?? 'Item'} × ${item['quantity'] ?? ''}',
                       style: GoogleFonts.poppins(
                         color: _ink,
                         fontSize: 10,
@@ -613,19 +611,14 @@ class _ChatbotPageState extends State<ChatbotPage> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Selling price: ' +
-                          displayValue('amount', item['unit_price'] ?? 0) +
-                          ' each  •  Line total: ' +
-                          displayValue('amount', item['line_total'] ?? 0),
+                      'Selling price: ${displayValue('amount', item['unit_price'] ?? 0)} each  •  Line total: ${displayValue('amount', item['line_total'] ?? 0)}',
                       style: GoogleFonts.poppins(color: _ink, fontSize: 10),
                     ),
                     if (item['selling_price_override'] == true &&
                         item['catalog_unit_price'] != null) ...[
                       const SizedBox(height: 3),
                       Text(
-                        'Catalogue price: ' +
-                            displayValue('amount', item['catalog_unit_price']) +
-                            '  ·  Your price applies to this bill only',
+                        'Catalogue price: ${displayValue('amount', item['catalog_unit_price'])}  ·  Your price applies to this bill only',
                         style: GoogleFonts.poppins(
                           color: const Color(0xFF4338CA),
                           fontSize: 9,
@@ -649,11 +642,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
                         item['stock_before'] != null &&
                         item['stock_after_preview'] != null)
                       Text(
-                        'Stock: ' +
-                            item['stock_before'].toString() +
-                            ' → ' +
-                            item['stock_after_preview'].toString() +
-                            ' after confirmation',
+                        'Stock: ${item['stock_before']} → ${item['stock_after_preview']} after confirmation',
                         style: GoogleFonts.poppins(
                           color: _muted,
                           fontSize: 9,
