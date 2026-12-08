@@ -299,6 +299,10 @@ class _ChatbotPageState extends State<ChatbotPage> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
+        if (error is AgentAssistantException &&
+            error.conversationId?.isNotEmpty == true) {
+          _conversationId = error.conversationId;
+        }
         _messages.add({'msg': error.toString(), 'isMe': false});
       });
     } finally {
@@ -350,6 +354,10 @@ class _ChatbotPageState extends State<ChatbotPage> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
+        if (error is AgentAssistantException &&
+            error.conversationId?.isNotEmpty == true) {
+          _conversationId = error.conversationId;
+        }
         _messages.add({'msg': error.toString(), 'isMe': false});
         _isSending = false;
       });
