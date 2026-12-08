@@ -589,16 +589,74 @@ class _ChatbotPageState extends State<ChatbotPage> {
               ),
           if (preview['items'] is List)
             for (final item in (preview['items'] as List).whereType<Map>())
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(
-                  (item['product_name'] ?? 'Item').toString() +
-                      ' × ' +
-                      (item['quantity'] ?? '').toString() +
-                      (item['line_total'] == null
-                          ? ''
-                          : '  •  ₹' + item['line_total'].toString()),
-                  style: GoogleFonts.poppins(color: _ink, fontSize: 10),
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      (item['product_name'] ?? 'Item').toString() +
+                          ' × ' +
+                          (item['quantity'] ?? '').toString(),
+                      style: GoogleFonts.poppins(
+                        color: _ink,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Selling price: ' +
+                          displayValue('amount', item['unit_price'] ?? 0) +
+                          ' each  •  Line total: ' +
+                          displayValue('amount', item['line_total'] ?? 0),
+                      style: GoogleFonts.poppins(color: _ink, fontSize: 10),
+                    ),
+                    if (item['selling_price_override'] == true &&
+                        item['catalog_unit_price'] != null) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        'Catalogue price: ' +
+                            displayValue('amount', item['catalog_unit_price']) +
+                            '  ·  Your price applies to this bill only',
+                        style: GoogleFonts.poppins(
+                          color: const Color(0xFF4338CA),
+                          fontSize: 9,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 3),
+                    if (item['stock_tracked'] == true &&
+                        item['stock_before'] != null &&
+                        item['stock_after_preview'] != null)
+                      Text(
+                        'Stock: ' +
+                            item['stock_before'].toString() +
+                            ' → ' +
+                            item['stock_after_preview'].toString() +
+                            ' after confirmation',
+                        style: GoogleFonts.poppins(
+                          color: _muted,
+                          fontSize: 9,
+                        ),
+                      )
+                    else
+                      Text(
+                        'Custom bill item · inventory will not change',
+                        style: GoogleFonts.poppins(
+                          color: _muted,
+                          fontSize: 9,
+                        ),
+                      ),
+                  ],
                 ),
               ),
           if (preview['warning'] != null) ...[
@@ -647,7 +705,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Nothing is saved until you confirm this preview.',
+            'This is a saved draft preview. No invoice or stock change occurs until you confirm it.',
             style: GoogleFonts.poppins(color: _muted, fontSize: 9),
           ),
         ],
