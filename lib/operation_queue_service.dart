@@ -6,6 +6,10 @@ import 'uuid_service.dart';
 import 'session_management.dart';
 import 'sync_queue_manager.dart';
 
+/// Whether a stored failed operation can be retried automatically/manually.
+bool isRetryableQueuedOperationError(String? error) =>
+    !(error ?? '').startsWith('UNSUPPORTED_ENDPOINT_501');
+
 /// Persistent Operation Queue Service
 /// Stores sync operations in persistent storage to survive app restarts
 /// Implements retry logic with exponential backoff
@@ -186,7 +190,28 @@ class OperationQueueService {
       }
     });
   }
-  
+
+  /// Mark an unsupported legacy operation as blocked without incrementing retries.
+  /// Failed operations are retained in the local queue and visible in failed counts.
+  Future<void> markBlocked(String operationId, {required String error}) async {
+    return await _lock.synchronized(() async {
+      final box = Hive.box(_operationsBox);
+      final json = box.get(operationId);
+      if (json == null) return;
+      final operation = Operation.fromJson(json as Map<String, dynamic>);
+      final updated = operation.copyWith(
+        status: OperationStatus.failed,
+        lastError: error.startsWith('UNSUPPORTED_ENDPOINT_501')
+            ? error
+            : 'UNSUPPORTED_ENDPOINT_501: $error',
+      );
+      await box.put(operationId, updated.toJson());
+      if (kDebugMode) {
+        debugPrint('⏸️ Operation blocked and retained: $operationId');
+      }
+    });
+  }
+
   /// Mark operation as cancelled
   Future<void> markCancelled(String operationId, {String? error}) async {
     return await _lock.synchronized(() async {
@@ -278,7 +303,9 @@ class OperationQueueService {
       
       final failedOps = box.values
           .map((json) => Operation.fromJson(json as Map<String, dynamic>))
-          .where((op) => op.status == OperationStatus.failed)
+          .where((op) =>
+              op.status == OperationStatus.failed &&
+              isRetryableQueuedOperationError(op.lastError))
           .toList();
       
       for (final op in failedOps) {

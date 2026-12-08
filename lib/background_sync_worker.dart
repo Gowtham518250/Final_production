@@ -10,6 +10,19 @@ import 'uuid_service.dart';
 import 'data_validation_service.dart';
 import 'local_storage_service.dart';
 
+/// Parse the server's JSON response without guessing that every object is success.
+Map<String, dynamic> parseOperationResponseBody(String responseBody) {
+  try {
+    final decoded = jsonDecode(responseBody);
+    if (decoded is Map) {
+      return Map<String, dynamic>.from(decoded);
+    }
+  } catch (_) {
+    // A non-JSON response (for example a proxy HTML error) is not success.
+  }
+  return <String, dynamic>{'status': 'error'};
+}
+
 /// Background Sync Worker
 /// Processes operations from the persistent queue in the background
 /// Implements exponential backoff and priority-based processing
@@ -288,8 +301,19 @@ class BackgroundSyncWorker {
           errorCount++;
         }
         
+      } on UnsupportedError catch (e) {
+        // Keep legacy writes visible for recovery. The server intentionally
+        // retires the generic endpoint; do not retry them into auto-cancellation.
+        await OperationQueueService.instance.markBlocked(
+          operation.operationId,
+          error: e.message?.toString() ?? 'UNSUPPORTED_ENDPOINT_501',
+        );
+        errorCount++;
+        if (kDebugMode) {
+          debugPrint('⏸️ Operation blocked for migration: ${operation.operationId} - $e');
+        }
+        break;
       } catch (e) {
-        // Mark as failed
         await OperationQueueService.instance.markFailed(
           operation.operationId,
           error: e.toString()
@@ -339,30 +363,27 @@ class BackgroundSyncWorker {
         
         return data['status'] == 'success';
       } else {
+        if (response.statusCode == 501) {
+          throw UnsupportedError(
+            'UNSUPPORTED_ENDPOINT_501: generic operation writes are disabled; '
+            'the queued item was retained for migration/recovery.',
+          );
+        }
         if (kDebugMode) debugPrint('❌ Backend error: ${response.statusCode}');
         return false;
       }
       
+    } on UnsupportedError {
+      rethrow;
     } catch (e) {
       if (kDebugMode) debugPrint('❌ Network error sending operation: $e');
       return false;
     }
   }
   
-  /// Parse response JSON
-  dynamic _parseResponse(String responseBody) {
-    try {
-      // Simple JSON parse
-      final parts = responseBody.split('{');
-      if (parts.length > 1) {
-        // Use simple parsing - in production use dart:convert
-        return {'status': 'success'}; // Placeholder
-      }
-      return {'status': 'error'};
-    } catch (e) {
-      return {'status': 'error'};
-    }
-  }
+  /// Parse response JSON using the actual server status field.
+  dynamic _parseResponse(String responseBody) =>
+      parseOperationResponseBody(responseBody);
   
   /// Force immediate sync (manual trigger)
   Future<void> forceSync() async {
