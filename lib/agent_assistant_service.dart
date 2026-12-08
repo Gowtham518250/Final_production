@@ -11,8 +11,13 @@ import 'api_client.dart';
 class AgentAssistantException implements Exception {
   final String message;
   final int? statusCode;
+  final String? conversationId;
 
-  const AgentAssistantException(this.message, {this.statusCode});
+  const AgentAssistantException(
+    this.message, {
+    this.statusCode,
+    this.conversationId,
+  });
 
   @override
   String toString() => message;
@@ -55,6 +60,8 @@ class AgentAssistantService {
 
   static Never _throwResponseError(http.Response response) {
     final payload = _decodeMap(response);
+    final conversationId =
+        response.headers['x-agent-conversation-id']?.trim();
     final rawDetail = payload['detail'] ?? payload['message'] ?? payload['error'];
     final detail = rawDetail is Map
         ? (rawDetail['message'] ?? rawDetail['detail'])?.toString().trim()
@@ -64,6 +71,7 @@ class AgentAssistantService {
       throw AgentAssistantException(
         'Your owner session may have expired. Sign in again and retry.',
         statusCode: response.statusCode,
+        conversationId: conversationId?.isNotEmpty == true ? conversationId : null,
       );
     }
     if (response.statusCode == 403) {
@@ -72,6 +80,7 @@ class AgentAssistantService {
             ? detail!
             : 'This assistant feature is not available on your current plan or settings.',
         statusCode: response.statusCode,
+        conversationId: conversationId?.isNotEmpty == true ? conversationId : null,
       );
     }
     if (response.statusCode == 503) {
@@ -80,6 +89,7 @@ class AgentAssistantService {
             ? detail!
             : 'The Retail Mind AI agent is not enabled on this backend.',
         statusCode: 503,
+        conversationId: conversationId?.isNotEmpty == true ? conversationId : null,
       );
     }
     if (response.statusCode == 404) {
@@ -95,6 +105,7 @@ class AgentAssistantService {
               response.statusCode.toString() +
               ').',
       statusCode: response.statusCode,
+      conversationId: conversationId?.isNotEmpty == true ? conversationId : null,
     );
   }
 
@@ -255,14 +266,36 @@ class AgentAssistantService {
         latest['conversation_id']?.toString().trim() ?? '';
     if (conversationId.isEmpty) return null;
 
-    final historyResponse = await ApiClient.getJson(
-      '$_base/conversations/$conversationId/messages?limit=100',
-    );
-    if (historyResponse.statusCode < 200 ||
-        historyResponse.statusCode >= 300) {
-      _throwResponseError(historyResponse);
+    final allMessages = <Map<String, dynamic>>[];
+    var offset = 0;
+    // Read the complete conversation in bounded pages instead of silently
+    // truncating older messages at the API's 100-message page limit.
+    for (var page = 0; page < 100; page++) {
+      final historyResponse = await ApiClient.getJson(
+        '$_base/conversations/$conversationId/messages?limit=100&offset=$offset',
+      );
+      if (historyResponse.statusCode < 200 ||
+          historyResponse.statusCode >= 300) {
+        _throwResponseError(historyResponse);
+      }
+      final history = _decodeMap(historyResponse);
+      final pageMessages = history['messages'];
+      if (pageMessages is! List || pageMessages.isEmpty) break;
+      allMessages.addAll(
+        pageMessages
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item)),
+      );
+      final nextOffset = history['next_offset'] is num
+          ? (history['next_offset'] as num).toInt()
+          : offset + pageMessages.length;
+      if (history['has_more'] != true || nextOffset <= offset) break;
+      offset = nextOffset;
     }
-    return _decodeMap(historyResponse);
+    return <String, dynamic>{
+      'conversation_id': conversationId,
+      'messages': allMessages,
+    };
   }
 
   static Future<List<Map<String, dynamic>>> getPendingActions() async {
