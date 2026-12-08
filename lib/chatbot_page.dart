@@ -633,6 +633,17 @@ class _ChatbotPageState extends State<ChatbotPage> {
                         ),
                       ),
                     ],
+                    if (item['price_warning'] != null &&
+                        item['price_warning'].toString().trim().isNotEmpty) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        item['price_warning'].toString(),
+                        style: GoogleFonts.poppins(
+                          color: const Color(0xFF92400E),
+                          fontSize: 9,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 3),
                     if (item['stock_tracked'] == true &&
                         item['stock_before'] != null &&
