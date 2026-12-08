@@ -172,8 +172,17 @@ class OperationQueueService {
         
         // Check if max retries exceeded
         if (operation.retryCount >= _maxRetriesForPriority(operation.priority)) {
-          // Cancel operation
-          await markCancelled(operationId, error: 'Max retries exceeded');
+          // This code already holds _lock. Do not call markCancelled(), which
+          // would wait for the same non-reentrant lock and deadlock the worker.
+          final cancelled = operation.copyWith(
+            status: OperationStatus.cancelled,
+            lastError: 'Max retries exceeded',
+          );
+          await box.put(operationId, cancelled.toJson());
+          await _updateQueueMetadata();
+          if (kDebugMode) {
+            debugPrint('🚫 Operation cancelled after retry limit: $operationId');
+          }
           return;
         }
         
