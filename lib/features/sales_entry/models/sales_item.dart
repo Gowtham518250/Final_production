@@ -17,6 +17,8 @@ class SalesItem {
   final bool quantityReviewed;
   final bool priceNeedsConfirmation;
   final bool priceReviewed;
+  final bool interpretationNeedsConfirmation;
+  final bool interpretationReviewed;
   final bool isVoiceGenerated;
   final int? productId;
   final double quantity;
@@ -39,6 +41,8 @@ class SalesItem {
     this.quantityReviewed = true,
     this.priceNeedsConfirmation = false,
     this.priceReviewed = true,
+    this.interpretationNeedsConfirmation = false,
+    this.interpretationReviewed = true,
     this.isVoiceGenerated = false,
     this.productId,
     this.quantity = 1.0,
@@ -61,6 +65,8 @@ class SalesItem {
     bool? quantityReviewed,
     bool? priceNeedsConfirmation,
     bool? priceReviewed,
+    bool? interpretationNeedsConfirmation,
+    bool? interpretationReviewed,
     bool? isVoiceGenerated,
     int? productId,
     bool clearProductId = false,
@@ -90,6 +96,9 @@ class SalesItem {
       quantityReviewed: quantityReviewed ?? this.quantityReviewed,
       priceNeedsConfirmation: priceNeedsConfirmation ?? this.priceNeedsConfirmation,
       priceReviewed: priceReviewed ?? this.priceReviewed,
+      interpretationNeedsConfirmation:
+          interpretationNeedsConfirmation ?? this.interpretationNeedsConfirmation,
+      interpretationReviewed: interpretationReviewed ?? this.interpretationReviewed,
       // Keep voice provenance after a rename so sale submission never falls back
       // to an automatic catalogue lookup for a manually edited spoken item.
       isVoiceGenerated: isVoiceGenerated ?? this.isVoiceGenerated,
@@ -140,5 +149,6 @@ class SalesItem {
   bool get hasUnreviewedVoiceEvidence =>
       (identityNeedsConfirmation && !identityReviewed) ||
       (quantityNeedsConfirmation && !quantityReviewed) ||
-      (priceNeedsConfirmation && !priceReviewed);
+      (priceNeedsConfirmation && !priceReviewed) ||
+      (interpretationNeedsConfirmation && !interpretationReviewed);
 }
