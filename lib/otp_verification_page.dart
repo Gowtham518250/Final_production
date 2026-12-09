@@ -34,7 +34,6 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
   String _message = '';
   String _messageType = ''; // success, error, info
   int _remainingTime = 0;
-  bool _otpSent = false;
 
   @override
   void initState() {
@@ -66,7 +65,6 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
 
     setState(() {
       _isLoading = false;
-      _otpSent = true;
       final msg = result['message']?.toString() ?? 'OTP sent';
       final debugOtp = result['debugOtp']?.toString();
       _message = (kDebugMode && debugOtp != null && debugOtp.isNotEmpty)
@@ -307,7 +305,28 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
                     ),
                   ),
                 ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 16),
+
+              // Resend OTP Link (always visible)
+              Center(
+                child: TextButton(
+                  onPressed: _remainingTime > 0 || _isResending ? null : _resendOTP,
+                  child: Text(
+                    _remainingTime > 0
+                        ? 'Resend OTP in $_remainingTime seconds'
+                        : (_isResending ? 'Resending...' : 'Resend OTP'),
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: _remainingTime > 0
+                          ? Colors.grey
+                          : const Color(0xFF6366F1),
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
 
               // Verify Button
               SizedBox(
@@ -332,43 +351,20 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
               ),
               const SizedBox(height: 16),
 
-              // Resend Button
-              if (_remainingTime == 0)
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: _isResending ? null : _resendOTP,
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFF6366F1)),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                    child: LiveTranslatedText(
-                      _isResending ? 'Resending...' : 'Resend OTP',
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF6366F1),
-                      ),
-                    ),
-                  ),
-                )
-              else
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: null,
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: Colors.grey[400]!),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                    child: LiveTranslatedText(
-                      'Resend OTP',
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.w600,
-                        color: Colors.grey[400],
-                      ),
+              // Go Back Link
+              Center(
+                child: TextButton(
+                  onPressed: widget.onBack,
+                  child: Text(
+                    'Go back',
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: isDarkMode ? Colors.grey[400] : Colors.grey[600],
                     ),
                   ),
                 ),
+              ),
             ],
           ),
         ),
