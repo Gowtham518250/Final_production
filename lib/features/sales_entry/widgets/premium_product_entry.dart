@@ -353,7 +353,8 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
         if (widget.item.isVoiceGenerated &&
             (widget.item.identityNeedsConfirmation ||
                 widget.item.quantityNeedsConfirmation ||
-                widget.item.priceNeedsConfirmation)) ...[
+                widget.item.priceNeedsConfirmation ||
+                widget.item.interpretationNeedsConfirmation)) ...[
           const SizedBox(height: 8),
           Container(
             width: double.infinity,
@@ -405,6 +406,17 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
                         .reviewVoiceEvidence(
                           widget.index,
                           price: value == true,
+                        ),
+                  ),
+                if (widget.item.interpretationNeedsConfirmation)
+                  _voiceReviewToggle(
+                    checked: widget.item.interpretationReviewed,
+                    label: 'I checked the extracted details',
+                    onChanged: (value) => context
+                        .read<SalesEntryProvider>()
+                        .reviewVoiceEvidence(
+                          widget.index,
+                          interpretation: value == true,
                         ),
                   ),
               ],
