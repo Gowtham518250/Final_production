@@ -1,11 +1,8 @@
-import '../../../live_translated_text.dart';
 import '../../../widgets/offline_first_text.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../../language_provider.dart';
-import '../../../voice_billing_localization.dart';
 import '../controllers/sales_entry_provider.dart';
 import '../models/sales_item.dart';
 
@@ -63,58 +60,197 @@ class _ProductEntryCard extends StatefulWidget {
 }
 
 class _ProductEntryCardState extends State<_ProductEntryCard> {
+  @override
+  Widget build(BuildContext context) {
+    final selectedLocale = context.watch<LanguageProvider>().locale;
+    final item = widget.item;
+    final quantityStr = item.quantity % 1 == 0
+        ? item.quantity.toInt().toString()
+        : item.quantity.toStringAsFixed(2);
+    final priceStr = item.price.toStringAsFixed(2);
+    final totalStr = item.subtotal.toStringAsFixed(0);
+    final taxStr = item.gst.toStringAsFixed(0);
+
+    return GestureDetector(
+      onTap: () => _showEditModal(context, selectedLocale),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFE5E7EB)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Item name and tag
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      // "New item" tag for voice-added items
+                      if (item.catalogMatched == false) ...[
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: const Color(0xFF10B981).withValues(alpha: 0.3),
+                            ),
+                          ),
+                          child: Text(
+                            'New item',
+                            style: GoogleFonts.poppins(
+                              color: const Color(0xFF047857),
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      Expanded(
+                        child: OfflineFirstText(
+                          item.itemName,
+                          kind: DisplayKind.productName,
+                          locale: selectedLocale,
+                          style: GoogleFonts.poppins(
+                            color: const Color(0xFF1E293B),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  // Quantity × Rate
+                  Text(
+                    '$quantityStr × ₹$priceStr',
+                    style: GoogleFonts.poppins(
+                      color: const Color(0xFF64748B),
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            // Total and Tax
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  '₹$totalStr',
+                  style: GoogleFonts.poppins(
+                    color: const Color(0xFF1E293B),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Tax ($taxStr%)',
+                  style: GoogleFonts.poppins(
+                    color: const Color(0xFF64748B),
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(width: 8),
+            // Delete button
+            if (widget.showDelete)
+              GestureDetector(
+                onTap: widget.onDelete,
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFEF2F2),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.close_rounded,
+                    size: 18,
+                    color: Color(0xFFEF4444),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showEditModal(BuildContext context, Locale selectedLocale) {
+    showDialog(
+      context: context,
+      builder: (context) => _ItemEditModal(
+        item: widget.item,
+        onSave: (updated) {
+          widget.onChanged(updated);
+          Navigator.of(context).pop();
+        },
+        onDelete: widget.showDelete ? widget.onDelete : null,
+        selectedLocale: selectedLocale,
+      ),
+    );
+  }
+}
+
+class _ItemEditModal extends StatefulWidget {
+  final SalesItem item;
+  final Function(SalesItem) onSave;
+  final VoidCallback? onDelete;
+  final Locale selectedLocale;
+
+  const _ItemEditModal({
+    required this.item,
+    required this.onSave,
+    required this.onDelete,
+    required this.selectedLocale,
+  });
+
+  @override
+  State<_ItemEditModal> createState() => _ItemEditModalState();
+}
+
+class _ItemEditModalState extends State<_ItemEditModal> {
   late TextEditingController _nameCtrl;
   late TextEditingController _qtyCtrl;
-  late TextEditingController _priceCtrl;
-  late TextEditingController _gstCtrl;
-  late TextEditingController _discCtrl;
+  late TextEditingController _unitCtrl;
+  late TextEditingController _rateCtrl;
+  late TextEditingController _discPctCtrl;
+  late TextEditingController _discAmtCtrl;
+  late FocusNode _nameFocus;
+  late FocusNode _qtyFocus;
+  late FocusNode _rateFocus;
 
-  late FocusNode _nameNode;
-  late FocusNode _qtyNode;
-  late FocusNode _priceNode;
-  bool _showAdvanced = false;
+  String _selectedTax = 'None';
+  final List<String> _taxOptions = ['None', '5%', '12%', '18%', '28%'];
 
   @override
   void initState() {
     super.initState();
-    _initControllers();
-  }
-
-  void _initControllers() {
     _nameCtrl = TextEditingController(text: widget.item.itemName);
     _qtyCtrl = TextEditingController(text: widget.item.quantity.toString());
-    _priceCtrl = TextEditingController(text: widget.item.price.toString());
-    _gstCtrl = TextEditingController(text: widget.item.gst.toString());
-    _discCtrl = TextEditingController(text: widget.item.discount.toString());
+    _unitCtrl = TextEditingController(text: 'kg'); // Default unit
+    _rateCtrl = TextEditingController(text: widget.item.price.toString());
+    _discPctCtrl = TextEditingController(text: '0');
+    _discAmtCtrl = TextEditingController(text: widget.item.discount.toString());
+    _nameFocus = FocusNode();
+    _qtyFocus = FocusNode();
+    _rateFocus = FocusNode();
 
-    _nameNode = FocusNode();
-    _qtyNode = FocusNode();
-    _priceNode = FocusNode();
-  }
-
-  @override
-  void didUpdateWidget(covariant _ProductEntryCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // Sync external changes (e.g., from Voice command or Provider) into text fields
-    if (widget.item.itemName != oldWidget.item.itemName &&
-        _nameCtrl.text != widget.item.itemName) {
-      _nameCtrl.text = widget.item.itemName;
-    }
-    if (widget.item.quantity != oldWidget.item.quantity &&
-        _qtyCtrl.text != widget.item.quantity.toString()) {
-      _qtyCtrl.text = widget.item.quantity.toString();
-    }
-    if (widget.item.price != oldWidget.item.price &&
-        _priceCtrl.text != widget.item.price.toString()) {
-      _priceCtrl.text = widget.item.price.toString();
-    }
-    if (widget.item.gst != oldWidget.item.gst &&
-        _gstCtrl.text != widget.item.gst.toString()) {
-      _gstCtrl.text = widget.item.gst.toString();
-    }
-    if (widget.item.discount != oldWidget.item.discount &&
-        _discCtrl.text != widget.item.discount.toString()) {
-      _discCtrl.text = widget.item.discount.toString();
+    // Set initial tax selection
+    if (widget.item.gst > 0) {
+      _selectedTax = '${widget.item.gst.toInt()}%';
     }
   }
 
@@ -122,337 +258,507 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
   void dispose() {
     _nameCtrl.dispose();
     _qtyCtrl.dispose();
-    _priceCtrl.dispose();
-    _gstCtrl.dispose();
-    _discCtrl.dispose();
-    _nameNode.dispose();
-    _qtyNode.dispose();
-    _priceNode.dispose();
+    _unitCtrl.dispose();
+    _rateCtrl.dispose();
+    _discPctCtrl.dispose();
+    _discAmtCtrl.dispose();
+    _nameFocus.dispose();
+    _qtyFocus.dispose();
+    _rateFocus.dispose();
     super.dispose();
   }
 
-  void _notifyChange() {
+  double get _quantity => double.tryParse(_qtyCtrl.text) ?? 0.0;
+  double get _rate => double.tryParse(_rateCtrl.text) ?? 0.0;
+  double get _subtotal => _quantity * _rate;
+  double get _discountPct => double.tryParse(_discPctCtrl.text) ?? 0.0;
+  double get _discountAmt => double.tryParse(_discAmtCtrl.text) ?? 0.0;
+  double get _effectiveDiscount => _discountAmt > 0
+      ? _discountAmt
+      : (_subtotal * _discountPct / 100);
+  double get _taxableAmount => (_subtotal - _effectiveDiscount).clamp(0.0, double.infinity);
+  double get _taxRate => _selectedTax == 'None'
+      ? 0.0
+      : double.tryParse(_selectedTax.replaceAll('%', '')) ?? 0.0;
+  double get _taxAmount => _taxableAmount * _taxRate / 100;
+  double get _total => _taxableAmount + _taxAmount;
+
+  void _save() {
     final updated = widget.item.copyWith(
       itemName: _nameCtrl.text,
-      quantity: double.tryParse(_qtyCtrl.text) ?? 0.0,
-      price: double.tryParse(_priceCtrl.text) ?? 0.0,
-      gst: double.tryParse(_gstCtrl.text) ?? 0.0,
-      discount: double.tryParse(_discCtrl.text) ?? 0.0,
+      quantity: _quantity,
+      price: _rate,
+      gst: _taxRate,
+      discount: _effectiveDiscount,
     );
-    widget.onChanged(updated);
+    widget.onSave(updated);
   }
 
   @override
   Widget build(BuildContext context) {
-    final selectedLocale = context.watch<LanguageProvider>().locale;
-    Widget cardContent = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Header
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1E293B),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: LiveTranslatedText(
-                'ITEM ',
-                style: GoogleFonts.spaceMono(
-                  color: Colors.white,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.0,
-                ),
-              ),
-            ),
-            Row(
-              children: [
-                IconButton(
-                  icon: const Icon(
-                    Icons.qr_code_scanner_rounded,
-                    size: 20,
-                    color: Color(0xFF4F46E5),
-                  ),
-                  onPressed: () {}, // Optional scan logic
-                  constraints: const BoxConstraints(),
-                  padding: const EdgeInsets.all(4),
-                ),
-                if (widget.showDelete)
-                  IconButton(
-                    icon: const Icon(
-                      Icons.close_rounded,
-                      size: 20,
-                      color: Color(0xFFEF4444),
-                    ),
-                    onPressed: widget.onDelete,
-                    constraints: const BoxConstraints(),
-                    padding: const EdgeInsets.all(4),
-                  ),
-              ],
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-
-        // Fields Row 1 (Name & Qty)
-        Row(
+    return Dialog(
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Container(
+        width: double.infinity,
+        constraints: const BoxConstraints(maxWidth: 400),
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              flex: 3,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  PremiumProductEntry(
-                    controller: _nameCtrl,
-                    focusNode: _nameNode,
-                    label: VoiceBillingLocalization.label(
-                      'Product Name',
-                      selectedLocale.languageCode,
-                    ),
-                    icon: Icons.inventory_2_rounded,
-                    onChanged: (_) => _notifyChange(),
+            // Header
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Edit Item',
+                  style: GoogleFonts.poppins(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF1E293B),
                   ),
-                  if (_nameCtrl.text.trim().isNotEmpty &&
-                      selectedLocale.languageCode.toLowerCase() != 'en')
-                    Padding(
-                      padding: const EdgeInsets.only(left: 4, top: 3),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            VoiceBillingLocalization.label(
-                              'In your language:',
-                              selectedLocale.languageCode,
-                            ),
-                            locale: selectedLocale,
-                            style: GoogleFonts.poppins(
-                              color: const Color(0xFF64748B),
-                              fontSize: 9,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            // DISPLAY ONLY: the typed/English name is what is saved.
-                            child: OfflineFirstText(
-                              _nameCtrl.text.trim(),
-                              kind: DisplayKind.productName,
-                              locale: selectedLocale,
-                              style: GoogleFonts.poppins(
-                                color: const Color(0xFF4F46E5),
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              flex: 1,
-              child: PremiumProductEntry(
-                controller: _qtyCtrl,
-                focusNode: _qtyNode,
-                label: VoiceBillingLocalization.label(
-                  'Qty',
-                  selectedLocale.languageCode,
                 ),
-                icon: Icons.numbers_rounded,
-                keyboardType: TextInputType.number,
-                onChanged: (_) => _notifyChange(),
-              ),
+                GestureDetector(
+                  onTap: () => Navigator.of(context).pop(),
+                  child: const Icon(Icons.close, color: Color(0xFF64748B)),
+                ),
+              ],
             ),
-          ],
-        ),
-        const SizedBox(height: 8),
+            const SizedBox(height: 16),
 
-        // Fields Row 2 (Price & Advanced Options)
-        Row(
-          children: [
-            Expanded(
-              flex: 2,
-              child: PremiumProductEntry(
-                controller: _priceCtrl,
-                focusNode: _priceNode,
-                label: VoiceBillingLocalization.label(
-                  'Price',
-                  selectedLocale.languageCode,
-                ),
-                icon: Icons.currency_rupee_rounded,
-                keyboardType: TextInputType.number,
-                onChanged: (_) => _notifyChange(),
+            // Item Name / Code
+            Text(
+              'ITEM NAME / ITEM CODE',
+              style: GoogleFonts.poppins(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF64748B),
               ),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              flex: 1,
-              child: GestureDetector(
-                onTap: () => setState(() => _showAdvanced = !_showAdvanced),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 14,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _showAdvanced
-                        ? const Color(0xFF4F46E5).withValues(alpha: 0.1)
-                        : const Color(0xFFF3F4F6),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: _showAdvanced
-                          ? const Color(0xFF4F46E5)
-                          : const Color(0xFFE5E7EB),
-                      width: _showAdvanced ? 1.5 : 1,
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _nameCtrl,
+                    focusNode: _nameFocus,
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      color: const Color(0xFF1E293B),
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Enter item name',
+                      hintStyle: GoogleFonts.poppins(
+                        color: const Color(0xFF9CA3AF),
+                        fontSize: 14,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: Color(0xFF4F46E5)),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
                     ),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton.icon(
+                  onPressed: () {},
+                  icon: const Icon(Icons.add, size: 16),
+                  label: Text(
+                    'Add new item',
+                    style: GoogleFonts.poppins(fontSize: 11),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF4F46E5),
+                    side: const BorderSide(color: Color(0xFF4F46E5)),
+                    minimumSize: const Size(0, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            TextButton.icon(
+              onPressed: () {},
+              icon: const Icon(Icons.add, size: 14),
+              label: Text(
+                '+ Add HSN',
+                style: GoogleFonts.poppins(
+                  fontSize: 11,
+                  color: const Color(0xFF64748B),
+                ),
+              ),
+              style: TextButton.styleFrom(
+                minimumSize: Size.zero,
+                padding: EdgeInsets.zero,
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Quantity and Unit
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        _showAdvanced
-                            ? Icons.expand_less_rounded
-                            : Icons.expand_more_rounded,
-                        size: 16,
-                        color: _showAdvanced
-                            ? const Color(0xFF4F46E5)
-                            : const Color(0xFF9CA3AF),
-                      ),
-                      const SizedBox(width: 4),
                       Text(
-                        _showAdvanced ? 'Less' : 'More',
+                        'QUANTITY',
                         style: GoogleFonts.poppins(
-                          color: _showAdvanced
-                              ? const Color(0xFF4F46E5)
-                              : const Color(0xFF6B7280),
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
+                          color: const Color(0xFF64748B),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: _qtyCtrl,
+                        focusNode: _qtyFocus,
+                        keyboardType: TextInputType.number,
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          color: const Color(0xFF1E293B),
+                        ),
+                        decoration: InputDecoration(
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: Color(0xFF4F46E5)),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'UNIT',
+                        style: GoogleFonts.poppins(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF64748B),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: _unitCtrl,
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          color: const Color(0xFF1E293B),
+                        ),
+                        decoration: InputDecoration(
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: Color(0xFF4F46E5)),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            // Rate and Tax
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'RATE (PRICE/UNIT)',
+                        style: GoogleFonts.poppins(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF64748B),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: _rateCtrl,
+                        focusNode: _rateFocus,
+                        keyboardType: TextInputType.number,
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          color: const Color(0xFF1E293B),
+                        ),
+                        decoration: InputDecoration(
+                          prefixText: '₹',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: Color(0xFF4F46E5)),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'TAX',
+                        style: GoogleFonts.poppins(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF64748B),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: const Color(0xFFE5E7EB)),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            value: _selectedTax,
+                            isExpanded: true,
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              color: const Color(0xFF1E293B),
+                            ),
+                            items: _taxOptions
+                                .map(
+                                  (tax) => DropdownMenuItem(
+                                    value: tax,
+                                    child: Text(tax),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (value) {
+                              if (value != null) {
+                                setState(() => _selectedTax = value);
+                              }
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+
+            // Totals Section
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF9FAFB),
+                borderRadius: BorderRadius.circular(8),
               ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'TOTALS & TAXES',
+                    style: GoogleFonts.poppins(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF64748B),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  _totalRow('Subtotal (Rate x Qty)', '₹${_subtotal.toStringAsFixed(2)}'),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Text(
+                        'Discount',
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          color: const Color(0xFF64748B),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      SizedBox(
+                        width: 60,
+                        child: TextField(
+                          controller: _discPctCtrl,
+                          keyboardType: TextInputType.number,
+                          style: GoogleFonts.poppins(fontSize: 12),
+                          decoration: InputDecoration(
+                            suffixText: '%',
+                            isDense: true,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 8,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(4),
+                              borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      SizedBox(
+                        width: 70,
+                        child: TextField(
+                          controller: _discAmtCtrl,
+                          keyboardType: TextInputType.number,
+                          style: GoogleFonts.poppins(fontSize: 12),
+                          decoration: InputDecoration(
+                            prefixText: '₹',
+                            isDense: true,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 8,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(4),
+                              borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  _totalRow('Tax %', '$_selectedTax'),
+                  _totalRow('Tax Amount', '₹${_taxAmount.toStringAsFixed(2)}'),
+                  const SizedBox(height: 8),
+                  Container(
+                    height: 1,
+                    color: const Color(0xFFE5E7EB),
+                  ),
+                  const SizedBox(height: 8),
+                  _totalRow(
+                    'Total Amount',
+                    '₹${_total.toStringAsFixed(2)}',
+                    isBold: true,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // Action Buttons
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: _save,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF10B981),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: Text(
+                      'Save',
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                if (widget.onDelete != null) ...[
+                  const SizedBox(width: 12),
+                  TextButton(
+                    onPressed: () {
+                      widget.onDelete!();
+                      Navigator.of(context).pop();
+                    },
+                    child: Text(
+                      'Remove line',
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        color: const Color(0xFFEF4444),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ],
         ),
-        if (_showAdvanced) ...[
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: PremiumProductEntry(
-                  controller: _discCtrl,
-                  label: VoiceBillingLocalization.label(
-                    'Disc (₹)',
-                    selectedLocale.languageCode,
-                  ),
-                  icon: Icons.percent_rounded,
-                  keyboardType: TextInputType.number,
-                  onChanged: (_) => _notifyChange(),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: PremiumProductEntry(
-                  controller: _gstCtrl,
-                  label: VoiceBillingLocalization.label(
-                    'GST %',
-                    selectedLocale.languageCode,
-                  ),
-                  icon: Icons.receipt_long_rounded,
-                  keyboardType: TextInputType.number,
-                  onChanged: (_) => _notifyChange(),
-                ),
-              ),
-            ],
-          ),
-        ],
-        const SizedBox(height: 10),
-
-        // Item Subtotal indicator
-        if (widget.item.subtotal > 0)
-          Align(
-            alignment: Alignment.centerRight,
-            child: LiveTranslatedText(
-              'Item Total: ₹',
-              style: GoogleFonts.spaceMono(
-                color: const Color(0xFF10B981),
-                fontWeight: FontWeight.w700,
-                fontSize: 12,
-              ),
-            ),
-          ),
-      ],
+      ),
     );
-
-    return cardContent;
   }
-}
 
-class PremiumProductEntry extends StatelessWidget {
-  const PremiumProductEntry({
-    Key? key,
-    required this.controller,
-    required this.label,
-    required this.icon,
-    this.focusNode,
-    this.keyboardType = TextInputType.text,
-    this.onChanged,
-    this.validator,
-    this.suffixIcon,
-  }) : super(key: key);
-
-  final TextEditingController controller;
-  final String label;
-  final IconData icon;
-  final FocusNode? focusNode;
-  final TextInputType keyboardType;
-  final Function(String)? onChanged;
-  final FormFieldValidator<String>? validator;
-  final Widget? suffixIcon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFFF3F4F6),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: TextFormField(
-        controller: controller,
-        focusNode: focusNode,
-        keyboardType: keyboardType,
-        onChanged: onChanged,
-        validator: validator,
-        style: GoogleFonts.poppins(
-          color: const Color(0xFF111827),
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-        ),
-        decoration: InputDecoration(
-          labelText: label,
-          labelStyle: GoogleFonts.poppins(
-            color: const Color(0xFF6B7280),
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
+  Widget _totalRow(String label, String value, {bool isBold = false}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: GoogleFonts.poppins(
+            fontSize: 12,
+            color: const Color(0xFF64748B),
+            fontWeight: isBold ? FontWeight.w600 : FontWeight.normal,
           ),
-          prefixIcon: Icon(icon, size: 16, color: const Color(0xFF9CA3AF)),
-          suffixIcon: suffixIcon,
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 10,
-          ),
-          isDense: true,
         ),
-      ),
+        Text(
+          value,
+          style: GoogleFonts.poppins(
+            fontSize: 12,
+            color: const Color(0xFF1E293B),
+            fontWeight: isBold ? FontWeight.w700 : FontWeight.w600,
+          ),
+        ),
+      ],
     );
   }
 }
