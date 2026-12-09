@@ -12,6 +12,7 @@ import 'dart:math';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'app_localizations.dart';
 import 'enterprise_pnl_page.dart';
 import 'purchase_orders_page.dart';
@@ -909,6 +910,23 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+
+    // Request POST_NOTIFICATIONS permission early so the app appears in
+    // Android notification settings for user to enable if needed
+    if (!kIsWeb && Platform.isAndroid) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        try {
+          final notifStatus = await Permission.notification.status;
+          if (!notifStatus.isGranted) {
+            await Permission.notification.request();
+          }
+        } catch (e) {
+          if (kDebugMode) {
+            debugPrint('⚠️ POST_NOTIFICATIONS request failed: $e');
+          }
+        }
+      });
+    }
 
     // Start lightweight telemetry only after the first frame. The monitor
     // samples actual frame timing and process RSS; it does not run fake CPU,
