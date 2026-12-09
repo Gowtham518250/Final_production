@@ -97,6 +97,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
   final GlobalKey _saveCoachKey = GlobalKey();
   bool _showFirstSaleCoach = false;
   List<Map<String, TextEditingController>> entries = [];
+  // Identity set of entry maps populated by voice billing. Voice rows render
+  // as compact review cards; manual rows keep the inline entry form.
+  final Set<Map<String, TextEditingController>> _voiceEntries = {};
   bool isLoading = false;
   String message = '';
   double totalAmount = 0.0;
@@ -1868,6 +1871,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             entries[existingIdx]['barcode'] != null) {
           entries[existingIdx]['barcode']!.text = incomingBarcode;
         }
+        _voiceEntries.add(entries[existingIdx]);
       } else {
         int targetIdx = -1;
         for (int i = 0; i < entries.length; i++) {
@@ -1899,6 +1903,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             entries[targetIdx]['barcode'] != null) {
           entries[targetIdx]['barcode']!.text = incomingBarcode;
         }
+        _voiceEntries.add(entries[targetIdx]);
       }
 
       calculateTotal();
@@ -4310,6 +4315,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
     if (entries.length > 1) {
       // 🛑 CRITICAL: Dispose controllers to prevent memory leaks
       final entry = entries[index];
+      _voiceEntries.remove(entry);
       entry['item']?.dispose();
       entry['qty']?.dispose();
       entry['price']?.dispose();
@@ -4917,6 +4923,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
       message = 'Transaction successfully recorded! ✅';
 
       // Re-initialize with a single fresh entry
+      _voiceEntries.clear();
       entries = [
         {
           'item': TextEditingController(),
@@ -7629,6 +7636,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   key: ValueKey('entry_${index}_${entries[index].hashCode}'),
                   index: index,
                   entry: entries[index],
+                  isVoice: _voiceEntries.contains(entries[index]),
                   showDelete: entries.length > 1,
                   onDelete: () => removeEntry(index),
                   onChanged: _isVoiceProcessing ? () {} : calculateTotal,
@@ -9112,6 +9120,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
 class _ProductEntryCard extends StatefulWidget {
   final int index;
   final Map<String, TextEditingController> entry;
+  final bool isVoice;
   final bool showDelete;
   final VoidCallback onDelete;
   final VoidCallback onChanged;
@@ -9122,6 +9131,7 @@ class _ProductEntryCard extends StatefulWidget {
     super.key,
     required this.index,
     required this.entry,
+    required this.isVoice,
     required this.showDelete,
     required this.onDelete,
     required this.onChanged,
@@ -9156,14 +9166,24 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
   VoidCallback get onScan => widget.onScan;
   bool get isHighlighted => widget.isHighlighted;
 
-  // Helper to check if this is a voice-added item (no product ID match)
-  bool get _isVoiceAdded {
-    final barcode = entry['barcode']?.text ?? '';
-    return barcode.isEmpty || barcode.startsWith('voice:');
-  }
+  bool get _isVoiceItem => widget.isVoice;
 
   @override
   Widget build(BuildContext context) {
+    // Manual entries keep the classic inline form; voice-detected items use
+    // the compact review card that opens the edit sheet.
+    if (!_isVoiceItem) {
+      return _InlineEntryForm(
+        index: index,
+        entry: entry,
+        showDelete: showDelete,
+        onDelete: onDelete,
+        onChanged: onChanged,
+        onScan: onScan,
+        isHighlighted: isHighlighted,
+      );
+    }
+
     final double price = double.tryParse(entry['price']!.text) ?? 0;
     final double discount =
         double.tryParse(entry['discount']?.text ?? '0') ?? 0;
@@ -9215,8 +9235,9 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
                 children: [
                   Row(
                     children: [
-                      // "New item" tag for voice-added items
-                      if (_isVoiceAdded && itemName.isNotEmpty) ...[
+                      // "New item" tag for unmatched voice-added items
+                      if ((entry['barcode']?.text.trim().isEmpty ?? true) &&
+                          itemName.isNotEmpty) ...[
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
@@ -9326,6 +9347,603 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
         onDelete: showDelete ? onDelete : null,
         onScan: onScan,
         parentState: context.findAncestorStateOfType<_SalesEntryPageState>(),
+      ),
+    );
+  }
+}
+
+/// Classic inline entry form used for manually added items.
+/// Voice-detected items use the compact [_ProductEntryCard] review row instead.
+class _InlineEntryForm extends StatefulWidget {
+  final int index;
+  final Map<String, TextEditingController> entry;
+  final bool showDelete;
+  final VoidCallback onDelete;
+  final VoidCallback onChanged;
+  final VoidCallback onScan;
+  final bool isHighlighted;
+
+  const _InlineEntryForm({
+    required this.index,
+    required this.entry,
+    required this.showDelete,
+    required this.onDelete,
+    required this.onChanged,
+    required this.onScan,
+    this.isHighlighted = false,
+  });
+
+  @override
+  State<_InlineEntryForm> createState() => _InlineEntryFormState();
+}
+
+class _InlineEntryFormState extends State<_InlineEntryForm> {
+  late final FocusNode _itemFocusNode;
+
+  Map<String, TextEditingController> get entry => widget.entry;
+  int get index => widget.index;
+  bool get showDelete => widget.showDelete;
+  VoidCallback get onDelete => widget.onDelete;
+  VoidCallback get onChanged => widget.onChanged;
+  VoidCallback get onScan => widget.onScan;
+  bool get isHighlighted => widget.isHighlighted;
+
+  @override
+  void initState() {
+    super.initState();
+    _itemFocusNode = FocusNode();
+  }
+
+  @override
+  void dispose() {
+    _itemFocusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final double price = double.tryParse(entry['price']!.text) ?? 0;
+    final double discount =
+        double.tryParse(entry['discount']?.text ?? '0') ?? 0;
+    final double gst = double.tryParse(entry['gst']?.text ?? '0') ?? 0;
+    final double qty = double.tryParse(entry['qty']!.text) ?? 0;
+
+    final double subtotal = qty * (price - discount);
+    final double gstAmount = subtotal * (gst / 100);
+    final double itemTotal = subtotal + gstAmount;
+
+    Widget quantityField() => _SalesField(
+      controller: entry['qty']!,
+      label: 'Quantity',
+      icon: Icons.add_box_rounded,
+      keyboardType: TextInputType.number,
+      accentColor: const Color(0xFF059669),
+      validator: (v) {
+        if (v == null || v.trim().isEmpty) return 'Enter quantity';
+        try {
+          final quantity = double.parse(v.trim());
+          if (quantity <= 0) return 'Quantity must be above 0';
+          if (quantity > 1000000) return 'Too large';
+          return null;
+        } catch (_) {
+          return 'Invalid';
+        }
+      },
+      onChanged: (_) => onChanged(),
+    );
+
+    Widget unitPriceField() => _SalesField(
+      controller: entry['price']!,
+      label: 'Unit price (₹)',
+      icon: Icons.currency_rupee_rounded,
+      keyboardType: TextInputType.number,
+      accentColor: const Color(0xFFF59E0B),
+      validator: (v) {
+        if (v == null || v.trim().isEmpty) return 'Enter price';
+        try {
+          final unitPrice = double.parse(v.trim());
+          if (unitPrice <= 0) return 'Price must be above 0';
+          if (unitPrice > 10000000) return 'Too large';
+          return null;
+        } catch (_) {
+          return 'Invalid';
+        }
+      },
+      onChanged: (_) => onChanged(),
+    );
+
+    Widget discountField() => _SalesField(
+      controller: entry['discount']!,
+      label: 'Discount (₹)',
+      icon: Icons.currency_rupee_rounded,
+      keyboardType: TextInputType.number,
+      accentColor: Colors.deepOrange,
+      onChanged: (_) => onChanged(),
+    );
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: isHighlighted
+            ? const Color(0xFF10B981).withValues(alpha: 0.06)
+            : Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isHighlighted
+              ? const Color(0xFF10B981)
+              : const Color(0xFFE5E7EB),
+          width: isHighlighted ? 1.5 : 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // Number badge
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF4F46E5).withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                    color: const Color(0xFF4F46E5).withValues(alpha: 0.2),
+                  ),
+                ),
+                child: LiveTranslatedText(
+                  '#${index + 1}',
+                  style: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 10,
+                    color: const Color(0xFF4F46E5),
+                  ),
+                ),
+              ),
+              if (showDelete)
+                GestureDetector(
+                  onTap: onDelete,
+                  child: Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: Colors.red.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(7),
+                      border: Border.all(
+                        color: Colors.red.withValues(alpha: 0.2),
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.close_rounded,
+                      color: Colors.redAccent,
+                      size: 14,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+
+          RawAutocomplete<Map<String, dynamic>>(
+            textEditingController: entry['item']!,
+            focusNode: _itemFocusNode,
+            optionsBuilder: (TextEditingValue t) {
+              if (t.text.isEmpty)
+                return const Iterable<Map<String, dynamic>>.empty();
+              final known =
+                  context
+                      .findAncestorStateOfType<_SalesEntryPageState>()
+                      ?._knownProducts ??
+                  [];
+              final parentState = context
+                  .findAncestorStateOfType<_SalesEntryPageState>();
+              final q = t.text.toLowerCase().trim();
+
+              // Fuzzy match with similarity threshold and sorting
+              final matches = <Map<String, dynamic>>[];
+              for (var product in known) {
+                final prodName = product['name']
+                    .toString()
+                    .toLowerCase()
+                    .trim();
+
+                // Exact substring match (highest priority)
+                if (prodName.contains(q)) {
+                  matches.add(product);
+                } else if (parentState != null && q.length > 1) {
+                  // Fuzzy similarity match with 30% threshold
+                  final similarity = parentState._calculateBigramSimilarity(
+                    q,
+                    prodName,
+                  );
+                  if (similarity >= 0.3) {
+                    matches.add(product);
+                  }
+                }
+              }
+
+              // Sort: exact matches first, then by substring position, then by other fuzzy matches
+              matches.sort((a, b) {
+                final aName = a['name'].toString().toLowerCase().trim();
+                final bName = b['name'].toString().toLowerCase().trim();
+                final aExact = aName.contains(q);
+                final bExact = bName.contains(q);
+
+                if (aExact && !bExact) return -1;
+                if (!aExact && bExact) return 1;
+
+                if (aExact && bExact) {
+                  // Both exact: sort by position of match
+                  return (aName.indexOf(q)).compareTo(bName.indexOf(q));
+                }
+
+                // Fuzzy matches: sort by similarity
+                if (parentState != null) {
+                  final aSim = parentState._calculateBigramSimilarity(q, aName);
+                  final bSim = parentState._calculateBigramSimilarity(q, bName);
+                  return bSim.compareTo(aSim); // Higher similarity first
+                }
+                return 0;
+              });
+
+              return matches;
+            },
+            displayStringForOption: (o) => o['name'].toString(),
+            onSelected: (Map<String, dynamic> selection) {
+              entry['item']!.text = selection['name'].toString();
+              if (selection['price'] != null &&
+                  selection['price'].toString() != '0') {
+                entry['price']?.text = selection['price'].toString();
+              }
+              if (selection['gst'] != null) {
+                entry['gst']?.text = selection['gst'].toString();
+              }
+              if (selection['barcode'] != null &&
+                  selection['barcode'].toString().isNotEmpty) {
+                entry['barcode']?.text = selection['barcode'].toString();
+              }
+              onChanged();
+            },
+            fieldViewBuilder: (ctx, ctrl, focus, onSub) {
+              final state = context
+                  .findAncestorStateOfType<_SalesEntryPageState>();
+              return _SalesField(
+                controller: ctrl,
+                focusNode: focus,
+                label: 'Product Name',
+                icon: Icons.inventory_2_outlined,
+                showGuidedDictation: false,
+                suffixIcon: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: const Icon(
+                        Icons.language_rounded,
+                        size: 18,
+                        color: Color(0xFF6366F1),
+                      ),
+                      onPressed: () {
+                        if (state != null) {
+                          state._showLanguageMenu(context);
+                        }
+                      },
+                      tooltip: 'Select Language & Keyboard',
+                    ),
+                    IconButton(
+                      icon: Icon(
+                        state?._isListening == true
+                            ? Icons.graphic_eq_rounded
+                            : Icons.mic_none_rounded,
+                        size: 18,
+                        color: const Color(0xFF6366F1),
+                      ),
+                      onPressed: () {
+                        if (state != null) {
+                          state._startListeningForItem(ctrl);
+                        }
+                      },
+                      tooltip: 'Speak Product Name Alone',
+                    ),
+                  ],
+                ),
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Please enter product name'
+                    : null,
+                onChanged: (_) => onChanged(),
+              );
+            },
+            optionsViewBuilder: (ctx, onSelect, options) {
+              return Align(
+                alignment: Alignment.topLeft,
+                child: Material(
+                  elevation: 12,
+                  borderRadius: BorderRadius.circular(16),
+                  color: Colors.white,
+                  child: Container(
+                    constraints: const BoxConstraints(maxHeight: 280),
+                    width: MediaQuery.of(ctx).size.width - 60,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 20,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: ListView.builder(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      itemCount: options.length,
+                      shrinkWrap: true,
+                      itemBuilder: (ctx, idx) {
+                        final option = options.elementAt(idx);
+                        final stock = option['stock'] ?? 0;
+                        final isLowStock = stock > 0 && stock <= 10;
+                        final isOutOfStock = stock == 0;
+                        final stockColor = isOutOfStock
+                            ? Colors.red
+                            : isLowStock
+                            ? Colors.orange
+                            : Colors.green;
+
+                        return Container(
+                          margin: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: const Color(0xFFE5E7EB),
+                              width: 1,
+                            ),
+                          ),
+                          child: ListTile(
+                            dense: true,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            leading: Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: const Color(
+                                  0xFF6366F1,
+                                ).withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                Icons.inventory_2_rounded,
+                                color: const Color(0xFF6366F1),
+                                size: 22,
+                              ),
+                            ),
+                            title: LiveTranslatedText(
+                              option['name'].toString(),
+                              style: GoogleFonts.poppins(
+                                color: Colors.black87,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            subtitle: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: stockColor.withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        isOutOfStock
+                                            ? Icons.block
+                                            : isLowStock
+                                            ? Icons.warning_amber
+                                            : Icons.check_circle,
+                                        size: 10,
+                                        color: stockColor,
+                                      ),
+                                      const SizedBox(width: 3),
+                                      LiveTranslatedText(
+                                        isOutOfStock ? 'OUT' : '$stock',
+                                        style: GoogleFonts.poppins(
+                                          color: stockColor,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                LiveTranslatedText(
+                                  '₹${option['price']}',
+                                  style: GoogleFonts.poppins(
+                                    color: const Color(0xFF059669),
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                LiveTranslatedText(
+                                  'GST: ${option['gst']}%',
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.black45,
+                                    fontSize: 10,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            trailing: const Icon(
+                              Icons.add_circle_outline_rounded,
+                              color: Color(0xFF6366F1),
+                              size: 20,
+                            ),
+                            onTap: () => onSelect(option),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 10),
+
+          _SalesField(
+            controller: entry['barcode'] ?? TextEditingController(),
+            label: 'Barcode (Optional)',
+            hint: 'Scan or enter barcode (optional)',
+            icon: Icons.qr_code_2_rounded,
+            accentColor: const Color(0xFF8B5CF6),
+            suffixIcon: IconButton(
+              icon: const Icon(Icons.barcode_reader, size: 18),
+              color: const Color(0xFF8B5CF6).withValues(alpha: 0.8),
+              onPressed: onScan,
+              tooltip: 'Scan barcode',
+            ),
+            textInputAction: TextInputAction.next,
+            onSubmitted: (val) {
+              if (val.trim().isNotEmpty) {
+                onScan();
+              }
+            },
+            onChanged: (_) => onChanged(),
+          ),
+          const SizedBox(height: 8),
+
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth < 560) {
+                return Column(
+                  children: [
+                    quantityField(),
+                    const SizedBox(height: 8),
+                    unitPriceField(),
+                    const SizedBox(height: 8),
+                    discountField(),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(flex: 2, child: quantityField()),
+                  const SizedBox(width: 8),
+                  Expanded(flex: 3, child: unitPriceField()),
+                  const SizedBox(width: 8),
+                  Expanded(flex: 2, child: discountField()),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 8),
+
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF3F4F6),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFFE5E7EB)),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const LiveTranslatedText(
+                            'Subtotal',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF6B7280),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '₹${subtotal.toStringAsFixed(2)}',
+                            style: GoogleFonts.poppins(
+                              fontSize: 11,
+                              color: const Color(0xFF6B7280),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (gst > 0)
+                        Row(
+                          children: [
+                            const LiveTranslatedText(
+                              'GST',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF4F46E5),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${gst.toStringAsFixed(0)}%  ₹${gstAmount.toStringAsFixed(2)}',
+                              style: GoogleFonts.poppins(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF4F46E5),
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const LiveTranslatedText(
+                      'Line total',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Color(0xFF6B7280),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    LiveTranslatedText(
+                      '₹${itemTotal.toStringAsFixed(2)}',
+                      style: GoogleFonts.poppins(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF111827),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
