@@ -84,7 +84,7 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
           timer.cancel();
           return;
         }
-        if (_recordSecondsNotifier.value >= 59) {
+        if (_recordSecondsNotifier.value >= 29) {
           unawaited(_stopListening(context));
           return;
         }
