@@ -425,7 +425,14 @@ class SalesEntryProvider extends ChangeNotifier {
         final quantityNeedsConfirmation =
             raw['quantity_grounded'] == false || raw['unit_grounded'] == false;
         final priceNeedsConfirmation =
-            raw['price_grounded'] == false || raw['price_needs_confirmation'] == true;
+            raw['price_grounded'] == false ||
+            raw['price_needs_confirmation'] == true ||
+            raw['price_role_inferred'] == true;
+        final interpretationNeedsConfirmation = raw['confidence_inferred'] == true ||
+            (raw['needs_confirmation'] == true &&
+                !identityNeedsConfirmation &&
+                !quantityNeedsConfirmation &&
+                !priceNeedsConfirmation);
 
         if ((raw['price_warning'] ?? '').toString().trim().isNotEmpty) {
           priceWarningProducts.add(name);
@@ -454,6 +461,8 @@ class SalesEntryProvider extends ChangeNotifier {
             quantityReviewed: !quantityNeedsConfirmation,
             priceNeedsConfirmation: priceNeedsConfirmation,
             priceReviewed: !priceNeedsConfirmation,
+            interpretationNeedsConfirmation: interpretationNeedsConfirmation,
+            interpretationReviewed: !interpretationNeedsConfirmation,
             isVoiceGenerated: true,
             productId: productId,
             quantity: quantity,
@@ -526,6 +535,7 @@ class SalesEntryProvider extends ChangeNotifier {
     bool? productIdentity,
     bool? quantity,
     bool? price,
+    bool? interpretation,
   }) {
     if (index < 0 || index >= entries.length) return;
     final current = entries[index];
@@ -537,6 +547,7 @@ class SalesEntryProvider extends ChangeNotifier {
       identityReviewed: productIdentity ?? current.identityReviewed,
       quantityReviewed: quantity ?? current.quantityReviewed,
       priceReviewed: price ?? current.priceReviewed,
+      interpretationReviewed: interpretation ?? current.interpretationReviewed,
       productId: reviewedProductId,
       clearProductId: productIdentity == false,
     );
