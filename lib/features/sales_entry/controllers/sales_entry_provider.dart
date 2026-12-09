@@ -558,7 +558,7 @@ class SalesEntryProvider extends ChangeNotifier {
       if (aliasText.isEmpty || canonicalName.isEmpty) continue;
       final normalized = (value) => value
           .toLowerCase()
-          .split(RegExp(r'\\s+'))
+          .split(RegExp(r'\s+'))
           .where((part) => part.isNotEmpty)
           .join(' ');
       if (normalized(aliasText) == normalized(canonicalName)) continue;
