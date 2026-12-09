@@ -29,6 +29,8 @@ class SalesEntryProvider extends ChangeNotifier {
   String? lastVoiceMessage;
   String? lastVoiceTranscript;
   String? lastVoiceInterpretation;
+  Map<String, dynamic> lastVoiceTimingMs = <String, dynamic>{};
+  Map<String, dynamic> lastVoiceUsageMetrics = <String, dynamic>{};
   List<SalesItem> lastVoiceDetectedItems = <SalesItem>[];
 
   final TextEditingController customerPhoneController = TextEditingController();
@@ -152,6 +154,8 @@ class SalesEntryProvider extends ChangeNotifier {
     lastVoiceMessage = null;
     lastVoiceTranscript = transcript;
     lastVoiceInterpretation = null;
+    lastVoiceTimingMs = <String, dynamic>{};
+    lastVoiceUsageMetrics = <String, dynamic>{};
     lastVoiceDetectedItems = <SalesItem>[];
     notifyListeners();
 
@@ -349,6 +353,20 @@ class SalesEntryProvider extends ChangeNotifier {
     }
     final interpreted = (decoded['interpreted_text_en'] ?? '').toString().trim();
     lastVoiceInterpretation = interpreted.isEmpty ? null : interpreted;
+    final timing = decoded['timing_ms'];
+    lastVoiceTimingMs = timing is Map
+        ? Map<String, dynamic>.from(timing)
+        : <String, dynamic>{};
+    final usage = decoded['usage_metrics'];
+    lastVoiceUsageMetrics = usage is Map
+        ? Map<String, dynamic>.from(usage)
+        : <String, dynamic>{};
+    if (kDebugMode && lastVoiceTimingMs.isNotEmpty) {
+      debugPrint('Voice billing timing (ms): $lastVoiceTimingMs');
+    }
+    if (kDebugMode && lastVoiceUsageMetrics.isNotEmpty) {
+      debugPrint('Voice billing usage (no transcript/audio): $lastVoiceUsageMetrics');
+    }
 
     final rawItems = decoded['items'];
     final parsedItems = <SalesItem>[];
@@ -546,7 +564,7 @@ class SalesEntryProvider extends ChangeNotifier {
       if (normalized(aliasText) == normalized(canonicalName)) continue;
 
       try {
-        await ApiClient.postJson(
+        final response = await ApiClient.postJson(
           ApiClient.voiceBillingAliasesEndpoint,
           {
             'alias_text': aliasText,
@@ -556,6 +574,11 @@ class SalesEntryProvider extends ChangeNotifier {
                 : entry.displayLanguage,
           },
         );
+        if (response.statusCode < 200 || response.statusCode >= 300) {
+          if (kDebugMode) {
+            debugPrint('Voice alias confirmation was not accepted (HTTP ${response.statusCode}).');
+          }
+        }
       } catch (error) {
         // A completed sale must never be rolled back by optional speech learning.
         if (kDebugMode) {
