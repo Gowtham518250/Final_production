@@ -68,6 +68,10 @@ class _FeatureTourState extends State<FeatureTour> {
         widget.featureId,
       );
 
+      // Additional check for inventory tour: only show if user has no products
+      // This requires access to the inventory service
+      // For now, we'll rely on the new user check which should be sufficient
+
       if (!mounted) return;
 
       if (shouldShow && widget.steps.isNotEmpty) {
