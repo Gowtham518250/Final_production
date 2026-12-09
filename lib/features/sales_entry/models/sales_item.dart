@@ -6,6 +6,7 @@ class SalesItem {
   final String displayName;
   /// Exact phrase retained from the original speech transcript.
   final String spokenProductName;
+  final String displayLanguage;
   /// Candidate product name and ID are suggestions only until identity is reviewed.
   final String? catalogProductName;
   final int? catalogCandidateId;
@@ -28,6 +29,7 @@ class SalesItem {
     this.itemName = '',
     this.displayName = '',
     this.spokenProductName = '',
+    this.displayLanguage = '',
     this.catalogProductName,
     this.catalogCandidateId,
     this.identityStatus = 'manual',
@@ -49,6 +51,7 @@ class SalesItem {
     String? itemName,
     String? displayName,
     String? spokenProductName,
+    String? displayLanguage,
     String? catalogProductName,
     int? catalogCandidateId,
     String? identityStatus,
@@ -73,6 +76,7 @@ class SalesItem {
       itemName: itemName ?? this.itemName,
       displayName: displayName ?? this.displayName,
       spokenProductName: spokenProductName ?? this.spokenProductName,
+      displayLanguage: displayLanguage ?? this.displayLanguage,
       catalogProductName: nameChanged ? null : (catalogProductName ?? this.catalogProductName),
       catalogCandidateId: nameChanged || clearCatalogCandidateId
           ? null
