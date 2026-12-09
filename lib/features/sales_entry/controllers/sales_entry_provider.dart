@@ -271,6 +271,7 @@ class SalesEntryProvider extends ChangeNotifier {
   Future<void> processVoiceRecording(
     String audioPath, {
     String languageCode = 'auto',
+    int? audioDurationMs,
   }) async {
     if (_voiceRecordingInFlight || isVoiceProcessing) {
       lastVoiceMessage = 'Voice billing is already processing. Please wait.';
@@ -298,7 +299,10 @@ class SalesEntryProvider extends ChangeNotifier {
       );
       final streamedResponse = await ApiClient.postMultipart(
         ApiClient.voiceBillingAudioEndpoint,
-        {'language_code': languageCode},
+        {
+          'language_code': languageCode,
+          if (audioDurationMs != null) 'audio_duration_ms': audioDurationMs.toString(),
+        },
         files: [multipartFile],
         timeout: const Duration(seconds: 90),
       );
@@ -359,6 +363,14 @@ class SalesEntryProvider extends ChangeNotifier {
         final name = (raw['product_name_en'] ?? raw['product_name'] ?? raw['item'] ?? '')
             .toString()
             .trim();
+        final displayName = (raw['display_name'] ?? raw['product_name_local'] ?? name)
+            .toString()
+            .trim();
+        final spokenProductName = (raw['spoken_product_name'] ?? '').toString().trim();
+        final catalogProductName = (raw['catalog_product_name'] ?? '').toString().trim();
+        final displayLanguage = (raw['display_language'] ?? decoded['detected_language'] ?? '')
+            .toString()
+            .trim();
         final quantity = double.tryParse((raw['quantity'] ?? raw['qty'] ?? '').toString());
         final parsedPrice = double.tryParse((raw['unit_price'] ?? raw['price'] ?? '').toString());
         final priceMissing = raw['price_missing'] == true;
@@ -376,13 +388,27 @@ class SalesEntryProvider extends ChangeNotifier {
         }
 
         final price = parsedPrice ?? 0.0;
+        final identityStatus = (raw['product_identity_status'] ?? '').toString().trim();
+        final identityNeedsConfirmation =
+            raw['identity_requires_confirmation'] == true ||
+            raw['name_needs_confirmation'] == true ||
+            identityStatus == 'needs_confirmation';
         final rawProductId = int.tryParse((raw['product_id'] ?? '').toString());
+        final candidateId = int.tryParse(
+          (raw['catalog_candidate_id'] ?? raw['product_id'] ?? '').toString(),
+        );
         final declaredCatalogMatch = raw['catalog_matched'];
-        final isCatalogMatched = declaredCatalogMatch == true ||
-            (declaredCatalogMatch == null && rawProductId != null && rawProductId > 0);
-        final productId = isCatalogMatched && rawProductId != null && rawProductId > 0
-            ? rawProductId
+        final isCatalogMatched = !identityNeedsConfirmation &&
+            (identityStatus == 'verified_catalog' ||
+                declaredCatalogMatch == true ||
+                (declaredCatalogMatch == null && rawProductId != null && rawProductId > 0));
+        final productId = isCatalogMatched
+            ? (rawProductId ?? candidateId)
             : null;
+        final quantityNeedsConfirmation =
+            raw['quantity_grounded'] == false || raw['unit_grounded'] == false;
+        final priceNeedsConfirmation =
+            raw['price_grounded'] == false || raw['price_needs_confirmation'] == true;
 
         if ((raw['price_warning'] ?? '').toString().trim().isNotEmpty) {
           priceWarningProducts.add(name);
@@ -390,13 +416,27 @@ class SalesEntryProvider extends ChangeNotifier {
         if (raw['stock_warning'] == true && productId != null) {
           stockWarningProducts.add(name);
         }
-        if (productId == null) untrackedProducts.add(name);
+        if (productId == null && candidateId == null) untrackedProducts.add(name);
         if (priceMissing || price <= 0) missingPriceProducts.add(name);
 
         parsedItems.add(
           SalesItem(
             id: _newEntryId(),
             itemName: name,
+            displayName: displayName,
+            spokenProductName: spokenProductName,
+            catalogProductName: catalogProductName.isEmpty ? null : catalogProductName,
+            catalogCandidateId: candidateId,
+            identityStatus: identityStatus.isEmpty
+                ? (isCatalogMatched ? 'verified_catalog' : 'custom_untracked')
+                : identityStatus,
+            identityNeedsConfirmation: identityNeedsConfirmation,
+            identityReviewed: !identityNeedsConfirmation,
+            quantityNeedsConfirmation: quantityNeedsConfirmation,
+            quantityReviewed: !quantityNeedsConfirmation,
+            priceNeedsConfirmation: priceNeedsConfirmation,
+            priceReviewed: !priceNeedsConfirmation,
+            isVoiceGenerated: true,
             productId: productId,
             quantity: quantity,
             price: price,
@@ -411,9 +451,25 @@ class SalesEntryProvider extends ChangeNotifier {
     final clarification = (decoded['clarification_question'] ?? '').toString().trim();
     final needsClarification = decoded['needs_clarification'] == true;
     if (parsedItems.isNotEmpty) {
+      final identityReviewProducts = parsedItems
+          .where((item) => item.identityNeedsConfirmation)
+          .map((item) => item.displayName.isNotEmpty ? item.displayName : item.itemName)
+          .toList();
+      final quantityReviewProducts = parsedItems
+          .where((item) => item.quantityNeedsConfirmation)
+          .map((item) => item.displayName.isNotEmpty ? item.displayName : item.itemName)
+          .toList();
+      final priceReviewProducts = parsedItems
+          .where((item) => item.priceNeedsConfirmation)
+          .map((item) => item.displayName.isNotEmpty ? item.displayName : item.itemName)
+          .toList();
       final reviewNotes = <String>[
-        if (priceWarningProducts.isNotEmpty)
-          'Verify price for: ${priceWarningProducts.take(3).join(', ')}.',
+        if (identityReviewProducts.isNotEmpty)
+          'Confirm the product name for: ${identityReviewProducts.take(3).join(', ')}.',
+        if (quantityReviewProducts.isNotEmpty)
+          'Check the quantity and unit for: ${quantityReviewProducts.take(3).join(', ')}.',
+        if (priceReviewProducts.isNotEmpty || priceWarningProducts.isNotEmpty)
+          'Check the price for: ${(priceReviewProducts.isNotEmpty ? priceReviewProducts : priceWarningProducts).take(3).join(', ')}.',
         if (stockWarningProducts.isNotEmpty)
           'Quantity exceeds recorded stock for: ${stockWarningProducts.take(3).join(', ')}.',
         if (untrackedProducts.isNotEmpty)
@@ -446,6 +502,68 @@ class SalesEntryProvider extends ChangeNotifier {
     entries.addAll(parsedItems);
   }
 
+  /// Apply explicit cashier review independently to identity, quantity and price.
+  void reviewVoiceEvidence(
+    int index, {
+    bool? productIdentity,
+    bool? quantity,
+    bool? price,
+  }) {
+    if (index < 0 || index >= entries.length) return;
+    final current = entries[index];
+    final candidateId = current.catalogCandidateId;
+    final reviewedProductId = productIdentity == true && candidateId != null
+        ? candidateId
+        : current.productId;
+    entries[index] = current.copyWith(
+      identityReviewed: productIdentity ?? current.identityReviewed,
+      quantityReviewed: quantity ?? current.quantityReviewed,
+      priceReviewed: price ?? current.priceReviewed,
+      productId: reviewedProductId,
+      clearProductId: productIdentity == false,
+    );
+    notifyListeners();
+  }
+
+  Future<void> _recordApprovedVoiceAliases() async {
+    for (final entry in entries) {
+      if (!entry.isVoiceGenerated ||
+          entry.productId == null ||
+          entry.productId! <= 0 ||
+          entry.catalogCandidateId != entry.productId ||
+          !entry.identityReviewed) {
+        continue;
+      }
+      final aliasText = entry.spokenProductName.trim();
+      final canonicalName = (entry.catalogProductName ?? '').trim();
+      if (aliasText.isEmpty || canonicalName.isEmpty) continue;
+      final normalized = (value) => value
+          .toLowerCase()
+          .replaceAll(RegExp(r'[^a-z0-9\\u0900-\\u0d7f\\u0980-\\u09ff\\u0a00-\\u0aff\\u0b80-\\u0bff\\u0c00-\\u0c7f\\u0c80-\\u0cff\\u0d00-\\u0d7f\\s]'), ' ')
+          .replaceAll(RegExp(r'\\s+'), ' ')
+          .trim();
+      if (normalized(aliasText) == normalized(canonicalName)) continue;
+
+      try {
+        await ApiClient.postJson(
+          ApiClient.voiceBillingAliasesEndpoint,
+          {
+            'alias_text': aliasText,
+            'product_name': canonicalName,
+            'language_code': entry.displayLanguage.isEmpty
+                ? 'en'
+                : entry.displayLanguage,
+          },
+        );
+      } catch (error) {
+        // A completed sale must never be rolled back by optional speech learning.
+        if (kDebugMode) {
+          debugPrint('Voice alias sync failed: ${error.runtimeType}');
+        }
+      }
+    }
+  }
+
   bool _validateSaleDraftPrices() {
     final unnamedWithValues = entries.where((entry) {
       if (_hasValidItemName(entry)) return false;
@@ -457,6 +575,15 @@ class SalesEntryProvider extends ChangeNotifier {
     if (unnamedWithValues.isNotEmpty) {
       lastVoiceMessage =
           'Enter an item name or clear the values from every unnamed bill row before saving.';
+      notifyListeners();
+      return false;
+    }
+
+    final unreviewedVoiceItems =
+        _namedEntries.where((entry) => entry.hasUnreviewedVoiceEvidence).toList();
+    if (unreviewedVoiceItems.isNotEmpty) {
+      lastVoiceMessage =
+          'Review the highlighted product name, quantity and price before saving: ${unreviewedVoiceItems.take(4).map((entry) => entry.displayName.isNotEmpty ? entry.displayName : entry.itemName).join(', ')}.';
       notifyListeners();
       return false;
     }
@@ -482,9 +609,15 @@ class SalesEntryProvider extends ChangeNotifier {
   }
 
   Future<Map<String, dynamic>> _buildSaleLinePayload(SalesItem entry) async {
+    final approvedCandidateId =
+        entry.identityReviewed ? entry.catalogCandidateId : null;
     final actualProductId = entry.productId != null && entry.productId! > 0
         ? entry.productId!
-        : await _lookupProductIdByName(entry.itemName);
+        : (approvedCandidateId != null && approvedCandidateId > 0
+            ? approvedCandidateId
+            : (entry.isVoiceGenerated
+                ? 0
+                : await _lookupProductIdByName(entry.itemName)));
 
     final tax = withTax ? entry.totalGstAmount : 0.0;
     return <String, dynamic>{
@@ -554,6 +687,7 @@ class SalesEntryProvider extends ChangeNotifier {
 
       if (result['success'] == true) {
         lastCompletedBillNumber = (result['invoiceNumber'] ?? result['invoice_number'] ?? billNumber).toString();
+        await _recordApprovedVoiceAliases();
         _clearForm();
         return true;
       }
@@ -667,6 +801,7 @@ class SalesEntryProvider extends ChangeNotifier {
         // credit. Do not also append the same debt to a separate local ledger:
         // that mirror could drift, inflate customer credit limits, or be counted
         // again by older screens after retries/restoration.
+        await _recordApprovedVoiceAliases();
         _clearForm();
         return true;
       }
