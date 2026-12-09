@@ -1340,10 +1340,13 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
       for (final rawValue in rawItems) {
         if (rawValue is! Map) continue;
         final raw = Map<String, dynamic>.from(rawValue);
-        final name = (raw['product_name'] ?? raw['name'] ?? raw['item'] ?? '')
+        final name = (raw['product_name_en'] ?? raw['product_name'] ?? raw['name'] ?? raw['item'] ?? '')
             .toString()
             .trim();
-        final serverLocalName = (raw['product_name_local'] ?? '').toString().trim();
+        // Prefer the backend's selected-language display value; keep the
+        // English canonical item name untouched for catalogue operations.
+        final serverLocalName =
+            (raw['display_name'] ?? raw['product_name_local'] ?? '').toString().trim();
         if (name.isNotEmpty && serverLocalName.isNotEmpty) {
           _serverLocalNames[name.toLowerCase()] = serverLocalName;
         }
