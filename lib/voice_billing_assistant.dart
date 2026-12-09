@@ -1965,9 +1965,9 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
         ParsedItems = List.from(_committedItems);
       });
       _cloudRecordingLimitTimer?.cancel();
-      _cloudRecordingLimitTimer = Timer(const Duration(seconds: 55), () {
+      _cloudRecordingLimitTimer = Timer(const Duration(seconds: 29), () {
         if (!mounted || !_usingCloudAudioFallback || _isProcessing) return;
-        _showSnack('Recording limit reached. Transcribing your voice billing now.');
+        _showSnack('30-second recording limit reached. Transcribing your voice billing now.');
         unawaited(_stopAndTranscribeCloudRecording());
       });
       _showSnack(
