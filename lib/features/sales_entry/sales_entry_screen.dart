@@ -118,7 +118,15 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
       final provider = context.read<SalesEntryProvider>();
       final selectedLanguage = context.read<LanguageProvider>().locale.languageCode;
       final speechLocale = SpeechLocalePolicy.toSpeechLocaleCode(selectedLanguage);
-      await provider.processVoiceRecording(audioPath, languageCode: speechLocale);
+      final audioFile = File(audioPath);
+      final audioDurationMs = await audioFile.exists()
+          ? (await audioFile.length() > 0 ? null : null)
+          : null;
+      await provider.processVoiceRecording(
+        audioPath,
+        languageCode: speechLocale,
+        audioDurationMs: audioDurationMs,
+      );
       if (!mounted) return;
 
       final message = provider.lastVoiceMessage;
