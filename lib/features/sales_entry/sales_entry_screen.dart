@@ -42,6 +42,7 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
   final Record _audioRecorder = Record();
   bool _isListening = false;
   final ValueNotifier<int> _recordSecondsNotifier = ValueNotifier<int>(0);
+  final Stopwatch _recordStopwatch = Stopwatch();
   Timer? _recordTimer;
   bool _finalizingVoice = false;
   
@@ -70,6 +71,9 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
         return;
       }
 
+      _recordStopwatch
+        ..reset()
+        ..start();
       setState(() {
         _isListening = true;
         _recordSecondsNotifier.value = 0;
@@ -101,6 +105,9 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
     _finalizingVoice = true;
     _recordTimer?.cancel();
     _recordTimer = null;
+    _recordStopwatch.stop();
+    final audioDurationMs = _recordStopwatch.elapsedMilliseconds;
+    _recordStopwatch.reset();
     String? audioPath;
 
     try {
@@ -118,14 +125,10 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
       final provider = context.read<SalesEntryProvider>();
       final selectedLanguage = context.read<LanguageProvider>().locale.languageCode;
       final speechLocale = SpeechLocalePolicy.toSpeechLocaleCode(selectedLanguage);
-      final audioFile = File(audioPath);
-      final audioDurationMs = await audioFile.exists()
-          ? (await audioFile.length() > 0 ? null : null)
-          : null;
       await provider.processVoiceRecording(
         audioPath,
         languageCode: speechLocale,
-        audioDurationMs: audioDurationMs,
+        audioDurationMs: audioDurationMs > 0 ? audioDurationMs : null,
       );
       if (!mounted) return;
 
@@ -361,6 +364,8 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
   @override
   void dispose() {
     _recordTimer?.cancel();
+    _recordStopwatch.stop();
+    _recordStopwatch.reset();
     _recordSecondsNotifier.dispose();
     unawaited(_audioRecorder.dispose());
     super.dispose();
