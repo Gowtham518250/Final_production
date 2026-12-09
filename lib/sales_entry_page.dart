@@ -97,9 +97,6 @@ class _SalesEntryPageState extends State<SalesEntryPage>
   final GlobalKey _saveCoachKey = GlobalKey();
   bool _showFirstSaleCoach = false;
   List<Map<String, TextEditingController>> entries = [];
-  // Identity set of entry maps populated by voice billing. Voice rows render
-  // as compact review cards; manual rows keep the inline entry form.
-  final Set<Map<String, TextEditingController>> _voiceEntries = {};
   bool isLoading = false;
   String message = '';
   double totalAmount = 0.0;
@@ -1871,7 +1868,6 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             entries[existingIdx]['barcode'] != null) {
           entries[existingIdx]['barcode']!.text = incomingBarcode;
         }
-        _voiceEntries.add(entries[existingIdx]);
       } else {
         int targetIdx = -1;
         for (int i = 0; i < entries.length; i++) {
@@ -1903,7 +1899,6 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             entries[targetIdx]['barcode'] != null) {
           entries[targetIdx]['barcode']!.text = incomingBarcode;
         }
-        _voiceEntries.add(entries[targetIdx]);
       }
 
       calculateTotal();
@@ -4315,7 +4310,6 @@ class _SalesEntryPageState extends State<SalesEntryPage>
     if (entries.length > 1) {
       // 🛑 CRITICAL: Dispose controllers to prevent memory leaks
       final entry = entries[index];
-      _voiceEntries.remove(entry);
       entry['item']?.dispose();
       entry['qty']?.dispose();
       entry['price']?.dispose();
@@ -4923,7 +4917,6 @@ class _SalesEntryPageState extends State<SalesEntryPage>
       message = 'Transaction successfully recorded! ✅';
 
       // Re-initialize with a single fresh entry
-      _voiceEntries.clear();
       entries = [
         {
           'item': TextEditingController(),
@@ -7636,7 +7629,6 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   key: ValueKey('entry_${index}_${entries[index].hashCode}'),
                   index: index,
                   entry: entries[index],
-                  isVoice: _voiceEntries.contains(entries[index]),
                   showDelete: entries.length > 1,
                   onDelete: () => removeEntry(index),
                   onChanged: _isVoiceProcessing ? () {} : calculateTotal,
@@ -9120,7 +9112,6 @@ class _SalesEntryPageState extends State<SalesEntryPage>
 class _ProductEntryCard extends StatefulWidget {
   final int index;
   final Map<String, TextEditingController> entry;
-  final bool isVoice;
   final bool showDelete;
   final VoidCallback onDelete;
   final VoidCallback onChanged;
@@ -9131,7 +9122,6 @@ class _ProductEntryCard extends StatefulWidget {
     super.key,
     required this.index,
     required this.entry,
-    required this.isVoice,
     required this.showDelete,
     required this.onDelete,
     required this.onChanged,
@@ -9166,188 +9156,17 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
   VoidCallback get onScan => widget.onScan;
   bool get isHighlighted => widget.isHighlighted;
 
-  bool get _isVoiceItem => widget.isVoice;
-
   @override
   Widget build(BuildContext context) {
-    // Manual entries keep the classic inline form; voice-detected items use
-    // the compact review card that opens the edit sheet.
-    if (!_isVoiceItem) {
-      return _InlineEntryForm(
-        index: index,
-        entry: entry,
-        showDelete: showDelete,
-        onDelete: onDelete,
-        onChanged: onChanged,
-        onScan: onScan,
-        isHighlighted: isHighlighted,
-      );
-    }
-
-    final double price = double.tryParse(entry['price']!.text) ?? 0;
-    final double discount =
-        double.tryParse(entry['discount']?.text ?? '0') ?? 0;
-    final double gst = double.tryParse(entry['gst']?.text ?? '0') ?? 0;
-    final double qty = double.tryParse(entry['qty']!.text) ?? 0;
-
-    final double effectivePrice = price - discount;
-    final double subtotal = qty * effectivePrice;
-    final double gstAmount = subtotal * (gst / 100);
-    final double itemTotal = subtotal + gstAmount;
-
-    final quantityStr = qty % 1 == 0 ? qty.toInt().toString() : qty.toStringAsFixed(2);
-    final priceStr = effectivePrice.toStringAsFixed(2);
-    final totalStr = itemTotal.toStringAsFixed(0);
-    final taxStr = gst.toStringAsFixed(0);
-    final itemName = entry['item']!.text.trim();
-
-    return GestureDetector(
-      onTap: () => _showEditModal(context),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: isHighlighted
-              ? const Color(0xFF10B981).withValues(alpha: 0.06)
-              : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isHighlighted
-                ? const Color(0xFF10B981)
-                : const Color(0xFFE5E7EB),
-            width: isHighlighted ? 1.5 : 1,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.02),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Item name and tag
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      // "New item" tag for unmatched voice-added items
-                      if ((entry['barcode']?.text.trim().isEmpty ?? true) &&
-                          itemName.isNotEmpty) ...[
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF10B981).withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(
-                              color: const Color(0xFF10B981).withValues(alpha: 0.3),
-                            ),
-                          ),
-                          child: Text(
-                            'New item',
-                            style: GoogleFonts.poppins(
-                              color: const Color(0xFF047857),
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                      Expanded(
-                        child: LiveTranslatedText(
-                          itemName.isEmpty ? 'Enter item name' : itemName,
-                          style: GoogleFonts.poppins(
-                            color: itemName.isEmpty
-                                ? const Color(0xFF9CA3AF)
-                                : const Color(0xFF1E293B),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  // Quantity × Rate
-                  Text(
-                    '$quantityStr × ₹$priceStr',
-                    style: GoogleFonts.poppins(
-                      color: const Color(0xFF64748B),
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            // Total and Tax
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  '₹$totalStr',
-                  style: GoogleFonts.poppins(
-                    color: const Color(0xFF1E293B),
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Tax ($taxStr%)',
-                  style: GoogleFonts.poppins(
-                    color: const Color(0xFF64748B),
-                    fontSize: 11,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(width: 8),
-            // Delete button
-            if (showDelete)
-              GestureDetector(
-                onTap: onDelete,
-                child: Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFEF2F2),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.close_rounded,
-                    size: 18,
-                    color: Color(0xFFEF4444),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showEditModal(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => _ItemEditModal(
-        entry: entry,
-        index: index,
-        onSave: () {
-          onChanged();
-          Navigator.of(context).pop();
-        },
-        onDelete: showDelete ? onDelete : null,
-        onScan: onScan,
-        parentState: context.findAncestorStateOfType<_SalesEntryPageState>(),
-      ),
+    // All items (manual and voice-detected) now use the inline form
+    return _InlineEntryForm(
+      index: index,
+      entry: entry,
+      showDelete: showDelete,
+      onDelete: onDelete,
+      onChanged: onChanged,
+      onScan: onScan,
+      isHighlighted: isHighlighted,
     );
   }
 }
