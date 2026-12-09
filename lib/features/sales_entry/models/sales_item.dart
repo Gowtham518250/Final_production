@@ -90,7 +90,9 @@ class SalesItem {
       quantityReviewed: quantityReviewed ?? this.quantityReviewed,
       priceNeedsConfirmation: priceNeedsConfirmation ?? this.priceNeedsConfirmation,
       priceReviewed: priceReviewed ?? this.priceReviewed,
-      isVoiceGenerated: nameChanged ? false : (isVoiceGenerated ?? this.isVoiceGenerated),
+      // Keep voice provenance after a rename so sale submission never falls back
+      // to an automatic catalogue lookup for a manually edited spoken item.
+      isVoiceGenerated: isVoiceGenerated ?? this.isVoiceGenerated,
       // If the cashier edits the product name, discard all old catalogue identity.
       productId: clearProductId || nameChanged ? null : (productId ?? this.productId),
       quantity: quantity ?? this.quantity,
