@@ -137,8 +137,8 @@ class SalesEntryProvider extends ChangeNotifier {
     return words.intersection(cues).isEmpty;
   }
 
-  /// Parse recognized speech through the authenticated backend Groq extractor.
-  /// The endpoint only returns validated draft line items; it never submits a sale.
+  /// Parse recognized speech through the authenticated backend extractor.
+  /// The endpoint returns draft line items; it never submits a sale.
   Future<void> processVoiceCommand(
     String text, {
     String languageCode = 'auto',
@@ -180,7 +180,7 @@ class SalesEntryProvider extends ChangeNotifier {
 
     } catch (error) {
       if (kDebugMode) {
-        debugPrint('Groq voice billing unavailable; considering safe local parsing: $error');
+        debugPrint('Voice billing parser unavailable; considering safe local parsing: $error');
       }
 
       if (!_canUseOfflineVoiceFallback(transcript, languageCode)) {
@@ -270,8 +270,7 @@ class SalesEntryProvider extends ChangeNotifier {
     }
   }
 
-  /// Recordings use Groq Whisper before catalog-grounded line-item extraction.
-  /// This is one client upload; the backend performs transcription and parsing.
+  /// Upload one recording; the backend runs Sarvam transcription and extraction.
   Future<void> processVoiceRecording(
     String audioPath, {
     String languageCode = 'auto',
@@ -326,11 +325,11 @@ class SalesEntryProvider extends ChangeNotifier {
         );
       }
       if (decoded is! Map) {
-        throw const FormatException('Groq returned an invalid voice billing response.');
+        throw const FormatException('Voice billing returned an invalid response.');
       }
       _applyVoiceBillingPayload(Map<String, dynamic>.from(decoded));
     } catch (error) {
-      if (kDebugMode) debugPrint('Groq audio voice billing failed: $error');
+      if (kDebugMode) debugPrint('Voice billing audio parse failed: $error');
       lastVoiceMessage = error
           .toString()
           .replaceFirst(RegExp(r'^Exception:\s*'), '')
@@ -547,6 +546,7 @@ class SalesEntryProvider extends ChangeNotifier {
   Future<void> _recordApprovedVoiceAliases() async {
     for (final entry in entries) {
       if (!entry.isVoiceGenerated ||
+          !entry.identityNeedsConfirmation ||
           entry.productId == null ||
           entry.productId! <= 0 ||
           entry.catalogCandidateId != entry.productId ||
