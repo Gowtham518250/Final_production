@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'api_client.dart';
 import 'catalog_working_set.dart';
 import 'low_memory_performance.dart';
+import 'widgets/live_ai_voice_indicator.dart';
 import 'secure_token_storage.dart';
 import 'secure_preferences_service.dart';
 import 'scoped_shared_preferences.dart';
@@ -126,6 +127,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
       _isUpdatingState = true;
       // Delay slightly to collect more updates
       Future.microtask(() {
+        if (!mounted) return;
         setState(() {
           for (final update in _pendingStateUpdates) {
             update();
@@ -168,28 +170,28 @@ class _SalesEntryPageState extends State<SalesEntryPage>
 
   // Haptic Feedback Helpers
   Future<void> _hapticLight() async {
-    if (await Vibration.hasVibrator() ?? false) {
+    if (!kIsWeb && await Vibration.hasVibrator()) {
       Vibration.vibrate(duration: 50);
     }
     HapticFeedback.lightImpact();
   }
 
   Future<void> _hapticMedium() async {
-    if (await Vibration.hasVibrator() ?? false) {
+    if (!kIsWeb && await Vibration.hasVibrator()) {
       Vibration.vibrate(duration: 100);
     }
     HapticFeedback.mediumImpact();
   }
 
   Future<void> _hapticHeavy() async {
-    if (await Vibration.hasVibrator() ?? false) {
+    if (!kIsWeb && await Vibration.hasVibrator()) {
       Vibration.vibrate(duration: 200);
     }
     HapticFeedback.heavyImpact();
   }
 
   Future<void> _hapticSuccess() async {
-    if (await Vibration.hasVibrator() ?? false) {
+    if (!kIsWeb && await Vibration.hasVibrator()) {
       Vibration.vibrate(pattern: [100, 50, 100]);
     }
     HapticFeedback.mediumImpact();
@@ -945,12 +947,8 @@ class _SalesEntryPageState extends State<SalesEntryPage>
   /// This is not UPI/SMS proof and must be stored as a manual audit mark.
   bool _cashierManualOverride = false;
   bool _posHighContrast = false;
-  // Optimistic default (true) so the button doesn't flash on screen before
-  // the first permission check resolves; _checkPaymentPermissions() in
-  // initState corrects this within ~2s, and it's kept in sync afterwards by
-  // _recheckNotificationPermission() (called on app resume and right after
-  // the user returns from the notification-access settings screen).
-  bool _hasNotifPermission = true;
+  // Optimistic default so the permission prompt does not flash before the
+  // initial SMS permission check completes.
   bool _hasSmsPermission = true;
   double _paidAmount = 0.0; // Actual amount received via UPI/Cash
   double _cashTendered = 0.0; // Cash given by customer for change calculation
@@ -3013,11 +3011,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
       if (kDebugMode)
         debugPrint('🔄 App resumed - session persists (offline-first mode)');
       // No session refresh needed - user stays logged in
-      // Re-check notification-access permission when the user comes back
-      // from Settings — this is what makes the inline "Enable" button (and
-      // the "TRIPLE-CHANNEL DETECTION ACTIVE" banner) update immediately
-      // instead of staying stale until the page is reopened.
-      _recheckNotificationPermission();
+      _recheckSmsPermission();
     }
   }
 
@@ -3354,6 +3348,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this); // Add lifecycle observer
     PrinterService.autoConnect();
+    GuidedVoiceService.instance.registerScreenGuide('sale');
     addEntry();
     _productCatalogLoadFuture = _loadLocalProducts();
     _loadLocalCustomers();
@@ -3454,61 +3449,39 @@ class _SalesEntryPageState extends State<SalesEntryPage>
     await Future.delayed(const Duration(milliseconds: 2000));
     if (!mounted) return;
 
-    bool hasNotif = await PaymentDetectionService.hasNotificationPermission();
     final hasSms = (await Permission.sms.status).isGranted;
     if (mounted) {
-      setState(() {
-        _hasNotifPermission = hasNotif;
-        _hasSmsPermission = hasSms;
-      });
+      setState(() => _hasSmsPermission = hasSms);
     }
-    if ((!hasNotif || !hasSms) && mounted) {
+    if (!hasSms && mounted) {
       _showPermissionDialog(
         title: 'Enable Payment Detection',
         desc:
-            'Allow notification access and SMS permission so Retail Mind can read the full bank payment alert. A notification preview can be shortened and may not include enough details to detect the payment.',
-        onConfirm: () => _openNotificationSettingsAndRecheck(),
+            'Allow SMS access so Retail Mind can detect eligible incoming bank and UPI payment messages. You can continue recording sales manually without SMS access.',
+        onConfirm: () => _requestSmsAccessAndRecheck(),
       );
     }
   }
 
-  // BUG FIX: previously the ONLY way to grant notification access was this
-  // one-off dialog shown 2s after opening the page — if the user tapped
-  // "LATER" or dismissed it, there was no button anywhere on this screen to
-  // try again, so payment auto-detection silently stayed broken forever.
-  // `_hasNotifPermission` now also drives a persistent inline button (see
-  // the "Listening for UPI, SMS & Screen..." section below).
-  Future<void> _openNotificationSettingsAndRecheck() async {
-    if (!_hasNotifPermission && mounted) {
-      await requestNotificationAccessWithDisclosure(context);
-    }
+  Future<void> _requestSmsAccessAndRecheck() async {
     if (!kIsWeb && !_hasSmsPermission && mounted) {
       await requestSmsAccessWithDisclosure(context);
     }
-    // The user grants/denies access inside Android Settings, not inside the
-    // app, so re-check as soon as they come back (also re-checked on app
-    // resume via didChangeAppLifecycleState as a safety net).
-    await _recheckNotificationPermission();
+    await _recheckSmsPermission();
   }
 
-  Future<void> _recheckNotificationPermission() async {
+  Future<void> _recheckSmsPermission() async {
     try {
-      final hasNotif =
-          await PaymentDetectionService.hasNotificationPermission();
       final hasSms = !kIsWeb && (await Permission.sms.status).isGranted;
-      final permissionsWereMissing = !_hasNotifPermission || !_hasSmsPermission;
+      final permissionWasMissing = !_hasSmsPermission;
       if (mounted) {
-        setState(() {
-          _hasNotifPermission = hasNotif;
-          _hasSmsPermission = hasSms;
-        });
+        setState(() => _hasSmsPermission = hasSms);
       }
-      if (hasNotif && hasSms && permissionsWereMissing) {
+      if (hasSms && permissionWasMissing) {
         await restartBackgroundPaymentDetection();
       }
     } catch (e) {
-      if (kDebugMode)
-        debugPrint('⚠️ Notification permission recheck failed: $e');
+      if (kDebugMode) debugPrint('⚠️ SMS permission recheck failed: $e');
     }
   }
 
@@ -4756,13 +4729,15 @@ class _SalesEntryPageState extends State<SalesEntryPage>
     try {
       final validEntries = entries
           .where((e) => e['item']?.text.trim().isNotEmpty ?? false)
-          .map((e) => {
-                'item': e['item']?.text ?? '',
-                'qty': e['qty']?.text ?? '',
-                'price': e['price']?.text ?? '',
-                'gst': e['gst']?.text ?? '18',
-                'barcode': e['barcode']?.text ?? '',
-              })
+          .map(
+            (e) => {
+              'item': e['item']?.text ?? '',
+              'qty': e['qty']?.text ?? '',
+              'price': e['price']?.text ?? '',
+              'gst': e['gst']?.text ?? '18',
+              'barcode': e['barcode']?.text ?? '',
+            },
+          )
           .toList();
       final prefs = await SharedPreferences.getInstance();
       if (validEntries.isEmpty) {
@@ -4800,8 +4775,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
       final rawEntries = data['entries'] as List<dynamic>?;
       if (rawEntries == null || rawEntries.isEmpty) return;
 
-      final currentHasItems =
-          entries.any((e) => e['item']?.text.trim().isNotEmpty ?? false);
+      final currentHasItems = entries.any(
+        (e) => e['item']?.text.trim().isNotEmpty ?? false,
+      );
       if (currentHasItems) return;
 
       if (!mounted) return;
@@ -4828,11 +4804,21 @@ class _SalesEntryPageState extends State<SalesEntryPage>
 
                 for (final item in rawEntries) {
                   final row = item as Map<String, dynamic>;
-                  final itemCtrl = TextEditingController(text: row['item']?.toString() ?? '');
-                  final qtyCtrl = TextEditingController(text: row['qty']?.toString() ?? '1');
-                  final priceCtrl = TextEditingController(text: row['price']?.toString() ?? '');
-                  final gstCtrl = TextEditingController(text: row['gst']?.toString() ?? '18');
-                  final barcodeCtrl = TextEditingController(text: row['barcode']?.toString() ?? '');
+                  final itemCtrl = TextEditingController(
+                    text: row['item']?.toString() ?? '',
+                  );
+                  final qtyCtrl = TextEditingController(
+                    text: row['qty']?.toString() ?? '1',
+                  );
+                  final priceCtrl = TextEditingController(
+                    text: row['price']?.toString() ?? '',
+                  );
+                  final gstCtrl = TextEditingController(
+                    text: row['gst']?.toString() ?? '18',
+                  );
+                  final barcodeCtrl = TextEditingController(
+                    text: row['barcode']?.toString() ?? '',
+                  );
 
                   itemCtrl.addListener(() {
                     calculateTotal();
@@ -4855,11 +4841,15 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                     'barcode': barcodeCtrl,
                   });
                 }
-                if (data['customer_name'] != null && customerNameController.text.isEmpty) {
-                  customerNameController.text = data['customer_name'].toString();
+                if (data['customer_name'] != null &&
+                    customerNameController.text.isEmpty) {
+                  customerNameController.text = data['customer_name']
+                      .toString();
                 }
-                if (data['customer_phone'] != null && customerPhoneController.text.isEmpty) {
-                  customerPhoneController.text = data['customer_phone'].toString();
+                if (data['customer_phone'] != null &&
+                    customerPhoneController.text.isEmpty) {
+                  customerPhoneController.text = data['customer_phone']
+                      .toString();
                 }
                 calculateTotal();
               });
@@ -6476,18 +6466,22 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 ),
                 // ✨ Barcode Scan Flash Effect
                 if (_scanFlashOpacity > 0)
-                  AnimatedOpacity(
-                    opacity: _scanFlashOpacity,
-                    duration: const Duration(milliseconds: 300),
-                    child: Container(
-                      color: Colors.green.withValues(alpha: 0.3),
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: AnimatedOpacity(
+                        opacity: _scanFlashOpacity,
+                        duration: const Duration(milliseconds: 300),
+                        child: Container(
+                          color: Colors.green.withValues(alpha: 0.3),
+                        ),
+                      ),
                     ),
                   ),
                 if (_isListening)
-                  AnimatedOpacity(
-                    opacity: 1.0,
-                    duration: const Duration(milliseconds: 300),
-                    child: Positioned.fill(
+                  Positioned.fill(
+                    child: AnimatedOpacity(
+                      opacity: 1.0,
+                      duration: const Duration(milliseconds: 300),
                       child: Container(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
@@ -6569,7 +6563,49 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 40),
+                              const SizedBox(height: 22),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(
+                                    0xFF4F46E5,
+                                  ).withValues(alpha: 0.28),
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(
+                                    color: const Color(0xFF2DD4BF)
+                                        .withValues(alpha: 0.45),
+                                  ),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    LiveVoiceEqualizer(
+                                      active: true,
+                                      barCount: 7,
+                                      maxHeight: 20,
+                                      minHeight: 5,
+                                      barWidth: 3,
+                                      spacing: 2.8,
+                                      primaryColor: Color(0xFF2DD4BF),
+                                      secondaryColor: Color(0xFF818CF8),
+                                    ),
+                                    SizedBox(width: 10),
+                                    LiveTranslatedText(
+                                      'AI LIVE DETECTING ITEMS',
+                                      style: TextStyle(
+                                        color: Color(0xFF99F6E4),
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.8,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 18),
                               // Detected text display
                               Container(
                                 constraints: BoxConstraints(
@@ -6615,7 +6651,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                                               ? const Color(
                                                   0xFF10B981,
                                                 ).withValues(alpha: 0.2)
-                                              : Colors.orange.withValues(alpha: 0.2),
+                                              : Colors.orange.withValues(
+                                                  alpha: 0.2,
+                                                ),
                                           borderRadius: BorderRadius.circular(
                                             12,
                                           ),
@@ -7381,37 +7419,53 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                     ],
                   ),
                 ),
-                // Voice billing icon
+                // Voice billing live pill button
                 KeyedSubtree(
                   key: _voiceCoachKey,
-                  child: TweenAnimationBuilder<double>(
-                    duration: const Duration(milliseconds: 300),
-                    tween: Tween(begin: 1.0, end: 1.0),
-                    builder: (context, scale, child) {
-                      return Transform.scale(
-                        scale: scale,
-                        child: Material(
-                          color: const Color(
-                            0xFF4F46E5,
-                          ).withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(10),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(10),
-                            onTap: () async {
-                              _openVoiceBillingAssistant();
-                            },
-                            child: const Padding(
-                              padding: EdgeInsets.all(8),
-                              child: Icon(
-                                Icons.mic,
-                                color: Color(0xFF4F46E5),
-                                size: 20,
-                              ),
+                  child: Material(
+                    color: const Color(0xFFEEF2FF),
+                    borderRadius: BorderRadius.circular(999),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(999),
+                      onTap: () async {
+                        _openVoiceBillingAssistant();
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: const Color(0xFF4F46E5).withValues(
+                              alpha: 0.25,
                             ),
                           ),
                         ),
-                      );
-                    },
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            LiveVoiceEqualizer(
+                              active: _isListening,
+                              barCount: 4,
+                              maxHeight: 14,
+                              minHeight: 4,
+                              barWidth: 2.3,
+                              spacing: 2,
+                              primaryColor: const Color(0xFF4F46E5),
+                              secondaryColor: const Color(0xFF0D9488),
+                            ),
+                            const SizedBox(width: 6),
+                            const Icon(
+                              Icons.mic_rounded,
+                              color: Color(0xFF4F46E5),
+                              size: 16,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -7762,7 +7816,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                               fontSize: _posHighContrast ? 24 : 16,
                               fontWeight: FontWeight.bold,
                               color: Colors.black,
-                              fontFeatures: const [ui.FontFeature.tabularFigures()],
+                              fontFeatures: const [
+                                ui.FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
                         ],
@@ -7790,7 +7846,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                               fontSize: _posHighContrast ? 22 : 16,
                               fontWeight: FontWeight.bold,
                               color: const Color(0xFF059669),
-                              fontFeatures: const [ui.FontFeature.tabularFigures()],
+                              fontFeatures: const [
+                                ui.FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
                         ],
@@ -7819,9 +7877,11 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                               style: GoogleFonts.spaceMono(
                                 fontSize: _posHighContrast ? 22 : 16,
                                 fontWeight: FontWeight.bold,
-                                fontFeatures: const [ui.FontFeature.tabularFigures()],
-                                color: Colors.redAccent.withValues(alpha: 
-                                  _paidAmount > 0 && !_paymentConfirmed
+                                fontFeatures: const [
+                                  ui.FontFeature.tabularFigures(),
+                                ],
+                                color: Colors.redAccent.withValues(
+                                  alpha: _paidAmount > 0 && !_paymentConfirmed
                                       ? 0.5 + (0.5 * _totalPulse.value)
                                       : 1.0,
                                 ),
@@ -8238,14 +8298,14 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                             vertical: 10,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(
-                              0xFF22C55E,
-                            ).withValues(alpha: 0.06 + (0.06 * _totalPulse.value)),
+                            color: const Color(0xFF22C55E).withValues(
+                              alpha: 0.06 + (0.06 * _totalPulse.value),
+                            ),
                             borderRadius: BorderRadius.circular(24),
                             border: Border.all(
-                              color: const Color(
-                                0xFF22C55E,
-                              ).withValues(alpha: 0.2 + (0.2 * _totalPulse.value)),
+                              color: const Color(0xFF22C55E).withValues(
+                                alpha: 0.2 + (0.2 * _totalPulse.value),
+                              ),
                             ),
                             boxShadow: [
                               BoxShadow(
@@ -8342,7 +8402,6 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                     )
                   else if (!_paymentConfirmed &&
                       _paymentSoundEnabled &&
-                      _hasNotifPermission &&
                       _hasSmsPermission)
                     Container(
                       margin: const EdgeInsets.only(top: 8),
@@ -8363,16 +8422,10 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         ),
                       ),
                     ),
-                  // FIX: this used to be the ONLY way to grant notification
-                  // access — a dialog shown once, 2s after opening the
-                  // page, easy to dismiss and with no way back. Now, as
-                  // long as permission is missing, a real button sits
-                  // right here so auto-detection can always be turned on.
-                  if (!_paymentConfirmed &&
-                      (!_hasNotifPermission || !_hasSmsPermission)) ...[
+                  if (!_paymentConfirmed && !_hasSmsPermission) ...[
                     const SizedBox(height: 10),
                     GestureDetector(
-                      onTap: _openNotificationSettingsAndRecheck,
+                      onTap: _requestSmsAccessAndRecheck,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
@@ -8399,7 +8452,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                             ),
                             const SizedBox(width: 8),
                             LiveTranslatedText(
-                              'Enable SMS & Notification Access to Auto-Detect Payments',
+                              'Enable SMS access to Auto-Detect Payments',
                               style: GoogleFonts.poppins(
                                 fontSize: 11,
                                 color: const Color(0xFFEF4444),
@@ -8413,7 +8466,8 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   ],
                   if (!kIsWeb && !_paymentConfirmed && _isOnlinePayment)
                     FutureBuilder<bool>(
-                      future: PaymentDetectionService.isIgnoringBatteryOptimizations(),
+                      future:
+                          PaymentDetectionService.isIgnoringBatteryOptimizations(),
                       builder: (context, snapshot) {
                         final isIgnored = snapshot.data ?? true;
                         if (isIgnored) return const SizedBox.shrink();
@@ -8767,7 +8821,10 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   ),
                   if (changeToReturn > 0)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFF22C55E).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(10),
@@ -8792,7 +8849,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                               fontSize: 16,
                               fontWeight: FontWeight.w900,
                               color: const Color(0xFF15803D),
-                              fontFeatures: const [ui.FontFeature.tabularFigures()],
+                              fontFeatures: const [
+                                ui.FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
                         ],
@@ -8804,7 +8863,11 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 16),
+                    const Icon(
+                      Icons.check_circle_rounded,
+                      color: Color(0xFF10B981),
+                      size: 16,
+                    ),
                     const SizedBox(width: 6),
                     LiveTranslatedText(
                       'Cash Payment Confirmed',
@@ -8856,8 +8919,14 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             child: Row(
               children: [
                 ActionChip(
-                  avatar: const Icon(Icons.flash_on_rounded, size: 14, color: Color(0xFF059669)),
-                  label: LiveTranslatedText('Exact ₹${totalAmount.toStringAsFixed(0)}'),
+                  avatar: const Icon(
+                    Icons.flash_on_rounded,
+                    size: 14,
+                    color: Color(0xFF059669),
+                  ),
+                  label: LiveTranslatedText(
+                    'Exact ₹${totalAmount.toStringAsFixed(0)}',
+                  ),
                   labelStyle: GoogleFonts.poppins(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -8898,7 +8967,11 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 ],
                 const SizedBox(width: 8),
                 ActionChip(
-                  avatar: const Icon(Icons.edit_note_rounded, size: 14, color: Color(0xFF4B5563)),
+                  avatar: const Icon(
+                    Icons.edit_note_rounded,
+                    size: 14,
+                    color: Color(0xFF4B5563),
+                  ),
                   label: const LiveTranslatedText('Custom'),
                   labelStyle: GoogleFonts.poppins(
                     fontSize: 12,

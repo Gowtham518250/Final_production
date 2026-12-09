@@ -165,11 +165,11 @@ class CrashRecoveryService {
 
       switch (type) {
         case 'sale':
-          return _recoverSale(data);
+          return await _recoverSale(data);
         case 'product_update':
-          return _recoverProductUpdate(data);
+          return await _recoverProductUpdate(data);
         case 'customer_update':
-          return _recoverCustomerUpdate(data);
+          return await _recoverCustomerUpdate(data);
         default:
           if (kDebugMode) {
             debugPrint(

@@ -72,6 +72,7 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
   late FocusNode _nameNode;
   late FocusNode _qtyNode;
   late FocusNode _priceNode;
+  bool _showAdvanced = false;
 
   @override
   void initState() {
@@ -272,10 +273,11 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
         ),
         const SizedBox(height: 8),
 
-        // Fields Row 2 (Price & Disc)
+        // Fields Row 2 (Price & Advanced Options)
         Row(
           children: [
             Expanded(
+              flex: 2,
               child: PremiumProductEntry(
                 controller: _priceCtrl,
                 focusNode: _priceNode,
@@ -290,32 +292,88 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: PremiumProductEntry(
-                controller: _discCtrl,
-                label: VoiceBillingLocalization.label(
-                  'Disc (₹)',
-                  selectedLocale.languageCode,
+              flex: 1,
+              child: GestureDetector(
+                onTap: () => setState(() => _showAdvanced = !_showAdvanced),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 14,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _showAdvanced
+                        ? const Color(0xFF4F46E5).withValues(alpha: 0.1)
+                        : const Color(0xFFF3F4F6),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: _showAdvanced
+                          ? const Color(0xFF4F46E5)
+                          : const Color(0xFFE5E7EB),
+                      width: _showAdvanced ? 1.5 : 1,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        _showAdvanced
+                            ? Icons.expand_less_rounded
+                            : Icons.expand_more_rounded,
+                        size: 16,
+                        color: _showAdvanced
+                            ? const Color(0xFF4F46E5)
+                            : const Color(0xFF9CA3AF),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        _showAdvanced ? 'Less' : 'More',
+                        style: GoogleFonts.poppins(
+                          color: _showAdvanced
+                              ? const Color(0xFF4F46E5)
+                              : const Color(0xFF6B7280),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                icon: Icons.percent_rounded,
-                keyboardType: TextInputType.number,
-                onChanged: (_) => _notifyChange(),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: PremiumProductEntry(
-                controller: _gstCtrl,
-                label: VoiceBillingLocalization.label(
-                  'GST %',
-                  selectedLocale.languageCode,
-                ),
-                icon: Icons.receipt_long_rounded,
-                keyboardType: TextInputType.number,
-                onChanged: (_) => _notifyChange(),
               ),
             ),
           ],
         ),
+        if (_showAdvanced) ...[
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: PremiumProductEntry(
+                  controller: _discCtrl,
+                  label: VoiceBillingLocalization.label(
+                    'Disc (₹)',
+                    selectedLocale.languageCode,
+                  ),
+                  icon: Icons.percent_rounded,
+                  keyboardType: TextInputType.number,
+                  onChanged: (_) => _notifyChange(),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: PremiumProductEntry(
+                  controller: _gstCtrl,
+                  label: VoiceBillingLocalization.label(
+                    'GST %',
+                    selectedLocale.languageCode,
+                  ),
+                  icon: Icons.receipt_long_rounded,
+                  keyboardType: TextInputType.number,
+                  onChanged: (_) => _notifyChange(),
+                ),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: 10),
 
         // Item Subtotal indicator

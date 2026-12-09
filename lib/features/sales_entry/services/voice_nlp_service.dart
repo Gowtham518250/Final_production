@@ -129,16 +129,15 @@ class VoiceNlpService {
       'ardham': '0.5', 'paadi': '1.5',
       // Tamil
       'ondru': '1', 'irandu': '2', 'moondru': '3', 'naangu': '4', 'aindhu': '5',
-      'aaru': '6', 'ezhu': '7', 'ettu': '8', 'onpathu': '9', 'pathu': '10',
+      'ezhu': '7', 'ettu': '8', 'onpathu': '9', 'pathu': '10',
       // Kannada
-      'ondu': '1', 'eradu': '2', 'mooru': '3', 'naalku': '4', 'aidu': '5',
-      'aaru': '6', 'elu': '7', 'entu': '8', 'ombhattu': '9', 'hattu': '10',
+      'ondu': '1', 'eradu': '2', 'mooru': '3', 'naalku': '4',
+      'elu': '7', 'entu': '8', 'ombhattu': '9', 'hattu': '10',
       // Malayalam
       'onn': '1', 'rand': '2', 'moonnu': '3', 'naalu': '4', 'anchu': '5',
-      'aaru': '6', 'ezhu': '7', 'ettu': '8', 'onpathu': '9', 'pathu': '10',
       // Marathi
-      'ek': '1', 'don': '2', 'teen': '3', 'chaar': '4', 'paach': '5',
-      'saha': '6', 'sata': '7', 'aath': '8', 'nau': '9', 'dahaa': '10',
+      'don': '2', 'chaar': '4', 'paach': '5',
+      'saha': '6', 'sata': '7', 'dahaa': '10',
     };
 
     wordToNum.forEach((word, num) {

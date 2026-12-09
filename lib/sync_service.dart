@@ -2001,7 +2001,7 @@ class SyncService {
     // so the normalized payload can be persisted back into the durable outbox.
     try {
       if (data['payload'] is Map || data['invoice_payload'] is Map) {
-        return _syncSaleBatchItem(data);
+        return await _syncSaleBatchItem(data);
       }
 
       final rawItems = data['line_items'] ?? data['items'];
@@ -2043,7 +2043,7 @@ class SyncService {
         data['invoice_payload'] = recovered;
         data['invoice_number'] ??= recovered['invoice_number'];
         data['sale_id'] ??= recovered['offline_id'];
-        return _syncSaleBatchItem(data);
+        return await _syncSaleBatchItem(data);
       }
 
       final payload = <String, dynamic>{
@@ -2074,7 +2074,7 @@ class SyncService {
         ..['invoice_payload'] = payload
         ..['invoice_number'] = invoiceNumber
         ..['sale_id'] ??= data['offline_id'] ?? invoiceNumber;
-      return _syncSaleBatchItem(data);
+      return await _syncSaleBatchItem(data);
     } catch (e) {
       if (kDebugMode) debugPrint('❌ Error syncing legacy sale queue item: $e');
       rethrow;

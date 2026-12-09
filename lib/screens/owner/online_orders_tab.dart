@@ -1227,11 +1227,21 @@ class _OnlineOrdersTabState extends State<OnlineOrdersTab>
         : all.length;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE4E7EC)),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF0F2447), Color(0xFF1B3A6B), Color(0xFF312E81)],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F2447).withValues(alpha: 0.18),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -1242,9 +1252,9 @@ class _OnlineOrdersTabState extends State<OnlineOrdersTab>
                 const LiveTranslatedText(
                   'Orders overview',
                   style: TextStyle(
-                    color: Color(0xFF1D2939),
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -1254,9 +1264,9 @@ class _OnlineOrdersTabState extends State<OnlineOrdersTab>
                       : 'Matching orders across your order history.',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xFF667085),
-                    fontSize: 12,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.8),
+                    fontSize: 12.5,
                     height: 1.35,
                   ),
                 ),
@@ -1265,11 +1275,12 @@ class _OnlineOrdersTabState extends State<OnlineOrdersTab>
           ),
           const SizedBox(width: 12),
           Container(
-            constraints: const BoxConstraints(minWidth: 68),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            constraints: const BoxConstraints(minWidth: 72),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFFF2F4F7),
-              borderRadius: BorderRadius.circular(10),
+              color: Colors.white.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1277,18 +1288,18 @@ class _OnlineOrdersTabState extends State<OnlineOrdersTab>
                 Text(
                   count.toString(),
                   style: const TextStyle(
-                    color: Color(0xFF1D2939),
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2DD4BF),
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 1),
-                const LiveTranslatedText(
+                LiveTranslatedText(
                   'Orders',
                   style: TextStyle(
-                    color: Color(0xFF667085),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -1515,22 +1526,31 @@ class _OnlineOrdersTabState extends State<OnlineOrdersTab>
         )
         .length;
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: const Color(0xFFE9ECF5)),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F2447).withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: TabBar(
         controller: _tabController,
         isScrollable: true,
         labelColor: Colors.white,
-        unselectedLabelColor: Colors.black54,
+        unselectedLabelColor: const Color(0xFF475569),
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
         indicator: BoxDecoration(
-          color: AppColors.primary,
-          borderRadius: BorderRadius.circular(13),
+          gradient: const LinearGradient(
+            colors: [Color(0xFF4F46E5), Color(0xFF3B82F6)],
+          ),
+          borderRadius: BorderRadius.circular(12),
         ),
         labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
         unselectedLabelStyle: const TextStyle(
@@ -1849,28 +1869,60 @@ class _OnlineOrdersTabState extends State<OnlineOrdersTab>
             )
           : orders.isEmpty
           ? ListView(
+              padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
               children: [
-                const SizedBox(height: 85),
-                Icon(
-                  query.isNotEmpty
-                      ? Icons.search_off_rounded
-                      : Icons.inbox_outlined,
-                  size: 48,
-                  color: Colors.black26,
-                ),
-                const SizedBox(height: 10),
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 30),
-                    child: LiveTranslatedText(
-                      query.isNotEmpty
-                          ? (_searchError.isNotEmpty
-                                ? _searchError
-                                : 'No orders found for "' + query + '"')
-                          : emptyText,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.black54),
-                    ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 34,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 64,
+                        height: 64,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEEF2FF),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          query.isNotEmpty
+                              ? Icons.search_off_rounded
+                              : Icons.shopping_bag_outlined,
+                          size: 30,
+                          color: const Color(0xFF4F46E5),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      LiveTranslatedText(
+                        query.isNotEmpty
+                            ? (_searchError.isNotEmpty
+                                  ? _searchError
+                                  : 'No orders found for "' + query + '"')
+                            : emptyText,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Color(0xFF0F2447),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const LiveTranslatedText(
+                        'New customer orders will appear here automatically.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Color(0xFF64748B),
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],

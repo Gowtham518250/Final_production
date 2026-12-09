@@ -21,8 +21,10 @@ class AppThemeController extends ChangeNotifier {
 
   RetailThemeMode _mode = RetailThemeMode.auto;
   Timer? _clockTimer;
+  late bool _lastEffectiveDark;
 
   AppThemeController() {
+    _lastEffectiveDark = isDark;
     unawaited(_load());
     _startClock();
   }
@@ -84,6 +86,7 @@ class AppThemeController extends ChangeNotifier {
           _mode = RetailThemeMode.auto;
       }
 
+      _lastEffectiveDark = isDark;
       notifyListeners();
     } catch (_) {
       // Keep the safe default: automatic day/night mode.
@@ -94,7 +97,11 @@ class AppThemeController extends ChangeNotifier {
     _clockTimer?.cancel();
     _clockTimer = Timer.periodic(const Duration(minutes: 1), (_) {
       if (_mode == RetailThemeMode.auto) {
-        notifyListeners();
+        final currentDark = isDark;
+        if (currentDark != _lastEffectiveDark) {
+          _lastEffectiveDark = currentDark;
+          notifyListeners();
+        }
       }
     });
   }
@@ -103,6 +110,7 @@ class AppThemeController extends ChangeNotifier {
     if (_mode == mode) return;
 
     _mode = mode;
+    _lastEffectiveDark = isDark;
     notifyListeners();
 
     try {

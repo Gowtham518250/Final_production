@@ -102,6 +102,7 @@ class AppTheme {
   }
 
   // Custom color scheme for premium feel
+  static const brandNavy = Color(0xFF0F2447);
   static const primaryColor = Color(0xFF6366F1);
   static const secondaryColor = Color(0xFF10B981);
   static const accentColor = Color(0xFFF59E0B);

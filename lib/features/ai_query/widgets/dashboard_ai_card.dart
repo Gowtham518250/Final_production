@@ -104,12 +104,12 @@ class DashboardAiQueryCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     LiveTranslatedText(
-                      'Sales, revenue and inventory insights',
+                      'Voice bills, profit, Khata & stock insights',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.poppins(
-                        color: Colors.white.withValues(alpha: 0.66),
-                        fontSize: 9.5,
+                        color: Colors.white.withValues(alpha: 0.72),
+                        fontSize: 10,
                         fontWeight: FontWeight.w500,
                       ),
                     ),

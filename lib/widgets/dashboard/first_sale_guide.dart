@@ -28,7 +28,7 @@ class _FirstSaleGuideState extends State<FirstSaleGuide>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 3600),
-    )..repeat();
+    )..forward();
   }
 
   @override
@@ -37,8 +37,8 @@ class _FirstSaleGuideState extends State<FirstSaleGuide>
     if (MediaQuery.disableAnimationsOf(context)) {
       _controller.stop();
       _controller.value = 0;
-    } else if (!_controller.isAnimating) {
-      _controller.repeat();
+    } else if (!_controller.isCompleted && !_controller.isAnimating) {
+      _controller.forward();
     }
   }
 

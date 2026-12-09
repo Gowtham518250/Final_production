@@ -809,7 +809,7 @@ class _DecentLoginPageState extends State<DecentLoginPage>
 
   Widget _buildGuidanceTile() {
     final voice = GuidedVoiceService.instance;
-    final languageCode = context.read<LanguageProvider>().locale.languageCode;
+    final languageCode = context.watch<LanguageProvider>().locale.languageCode;
     final localizations = AppLocalizations.of(context);
 
     return Material(
@@ -1021,6 +1021,35 @@ class _DecentLoginPageState extends State<DecentLoginPage>
                   step: 'usernameField',
                   controller: emailController,
                   languageCode: langCode,
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 8),
+          
+          // Phone number login option
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: isLoading ? null : () {
+                // TODO: Implement phone number login flow
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Phone number login coming soon'),
+                  ),
+                );
+              },
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                minimumSize: Size.zero,
+              ),
+              child: Text(
+                'Use phone number instead',
+                style: GoogleFonts.inter(
+                  fontSize: 12,
+                  color: _C.textMuted,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),

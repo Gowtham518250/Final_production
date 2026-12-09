@@ -1,5 +1,6 @@
 import '../../live_translated_text.dart';
 import '../../widgets/offline_first_text.dart';
+import '../../tour/tour.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -57,7 +58,7 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: LiveTranslatedText(
-              'Microphone permission is required for voice billing.',
+              'To speak your bill instead of typing, allow microphone access. Tap to try again.',
             ),
           ),
         );
@@ -399,29 +400,42 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
     final selectedLocale = context.watch<LanguageProvider>().locale;
     final colors = Theme.of(context).colorScheme;
 
-    return Scaffold(
-      backgroundColor: colors.surface,
-      appBar: AppBar(
-        elevation: 0,
+    return FeatureTour(
+      featureId: 'sales_entry',
+      steps: BillingTourSteps.steps,
+      onTourComplete: () {
+        // Optional: Show success message
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Great! You\'ve learned how to create bills.'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      },
+      child: Scaffold(
         backgroundColor: colors.surface,
-        foregroundColor: colors.onSurface,
-        centerTitle: false,
-        title: LiveTranslatedText(
-          'New Sale',
-          style: Theme.of(
-            context,
-          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+        appBar: AppBar(
+          elevation: 0,
+          backgroundColor: colors.surface,
+          foregroundColor: colors.onSurface,
+          centerTitle: false,
+          title: LiveTranslatedText(
+            'New Sale',
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+          ),
         ),
-      ),
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            padding: const EdgeInsets.only(
-              left: 16,
-              right: 16,
-              top: 16,
-              bottom: 224,
-            ),
+        body: Stack(
+          children: [
+            SingleChildScrollView(
+              padding: const EdgeInsets.only(
+                left: 16,
+                right: 16,
+                top: 16,
+                bottom: 224,
+              ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -852,6 +866,7 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
           ),
         ],
       ),
+    ),
     );
   }
 

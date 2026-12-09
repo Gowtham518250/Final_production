@@ -2,6 +2,7 @@ import 'live_translated_text.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'tutorial_service.dart';
+import 'tour/tour_manager.dart';
 
 /// A mobile-first hub for less frequently used Retail Mind modules.
 class MorePage extends StatelessWidget {
@@ -109,6 +110,13 @@ class MorePage extends StatelessWidget {
       icon: Icons.touch_app_rounded,
       color: Color(0xFF4F46E5),
       replayFirstSaleCoach: true,
+    ),
+    _MoreAction(
+      title: 'Replay feature tours',
+      subtitle: 'See how to use each feature again',
+      icon: Icons.help_outline_rounded,
+      color: Color(0xFF0891B2),
+      replayTours: true,
     ),
   ];
 
@@ -307,6 +315,7 @@ class _MoreAction {
   final Color color;
   final String? route;
   final bool replayFirstSaleCoach;
+  final bool replayTours;
 
   const _MoreAction({
     required this.title,
@@ -315,6 +324,7 @@ class _MoreAction {
     required this.color,
     this.route,
     this.replayFirstSaleCoach = false,
+    this.replayTours = false,
   });
 }
 
@@ -322,6 +332,19 @@ Future<void> _onActionTap(BuildContext context, _MoreAction action) async {
   if (action.replayFirstSaleCoach) {
     await TutorialService.resetFirstSaleCoach();
     if (!context.mounted) return;
+    Navigator.pushNamedAndRemoveUntil(context, '/dashboard', (route) => false);
+    return;
+  }
+  if (action.replayTours) {
+    await TourManager.instance.resetAllTours();
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Feature tours reset. They will show again on next visit.'),
+        backgroundColor: Colors.green,
+        duration: Duration(seconds: 2),
+      ),
+    );
     Navigator.pushNamedAndRemoveUntil(context, '/dashboard', (route) => false);
     return;
   }

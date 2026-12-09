@@ -595,7 +595,7 @@ class ExportService {
   }
 
   static Future<Directory> _getPublicDirectory() async {
-    if (Platform.isAndroid) {
+    if (!kIsWeb && Platform.isAndroid) {
       Directory dir = Directory('/storage/emulated/0/Download');
       if (!await dir.exists()) {
         dir = Directory('/storage/emulated/0/Downloads');
@@ -991,7 +991,7 @@ class ExportService {
   /// Trigger Android MediaScanner to make file visible in file manager
   static Future<void> _scanMediaFile(String filePath) async {
     try {
-      if (Platform.isAndroid) {
+      if (!kIsWeb && Platform.isAndroid) {
         // Create a dummy read on the file to flush OS cache
         final f = File(filePath);
         await f.length();

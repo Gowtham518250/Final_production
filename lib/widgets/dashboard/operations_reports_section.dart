@@ -4,9 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../app_localizations.dart';
 import '../../security_service.dart';
-
-import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../local_storage_service.dart';
 import '../../premium_ui.dart';
 import '../../visual_widgets.dart';
@@ -39,8 +36,6 @@ class _OperationsReportsSectionState extends State<OperationsReportsSection> {
 
   Future<void> _loadOriginalData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-
       // 1. Purchase Orders
       try {
         final orders = await LocalStorageService.loadPurchaseOrders();
@@ -54,12 +49,7 @@ class _OperationsReportsSectionState extends State<OperationsReportsSection> {
 
       // 2. All Transactions
       try {
-        final email = prefs.getString('email') ?? 'default';
-        final rawSales =
-            prefs.getString('all_sales_$email') ??
-            prefs.getString('all_sales') ??
-            '[]';
-        final List<dynamic> sales = json.decode(rawSales);
+        final sales = await LocalStorageService.loadSales();
         _allTransactions = sales.length;
       } catch (e) {
         debugPrint('[OperationsReport] Failed to load sales transactions: $e');
@@ -114,7 +104,7 @@ class _OperationsReportsSectionState extends State<OperationsReportsSection> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 4, left: 16, right: 16),
+      margin: const EdgeInsets.only(bottom: 4),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,

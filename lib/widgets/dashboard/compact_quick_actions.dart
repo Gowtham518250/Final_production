@@ -6,47 +6,22 @@ import '../../commission_dashboard_page.dart';
 import '../../retail_intelligence_page.dart';
 import '../../visual_widgets.dart';
 
-/// 🚀 Compact Quick Actions Widget
-/// Premium glassmorphism horizontal quick actions section
-class CompactQuickActions extends StatefulWidget {
+/// Compact Quick Actions Widget
+/// Horizontal quick actions section for Biometric, AI Hub, and Commission.
+class CompactQuickActions extends StatelessWidget {
   const CompactQuickActions({super.key});
 
   @override
-  State<CompactQuickActions> createState() => _CompactQuickActionsState();
-}
-
-class _CompactQuickActionsState extends State<CompactQuickActions>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 200),
-      vsync: this,
-    );
-    _scaleAnimation = Tween<double>(
-      begin: 1.0,
-      end: 0.95,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: isDark ? const Color(0xFF121A2B) : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.1),
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : const Color(0xFFE5E7EB),
           width: 1,
         ),
       ),
@@ -54,26 +29,27 @@ class _CompactQuickActionsState extends State<CompactQuickActions>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
             child: LiveTranslatedText(
               'Quick Actions',
               style: GoogleFonts.poppins(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: Colors.grey.shade600,
+                color: isDark ? Colors.white70 : Colors.grey.shade600,
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
             child: Row(
               children: [
                 _buildQuickActionChip(
+                  context,
                   icon: Icons.fingerprint,
                   label: 'Biometric',
                   color: AppColors.upiBlue,
                   onTap: () {
-                    _triggerHapticFeedback();
+                    HapticFeedback.lightImpact();
                     Navigator.pushNamed(
                       context,
                       '/owner-biometric-register',
@@ -82,12 +58,12 @@ class _CompactQuickActionsState extends State<CompactQuickActions>
                   },
                 ),
                 _buildQuickActionChip(
+                  context,
                   icon: Icons.psychology,
                   label: 'AI Hub',
                   color: const Color(0xFF7C3AED),
                   onTap: () {
-                    _triggerHapticFeedback();
-                    // ✅ PHASE 7 FIX: Navigate to actual Retail Intelligence page
+                    HapticFeedback.lightImpact();
                     Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -97,12 +73,12 @@ class _CompactQuickActionsState extends State<CompactQuickActions>
                   },
                 ),
                 _buildQuickActionChip(
+                  context,
                   icon: Icons.attach_money,
                   label: 'Commission',
                   color: AppColors.brandEmerald,
                   onTap: () {
-                    _triggerHapticFeedback();
-                    // ✅ PHASE 7 FIX: Navigate to actual Commission Dashboard
+                    HapticFeedback.lightImpact();
                     Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -119,64 +95,54 @@ class _CompactQuickActionsState extends State<CompactQuickActions>
     );
   }
 
-  Widget _buildQuickActionChip({
+  Widget _buildQuickActionChip(
+    BuildContext context, {
     required IconData icon,
     required String label,
     required Color color,
     required VoidCallback onTap,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Expanded(
-      child: GestureDetector(
-        onTapDown: (_) {
-          _controller.forward();
-        },
-        onTapUp: (_) {
-          _controller.reverse();
-          onTap();
-        },
-        onTapCancel: () {
-          _controller.reverse();
-        },
-        child: ScaleTransition(
-          scale: _scaleAnimation,
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 4),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: color.withValues(alpha: 0.3), width: 1),
-              boxShadow: [
-                BoxShadow(
-                  color: color.withValues(alpha: 0.1),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Material(
+          color: isDark ? const Color(0xFF1A243B) : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: color.withValues(alpha: 0.3),
+                  width: 1,
                 ),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, color: color, size: 18),
-                const SizedBox(height: 4),
-                LiveTranslatedText(
-                  label,
-                  style: GoogleFonts.poppins(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: color,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, color: color, size: 18),
+                  const SizedBox(height: 4),
+                  LiveTranslatedText(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.poppins(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: color,
+                    ),
+                    textAlign: TextAlign.center,
                   ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
-  }
-
-  void _triggerHapticFeedback() {
-    HapticFeedback.lightImpact();
   }
 }

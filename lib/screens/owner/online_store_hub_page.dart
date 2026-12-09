@@ -147,6 +147,17 @@ class OnlineStoreHubView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final pageBg = isDark ? const Color(0xFF0A101D) : const Color(0xFFF4F7FC);
+    final cardBg = isDark ? const Color(0xFF131D31) : Colors.white;
+    final borderCol = isDark
+        ? Colors.white.withValues(alpha: 0.10)
+        : const Color(0xFFE2E8F0);
+    final ink = isDark ? Colors.white : const Color(0xFF0F2447);
+    final inkSoft = isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569);
+    const brandIndigo = Color(0xFF4F46E5);
+    const brandTeal = Color(0xFF0D9488);
+
     final s = stats;
     final live = status == OnlineStoreStatus.live;
     final statusLabel = status == OnlineStoreStatus.checking
@@ -163,68 +174,120 @@ class OnlineStoreHubView extends StatelessWidget {
         : live
         ? 'Your online store is LIVE'
         : 'Your online store is OFFLINE';
-    Widget metric(String label, String value, IconData icon) => Container(
-      padding: const EdgeInsets.all(14),
+
+    Widget metric(
+      String label,
+      String value,
+      IconData icon,
+      Color accent,
+    ) => Container(
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: _line),
-        borderRadius: BorderRadius.circular(17),
+        color: cardBg,
+        border: Border.all(
+          color: accent.withValues(alpha: isDark ? 0.30 : 0.18),
+        ),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: (isDark ? Colors.black : accent).withValues(
+              alpha: isDark ? 0.22 : 0.06,
+            ),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: _inkSoft),
-          const SizedBox(height: 16),
-          Text(value, style: _t(19, weight: FontWeight.w800)),
-          const SizedBox(height: 4),
-          Text(label, style: _t(11, color: _inkSoft)),
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: isDark ? 0.22 : 0.12),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: Icon(icon, color: accent, size: 20),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            value,
+            style: _t(22, weight: FontWeight.w800, color: ink),
+          ),
+          const SizedBox(height: 3),
+          LiveTranslatedText(
+            label,
+            style: _t(12, weight: FontWeight.w500, color: inkSoft),
+          ),
         ],
       ),
     );
+
     Widget action(
       IconData icon,
       String title,
       String subtitle,
+      Color accent,
       VoidCallback tap,
     ) => Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(17),
+      color: cardBg,
+      borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: tap,
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(18),
         child: Container(
           padding: const EdgeInsets.all(15),
           decoration: BoxDecoration(
-            border: Border.all(color: _line),
-            borderRadius: BorderRadius.circular(17),
+            border: Border.all(color: borderCol),
+            borderRadius: BorderRadius.circular(18),
           ),
           child: Row(
             children: [
-              Icon(icon, color: _ink, size: 26),
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: isDark ? 0.22 : 0.12),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: Icon(icon, color: accent, size: 22),
+              ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: _t(14, weight: FontWeight.w800)),
-                    const SizedBox(height: 3),
-                    Text(subtitle, style: _t(11, color: _inkSoft)),
+                    LiveTranslatedText(
+                      title,
+                      style: _t(14.5, weight: FontWeight.w700, color: ink),
+                    ),
+                    const SizedBox(height: 2),
+                    LiveTranslatedText(
+                      subtitle,
+                      style: _t(12, color: inkSoft),
+                    ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded),
+              Icon(Icons.chevron_right_rounded, color: inkSoft),
             ],
           ),
         ),
       ),
     );
+
     return Scaffold(
-      backgroundColor: _page,
+      backgroundColor: pageBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: _ink,
+        backgroundColor: cardBg,
+        foregroundColor: ink,
+        surfaceTintColor: cardBg,
         elevation: 0,
-        title: Text('Online Store', style: _t(19, weight: FontWeight.w800)),
+        title: LiveTranslatedText(
+          'Online Store',
+          style: _t(19, weight: FontWeight.w800, color: ink),
+        ),
         actions: [
           IconButton(
             onPressed: loading ? null : () => onRefresh(),
@@ -235,165 +298,249 @@ class OnlineStoreHubView extends StatelessWidget {
       ),
       body: RefreshIndicator(
         onRefresh: onRefresh,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 18, 18, 30),
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: _line),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 32),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: live
+                          ? const [
+                              Color(0xFF0F2447),
+                              Color(0xFF1B3A6B),
+                              Color(0xFF312E81),
+                            ]
+                          : const [Color(0xFF1E293B), Color(0xFF334155)],
+                    ),
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF0F2447).withValues(alpha: 0.22),
+                        blurRadius: 24,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(
-                          color: live
-                              ? const Color(0xFFDCFCE7)
-                              : const Color(0xFFE2E8F0),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Icon(
-                          Icons.storefront_rounded,
-                          color: live ? const Color(0xFF15803D) : _inkSoft,
+                      Row(
+                        children: [
+                          Container(
+                            width: 46,
+                            height: 46,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Icon(
+                              Icons.storefront_rounded,
+                              color: live
+                                  ? const Color(0xFF2DD4BF)
+                                  : Colors.white70,
+                              size: 24,
+                            ),
+                          ),
+                          const Spacer(),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: live
+                                  ? const Color(0xFF10B981).withValues(alpha: 0.22)
+                                  : Colors.white.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: live
+                                    ? const Color(0xFF34D399)
+                                    : Colors.white24,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (live)
+                                  Container(
+                                    width: 7,
+                                    height: 7,
+                                    margin: const EdgeInsets.only(right: 6),
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFF34D399),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                Text(
+                                  statusLabel,
+                                  style: _t(
+                                    11,
+                                    weight: FontWeight.w800,
+                                    color: live
+                                        ? const Color(0xFFA7F3D0)
+                                        : Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      LiveTranslatedText(
+                        headline,
+                        style: _t(22, weight: FontWeight.w800, color: Colors.white),
+                      ),
+                      const SizedBox(height: 6),
+                      LiveTranslatedText(
+                        live
+                            ? 'Customers can discover your shop and place online orders.'
+                            : 'Manage your online store settings and make it available to customers.',
+                        style: _t(
+                          13.5,
+                          color: Colors.white.withValues(alpha: 0.82),
                         ),
                       ),
-                      const Spacer(),
-                      Text(
-                        statusLabel,
-                        style: _t(
-                          11,
-                          weight: FontWeight.w800,
-                          color: live ? const Color(0xFF166534) : _inkSoft,
+                      if (loadFailed) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          'Some information could not be refreshed. Pull down to try again.',
+                          style: _t(12, color: const Color(0xFFFCD34D)),
+                        ),
+                      ],
+                      const SizedBox(height: 20),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: onOpenSetup,
+                          icon: const Icon(Icons.tune_rounded),
+                          label: LiveTranslatedText(
+                            live
+                                ? 'Manage online store'
+                                : 'Set up online store',
+                          ),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: live
+                                ? const Color(0xFF2DD4BF)
+                                : Colors.white,
+                            foregroundColor: const Color(0xFF0F2447),
+                            textStyle: _t(14.5, weight: FontWeight.w800),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 18),
-                  Text(headline, style: _t(21, weight: FontWeight.w800)),
-                  const SizedBox(height: 8),
-                  Text(
-                    live
-                        ? 'Customers can discover your shop and place online orders.'
-                        : 'Manage your online store settings and make it available to customers.',
-                    style: _t(13, color: _inkSoft),
-                  ),
-                  if (loadFailed) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      'Some information could not be refreshed. Pull down to try again.',
-                      style: _t(12, color: const Color(0xFFB45309)),
+                ),
+                const SizedBox(height: 22),
+                LiveTranslatedText(
+                  'Orders at a glance',
+                  style: _t(17, weight: FontWeight.w800, color: ink),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: metric(
+                        'Waiting orders',
+                        s?.pending.toString() ?? (loading ? '…' : '—'),
+                        Icons.pending_actions_rounded,
+                        const Color(0xFFD97706),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: metric(
+                        'Today orders',
+                        s?.todayOrders.toString() ?? (loading ? '…' : '—'),
+                        Icons.shopping_bag_rounded,
+                        brandIndigo,
+                      ),
                     ),
                   ],
-                  const SizedBox(height: 18),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: onOpenSetup,
-                      icon: const Icon(Icons.tune_rounded),
-                      label: Text(
-                        live ? 'Manage online store' : 'Set up online store',
-                      ),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: _ink,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: metric(
+                        'Today revenue',
+                        s == null
+                            ? (loading ? '…' : '—')
+                            : formatHubRupees(s.todayRevenue),
+                        Icons.currency_rupee_rounded,
+                        brandTeal,
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-            Text('Orders at a glance', style: _t(17, weight: FontWeight.w800)),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: metric(
-                    'Waiting orders',
-                    s?.pending.toString() ?? (loading ? '…' : '—'),
-                    Icons.pending_actions_rounded,
-                  ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: metric(
+                        'Total revenue',
+                        s == null
+                            ? (loading ? '…' : '—')
+                            : formatHubRupees(s.totalRevenue),
+                        Icons.trending_up_rounded,
+                        const Color(0xFF2563EB),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: metric(
-                    'Today orders',
-                    s?.todayOrders.toString() ?? (loading ? '…' : '—'),
-                    Icons.shopping_bag_outlined,
-                  ),
+                const SizedBox(height: 22),
+                LiveTranslatedText(
+                  'Quick actions',
+                  style: _t(17, weight: FontWeight.w800, color: ink),
                 ),
+                const SizedBox(height: 10),
+                action(
+                  Icons.receipt_long_rounded,
+                  'View new orders',
+                  'Review, accept, or reject customer orders',
+                  brandIndigo,
+                  onOpenOrders,
+                ),
+                const SizedBox(height: 10),
+                action(
+                  Icons.inventory_2_rounded,
+                  'Manage inventory',
+                  'Check products listed in your online store',
+                  brandTeal,
+                  onOpenInventory,
+                ),
+                const SizedBox(height: 10),
+                action(
+                  Icons.settings_rounded,
+                  'Store settings',
+                  'Update availability and shop details',
+                  const Color(0xFF64748B),
+                  onOpenSetup,
+                ),
+                const SizedBox(height: 18),
+                if (s != null)
+                  Center(
+                    child: Text(
+                      '${s.totalOrders} total orders • ${s.totalPaid} paid • ${s.todayPaid} paid today',
+                      style: _t(12, color: inkSoft),
+                    ),
+                  ),
+                if (status == OnlineStoreStatus.unknown)
+                  Center(
+                    child: Text(
+                      'Statistics are hidden until the server confirms the latest values.',
+                      style: _t(12, color: inkSoft),
+                    ),
+                  ),
               ],
             ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: metric(
-                    'Today revenue',
-                    s == null
-                        ? (loading ? '…' : '—')
-                        : formatHubRupees(s.todayRevenue),
-                    Icons.currency_rupee_rounded,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: metric(
-                    'Total revenue',
-                    s == null
-                        ? (loading ? '…' : '—')
-                        : formatHubRupees(s.totalRevenue),
-                    Icons.trending_up_rounded,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            Text('Quick actions', style: _t(17, weight: FontWeight.w800)),
-            const SizedBox(height: 10),
-            action(
-              Icons.receipt_long_rounded,
-              'View new orders',
-              'Review, accept, or reject customer orders',
-              onOpenOrders,
-            ),
-            const SizedBox(height: 10),
-            action(
-              Icons.inventory_2_outlined,
-              'Manage inventory',
-              'Check products listed in your online store',
-              onOpenInventory,
-            ),
-            const SizedBox(height: 10),
-            action(
-              Icons.settings_outlined,
-              'Store settings',
-              'Update availability and shop details',
-              onOpenSetup,
-            ),
-            const SizedBox(height: 18),
-            if (s != null)
-              Text(
-                '${s.totalOrders} total orders • ${s.totalPaid} paid • ${s.todayPaid} paid today',
-                style: _t(12, color: _inkSoft),
-              ),
-            if (status == OnlineStoreStatus.unknown)
-              Text(
-                'Statistics are hidden until the server confirms the latest values.',
-                style: _t(12, color: _inkSoft),
-              ),
-          ],
+          ),
         ),
       ),
     );

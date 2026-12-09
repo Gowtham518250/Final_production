@@ -37,27 +37,36 @@ class NavyProfileHeader extends StatelessWidget {
     return value.toStringAsFixed(0);
   }
 
-  Widget _navyStatPill(String label, IconData icon) {
+  Widget _navyStatPill(String label, IconData icon, {double? maxWidth}) {
+    final textWidget = LiveTranslatedText(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: GoogleFonts.inter(
+        color: Colors.white,
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+      ),
+    );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
+        color: Colors.white.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, color: Colors.white.withValues(alpha: 0.9), size: 14),
           const SizedBox(width: 4),
-          LiveTranslatedText(
-            label,
-            style: GoogleFonts.inter(
-              color: Colors.white,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          if (maxWidth != null)
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxWidth),
+              child: textWidget,
+            )
+          else
+            textWidget,
         ],
       ),
     );
@@ -152,18 +161,24 @@ class NavyProfileHeader extends StatelessWidget {
                 ),
               ),
               // Notification + Settings icons
-              GestureDetector(
-                onTap: onSettingsTap,
-                child: Container(
-                  padding: const EdgeInsets.all(9),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.12),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.settings_rounded,
-                    color: Colors.white,
-                    size: 20,
+              Semantics(
+                button: true,
+                label: 'Settings',
+                child: Material(
+                  color: Colors.white.withValues(alpha: 0.14),
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    onTap: onSettingsTap,
+                    customBorder: const CircleBorder(),
+                    child: const SizedBox(
+                      width: 42,
+                      height: 42,
+                      child: Icon(
+                        Icons.settings_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -213,18 +228,22 @@ class NavyProfileHeader extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 18),
-          // Stat pills row
-          Row(
+          // Stat pills wrap gracefully across narrow screens without overflow
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
               _navyStatPill('$totalTransactions Bills', Icons.receipt_outlined),
-              const SizedBox(width: 8),
               _navyStatPill(
                 '₹${_formatCompactNumber(averageSale)} Avg',
                 Icons.insights_rounded,
               ),
-              const SizedBox(width: 8),
               if (todayTopProduct.isNotEmpty)
-                _navyStatPill('🔥 $todayTopProduct', Icons.star_rounded),
+                _navyStatPill(
+                  '🔥 $todayTopProduct',
+                  Icons.star_rounded,
+                  maxWidth: 168,
+                ),
             ],
           ),
         ],

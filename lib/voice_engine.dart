@@ -147,7 +147,7 @@ class VoiceEngine {
       await _tts.setPitch(1.0);
       await _tts.awaitSpeakCompletion(true);
 
-      if (Platform.isAndroid) {
+      if (!kIsWeb && Platform.isAndroid) {
         // Speak as guidance, not media, so a payment is audible over music and
         // on a locked screen; queue (don't flush) back-to-back payments.
         try {

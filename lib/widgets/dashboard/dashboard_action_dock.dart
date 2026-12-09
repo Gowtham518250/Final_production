@@ -40,8 +40,8 @@ class DashboardActionDock extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           const horizontalPadding = 12.0;
-          const spacing = 8.0;
-          const minItemWidth = 76.0;
+          const spacing = 6.0;
+          const minItemWidth = 64.0;
           const maxItemWidth = 136.0;
           final availableWidth = constraints.maxWidth;
           final contentWidth = availableWidth - horizontalPadding * 2;
@@ -105,11 +105,18 @@ class _DashboardActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const foreground = Color(0xFF1F2937);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final foreground = isDark ? const Color(0xFFE2E8F0) : const Color(0xFF1F2937);
+    final surface = item.primary
+        ? item.color
+        : (isDark ? const Color(0xFF1A243B) : Colors.white);
+    final borderColor = item.primary
+        ? item.color
+        : (isDark ? const Color(0xFF2B3B59) : const Color(0xFFE5E7EB));
     return Tooltip(
       message: item.label,
       child: Material(
-        color: item.primary ? item.color : Colors.white,
+        color: surface,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onTap: item.onTap,
@@ -119,7 +126,7 @@ class _DashboardActionButton extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: item.primary ? item.color : const Color(0xFFE5E7EB),
+                color: borderColor,
               ),
             ),
             child: Stack(

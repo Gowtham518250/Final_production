@@ -1,0 +1,77 @@
+import '../tour_step.dart';
+
+/// Tour steps for the Dashboard feature.
+class DashboardTourSteps {
+  static final List<TourStep> steps = [
+    TourStep(
+      id: 'dashboard_welcome',
+      featureId: 'dashboard',
+      title: 'Welcome to Dashboard',
+      description: 'This is your shop\'s home screen. Here you can see sales, manage bills, and access all features.',
+      voiceText: 'ఇది మీ దుకాణం హోమ్ స్క్రీన్. ఇక్కడ మీరు అమ్మకాలను చూడవచ్చు, బిల్లులను నిర్వహించవచ్చు.',
+      targetWidgetKey: 'sales_summary',
+      action: TourAction.highlight,
+      skippable: true,
+    ),
+    TourStep(
+      id: 'dashboard_quick_actions',
+      featureId: 'dashboard',
+      title: 'Quick Actions',
+      description: 'These buttons help you do common tasks quickly - make bills, add products, manage customers.',
+      voiceText: 'ఈ బటన్‌లు సాధారణ పనులను త్వరగా చేయడానికి సహాయపడతాయి.',
+      targetWidgetKey: 'quick_actions',
+      action: TourAction.highlight,
+      skippable: true,
+    ),
+    TourStep(
+      id: 'dashboard_make_bill',
+      featureId: 'dashboard',
+      title: 'Make Bill',
+      description: 'Tap here to create a new bill for your customer. This is the most common action.',
+      voiceText: 'కస్టమర్ కోసం కొత్త బిల్ సృష్టించడానికి ఇక్కడ నొక్కండి.',
+      targetWidgetKey: 'make_bill_button',
+      action: TourAction.confirm,
+      skippable: true,
+    ),
+    TourStep(
+      id: 'dashboard_add_product',
+      featureId: 'dashboard',
+      title: 'Add Product',
+      description: 'Tap here to add new products to your inventory.',
+      voiceText: 'మీ ఇన్వెంటరీకి కొత్త ఉత్పత్తులు జోడించడానికి ఇక్కడ నొక్కండి.',
+      targetWidgetKey: 'add_product_button',
+      action: TourAction.highlight,
+      skippable: true,
+    ),
+    TourStep(
+      id: 'dashboard_customers',
+      featureId: 'dashboard',
+      title: 'Customers',
+      description: 'Tap here to manage customers who owe you money (Khata).',
+      voiceText: 'మీకు డబ్బు బాకీ ఉన్న కస్టమర్లను నిర్వహించడానికి ఇక్కడ నొక్కండి.',
+      targetWidgetKey: 'customers_button',
+      action: TourAction.highlight,
+      skippable: true,
+    ),
+    TourStep(
+      id: 'dashboard_recent',
+      featureId: 'dashboard',
+      title: 'Recent Activity',
+      description: 'See your recent bills and activity here. You can tap on any bill to view details.',
+      voiceText: 'మీ Regions... TypeName?...',
+      targetWidgetKey: 'recent_activity',
+      action: TourAction.highlight,
+      skippable: true,
+    ),
+    TourStep(
+      id: 'dashboard_explore',
+      featureId: 'dashboard',
+      title: 'Explore More',
+      description: 'Tap "See More" to access all features like inventory, reports, AI assistant, and settings.',
+      voiceText: 'అన్ని ఫీచర్‌లను యాక్సెస్ చేయడానికి "మరిన్ని చూడండి" నొక్కండి.',
+      targetWidgetKey: 'see_more_button',
+      action: TourAction.highlight,
+      skippable: true,
+    ),
+  ];
+}

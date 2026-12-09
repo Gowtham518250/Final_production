@@ -67,57 +67,67 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
     }
   }
 
-  Widget _metric({
+  Widget _metric(
+    BuildContext context, {
     required IconData icon,
     required String label,
     required String value,
     String? detail,
     Color tint = const Color(0xFF4F46E5),
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final labelColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final valueColor = isDark ? const Color(0xFFF8FAFC) : const Color(0xFF111827);
+    final displayTint = isDark ? Color.lerp(tint, Colors.white, 0.28)! : tint;
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(
-        color: tint.withValues(alpha: 0.065),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: tint.withValues(alpha: 0.12)),
+        color: displayTint.withValues(alpha: isDark ? 0.12 : 0.065),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: displayTint.withValues(alpha: isDark ? 0.26 : 0.14),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: tint),
+          Icon(icon, size: 18, color: displayTint),
           const SizedBox(width: 9),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
                     fontSize: 11,
-                    color: Color(0xFF64748B),
+                    color: labelColor,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 3),
                 Text(
                   value,
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
-                    color: Color(0xFF111827),
+                    color: valueColor,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 if (detail != null && detail.isNotEmpty) ...[
-                  const SizedBox(height: 3),
+                  const SizedBox(height: 2),
                   Text(
                     detail,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10,
-                      color: Color(0xFF64748B),
+                      color: labelColor,
                     ),
                   ),
                 ],
@@ -142,7 +152,9 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
     return ids;
   }
 
-  Widget _sourceDetails(Map<String, dynamic> report) {
+  Widget _sourceDetails(BuildContext context, Map<String, dynamic> report) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final noteColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
     final sources = _asMap(report['sources']);
     final invoices = _asList(sources['invoice_ids']);
     final payments = _asList(sources['payment_ids']);
@@ -155,16 +167,21 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
     return ExpansionTile(
       tilePadding: EdgeInsets.zero,
       childrenPadding: const EdgeInsets.only(bottom: 8),
-      title: const Text(
+      title: Text(
         'Trace figures to source records',
-        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: isDark ? const Color(0xFFE2E8F0) : const Color(0xFF111827),
+        ),
       ),
       children: [
-        _sourceLine('Sales invoice IDs', _ids(invoices)),
-        _sourceLine('Payment IDs', _ids(payments)),
-        _sourceLine('Expense IDs', _ids(expenses)),
-        _sourceLine('Approved return IDs', _ids(returns)),
+        _sourceLine(context, 'Sales invoice IDs', _ids(invoices)),
+        _sourceLine(context, 'Payment IDs', _ids(payments)),
+        _sourceLine(context, 'Expense IDs', _ids(expenses)),
+        _sourceLine(context, 'Approved return IDs', _ids(returns)),
         _sourceLine(
+          context,
           'Credit invoices',
           dueInvoices.isEmpty
               ? 'None outstanding'
@@ -177,6 +194,7 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
                     .join(' · '),
         ),
         _sourceLine(
+          context,
           'Low stock items',
           lowStock.isEmpty
               ? 'None'
@@ -189,6 +207,7 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
                     .join(' · '),
         ),
         _sourceLine(
+          context,
           'Expiry / batch alerts',
           expiryAlerts.isEmpty
               ? 'None within 30 days'
@@ -204,19 +223,21 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
                     .join(' · '),
         ),
         _sourceLine(
+          context,
           'Expired stock units',
           _number(report['expired_stock_units']).toStringAsFixed(3),
         ),
         const SizedBox(height: 4),
-        const Text(
+        Text(
           'Lists are capped by the API for response size; open the related invoice or inventory screen for full records.',
-          style: TextStyle(fontSize: 10, color: Color(0xFF64748B)),
+          style: TextStyle(fontSize: 10, color: noteColor),
         ),
       ],
     );
   }
 
-  Widget _sourceLine(String label, String value) {
+  Widget _sourceLine(BuildContext context, String label, String value) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
@@ -226,13 +247,19 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
             width: 112,
             child: Text(
               label,
-              style: const TextStyle(fontSize: 10, color: Color(0xFF64748B)),
+              style: TextStyle(
+                fontSize: 10,
+                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+              ),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(fontSize: 10, color: Color(0xFF334155)),
+              style: TextStyle(
+                fontSize: 10,
+                color: isDark ? const Color(0xFFE2E8F0) : const Color(0xFF334155),
+              ),
             ),
           ),
         ],
@@ -242,6 +269,12 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardSurface = isDark ? const Color(0xFF121A2B) : Colors.white;
+    final borderColor = isDark ? const Color(0xFF23304A) : const Color(0xFFE2E8F0);
+    final headingColor = isDark ? const Color(0xFFF8FAFC) : const Color(0xFF111827);
+    final mutedColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+
     final report = _report;
     final collections = _asMap(report?['payment_collections']);
     final width = MediaQuery.sizeOf(context).width;
@@ -250,10 +283,10 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: Colors.white,
+      color: cardSurface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Color(0xFFE2E8F0)),
+        side: BorderSide(color: borderColor),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -265,16 +298,18 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
                 Container(
                   padding: const EdgeInsets.all(9),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE0E7FF),
+                    color: isDark
+                        ? const Color(0xFF4F46E5).withValues(alpha: 0.20)
+                        : const Color(0xFFE0E7FF),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.point_of_sale_rounded,
-                    color: Color(0xFF4338CA),
+                    color: isDark ? const Color(0xFFA5B4FC) : const Color(0xFF4338CA),
                   ),
                 ),
                 const SizedBox(width: 10),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -283,15 +318,15 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF111827),
+                          color: headingColor,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
                         'From invoices, payments, expenses and inventory',
                         style: TextStyle(
                           fontSize: 11,
-                          color: Color(0xFF64748B),
+                          color: mutedColor,
                         ),
                       ),
                     ],
@@ -306,7 +341,7 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.refresh_rounded),
+                      : Icon(Icons.refresh_rounded, color: headingColor),
                 ),
               ],
             ),
@@ -323,8 +358,8 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
                   children: [
                     Text(
                       _error ?? 'Loading daily summary…',
-                      style: const TextStyle(
-                        color: Color(0xFF64748B),
+                      style: TextStyle(
+                        color: mutedColor,
                         fontSize: 12,
                       ),
                     ),
@@ -340,88 +375,108 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
             else ...[
               Text(
                 'Business date: ${report['report_date']}',
-                style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                style: TextStyle(fontSize: 11, color: mutedColor),
               ),
               const SizedBox(height: 12),
-              GridView.count(
-                crossAxisCount: columns,
+              GridView.builder(
+                itemCount: 8,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 8,
-                childAspectRatio: width >= 680 ? 2.0 : 1.65,
-                children: [
-                  _metric(
-                    icon: Icons.trending_up_rounded,
-                    label: 'Gross sales',
-                    value: _money(report['gross_sales']),
-                    tint: const Color(0xFF2563EB),
-                  ),
-                  _metric(
-                    icon: Icons.assignment_return_outlined,
-                    label: 'Returns',
-                    value: _money(report['returns']),
-                    tint: const Color(0xFFB45309),
-                  ),
-                  _metric(
-                    icon: Icons.payments_outlined,
-                    label: 'Net sales',
-                    value: _money(report['net_sales']),
-                    tint: const Color(0xFF047857),
-                  ),
-                  _metric(
-                    icon: Icons.account_balance_wallet_outlined,
-                    label: 'Payments collected',
-                    value: _money(report['total_collected']),
-                    tint: const Color(0xFF0F766E),
-                  ),
-                  _metric(
-                    icon: Icons.menu_book_rounded,
-                    label: 'Customer credit',
-                    value: _money(report['customer_credit_outstanding']),
-                    tint: const Color(0xFF7C3AED),
-                  ),
-                  _metric(
-                    icon: Icons.receipt_long_rounded,
-                    label: 'Expenses recorded',
-                    value: _money(report['total_expenses']),
-                    tint: const Color(0xFF475569),
-                  ),
-                  _metric(
-                    icon: Icons.ssid_chart_rounded,
-                    label: 'Estimated net profit',
-                    value: report['profit_estimate_available'] == true
-                        ? _money(report['estimated_net_profit'])
-                        : 'Unavailable',
-                    detail: report['profit_estimate_available'] == true
-                        ? 'Cost coverage: ${_number(report['cost_coverage_percent']).toStringAsFixed(0)}%'
-                        : 'Add purchase costs to sold products',
-                    tint: const Color(0xFF9333EA),
-                  ),
-                  _metric(
-                    icon: Icons.inventory_2_outlined,
-                    label: 'Low-stock alerts',
-                    value: '${_number(report['stock_alert_count']).toInt()}',
-                    detail: _asList(report['low_stock_products'])
-                        .take(2)
-                        .map(
-                          (row) =>
-                              _asMap(row)['product_name']?.toString() ?? '',
-                        )
-                        .where((name) => name.isNotEmpty)
-                        .join(', '),
-                    tint: const Color(0xFFDC2626),
-                  ),
-                ],
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  crossAxisSpacing: 8,
+                  mainAxisSpacing: 8,
+                  mainAxisExtent: width >= 680 ? 112 : 104,
+                ),
+                itemBuilder: (context, index) {
+                  final tiles = [
+                    _metric(
+                      context,
+                      icon: Icons.trending_up_rounded,
+                      label: 'Gross sales',
+                      value: _money(report['gross_sales']),
+                      tint: const Color(0xFF2563EB),
+                    ),
+                    _metric(
+                      context,
+                      icon: Icons.assignment_return_outlined,
+                      label: 'Returns',
+                      value: _money(report['returns']),
+                      tint: const Color(0xFFB45309),
+                    ),
+                    _metric(
+                      context,
+                      icon: Icons.payments_outlined,
+                      label: 'Net sales',
+                      value: _money(report['net_sales']),
+                      tint: const Color(0xFF047857),
+                    ),
+                    _metric(
+                      context,
+                      icon: Icons.account_balance_wallet_outlined,
+                      label: 'Payments collected',
+                      value: _money(report['total_collected']),
+                      tint: const Color(0xFF0F766E),
+                    ),
+                    _metric(
+                      context,
+                      icon: Icons.menu_book_rounded,
+                      label: 'Customer credit',
+                      value: _money(report['customer_credit_outstanding']),
+                      tint: const Color(0xFF7C3AED),
+                    ),
+                    _metric(
+                      context,
+                      icon: Icons.receipt_long_rounded,
+                      label: 'Expenses recorded',
+                      value: _money(report['total_expenses']),
+                      tint: const Color(0xFF475569),
+                    ),
+                    _metric(
+                      context,
+                      icon: Icons.ssid_chart_rounded,
+                      label: 'Estimated net profit',
+                      value: report['profit_estimate_available'] == true
+                          ? _money(report['estimated_net_profit'])
+                          : 'Unavailable',
+                      detail: report['profit_estimate_available'] == true
+                          ? 'Cost coverage: ${_number(report['cost_coverage_percent']).toStringAsFixed(0)}%'
+                          : 'Add purchase costs to sold products',
+                      tint: const Color(0xFF9333EA),
+                    ),
+                    _metric(
+                      context,
+                      icon: Icons.inventory_2_outlined,
+                      label: 'Low-stock alerts',
+                      value: '${_number(report['stock_alert_count']).toInt()}',
+                      detail: _asList(report['low_stock_products'])
+                          .take(2)
+                          .map(
+                            (row) =>
+                                _asMap(row)['product_name']?.toString() ?? '',
+                          )
+                          .where((name) => name.isNotEmpty)
+                          .join(', '),
+                      tint: const Color(0xFFDC2626),
+                    ),
+                  ];
+                  return tiles[index];
+                },
               ),
               if (_number(report['expiry_alert_count']) > 0)
                 Container(
                   margin: const EdgeInsets.only(top: 8),
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF7ED),
+                    color: isDark
+                        ? const Color(0xFF451A03).withValues(alpha: 0.45)
+                        : const Color(0xFFFFF7ED),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFFED7AA)),
+                    border: Border.all(
+                      color: isDark
+                          ? const Color(0xFFB45309).withValues(alpha: 0.45)
+                          : const Color(0xFFFED7AA),
+                    ),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -429,15 +484,17 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
                       const Icon(
                         Icons.event_busy_rounded,
                         size: 17,
-                        color: Color(0xFFB45309),
+                        color: Color(0xFFF59E0B),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           '${_number(report['expired_stock_units']).toStringAsFixed(3)} units expired · ${_number(report['expiring_stock_units_next_30_days']).toStringAsFixed(3)} units expire within 30 days. Review batch records before selling.',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
-                            color: Color(0xFF92400E),
+                            color: isDark
+                                ? const Color(0xFFFDE68A)
+                                : const Color(0xFF92400E),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -448,18 +505,18 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.receipt_long_outlined,
                     size: 14,
-                    color: Color(0xFF64748B),
+                    color: mutedColor,
                   ),
                   const SizedBox(width: 5),
                   Expanded(
                     child: Text(
                       '${_number(report['bill_count']).toInt()} recognized invoices · Cash ${_money(collections['cash'])} · UPI/transfer ${_money(collections['upi'])} · Card ${_money(collections['card'])}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10,
-                        color: Color(0xFF64748B),
+                        color: mutedColor,
                       ),
                     ),
                   ),
@@ -472,18 +529,18 @@ class _DailyBusinessSummaryCardState extends State<DailyBusinessSummaryCard> {
                     'Refund required: ${_money(report['refund_required_collections'])}. These receipts are not treated as sale revenue.',
                     style: const TextStyle(
                       fontSize: 11,
-                      color: Color(0xFFB45309),
+                      color: Color(0xFFF59E0B),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-              _sourceDetails(report),
+              _sourceDetails(context, report),
               if (_error != null)
-                Text(
+                const Text(
                   'Showing the last loaded figures; refresh failed.',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
-                    color: Color(0xFFB45309),
+                    color: Color(0xFFF59E0B),
                   ),
                 ),
             ],

@@ -8,7 +8,11 @@ class TutorialService {
   static const String firstSaleCoachId = 'first_sale_hand_v1';
 
   static Future<bool> shouldShowFirstSaleCoach() async {
-    return !(await isTutorialCompleted(firstSaleCoachId));
+    if (await isTutorialCompleted(firstSaleCoachId)) return false;
+    final prefs = await SharedPreferences.getInstance();
+    // The pointing-hand tour is only for a first launch where the shopkeeper
+    // asked for step-by-step help. Existing shops and independent users skip it.
+    return prefs.getBool('guided_voice_mode_enabled') ?? false;
   }
 
   static Future<void> completeFirstSaleCoach() {

@@ -406,10 +406,15 @@ class BillGeneratorService {
   }
 
   static Future<Directory> _getDownloadsDir() async {
-    if (Platform.isAndroid) {
-      final d = Directory('/storage/emulated/0/Download/RetailMind');
-      if (!await d.exists()) await d.create(recursive: true);
-      return d;
+    if (!kIsWeb && Platform.isAndroid) {
+      try {
+        final d = Directory('/storage/emulated/0/Download/RetailMind');
+        if (!await d.exists()) await d.create(recursive: true);
+        return d;
+      } catch (_) {
+        return await getExternalStorageDirectory() ??
+            await getApplicationDocumentsDirectory();
+      }
     }
     return await getApplicationDocumentsDirectory();
   }

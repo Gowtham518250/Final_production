@@ -42,8 +42,11 @@ class DeviceCapabilityService {
       }
     } catch (e) {
       if (kDebugMode) debugPrint('❌ Error detecting device capabilities: $e');
-      // Default to conservative settings if detection fails
-      _isLowEndDevice = true;
+      // Keep a RAM reading already taken from /proc/meminfo. Fall back to the
+      // 2GB profile only when installed memory is still unknown.
+      if (_capabilities == null || _capabilities!.totalRAM <= 0) {
+        _isLowEndDevice = true;
+      }
     }
   }
 
@@ -55,7 +58,12 @@ class DeviceCapabilityService {
       // Get device info
       final deviceInfo = DeviceInfoPlugin();
 
-      if (Platform.isAndroid) {
+      if (kIsWeb) {
+        final webInfo = await deviceInfo.webBrowserInfo;
+        capabilities.totalRAM = 4.0;
+        capabilities.cpuCores = 4;
+        capabilities.deviceModel = webInfo.browserName.name;
+      } else if (Platform.isAndroid) {
         final androidInfo = await deviceInfo.androidInfo;
         capabilities.totalRAM = await _getAndroidTotalRAM();
         capabilities.cpuCores = Platform.numberOfProcessors;
@@ -92,29 +100,53 @@ class DeviceCapabilityService {
     return capabilities;
   }
 
-  /// Determine if this is a low-end device
+  /// Read installed RAM before the first frame.
+  ///
+  /// Android can report fewer than four processors on an 8GB phone while
+  /// battery limits are active. That report must not select the 2GB profile.
+  void primeFromInstalledMemory() {
+    if (kIsWeb) {
+      _isLowEndDevice = false;
+      return;
+    }
+    try {
+      if (!Platform.isAndroid) {
+        _isLowEndDevice = false;
+        _isHighEndDevice = true;
+        return;
+      }
+      final totalRam = parseMemTotalGiB(File('/proc/meminfo').readAsLinesSync());
+      if (totalRam == null) return;
+      final capabilities = _capabilities ?? DeviceCapabilities();
+      capabilities.totalRAM = totalRam;
+      _capabilities = capabilities;
+      _isLowEndDevice = _determineLowEndDevice();
+      _isHighEndDevice = _determineHighEndDevice();
+    } catch (_) {
+      // Async detection still runs. Keep the conservative default only when
+      // installed RAM could not be read.
+    }
+  }
+
+  /// Low-end means less than 3GB of installed RAM.
   bool _determineLowEndDevice() {
-    if (_capabilities == null) return true; // Conservative default
-
-    // Low-end criteria:
-    // - Less than 3GB RAM
-    // - Less than 4 CPU cores
-    // - Android version less than 8 (API 26)
-    return (_capabilities!.totalRAM < 3.0) ||
-        (_capabilities!.cpuCores < 4) ||
-        (_capabilities!.androidSdkVersion != null &&
-            _capabilities!.androidSdkVersion! < 26);
+    final totalRam = _capabilities?.totalRAM ?? 0;
+    if (totalRam <= 0) return true;
+    return isLowRamDevice(totalRam);
   }
 
-  /// Determine if this is a high-end device
+  /// 6GB and above uses the full image cache and starts payment listening sooner.
   bool _determineHighEndDevice() {
-    if (_capabilities == null) return false;
-
-    // High-end criteria:
-    // - 6GB+ RAM
-    // - 8+ CPU cores
-    return (_capabilities!.totalRAM >= 6.0) && (_capabilities!.cpuCores >= 8);
+    final totalRam = _capabilities?.totalRAM ?? 0;
+    return isHighRamDevice(totalRam);
   }
+
+  @visibleForTesting
+  static bool isLowRamDevice(double totalRamGb) =>
+      totalRamGb > 0 && totalRamGb < 3.0;
+
+  @visibleForTesting
+  static bool isHighRamDevice(double totalRamGb) => totalRamGb >= 6.0;
 
   /// Get current performance mode
   PerformanceMode _getPerformanceMode() {
@@ -130,17 +162,7 @@ class DeviceCapabilityService {
       final file = File('/proc/meminfo');
       if (!await file.exists()) return 2.0; // Conservative default
 
-      final lines = await file.readAsLines();
-      for (final line in lines) {
-        if (line.startsWith('MemTotal:')) {
-          final match = RegExp(r'(\d+)').firstMatch(line);
-          if (match != null) {
-            final kb = int.parse(match.group(1)!);
-            return kb / (1024 * 1024); // Convert KB to GB
-          }
-        }
-      }
-      return 2.0; // Conservative default if MemTotal not found
+      return parseMemTotalGiB(await file.readAsLines()) ?? 2.0;
     } catch (e) {
       if (kDebugMode) debugPrint('⚠️ Error reading /proc/meminfo: $e');
       return 2.0; // Conservative default
@@ -175,6 +197,23 @@ class DeviceCapabilityService {
 
     capabilities.availableRAMIsEstimated = true;
     return totalRAM > 0 ? totalRAM * 0.6 : 1.0;
+  }
+
+  /// Parse Linux /proc/meminfo MemTotal (reported in kB) into GiB.
+  @visibleForTesting
+  static double? parseMemTotalGiB(Iterable<String> lines) {
+    for (final line in lines) {
+      final match = RegExp(
+        r'^MemTotal:\s*(\d+)\s*kB$',
+        caseSensitive: false,
+      ).firstMatch(line.trim());
+      if (match == null) continue;
+      final kib = double.tryParse(match.group(1)!);
+      if (kib == null || !kib.isFinite || kib <= 0) return null;
+      final gib = kib / (1024 * 1024);
+      return gib.isFinite && gib > 0 ? gib : null;
+    }
+    return null;
   }
 
   /// Parse Linux /proc/meminfo MemAvailable (reported in kB) into GiB.

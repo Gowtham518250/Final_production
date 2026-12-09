@@ -128,6 +128,7 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
       _selectedCode = language;
     }
     _seededFromProvider = true;
+    GuidedVoiceService.instance.registerScreenGuide('languageSelection');
   }
 
   Future<void> _continue() async {
@@ -281,6 +282,10 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
                                               setState(
                                                 () => _selectedCode = code,
                                               );
+                                              GuidedVoiceService.instance
+                                                  .registerScreenGuide(
+                                                    'languageSelection',
+                                                  );
                                               await context
                                                   .read<LanguageProvider>()
                                                   .setLanguage(code);

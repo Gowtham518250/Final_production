@@ -176,8 +176,8 @@ class _GuidedDictationOverlayState extends State<GuidedDictationOverlay> {
     if (_guidedModeEnabled != guidedModeEnabled) {
       _guidedModeEnabled = guidedModeEnabled;
       _inputs = const [];
-      _scheduleInputScan();
-    } else if (_childKey.currentContext == null) {
+      if (_guidedModeEnabled) _scheduleInputScan();
+    } else if (_guidedModeEnabled && _childKey.currentContext == null) {
       _scheduleInputScan();
     }
 

@@ -349,148 +349,312 @@ class _CustomerLoginPageState extends State<CustomerLoginPage> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      backgroundColor: Colors.teal.shade50,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.shopping_bag_rounded,
-                  size: 80,
-                  color: Colors.teal.shade600,
-                ),
-                const SizedBox(height: 16),
-                LiveTranslatedText(
-                  'Retail Mind Market',
-                  style: GoogleFonts.poppins(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.teal.shade900,
-                  ),
-                ),
-                LiveTranslatedText(
-                  _isLogin
-                      ? l.translate('welcomeBackShopper')
-                      : l.translate('createYourAccount'),
-                  style: GoogleFonts.poppins(color: Colors.teal.shade700),
-                ),
-                const SizedBox(height: 40),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final pageBg = isDark ? const Color(0xFF0A1220) : const Color(0xFFE9EFFA);
+    final cardColor = isDark ? const Color(0xFF131D31) : Colors.white;
+    final fieldBg = isDark ? const Color(0xFF0E1729) : const Color(0xFFF7F9FE);
+    final fieldBorder = isDark
+        ? Colors.white.withValues(alpha: 0.12)
+        : const Color(0xFFE6EAF5);
+    final headingColor = isDark ? Colors.white : const Color(0xFF0F2447);
+    final mutedColor = isDark ? Colors.white70 : const Color(0xFF64748B);
 
-                Card(
-                  elevation: 4,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(20.0),
-                    child: Column(
-                      children: [
-                        if (!_isLogin) ...[
-                          TextField(
-                            controller: _nameController,
-                            decoration: InputDecoration(
-                              labelText: l.fullName,
-                              prefixIcon: const Icon(Icons.person_outline),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          TextField(
-                            controller: _phoneController,
-                            keyboardType: TextInputType.phone,
-                            decoration: InputDecoration(
-                              labelText: l.translate('phoneTenDigits'),
-                              prefixIcon: const Icon(Icons.phone_outlined),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                        ],
-                        TextField(
-                          controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          decoration: InputDecoration(
-                            labelText: l.emailAddress,
-                            prefixIcon: const Icon(Icons.email_outlined),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        TextField(
-                          controller: _passwordController,
-                          obscureText: true,
-                          decoration: InputDecoration(
-                            labelText: l.password,
-                            prefixIcon: const Icon(Icons.lock_outline),
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.teal.shade600,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            onPressed: _isLoading ? null : _submit,
-                            child: _isLoading
-                                ? const SizedBox(
-                                    width: 24,
-                                    height: 24,
-                                    child: CircularProgressIndicator(
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : LiveTranslatedText(
-                                    _isLogin ? l.login : l.register,
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                          ),
-                        ),
-                        if (_isLogin)
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton(
-                              onPressed: _isLoading
-                                  ? null
-                                  : _showForgotPasswordFlow,
-                              child: LiveTranslatedText(l.forgotPassword),
-                            ),
-                          ),
-                        const SizedBox(height: 16),
-                        TextButton(
-                          onPressed: () => setState(() => _isLogin = !_isLogin),
-                          child: LiveTranslatedText(
-                            _isLogin
-                                ? l.translate('needAccountRegister')
-                                : l.translate('alreadyHaveAccountLogin'),
-                            style: TextStyle(color: Colors.teal.shade700),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: LiveTranslatedText(
-                            l.translate('backToHome'),
-                            style: TextStyle(color: Colors.grey.shade600),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+    return Scaffold(
+      backgroundColor: pageBg,
+      body: Stack(
+        children: [
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 230,
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF0F2447),
+                    Color(0xFF1B3A6B),
+                    Color(0xFF0A1628),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 68,
+                        height: 68,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.18),
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.shopping_bag_rounded,
+                          size: 36,
+                          color: Color(0xFF2DD4BF),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      LiveTranslatedText(
+                        'Retail Mind Market',
+                        style: GoogleFonts.poppins(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      LiveTranslatedText(
+                        _isLogin
+                            ? l.translate('welcomeBackShopper')
+                            : l.translate('createYourAccount'),
+                        style: GoogleFonts.inter(
+                          color: Colors.white.withValues(alpha: 0.8),
+                          fontSize: 13.5,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: cardColor,
+                          borderRadius: BorderRadius.circular(26),
+                          border: Border.all(color: fieldBorder),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(
+                                0xFF0F2447,
+                              ).withValues(alpha: isDark ? 0.35 : 0.12),
+                              blurRadius: 28,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
+                        ),
+                        padding: const EdgeInsets.all(22),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            LiveTranslatedText(
+                              _isLogin ? l.login : l.register,
+                              style: GoogleFonts.inter(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                                color: headingColor,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            if (!_isLogin) ...[
+                              TextField(
+                                controller: _nameController,
+                                style: TextStyle(color: headingColor),
+                                decoration: InputDecoration(
+                                  labelText: l.fullName,
+                                  filled: true,
+                                  fillColor: fieldBg,
+                                  prefixIcon: Icon(
+                                    Icons.person_outline,
+                                    color: mutedColor,
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    borderSide: BorderSide(color: fieldBorder),
+                                  ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    borderSide: BorderSide(color: fieldBorder),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    borderSide: const BorderSide(
+                                      color: Color(0xFF4F46E5),
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              TextField(
+                                controller: _phoneController,
+                                keyboardType: TextInputType.phone,
+                                style: TextStyle(color: headingColor),
+                                decoration: InputDecoration(
+                                  labelText: l.translate('phoneTenDigits'),
+                                  filled: true,
+                                  fillColor: fieldBg,
+                                  prefixIcon: Icon(
+                                    Icons.phone_outlined,
+                                    color: mutedColor,
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    borderSide: BorderSide(color: fieldBorder),
+                                  ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    borderSide: BorderSide(color: fieldBorder),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    borderSide: const BorderSide(
+                                      color: Color(0xFF4F46E5),
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                            ],
+                            TextField(
+                              controller: _emailController,
+                              keyboardType: TextInputType.emailAddress,
+                              style: TextStyle(color: headingColor),
+                              decoration: InputDecoration(
+                                labelText: l.emailAddress,
+                                filled: true,
+                                fillColor: fieldBg,
+                                prefixIcon: Icon(
+                                  Icons.email_outlined,
+                                  color: mutedColor,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: BorderSide(color: fieldBorder),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: BorderSide(color: fieldBorder),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(
+                                    color: Color(0xFF4F46E5),
+                                    width: 1.5,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            TextField(
+                              controller: _passwordController,
+                              obscureText: true,
+                              style: TextStyle(color: headingColor),
+                              decoration: InputDecoration(
+                                labelText: l.password,
+                                filled: true,
+                                fillColor: fieldBg,
+                                prefixIcon: Icon(
+                                  Icons.lock_outline,
+                                  color: mutedColor,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: BorderSide(color: fieldBorder),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: BorderSide(color: fieldBorder),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(
+                                    color: Color(0xFF4F46E5),
+                                    width: 1.5,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (_isLogin)
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed: _isLoading
+                                      ? null
+                                      : _showForgotPasswordFlow,
+                                  child: LiveTranslatedText(
+                                    l.forgotPassword,
+                                    style: const TextStyle(
+                                      color: Color(0xFF4F46E5),
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            else
+                              const SizedBox(height: 16),
+                            const SizedBox(height: 6),
+                            SizedBox(
+                              height: 52,
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF1E3A6E),
+                                  foregroundColor: Colors.white,
+                                  elevation: 0,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                ),
+                                onPressed: _isLoading ? null : _submit,
+                                child: _isLoading
+                                    ? const SizedBox(
+                                        width: 22,
+                                        height: 22,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.4,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : LiveTranslatedText(
+                                        _isLogin ? l.login : l.register,
+                                        style: GoogleFonts.inter(
+                                          fontSize: 15.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            TextButton(
+                              onPressed: () =>
+                                  setState(() => _isLogin = !_isLogin),
+                              child: LiveTranslatedText(
+                                _isLogin
+                                    ? l.translate('needAccountRegister')
+                                    : l.translate('alreadyHaveAccountLogin'),
+                                style: const TextStyle(
+                                  color: Color(0xFF4F46E5),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: LiveTranslatedText(
+                                l.translate('backToHome'),
+                                style: TextStyle(color: mutedColor),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

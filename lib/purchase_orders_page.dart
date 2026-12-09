@@ -2123,67 +2123,116 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
   Widget _buildHowToBuy() {
     Widget step(String number, String title, String body, Color color) {
       return Expanded(
-        child: Column(
-          children: [
-            CircleAvatar(
-              radius: 16,
-              backgroundColor: color,
-              child: Text(
-                number,
-                style: GoogleFonts.poppins(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+          ),
+          child: Column(
+            children: [
+              CircleAvatar(
+                radius: 15,
+                backgroundColor: color,
+                child: Text(
+                  number,
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 8),
-            LiveTranslatedText(
-              title,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                color: _ink,
-                fontWeight: FontWeight.w800,
-                fontSize: 13,
+              const SizedBox(height: 8),
+              LiveTranslatedText(
+                title,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            LiveTranslatedText(
-              body,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                color: _muted,
-                fontSize: 11,
-                height: 1.35,
+              const SizedBox(height: 3),
+              LiveTranslatedText(
+                body,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  color: Colors.white.withValues(alpha: 0.78),
+                  fontSize: 11,
+                  height: 1.3,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     }
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _border),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF0F2447), Color(0xFF1B3A6B), Color(0xFF312E81)],
+        ),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F2447).withValues(alpha: 0.18),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          LiveTranslatedText(
-            'How to buy stock',
-            style: GoogleFonts.poppins(
-              color: _ink,
-              fontWeight: FontWeight.w800,
-              fontSize: 16,
-            ),
-          ),
-          const SizedBox(height: 4),
-          LiveTranslatedText(
-            'Three simple steps. Use any language you like.',
-            style: GoogleFonts.poppins(color: _muted, fontSize: 12),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF2DD4BF).withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: const Icon(
+                  Icons.local_mall_rounded,
+                  color: Color(0xFF2DD4BF),
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    LiveTranslatedText(
+                      'How to buy stock',
+                      style: GoogleFonts.poppins(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                      ),
+                    ),
+                    LiveTranslatedText(
+                      'Three simple steps. Use any language you like.',
+                      style: GoogleFonts.poppins(
+                        color: Colors.white.withValues(alpha: 0.78),
+                        fontSize: 11.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 14),
           Row(
@@ -2193,19 +2242,21 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
                 '1',
                 'Search',
                 'Type the product name.',
-                const Color(0xFF5146F2),
+                const Color(0xFF4F46E5),
               ),
+              const SizedBox(width: 8),
               step(
                 '2',
                 'Compare',
                 'See online and nearby prices.',
-                const Color(0xFF0F766E),
+                const Color(0xFF0D9488),
               ),
+              const SizedBox(width: 8),
               step(
                 '3',
                 'Order',
                 'Call the seller or tap New order.',
-                const Color(0xFFC2410C),
+                const Color(0xFFF59E0B),
               ),
             ],
           ),

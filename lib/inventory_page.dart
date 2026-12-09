@@ -1,4 +1,5 @@
 import 'live_translated_text.dart';
+import 'tour/tour.dart';
 
 import 'dart:async';
 
@@ -512,11 +513,11 @@ class _InventoryPageState extends State<InventoryPage>
       if (kDebugMode) debugPrint('❌ Error in _fetch: $e');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: LiveTranslatedText(
-            'Could not refresh products — showing last known list ($e)',
+            'Could not refresh products — showing last known list',
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: Color(0xFFD97706),
         ),
       );
       // 🔧 FIX: previously this cleared `_products` to [] here, which made
@@ -1964,15 +1965,17 @@ class _InventoryPageState extends State<InventoryPage>
 
                   _field(
                     _purchasePriceC,
-                    'Purchase Cost Price (₹) *',
+                    'Buy Price (₹) *',
                     Icons.price_check,
                     type: TextInputType.number,
+                    helperText: 'What you paid - for your records',
                   ),
                   _field(
                     _priceC,
                     'Selling Price (₹) *',
                     Icons.currency_rupee,
                     type: TextInputType.number,
+                    helperText: 'What customer pays',
                   ),
                   _field(
                     _mrpC,
@@ -1992,7 +1995,48 @@ class _InventoryPageState extends State<InventoryPage>
                     Icons.warning_amber,
                     type: const TextInputType.numberWithOptions(decimal: true),
                   ),
-                  _field(_catC, 'Category', Icons.category),
+                  DropdownButtonFormField<String>(
+                    value: _catC.text.isEmpty ? null : _catC.text,
+                    decoration: InputDecoration(
+                      labelText: 'Category',
+                      prefixIcon: Icon(Icons.category, color: _primary, size: 20),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: Colors.grey.shade300),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: Colors.grey.shade300),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: _primary, width: 2),
+                      ),
+                      filled: true,
+                      fillColor: Colors.grey.shade50,
+                    ),
+                    items: [
+                      'Groceries',
+                      'Dairy',
+                      'Personal Care',
+                      'Household',
+                      'Snacks',
+                      'Beverages',
+                      'Custom',
+                    ].map(
+                      (c) => DropdownMenuItem(
+                        value: c,
+                        child: Text(c),
+                      ),
+                    ).toList(),
+                    onChanged: (v) {
+                      if (v == 'Custom') {
+                        _catC.clear();
+                      } else {
+                        _catC.text = v ?? '';
+                      }
+                    },
+                  ),
                   Container(
                     margin: const EdgeInsets.only(top: 2, bottom: 14),
                     padding: const EdgeInsets.all(13),
@@ -2235,6 +2279,7 @@ class _InventoryPageState extends State<InventoryPage>
     String label,
     IconData icon, {
     TextInputType type = TextInputType.text,
+    String? helperText,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -2243,6 +2288,11 @@ class _InventoryPageState extends State<InventoryPage>
         keyboardType: type,
         decoration: InputDecoration(
           labelText: label,
+          helperText: helperText,
+          helperStyle: TextStyle(
+            fontSize: 11,
+            color: Colors.grey.shade600,
+          ),
           prefixIcon: Icon(icon, color: _primary, size: 20),
           suffixIcon: GuidedFieldControls(
             step: 'inputField',
@@ -2277,134 +2327,152 @@ class _InventoryPageState extends State<InventoryPage>
       return InventoryStockHelper.isLowStock(Map<String, dynamic>.from(raw));
     }).length;
 
-    return Scaffold(
-      backgroundColor: colors.surface,
-      appBar: AppBar(
-        centerTitle: false,
-        title: LiveTranslatedText(
-          l.inventory,
-          style: Theme.of(
-            context,
-          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
-        ),
-        backgroundColor: colors.surface,
-        foregroundColor: colors.onSurface,
-        surfaceTintColor: colors.surface,
-        elevation: 0,
-        actions: [
-          IconButton(
-            tooltip: 'Bulk Upload',
-            icon: const Icon(Icons.upload_file_rounded),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const InventoryUploadPage(),
-                ),
-              );
-            },
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return FeatureTour(
+      featureId: 'inventory',
+      steps: InventoryTourSteps.steps,
+      onTourComplete: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Great! You\'ve learned how to manage inventory.'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
           ),
-          IconButton(
-            tooltip: 'Scan to Find',
-            icon: const Icon(Icons.qr_code_scanner_rounded),
-            onPressed: () async {
-              final code = await Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const QrScannerPage()),
-              );
-              if (code != null && mounted) {
-                // Check if it's in local inventory first
-                bool foundLocal = false;
-                setState(() {
-                  final filtered = _products
-                      .where((p) => p['sku'].toString() == code)
-                      .toList();
-                  if (filtered.isNotEmpty) {
-                    _products = filtered;
-                    foundLocal = true;
-                  }
-                });
-
-                if (foundLocal) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: LiveTranslatedText(
-                        'Product found in local inventory.',
-                      ),
-                      backgroundColor: Colors.green,
-                    ),
-                  );
-                  return;
-                }
-
-                // If not found locally, suggest adding it via Global CDN!
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: LiveTranslatedText(
-                      'Product not found locally. Checking the product catalogue.',
-                    ),
+        );
+      },
+      child: Scaffold(
+        backgroundColor: isDark
+            ? const Color(0xFF0A101D)
+            : const Color(0xFFF4F7FC),
+        appBar: AppBar(
+          centerTitle: false,
+          title: LiveTranslatedText(
+            l.inventory,
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          backgroundColor: isDark ? const Color(0xFF131D31) : Colors.white,
+          foregroundColor: colors.onSurface,
+          surfaceTintColor: isDark ? const Color(0xFF131D31) : Colors.white,
+          elevation: 0,
+          actions: [
+            IconButton(
+              tooltip: 'Bulk Upload',
+              icon: const Icon(Icons.upload_file_rounded),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const InventoryUploadPage(),
                   ),
                 );
-
-                final prefs = await SharedPreferences.getInstance();
-                final stateCode = prefs.getString('shop_state') ?? 'MH';
-                final magicProduct =
-                    await FmcgBarcodeService.fetchProductFromCdn(
-                      code,
-                      stateCode,
-                    );
-
-                if (magicProduct != null && mounted) {
-                  _showAddDialog(); // Open the dialog to add
-                  Future.delayed(const Duration(milliseconds: 300), () {
-                    _barcodeC.text = magicProduct.barcode;
-                    _nameC.text = magicProduct.name;
-                    _priceC.text = magicProduct.adjustedPrice.toString();
+              },
+            ),
+            IconButton(
+              tooltip: 'Scan to Find',
+              icon: const Icon(Icons.qr_code_scanner_rounded),
+              onPressed: () async {
+                final code = await Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const QrScannerPage()),
+                );
+                if (code != null && mounted) {
+                  // Check if it's in local inventory first
+                  bool foundLocal = false;
+                  setState(() {
+                    final filtered = _products
+                        .where((p) => p['sku'].toString() == code)
+                        .toList();
+                    if (filtered.isNotEmpty) {
+                      _products = filtered;
+                      foundLocal = true;
+                    }
                   });
+
+                  if (foundLocal) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: LiveTranslatedText(
+                          'Product found in local inventory.',
+                        ),
+                        backgroundColor: Colors.green,
+                      ),
+                    );
+                    return;
+                  }
+
+                  // If not found locally, suggest adding it via Global CDN!
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: LiveTranslatedText(
-                        'Product details filled in from barcode.',
+                        'Product not found locally. Checking the product catalogue.',
                       ),
-                      backgroundColor: Colors.green,
                     ),
                   );
-                } else if (mounted) {
-                  _fetch(); // Reset view
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: LiveTranslatedText(
-                        'Product not found. Check the barcode and try again.',
+
+                  final prefs = await SharedPreferences.getInstance();
+                  final stateCode = prefs.getString('shop_state') ?? 'MH';
+                  final magicProduct =
+                      await FmcgBarcodeService.fetchProductFromCdn(
+                        code,
+                        stateCode,
+                      );
+
+                  if (magicProduct != null && mounted) {
+                    _showAddDialog(); // Open the dialog to add
+                    Future.delayed(const Duration(milliseconds: 300), () {
+                      _barcodeC.text = magicProduct.barcode;
+                      _nameC.text = magicProduct.name;
+                      _priceC.text = magicProduct.adjustedPrice.toString();
+                    });
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: LiveTranslatedText(
+                          'Product details filled in from barcode.',
+                        ),
+                        backgroundColor: Colors.green,
                       ),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
+                    );
+                  } else if (mounted) {
+                    _fetch(); // Reset view
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: LiveTranslatedText(
+                          'Product not found. Check the barcode and try again.',
+                        ),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  }
                 }
-              }
-            },
-          ),
-          _buildLanguageSwitcher(),
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: () => _fetch(forceRemote: true),
-          ),
-        ],
-      ),
-      body: _loading
-          ? Center(child: CircularProgressIndicator(color: colors.primary))
-          : _products.isEmpty
-          ? _emptyState()
-          : _buildList(lowStock),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _showAddDialog,
-        backgroundColor: colors.primary,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add),
-        label: LiveTranslatedText(
-          l.addProduct,
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            color: colors.onPrimary,
-            fontWeight: FontWeight.w600,
+              },
+            ),
+            _buildLanguageSwitcher(),
+            IconButton(
+              icon: const Icon(Icons.refresh),
+              onPressed: () => _fetch(forceRemote: true),
+            ),
+          ],
+        ),
+        body: _loading
+            ? Center(child: CircularProgressIndicator(color: colors.primary))
+            : _products.isEmpty
+            ? _emptyState()
+            : _buildList(lowStock),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: _showAddDialog,
+          backgroundColor: const Color(0xFF4F46E5),
+          foregroundColor: Colors.white,
+          elevation: 4,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          icon: const Icon(Icons.add_rounded),
+          label: LiveTranslatedText(
+            l.addProduct,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ),
@@ -2538,7 +2606,7 @@ class _InventoryPageState extends State<InventoryPage>
 
   Widget _stockFilterChip(String filter) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final selected = _stockFilter == filter;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
@@ -2549,17 +2617,23 @@ class _InventoryPageState extends State<InventoryPage>
         selected: selected,
         onSelected: (_) => setState(() => _stockFilter = filter),
         showCheckmark: false,
-        selectedColor: colors.primaryContainer,
-        backgroundColor: colors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        selectedColor: const Color(0xFF4F46E5),
+        backgroundColor: isDark ? const Color(0xFF131D31) : Colors.white,
+        shape: const StadiumBorder(),
         side: BorderSide(
-          color: selected ? colors.primary : colors.outlineVariant,
+          color: selected
+              ? const Color(0xFF4F46E5)
+              : (isDark
+                    ? Colors.white.withValues(alpha: 0.14)
+                    : const Color(0xFFE2E8F0)),
         ),
         labelStyle: theme.textTheme.labelLarge?.copyWith(
-          color: selected ? colors.onPrimaryContainer : colors.onSurfaceVariant,
+          color: selected
+              ? Colors.white
+              : (isDark ? Colors.white70 : const Color(0xFF475569)),
           fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       ),
     );
   }
@@ -2597,10 +2671,18 @@ class _InventoryPageState extends State<InventoryPage>
       children: [
         if (_lastFetchFailed) _offlineInventoryNotice(),
         Container(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
           decoration: BoxDecoration(
-            color: colors.surface,
-            border: Border(bottom: BorderSide(color: colors.outlineVariant)),
+            color: Theme.of(context).brightness == Brightness.dark
+                ? const Color(0xFF131D31)
+                : Colors.white,
+            border: Border(
+              bottom: BorderSide(
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? Colors.white.withValues(alpha: 0.08)
+                    : const Color(0xFFE2E8F0),
+              ),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -2773,13 +2855,15 @@ class _InventoryPageState extends State<InventoryPage>
     Color color = _primary,
   }) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: colors.outlineVariant),
+        color: color.withValues(alpha: isDark ? 0.16 : 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: color.withValues(alpha: isDark ? 0.30 : 0.20),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2787,29 +2871,37 @@ class _InventoryPageState extends State<InventoryPage>
         children: [
           Row(
             children: [
-              Icon(icon, size: 16, color: color),
-              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: isDark ? 0.24 : 0.14),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, size: 16, color: color),
+              ),
+              const SizedBox(width: 8),
               Expanded(
                 child: LiveTranslatedText(
                   val,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleMedium?.copyWith(
-                    color: colors.onSurface,
-                    fontWeight: FontWeight.w600,
+                    color: isDark ? Colors.white : const Color(0xFF0F2447),
+                    fontWeight: FontWeight.w800,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           LiveTranslatedText(
             label,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.onSurfaceVariant,
+              color: isDark ? Colors.white70 : const Color(0xFF475569),
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],

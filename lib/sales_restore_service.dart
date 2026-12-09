@@ -598,7 +598,6 @@ class SalesRestoreService {
             'source_order_id': invoice['source_order_id'],
             'gst_applied': (invoice['tax'] ?? 0) > 0,
             'payment_method': invoice['payment_method'] ?? 'Cash',
-            'source': invoice['source'],
             'restored': true,
           };
 

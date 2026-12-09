@@ -6,6 +6,7 @@ import 'voice_billing_localization.dart';
 import 'spoken_language_typewriter.dart';
 import 'app_motion.dart';
 import 'widgets/offline_first_text.dart';
+import 'widgets/live_ai_voice_indicator.dart';
 import 'guided_dictation_overlay.dart';
 // =============================================================================
 // voice_billing_assistant.dart  —  V3 MULTI-LANGUAGE AI VOICE BILLING
@@ -3825,25 +3826,48 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
           ),
           const Spacer(),
           // Live indicator
-          if (_isListening)
+          if (_isListening || _isProcessing)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
-                color: const Color(0xFFECFDF5),
+                color: _isListening
+                    ? const Color(0xFFECFDF5)
+                    : const Color(0xFFEEF2FF),
                 borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: const Color(0xFFA7F3D0)),
+                border: Border.all(
+                  color: _isListening
+                      ? const Color(0xFFA7F3D0)
+                      : const Color(0xFFC7D2FE),
+                ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _buildBlinkDot(),
-                  const SizedBox(width: 5),
+                  LiveVoiceEqualizer(
+                    active: true,
+                    barCount: 4,
+                    maxHeight: 13,
+                    minHeight: 4,
+                    barWidth: 2.2,
+                    spacing: 1.8,
+                    primaryColor: _isListening
+                        ? const Color(0xFF059669)
+                        : const Color(0xFF4F46E5),
+                    secondaryColor: _isListening
+                        ? const Color(0xFF14B8A6)
+                        : const Color(0xFF0D9488),
+                  ),
+                  const SizedBox(width: 6),
                   LiveTranslatedText(
-                    _voiceBillingLabel('Listening'),
+                    _isListening
+                        ? _voiceBillingLabel('Listening')
+                        : _voiceBillingLabel('Detecting items…'),
                     locale: _selectedDisplayLocale,
                     style: GoogleFonts.inter(
-                      color: const Color(0xFF059669),
-                      fontSize: 9.5,
+                      color: _isListening
+                          ? const Color(0xFF059669)
+                          : const Color(0xFF4F46E5),
+                      fontSize: 10,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

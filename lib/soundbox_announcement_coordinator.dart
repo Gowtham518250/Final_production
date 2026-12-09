@@ -29,7 +29,14 @@ class SoundboxAnnouncementCoordinator<TUi> {
   // Track recently spoken payments to catch late-arriving SMS echoes
   final Map<String, DateTime> _recentlySpoken = {};
   final List<PaymentEvent> _recentlySpokenEvents = [];
-  static const Duration _lateEchoWindow = Duration(seconds: 12);
+  static const Duration _lateEchoWindow = Duration(seconds: 90);
+
+  /// True when [event] matches the currently held signal across distinct sources.
+  bool matchesHeldReceipt(PaymentEvent event) {
+    final held = _held;
+    if (held == null || held.event.id == event.id) return false;
+    return _isEchoOfHeld(event);
+  }
 
   /// Returns true when voice is deferred or suppressed so duplicate alerts are avoided.
   bool notePrimary(PaymentEvent event, TUi ui) {
@@ -118,11 +125,6 @@ class SoundboxAnnouncementCoordinator<TUi> {
   static bool _areEventsEchoPair(PaymentEvent a, PaymentEvent b) {
     if ((a.amount - b.amount).abs() >= 0.01) return false;
 
-    // Must be across channels (e.g., Notification vs SMS vs Accessibility)
-    if (_originOf(a.detectionSource) == _originOf(b.detectionSource)) {
-      return false;
-    }
-
     // Direction must be compatible
     final aDir = a.direction;
     final bDir = b.direction;
@@ -150,15 +152,28 @@ class SoundboxAnnouncementCoordinator<TUi> {
       return false;
     }
 
-    // Conflicting references means different transactions
+    // Matching UTR/reference merges any two signals for the same payment, even
+    // across different notification apps. Distinct references never merge.
     final aRef = a.normalizedReferenceId;
     final bRef = b.normalizedReferenceId;
-    if (aRef != null && bRef != null && aRef != bRef) {
-      return false;
+    if (aRef != null && bRef != null) {
+      return aRef == bRef;
+    }
+
+    // Without shared reference proof, require distinct source channels
+    // (origin + app package) so separate payments in the same app stay split
+    // while GPay/PhonePe + Bank App + Bank SMS merge cleanly into one alert.
+    if (_channelIdentity(a) == _channelIdentity(b)) {
+      final aNative = a.sourceEventIdentity;
+      final bNative = b.sourceEventIdentity;
+      return aNative != null && bNative != null && aNative == bNative;
     }
 
     return true;
   }
+
+  static String _channelIdentity(PaymentEvent e) =>
+      '${_originOf(e.detectionSource)}|${e.app.name}';
 
   static String? _norm(String? value) {
     final t = value?.trim().toLowerCase();
@@ -181,6 +196,10 @@ class SoundboxAnnouncementCoordinator<TUi> {
     held.cancel();
     _held = null;
     final merged = enrich(held.event, echo);
+    _recentlySpoken[merged.id] = DateTime.now();
+    _recentlySpoken[echo.id] = DateTime.now();
+    _recentlySpoken[held.event.id] = DateTime.now();
+    _recentlySpokenEvents.add(merged);
     _speak(merged, held.ui);
   }
 

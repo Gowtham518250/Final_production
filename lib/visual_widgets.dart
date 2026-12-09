@@ -279,7 +279,11 @@ class AppBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(color: AppColors.background, child: child);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      color: isDark ? const Color(0xFF0A101D) : AppColors.background,
+      child: child,
+    );
   }
 }
 

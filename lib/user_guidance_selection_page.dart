@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'guided_voice_service.dart';
 import 'language_provider.dart';
@@ -253,7 +255,29 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
   }
 
   void _selectLanguage(String code) {
+    if (_selectedLanguage == code) return;
     setState(() => _selectedLanguage = code);
+    unawaited(_applyLanguageChange(code));
+  }
+
+  Future<void> _applyLanguageChange(String code) async {
+    final voice = GuidedVoiceService.instance;
+    voice.registerScreenGuide('guidanceChoice');
+    LanguageProvider? languageProvider;
+    try {
+      languageProvider = context.read<LanguageProvider>();
+    } catch (_) {
+      languageProvider = null;
+    }
+    if (languageProvider != null) {
+      await languageProvider.setLanguage(code);
+      if (!mounted) return;
+      if (!voice.isSpeaking && !voice.isStarting) {
+        await voice.speakStep('guidanceChoice', code);
+      }
+    } else {
+      await voice.speakStep('guidanceChoice', code);
+    }
   }
 
   Widget _brandHeader() {
@@ -262,27 +286,21 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
     );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 4),
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 6),
       child: Row(
         children: [
           Container(
-            width: 48,
-            height: 48,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
-              color: _navy,
-              borderRadius: BorderRadius.circular(15),
-              boxShadow: [
-                BoxShadow(
-                  color: _navy.withValues(alpha: 0.2),
-                  blurRadius: 14,
-                  offset: const Offset(0, 6),
-                ),
-              ],
+              color: Colors.white.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
             ),
             child: const Icon(
               Icons.storefront_rounded,
-              color: Colors.white,
-              size: 28,
+              color: Color(0xFF2DD4BF),
+              size: 22,
             ),
           ),
           const SizedBox(width: 10),
@@ -290,21 +308,39 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const _BrandName(),
-                SizedBox(height: 2),
+                const Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: 'RETAIL ',
+                        style: TextStyle(color: Colors.white),
+                      ),
+                      TextSpan(
+                        text: 'MIND',
+                        style: TextStyle(color: Color(0xFF2DD4BF)),
+                      ),
+                    ],
+                  ),
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.4,
+                  ),
+                ),
                 Text(
                   _labels['tagline']!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: Color(0xFF74849B),
-                    fontSize: 11,
+                    color: Colors.white.withValues(alpha: 0.78),
+                    fontSize: 10.5,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
             ),
           ),
+          const SizedBox(width: 8),
           PopupMenuButton<String>(
             tooltip: _labels['chooseLanguage'],
             onSelected: _selectLanguage,
@@ -319,41 +355,30 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
                 )
                 .toList(),
             child: Container(
-              constraints: const BoxConstraints(minHeight: 44),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              constraints: const BoxConstraints(minHeight: 38),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.82),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: const Color(0xFFB8D1F2)),
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(999),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.language_rounded, size: 19, color: _navy),
+                  const Icon(Icons.language_rounded, size: 17, color: _navy),
                   const SizedBox(width: 5),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _labels['language']!,
-                        style: TextStyle(color: Color(0xFF74849B), fontSize: 9),
-                      ),
-                      Text(
-                        selectedLanguage['nativeName']!,
-                        style: const TextStyle(
-                          color: _navy,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
+                  Text(
+                    selectedLanguage['nativeName']!,
+                    style: const TextStyle(
+                      color: _navy,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                  const SizedBox(width: 3),
+                  const SizedBox(width: 2),
                   const Icon(
                     Icons.keyboard_arrow_down_rounded,
-                    color: Color(0xFF58708F),
-                    size: 19,
+                    color: _navy,
+                    size: 18,
                   ),
                 ],
               ),
@@ -366,28 +391,28 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
 
   Widget _stepHeader() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(22, 0, 16, 2),
+      padding: const EdgeInsets.fromLTRB(20, 0, 18, 6),
       child: Row(
         children: [
           Expanded(
             child: Row(
               children: [
                 const _ProgressDot(active: true),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
+                const _ProgressDot(active: false),
+                const SizedBox(width: 6),
                 const _ProgressDot(active: false),
                 const SizedBox(width: 8),
-                const _ProgressDot(active: false),
-                const SizedBox(width: 10),
                 Flexible(
                   child: Text(
                     _labels['step']!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFF74849B),
-                      fontSize: 10,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      fontSize: 10.5,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 1,
+                      letterSpacing: 0.8,
                     ),
                   ),
                 ),
@@ -397,13 +422,17 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
           TextButton(
             onPressed: _saving ? null : () => _continue(guidedMode: false),
             style: TextButton.styleFrom(
-              foregroundColor: _navy,
-              minimumSize: const Size(48, 36),
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              side: const BorderSide(color: Color(0xFF9BB7DA)),
+              foregroundColor: Colors.white,
+              backgroundColor: Colors.white.withValues(alpha: 0.12),
+              minimumSize: const Size(48, 32),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              side: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
               shape: const StadiumBorder(),
             ),
-            child: Text(_labels['skip']!),
+            child: Text(
+              _labels['skip']!,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
@@ -411,78 +440,115 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
   }
 
   Widget _hero() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 2, 20, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            height: 160,
-            child: Stack(
-              children: [
-                const Positioned.fill(child: _ShopIllustration()),
-                Align(
-                  alignment: Alignment.bottomRight,
-                  child: Image.asset(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _labels['title']!,
+                    style: const TextStyle(
+                      color: _navy,
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800,
+                      height: 1.18,
+                      letterSpacing: -0.4,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    _labels['subtitle']!,
+                    style: const TextStyle(
+                      color: Color(0xFF64748B),
+                      fontSize: 13.5,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            SizedBox(
+              width: 96,
+              height: 96,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    width: 86,
+                    height: 86,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFEEF2FF),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  Image.asset(
                     'assets/shop_keeper.png',
-                    height: 160,
+                    width: 92,
+                    height: 92,
+                    cacheWidth: 200,
+                    cacheHeight: 200,
+                    filterQuality: FilterQuality.low,
                     fit: BoxFit.contain,
                     alignment: Alignment.bottomCenter,
                     excludeFromSemantics: true,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            _labels['title']!,
-            style: const TextStyle(
-              color: _navy,
-              fontSize: 29,
-              fontWeight: FontWeight.w800,
-              height: 1.04,
-              letterSpacing: -0.8,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            _labels['subtitle']!,
-            style: const TextStyle(
-              color: Color(0xFF71839D),
-              fontSize: 15,
-              height: 1.3,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: OutlinedButton.icon(
-              onPressed: _saving
-                  ? null
-                  : () => GuidedVoiceService.instance.speakStep(
-                      'guidanceChoice',
-                      _selectedLanguage,
+                    errorBuilder: (_, __, ___) => const Icon(
+                      Icons.person_rounded,
+                      size: 54,
+                      color: _navy,
                     ),
-              icon: const Icon(Icons.volume_up_rounded, size: 19),
-              label: Text(_labels['listen']!),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: _green,
-                side: const BorderSide(color: _green, width: 1.4),
-                backgroundColor: Colors.white.withValues(alpha: 0.7),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 9,
-                ),
-                textStyle: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
+                  ),
+                ],
               ),
             ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: AnimatedBuilder(
+            animation: GuidedVoiceService.instance,
+            builder: (context, _) {
+              final voice = GuidedVoiceService.instance;
+              final active = voice.isSpeaking || voice.isStarting;
+              return OutlinedButton.icon(
+                onPressed: _saving
+                    ? null
+                    : () => active
+                          ? voice.stop()
+                          : voice.speakStep(
+                              'guidanceChoice',
+                              _selectedLanguage,
+                            ),
+                icon: Icon(
+                  active ? Icons.stop_circle_rounded : Icons.volume_up_rounded,
+                  size: 18,
+                ),
+                label: Text(_labels['listen']!),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: _green,
+                  side: const BorderSide(color: _green, width: 1.3),
+                  backgroundColor: const Color(0xFFF0FDFA),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 13,
+                    vertical: 7,
+                  ),
+                  minimumSize: const Size(0, 36),
+                  textStyle: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              );
+            },
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -507,8 +573,8 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
               : () => setState(() => _guidedMode = guidedMode),
           borderRadius: BorderRadius.circular(22),
           child: Container(
-            constraints: const BoxConstraints(minHeight: 84),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            constraints: const BoxConstraints(minHeight: 72),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
               border: Border.all(
@@ -583,113 +649,130 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFEAF4FF), Color(0xFFF7FAFF), Color(0xFFEAF5FF)],
+      backgroundColor: const Color(0xFFE9EFFA),
+      body: Stack(
+        children: [
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 220,
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF0F2447),
+                    Color(0xFF1B3A6B),
+                    Color(0xFF0A1628),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
-        child: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: Column(
-                children: [
-                  _brandHeader(),
-                  _stepHeader(),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _hero(),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
-                            child: Column(
-                              children: [
-                                _choice(
-                                  title: _labels['independent']!,
-                                  subtitle: _labels['independentHint']!,
-                                  icon: Icons.touch_app_rounded,
-                                  guidedMode: false,
-                                ),
-                                _choice(
-                                  title: _labels['guided']!,
-                                  subtitle: _labels['guidedHint']!,
-                                  icon: Icons.menu_book_rounded,
-                                  guidedMode: true,
-                                ),
-                              ],
-                            ),
+          SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Column(
+                  children: [
+                    _brandHeader(),
+                    _stepHeader(),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+                        child: Container(
+                          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(color: const Color(0xFFE2E8F0)),
                           ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(22, 6, 22, 2),
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 56,
-                      child: FilledButton(
-                        onPressed: _saving ? null : _continue,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: _navy,
-                          disabledBackgroundColor: const Color(0xFFB7C8DC),
-                          foregroundColor: Colors.white,
-                          elevation: 6,
-                          shadowColor: _navy.withValues(alpha: 0.24),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(18),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _hero(),
+                              const SizedBox(height: 4),
+                              _choice(
+                                title: _labels['independent']!,
+                                subtitle: _labels['independentHint']!,
+                                icon: Icons.touch_app_rounded,
+                                guidedMode: false,
+                              ),
+                              _choice(
+                                title: _labels['guided']!,
+                                subtitle: _labels['guidedHint']!,
+                                icon: Icons.menu_book_rounded,
+                                guidedMode: true,
+                              ),
+                            ],
                           ),
                         ),
-                        child: _saving
-                            ? const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.4,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    _labels['continue']!,
-                                    style: const TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  const Icon(
-                                    Icons.arrow_forward_rounded,
-                                    size: 25,
-                                  ),
-                                ],
-                              ),
                       ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 6, 18, 4),
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 54,
+                        child: FilledButton(
+                          onPressed: _saving ? null : _continue,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: _navy,
+                            disabledBackgroundColor: const Color(0xFFB7C8DC),
+                            foregroundColor: Colors.white,
+                            elevation: 4,
+                            shadowColor: _navy.withValues(alpha: 0.24),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                          ),
+                          child: _saving
+                              ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.4,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      _labels['continue']!,
+                                      style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    const Icon(
+                                      Icons.arrow_forward_rounded,
+                                      size: 25,
+                                    ),
+                                  ],
+                                ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
                       _labels['later']!,
                       style: const TextStyle(
                         color: Color(0xFF74849B),
                         fontSize: 11,
                       ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:developer' as developer;
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:notification_listener_service/notification_listener_service.dart';
 
@@ -83,7 +84,7 @@ class CrossIsolatePaymentAnnouncementDeduplicator {
     }
 
     final direction = _directionKey(event);
-    if (Platform.isAndroid) {
+    if (!kIsWeb && Platform.isAndroid) {
       final identity = event.sourceEventIdentity;
       final sourcePackage = (identity?.split('|').isNotEmpty ?? false)
           ? identity!.split('|').first

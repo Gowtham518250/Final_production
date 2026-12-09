@@ -40,13 +40,28 @@ class InventoryProductTile extends StatelessWidget {
     final sku = product['sku']?.toString() ?? '';
     final category = product['category']?.toString() ?? 'General';
 
+    final isDark = theme.brightness == Brightness.dark;
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: colors.outlineVariant),
+        color: isDark ? const Color(0xFF131D31) : Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: isOutOfStock || isLowStock
+              ? statusColor.withValues(alpha: isDark ? 0.35 : 0.25)
+              : (isDark
+                    ? Colors.white.withValues(alpha: 0.10)
+                    : const Color(0xFFE2E8F0)),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: (isDark ? Colors.black : const Color(0xFF0F2447))
+                .withValues(alpha: isDark ? 0.22 : 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         children: [

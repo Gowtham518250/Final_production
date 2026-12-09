@@ -13,6 +13,7 @@ import 'secure_token_storage.dart';
 import 'timeout_config.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'comprehensive_logger.dart';
+import 'app_endpoints.dart';
 
 class ApiClient {
   static dynamic _safeDecodeForLog(String body) {
@@ -56,7 +57,7 @@ class ApiClient {
     const prodUrl = String.fromEnvironment('API_BASE_URL');
     final selectedUrl = prodUrl.isNotEmpty
         ? prodUrl
-        : 'https://retail-mind-d0mw.onrender.com';
+        : AppEndpoints.apiBaseUrl;
     return [_normalizeBaseUrl(selectedUrl)];
   }
 

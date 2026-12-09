@@ -1,3 +1,4 @@
+import 'tour/tour.dart';
 import 'live_translated_text.dart';
 import 'package:flutter/material.dart';
 import 'sale_date_parser.dart';
@@ -46,7 +47,6 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import 'package:notification_listener_service/notification_listener_service.dart';
 import 'notification_access_disclosure.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'language_provider.dart';
@@ -278,9 +278,7 @@ class _DashboardPageState extends State<DashboardPage>
   int? _cachedTodayOnlineOrders; // Cache today's online orders
   int? _cachedTotalOnlineOrders; // Canonical backend total online orders
   DateTime? _lastMetricsCacheDate;
-  // Soundbox state
-  bool _soundboxActive = false;
-
+  bool _smsPaymentDetectionActive = false;
   bool _realtimeConnected = false;
   bool _prevRealtimeConnected = false;
   String _realtimeStatusMessage = 'Checking network...';
@@ -494,20 +492,6 @@ class _DashboardPageState extends State<DashboardPage>
   DateTime _getLocalDate(Map<String, dynamic> sale) =>
       SaleDateParser.parse(sale);
 
-  Future<void> _prefetchOwnerFeatureAccess() async {
-    try {
-      final isStaff =
-          await ScopedSharedPreferences.getBool('is_staff_mode') ?? false;
-      if (!isStaff) {
-        await RetailMindBillingService.prefetchCommonFeatureAccess();
-      }
-    } catch (error) {
-      if (kDebugMode) {
-        debugPrint('Owner feature access prefetch skipped: $error');
-      }
-    }
-  }
-
   @override
   void initState() {
     super.initState();
@@ -559,7 +543,6 @@ class _DashboardPageState extends State<DashboardPage>
     _scrollController = ScrollController();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_speakDashboardGuideOncePerAccount());
-      unawaited(_prefetchOwnerFeatureAccess());
     });
     _refreshTimer?.cancel();
     _refreshTimer = Timer.periodic(
@@ -674,9 +657,9 @@ class _DashboardPageState extends State<DashboardPage>
                 : 'Payment'}: '
             '₹${event.amount.toStringAsFixed(0)} via ${event.appDisplayName}';
 
-        // Notification/accessibility/SMS paths can report the same transfer
-        // with different event IDs and app labels. Coalesce only the user-facing
-        // alert (not accounting history) when a strong identity matches.
+        // Historical/imported channel events can share a transfer with SMS
+        // but have different event IDs and app labels. Coalesce only the
+        // user-facing alert (not accounting history) when identity is strong.
         final suppressRepeatedPaymentAlert = _paymentAlertDeduplicator
             .shouldSuppress(event);
         if (!suppressRepeatedPaymentAlert) {
@@ -702,7 +685,7 @@ class _DashboardPageState extends State<DashboardPage>
         // events it has already persisted. Avoid showing a second OS alert
         // here; keep the in-app review dialog/activity feed below.
         if (!suppressRepeatedPaymentAlert &&
-            (!historyAlreadyHandled || !Platform.isAndroid)) {
+            (!historyAlreadyHandled || kIsWeb || !Platform.isAndroid)) {
           final needsConflictReview = event.hasReferenceConflict;
           final audibleFallback =
               PaymentAlertDeduplicator.shouldUseAudibleNotificationFallback(
@@ -1036,6 +1019,7 @@ class _DashboardPageState extends State<DashboardPage>
   Future<void> _speakDashboardGuideOncePerAccount() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      GuidedVoiceService.instance.registerScreenGuide('afterLogin');
       if (!(prefs.getBool(GuidedVoiceService.guidedModePreferenceKey) ??
               false) ||
           !mounted) {
@@ -1199,20 +1183,6 @@ class _DashboardPageState extends State<DashboardPage>
     }
   }
 
-  /// Starts (or restarts) the payment-detection service and tells it to attach
-  /// the channels whose permission is already granted.
-  Future<void> _attachGrantedPaymentChannels() async {
-    try {
-      final service = FlutterBackgroundService();
-      if (!await service.isRunning()) {
-        await initializeBackgroundService();
-      }
-      service.invoke('restart_payment_detection');
-    } catch (e) {
-      if (kDebugMode) debugPrint('⚠️ Partial channel attach failed: $e');
-    }
-  }
-
   /// If Android/OEM battery management stopped the background service,
   /// inform the merchant once on next app open. We cannot recover transfers
   /// without a durable source event, so the notice explicitly says detection
@@ -1246,14 +1216,7 @@ class _DashboardPageState extends State<DashboardPage>
     // IMPORTANT:
     // This method ONLY CHECKS permission state.
     // It must never block billing by automatically opening Android permission dialogs.
-    bool notifGranted = false;
     bool smsGranted = false;
-
-    try {
-      notifGranted = await NotificationListenerService.isPermissionGranted();
-    } catch (e) {
-      if (kDebugMode) debugPrint('⚠️ Notification permission check failed: $e');
-    }
 
     try {
       smsGranted = (await Permission.sms.status).isGranted;
@@ -1263,7 +1226,7 @@ class _DashboardPageState extends State<DashboardPage>
 
     if (!mounted) return;
 
-    final missing = !(notifGranted && smsGranted);
+    final missing = !smsGranted;
 
     setState(() {
       _isPermissionsMissing = missing;
@@ -1281,11 +1244,6 @@ class _DashboardPageState extends State<DashboardPage>
       // Intentionally do not open a blocking dialog here. The Dashboard card
       // is the single persistent reminder and remains usable for billing.
       //
-      // One missing permission must not disable the other channel: attach
-      // whichever of SMS / notification access is already granted.
-      if (notifGranted || smsGranted) {
-        unawaited(_attachGrantedPaymentChannels());
-      }
       return;
     }
 
@@ -1320,7 +1278,7 @@ class _DashboardPageState extends State<DashboardPage>
       }
     }
 
-    // FIX (critical): the restart signal above only re-attaches listeners —
+    // FIX (critical): the restart signal above only re-attaches the SMS listener —
     // it does nothing to stop Android from killing the background isolate
     // once the app is backgrounded, because the service was never promoted
     // to a real foreground service. Request POST_NOTIFICATIONS (required
@@ -1424,12 +1382,6 @@ class _DashboardPageState extends State<DashboardPage>
               ),
               const SizedBox(height: 14),
               _buildPaymentPermissionStatusRow(
-                'Notification Access',
-                Icons.notifications_rounded,
-                NotificationListenerService.isPermissionGranted(),
-              ),
-              const SizedBox(height: 8),
-              _buildPaymentPermissionStatusRow(
                 'SMS Access',
                 Icons.sms_rounded,
                 Permission.sms.status.then((s) => s.isGranted),
@@ -1467,28 +1419,6 @@ class _DashboardPageState extends State<DashboardPage>
             ),
             ElevatedButton.icon(
               onPressed: () async {
-                final notificationAccess =
-                    await requestNotificationAccessWithDisclosure(context);
-                if (notificationAccess !=
-                        NotificationAccessDisclosureResult.enabled &&
-                    notificationAccess !=
-                        NotificationAccessDisclosureResult.alreadyEnabled) {
-                  if (ctx.mounted) {
-                    Navigator.of(ctx).pop();
-                  }
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Notification access was not enabled. You can still record sales manually.',
-                        ),
-                      ),
-                    );
-                    await _checkPermissions(showReminderIfMissing: false);
-                  }
-                  return;
-                }
-
                 if (ctx.mounted) {
                   await requestSmsAccessWithDisclosure(context);
                 }
@@ -1734,7 +1664,7 @@ class _DashboardPageState extends State<DashboardPage>
     await runSafely('permission check', _checkPermissions);
     if (!mounted) return;
 
-    await runSafely('soundbox status', _checkSoundboxStatus);
+    await runSafely('SMS detection status', _checkSmsPaymentStatus);
     if (!mounted) return;
 
     await runSafely('onboarding check', _showOnboardingIfNeeded);
@@ -3856,29 +3786,28 @@ class _DashboardPageState extends State<DashboardPage>
     }
   }
 
-  // ── Soundbox Status ───────────────────────────────────────────────────────
-  Future<void> _checkSoundboxStatus() async {
+  Future<void> _checkSmsPaymentStatus() async {
     try {
-      final granted = await PaymentDetectionService.hasNotificationPermission();
-      if (mounted) setState(() => _soundboxActive = granted);
+      final granted = await PaymentDetectionService.hasSmsPermission();
+      if (mounted) setState(() => _smsPaymentDetectionActive = granted);
     } catch (_) {
-      if (mounted) setState(() => _soundboxActive = false);
+      if (mounted) setState(() => _smsPaymentDetectionActive = false);
     }
   }
 
-  // ── Soundbox Status Chip ──────────────────────────────────────────────────
+  // ── SMS Detection Status Chip ─────────────────────────────────────────────
   Widget _buildSoundboxStatusChip() {
-    final isActive = _soundboxActive;
+    final isActive = _smsPaymentDetectionActive;
     return GestureDetector(
       onTap: () async {
         if (!isActive) {
-          final result = await requestNotificationAccessWithDisclosure(context);
-          if (result == NotificationAccessDisclosureResult.declined) {
+          final result = await requestSmsAccessWithDisclosure(context);
+          if (result == SmsAccessDisclosureResult.declined) {
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text(
-                    'Notification access was left off. Manual billing is still available.',
+                    'SMS access was left off. Manual billing is still available.',
                   ),
                 ),
               );
@@ -3886,7 +3815,7 @@ class _DashboardPageState extends State<DashboardPage>
             return;
           }
           await Future<void>.delayed(const Duration(seconds: 1));
-          _checkSoundboxStatus();
+          _checkSmsPaymentStatus();
         } else {
           // Test the soundbox — speaks a test payment
           PaymentAnnouncementService().speakSimple(
@@ -3934,7 +3863,7 @@ class _DashboardPageState extends State<DashboardPage>
             ),
             const SizedBox(width: 6),
             LiveTranslatedText(
-              isActive ? 'Soundbox ON' : 'Soundbox OFF',
+              isActive ? 'PAYMENT SMS ON' : 'PAYMENT SMS OFF',
               style: GoogleFonts.poppins(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
@@ -12041,16 +11970,6 @@ class _DashboardPageState extends State<DashboardPage>
                   children: [
                     Expanded(
                       child: _buildPaymentInlineStatus(
-                        AppLocalizations.of(
-                          context,
-                        ).translate('Notification Access'),
-                        Icons.notifications_none_rounded,
-                        NotificationListenerService.isPermissionGranted(),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildPaymentInlineStatus(
                         AppLocalizations.of(context).translate('SMS Access'),
                         Icons.sms_outlined,
                         Permission.sms.status.then((s) => s.isGranted),
@@ -12061,7 +11980,7 @@ class _DashboardPageState extends State<DashboardPage>
                 const SizedBox(height: 14),
                 LiveTranslatedText(
                   AppLocalizations.of(context).translate(
-                    'This reminder will remain visible and highlighted until both required permissions are enabled.',
+                    'This reminder stays visible until SMS permission is enabled. Manual billing remains available.',
                   ),
                   style: GoogleFonts.poppins(
                     fontSize: 11.5,
@@ -12075,27 +11994,6 @@ class _DashboardPageState extends State<DashboardPage>
                   height: 48,
                   child: ElevatedButton.icon(
                     onPressed: () async {
-                      final notificationAccess =
-                          await requestNotificationAccessWithDisclosure(
-                            context,
-                          );
-                      if (notificationAccess !=
-                              NotificationAccessDisclosureResult.enabled &&
-                          notificationAccess !=
-                              NotificationAccessDisclosureResult
-                                  .alreadyEnabled) {
-                        if (!mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Automatic detection remains off. Use Record Sale Manually to continue billing.',
-                            ),
-                          ),
-                        );
-                        await _checkPermissions(showReminderIfMissing: false);
-                        return;
-                      }
-
                       if (!mounted) return;
                       await requestSmsAccessWithDisclosure(context);
 
@@ -12168,17 +12066,13 @@ class _DashboardPageState extends State<DashboardPage>
   /// would otherwise have zero indication of that.
   Widget _buildDetectionHealthIndicator() {
     final pds = PaymentDetectionService();
-    final notifStale = pds.isNotificationChannelStale;
     final smsStale = pds.isSmsChannelStale;
-    final isStale = notifStale && smsStale;
+    final isStale = smsStale;
 
     if (!isStale) return const SizedBox.shrink();
 
-    final lastNotif = pds.lastNotificationSeenAt;
     final lastSms = pds.lastSmsSeenAt;
-    final mostRecent = [lastNotif, lastSms]
-        .whereType<DateTime>()
-        .fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a);
+    final mostRecent = lastSms;
 
     String subtitle;
     if (mostRecent == null) {
@@ -12845,14 +12739,14 @@ class _DashboardPageState extends State<DashboardPage>
       if (!mounted) return;
 
       final prefs = await SharedPreferences.getInstance();
-      final email = [
-        prefs.getString('user_email'),
-        prefs.getString('email'),
-        prefs.getString('owner_email'),
-      ].map((value) => value?.trim() ?? '').firstWhere(
-        (value) => value.isNotEmpty,
-        orElse: () => '',
-      );
+      final email =
+          [
+                prefs.getString('user_email'),
+                prefs.getString('email'),
+                prefs.getString('owner_email'),
+              ]
+              .map((value) => value?.trim() ?? '')
+              .firstWhere((value) => value.isNotEmpty, orElse: () => '');
 
       if (!isStaffMode) {
         await Navigator.push<void>(
@@ -12864,9 +12758,7 @@ class _DashboardPageState extends State<DashboardPage>
         return;
       }
 
-      await _requestOwnerModeAuthentication(
-        ownerEmail: email,
-      );
+      await _requestOwnerModeAuthentication(ownerEmail: email);
     } catch (error, stackTrace) {
       if (kDebugMode) {
         debugPrint('Owner mode switch failed: $error');
@@ -12890,7 +12782,8 @@ class _DashboardPageState extends State<DashboardPage>
   }) async {
     final biometricEnabled = await SecurityService.isBiometricEnabled();
     final biometricAvailable =
-        biometricEnabled && await SecurityService.isBiometricHardwareAvailable();
+        biometricEnabled &&
+        await SecurityService.isBiometricHardwareAvailable();
     final pinIsSet = await SecurityService.isPinSet();
 
     if (!mounted) return;
@@ -13290,6 +13183,7 @@ class _DashboardPageState extends State<DashboardPage>
         ? (_lowStockFailed ? '!' : '…')
         : _lowStockProducts.length.toString();
 
+    final isDark = isDarkMode || Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 16),
@@ -13298,16 +13192,23 @@ class _DashboardPageState extends State<DashboardPage>
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Colors.white,
-            const Color(0xFFF5F7FA).withValues(alpha: 0.95),
-          ],
+          colors: isDark
+              ? const [Color(0xFF131D31), Color(0xFF0F172A)]
+              : [
+                  Colors.white,
+                  const Color(0xFFF5F7FA).withValues(alpha: 0.95),
+                ],
         ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.10)
+              : const Color(0xFFE5E7EB),
+        ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF4F46E5).withValues(alpha: 0.07),
+            color: (isDark ? Colors.black : const Color(0xFF4F46E5))
+                .withValues(alpha: isDark ? 0.28 : 0.07),
             blurRadius: 24,
             offset: const Offset(0, 10),
           ),
@@ -13324,7 +13225,9 @@ class _DashboardPageState extends State<DashboardPage>
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF4F46E5).withValues(alpha: 0.1),
+                  color: const Color(0xFF4F46E5).withValues(
+                    alpha: isDark ? 0.22 : 0.1,
+                  ),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: LiveTranslatedText(
@@ -13332,63 +13235,95 @@ class _DashboardPageState extends State<DashboardPage>
                   style: GoogleFonts.poppins(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF4F46E5),
+                    color: isDark
+                        ? const Color(0xFFA5B4FC)
+                        : const Color(0xFF4F46E5),
                     letterSpacing: 0.2,
                   ),
                 ),
               ),
-              const Spacer(),
-              IconButton(
-                tooltip: 'Subscription plans',
-                onPressed: () => Navigator.pushNamed(context, '/subscriptions'),
-                icon: const Icon(
-                  Icons.workspace_premium_rounded,
-                  color: Color(0xFF4F46E5),
-                ),
-              ),
-              if (_staffModeLoaded)
-                Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: Tooltip(
-                    message: _isStaffMode
-                        ? 'Switch to Owner Mode'
-                        : 'Switch to Worker Mode',
-                    child: TextButton.icon(
-                      onPressed: _toggleStaffMode,
-                      icon: Icon(
-                        _isStaffMode
-                            ? Icons.badge_outlined
-                            : Icons.admin_panel_settings_rounded,
-                        size: 17,
-                      ),
-                      label: LiveTranslatedText(
-                        _isStaffMode ? 'Worker' : 'Owner',
-                        style: GoogleFonts.poppins(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
+              const SizedBox(width: 6),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    reverse: true,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 34,
+                            minHeight: 34,
+                          ),
+                          tooltip: 'Subscription plans',
+                          onPressed: () => Navigator.pushNamed(
+                            context,
+                            '/subscriptions',
+                          ),
+                          icon: Icon(
+                            Icons.workspace_premium_rounded,
+                            color: isDark
+                                ? const Color(0xFFA5B4FC)
+                                : const Color(0xFF4F46E5),
+                          ),
                         ),
-                      ),
-                      style: TextButton.styleFrom(
-                        foregroundColor: _isStaffMode
-                            ? Colors.white
-                            : const Color(0xFF1E293B),
-                        backgroundColor: _isStaffMode
-                            ? const Color(0xFF4F46E5)
-                            : const Color(0xFFE0E7FF),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 7,
-                        ),
-                        minimumSize: const Size(0, 38),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
+                        if (_staffModeLoaded)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 4),
+                            child: Tooltip(
+                              message: _isStaffMode
+                                  ? 'Switch to Owner Mode'
+                                  : 'Switch to Worker Mode',
+                              child: TextButton.icon(
+                                onPressed: _toggleStaffMode,
+                                icon: Icon(
+                                  _isStaffMode
+                                      ? Icons.badge_outlined
+                                      : Icons.admin_panel_settings_rounded,
+                                  size: 16,
+                                ),
+                                label: LiveTranslatedText(
+                                  _isStaffMode ? 'Worker' : 'Owner',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: _isStaffMode
+                                      ? Colors.white
+                                      : (isDark
+                                            ? const Color(0xFFE0E7FF)
+                                            : const Color(0xFF1E293B)),
+                                  backgroundColor: _isStaffMode
+                                      ? const Color(0xFF4F46E5)
+                                      : (isDark
+                                            ? const Color(0xFF1E293B)
+                                            : const Color(0xFFE0E7FF)),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 6,
+                                  ),
+                                  minimumSize: const Size(0, 34),
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        _buildUserAvatar(),
+                      ],
                     ),
                   ),
                 ),
-              _buildUserAvatar(),
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -13397,7 +13332,7 @@ class _DashboardPageState extends State<DashboardPage>
             style: GoogleFonts.poppins(
               fontSize: 26,
               fontWeight: FontWeight.w800,
-              color: const Color(0xFF1F2937),
+              color: isDark ? Colors.white : const Color(0xFF1F2937),
               letterSpacing: -0.6,
               height: 1.15,
             ),
@@ -13410,7 +13345,9 @@ class _DashboardPageState extends State<DashboardPage>
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF6366F1),
+              color: isDark
+                  ? const Color(0xFFA5B4FC)
+                  : const Color(0xFF6366F1),
             ),
           ),
           const SizedBox(height: 12),
@@ -13476,12 +13413,13 @@ class _DashboardPageState extends State<DashboardPage>
     Color color, {
     bool isWarning = false,
   }) {
+    final isDark = isDarkMode || Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
+        color: color.withValues(alpha: isDark ? 0.16 : 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.2)),
+        border: Border.all(color: color.withValues(alpha: isDark ? 0.30 : 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -13492,7 +13430,7 @@ class _DashboardPageState extends State<DashboardPage>
             label,
             style: GoogleFonts.poppins(
               fontSize: 10,
-              color: const Color(0xFF64748B),
+              color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF64748B),
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -13503,7 +13441,7 @@ class _DashboardPageState extends State<DashboardPage>
               fontSize: 14,
               color: isWarning
                   ? const Color(0xFFEF4444)
-                  : const Color(0xFF1E293B),
+                  : (isDark ? Colors.white : const Color(0xFF1E293B)),
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -13911,103 +13849,55 @@ class _DashboardPageState extends State<DashboardPage>
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            const Color(0xFF6366F1).withValues(alpha: 0.12),
-            const Color(0xFF8B5CF6).withValues(alpha: 0.08),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(32),
+        color: AppColors.upiBlue.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFF6366F1).withValues(alpha: 0.2),
-          width: 2,
+          color: AppColors.upiBlue.withValues(alpha: 0.2),
+          width: 1,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF6366F1).withValues(alpha: 0.15),
-                      blurRadius: 12,
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.auto_awesome_rounded,
-                  semanticLabel: 'Auto Awesome Rounded',
-                  color: Color(0xFF6366F1),
-                  size: 26,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    LiveTranslatedText(
-                      'Complete Setup',
-                      style: GoogleFonts.poppins(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF1F2937),
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                    LiveTranslatedText(
-                      'Personalize your shop experience',
-                      style: GoogleFonts.poppins(
-                        fontSize: 13,
-                        color: const Color(0xFF6B7280),
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          LiveTranslatedText(
+            'Welcome! Start by doing these 3 things:',
+            style: GoogleFonts.poppins(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: AppColors.primaryNavy,
+            ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 16),
           _buildStepCard(
-            'Business Profile',
-            'Add logo and shop details for professional bills',
-            Icons.storefront_rounded,
-            _isShopSetup,
-            () => Navigator.pushNamed(
-              context,
-              '/shop-profile',
-            ).then((_) => _refreshShopProfileAfterEdit()),
+            '1. Make your first bill',
+            'Add products and create a bill',
+            Icons.add_shopping_cart_rounded,
+            false,
+            () => _openSalesEntryFromCoach(),
           ),
-          const SizedBox(height: 18),
-          FirstSaleGuide(
-            onStartSale: () => Navigator.pushNamed(
-              context,
-              '/sales-entry',
-            ).then((_) => _loadSales()),
-          ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           _buildStepCard(
-            'Master PIN',
-            'Secure your data with 4-digit PIN',
-            Icons.lock_rounded,
-            _isMasterPinSet, // Assuming a boolean tracked in state
-            _showChangePinDialog,
+            '2. Add your products',
+            'Add items to your inventory',
+            Icons.inventory_2_rounded,
+            false,
+            () => Navigator.pushNamed(context, '/inventory'),
+          ),
+          const SizedBox(height: 12),
+          _buildStepCard(
+            '3. Add customers',
+            'Track who owes you money',
+            Icons.people_rounded,
+            false,
+            () => Navigator.pushNamed(context, '/khata'),
+          ),
+          const SizedBox(height: 16),
+          LiveTranslatedText(
+            'You can explore other features later from the menu.',
+            style: GoogleFonts.poppins(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
           ),
         ],
       ),
@@ -14026,12 +13916,10 @@ class _DashboardPageState extends State<DashboardPage>
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.8),
-          borderRadius: BorderRadius.circular(20),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isComplete
-                ? Colors.green.withValues(alpha: 0.2)
-                : Colors.white,
+            color: const Color(0xFFE5E7EB),
             width: 1,
           ),
         ),
@@ -14040,14 +13928,12 @@ class _DashboardPageState extends State<DashboardPage>
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: isComplete
-                    ? Colors.green[50]
-                    : const Color(0xFF6366F1).withValues(alpha: 0.08),
+                color: AppColors.upiBlue.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                isComplete ? Icons.check_circle_rounded : icon,
-                color: isComplete ? Colors.green[600] : const Color(0xFF6366F1),
+                icon,
+                color: AppColors.upiBlue,
                 size: 20,
               ),
             ),
@@ -14059,18 +13945,16 @@ class _DashboardPageState extends State<DashboardPage>
                   LiveTranslatedText(
                     title,
                     style: GoogleFonts.poppins(
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                       fontSize: 14,
-                      color: isComplete
-                          ? Colors.grey[500]
-                          : const Color(0xFF1F2937),
+                      color: AppColors.primaryNavy,
                     ),
                   ),
                   LiveTranslatedText(
                     desc,
                     style: GoogleFonts.poppins(
-                      fontSize: 11,
-                      color: Colors.grey[500],
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -14080,7 +13964,7 @@ class _DashboardPageState extends State<DashboardPage>
               Icons.arrow_forward_ios_rounded,
               semanticLabel: 'Arrow Forward Ios Rounded',
               size: 14,
-              color: Colors.grey[300],
+              color: AppColors.textTertiary,
             ),
           ],
         ),
@@ -14983,72 +14867,6 @@ class _DashboardPageState extends State<DashboardPage>
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   LiveTranslatedText(
-                                    'Notification Access',
-                                    style: GoogleFonts.poppins(
-                                      color: Colors.white,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  FutureBuilder<bool>(
-                                    future:
-                                        PaymentDetectionService.hasNotificationPermission(),
-                                    builder: (context, snapshot) {
-                                      bool granted = snapshot.data ?? false;
-                                      return LiveTranslatedText(
-                                        granted
-                                            ? 'Permission Granted ✅'
-                                            : 'Access Required ⚠️',
-                                        style: GoogleFonts.poppins(
-                                          color: granted
-                                              ? const Color(0xFF22C55E)
-                                              : Colors.orangeAccent,
-                                          fontSize: 12,
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ),
-                            ElevatedButton(
-                              onPressed: () async {
-                                await requestNotificationAccessWithDisclosure(
-                                  context,
-                                );
-                                if (mounted) setDlgState(() {});
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.white.withValues(
-                                  alpha: 0.05,
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 0,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                              ),
-                              child: LiveTranslatedText(
-                                'ENABLE',
-                                style: GoogleFonts.poppins(
-                                  color: Colors.white70,
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  LiveTranslatedText(
                                     'High-Performance Background Mode',
                                     style: GoogleFonts.poppins(
                                       color: Colors.white,
@@ -15104,72 +14922,6 @@ class _DashboardPageState extends State<DashboardPage>
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  LiveTranslatedText(
-                                    'Accessibility (High Accuracy)',
-                                    style: GoogleFonts.poppins(
-                                      color: Colors.white,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  FutureBuilder<bool>(
-                                    future:
-                                        PaymentDetectionService.hasAccessibilityPermission(),
-                                    builder: (context, snapshot) {
-                                      bool granted = snapshot.data ?? false;
-                                      return LiveTranslatedText(
-                                        granted
-                                            ? 'Ultra Detection Active 🚀'
-                                            : 'Disabled ⚠️',
-                                        style: GoogleFonts.poppins(
-                                          color: granted
-                                              ? const Color(0xFF22C55E)
-                                              : Colors.white24,
-                                          fontSize: 12,
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ),
-                            ElevatedButton(
-                              onPressed: () async {
-                                await requestAccessibilityAccessWithDisclosure(
-                                  context,
-                                );
-                                setDlgState(() {});
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.white.withValues(
-                                  alpha: 0.05,
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 0,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                              ),
-                              child: LiveTranslatedText(
-                                'ENABLE',
-                                style: GoogleFonts.poppins(
-                                  color: Colors.white70,
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
                         const SizedBox(height: 16),
                         Container(
                           padding: const EdgeInsets.all(12),
@@ -15202,7 +14954,7 @@ class _DashboardPageState extends State<DashboardPage>
                               ),
                               const SizedBox(height: 6),
                               LiveTranslatedText(
-                                'Android notification access may expose notification content from other apps. Retail Mind uses enabled notification and accessibility services to look for supported payment alerts. Enable only if you agree; manual billing remains available.',
+                                'Retail Mind processes new incoming SMS locally to identify eligible bank and UPI payment confirmations. Payment details may be saved to payment history. Manual billing remains available without SMS access.',
                                 style: GoogleFonts.poppins(
                                   color: Colors.white38,
                                   fontSize: 11,
@@ -16355,7 +16107,9 @@ class _DashboardPageState extends State<DashboardPage>
     final surfaceColor = isDarkMode
         ? const Color(0xFF0B1020)
         : const Color(0xFFF7F9FC);
-    const navigationSurface = Colors.white;
+    final navigationSurface = isDarkMode
+        ? const Color(0xFF111827)
+        : Colors.white;
     final dashboardActions = [
       DashboardActionItem(
         icon: Icons.add_shopping_cart_rounded,
@@ -16431,26 +16185,40 @@ class _DashboardPageState extends State<DashboardPage>
 
     return Stack(
       children: [
-        Scaffold(
-          backgroundColor: surfaceColor,
-          bottomNavigationBar: bottomNavigationBar,
-          body: ErrorBoundary(
-            onError: (error, stack) {
-              if (kDebugMode) debugPrint('🔴 Dashboard Error: $error\n$stack');
-            },
-            child: AppBackground(
-              child: RefreshIndicator(
-                onRefresh: _loadSales,
-                color: AppColors.primary,
-                backgroundColor: Colors.black,
-                displacement: 40,
-                edgeOffset: 20,
-                child: ListView(
-                  controller: _scrollController,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 56, 16, 16),
-                  children: [
-                    _buildGreetingHeader(),
+        FeatureTour(
+          featureId: 'dashboard',
+          steps: DashboardTourSteps.steps,
+          onTourComplete: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Great! You\'re ready to manage your shop.'),
+                backgroundColor: Colors.green,
+                duration: Duration(seconds: 2),
+              ),
+            );
+          },
+          child: Scaffold(
+            backgroundColor: surfaceColor,
+            bottomNavigationBar: bottomNavigationBar,
+            body: ErrorBoundary(
+              onError: (error, stack) {
+                if (kDebugMode) debugPrint('🔴 Dashboard Error: $error\n$stack');
+              },
+              child: AppBackground(
+                child: RefreshIndicator(
+                  onRefresh: _loadSales,
+                  color: AppColors.primary,
+                  backgroundColor: isDarkMode
+                      ? const Color(0xFF1F2937)
+                      : Colors.white,
+                  displacement: 40,
+                  edgeOffset: 20,
+                  child: ListView(
+                    controller: _scrollController,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 56, 16, 16),
+                    children: [
+                      _buildGreetingHeader(),
 
                     // Put the owner's daily results and actions before setup and
                     // reporting content so the most time-sensitive work is visible
@@ -16464,34 +16232,52 @@ class _DashboardPageState extends State<DashboardPage>
                     Card(
                       margin: const EdgeInsets.only(bottom: 16),
                       elevation: 0,
-                      color: const Color(0xFFE8F5E9),
+                      color: isDarkMode
+                          ? const Color(0xFF0F2922)
+                          : const Color(0xFFE8F5E9),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
-                        side: const BorderSide(color: Color(0xFFA5D6A7)),
+                        side: BorderSide(
+                          color: isDarkMode
+                              ? const Color(0xFF1E4D3E)
+                              : const Color(0xFFA5D6A7),
+                        ),
                       ),
                       child: ListTile(
-                        leading: const CircleAvatar(
-                          backgroundColor: Color(0xFFC8E6C9),
+                        leading: CircleAvatar(
+                          backgroundColor: isDarkMode
+                              ? const Color(0xFF134E4A)
+                              : const Color(0xFFC8E6C9),
                           child: Icon(
                             Icons.account_balance_wallet_outlined,
-                            color: Color(0xFF2E7D32),
+                            color: isDarkMode
+                                ? const Color(0xFF5EEAD4)
+                                : const Color(0xFF2E7D32),
                           ),
                         ),
-                        title: const LiveTranslatedText(
+                        title: LiveTranslatedText(
                           'Online Payment History',
                           style: TextStyle(
-                            color: Color(0xFF1B5E20),
+                            color: isDarkMode
+                                ? const Color(0xFFA7F3D0)
+                                : const Color(0xFF1B5E20),
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        subtitle: const LiveTranslatedText(
+                        subtitle: LiveTranslatedText(
                           'View detected and confirmed incoming payments',
-                          style: TextStyle(color: Color(0xFF2E7D32)),
+                          style: TextStyle(
+                            color: isDarkMode
+                                ? const Color(0xFF6EE7B7)
+                                : const Color(0xFF2E7D32),
+                          ),
                         ),
-                        trailing: const Icon(
+                        trailing: Icon(
                           Icons.arrow_forward_ios_rounded,
                           size: 16,
-                          color: Color(0xFF2E7D32),
+                          color: isDarkMode
+                              ? const Color(0xFF5EEAD4)
+                              : const Color(0xFF2E7D32),
                         ),
                         onTap: () => Navigator.pushNamed(
                           context,
@@ -16536,21 +16322,31 @@ class _DashboardPageState extends State<DashboardPage>
                         margin: const EdgeInsets.only(bottom: 16),
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
+                          color: isDarkMode
+                              ? const Color(0xFF13223D)
+                              : const Color(0xFFEFF6FF),
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xFFBFDBFE)),
+                          border: Border.all(
+                            color: isDarkMode
+                                ? const Color(0xFF1E3A8A)
+                                : const Color(0xFFBFDBFE),
+                          ),
                         ),
                         child: Row(
                           children: [
                             Container(
                               padding: const EdgeInsets.all(10),
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFDBEAFE),
+                              decoration: BoxDecoration(
+                                color: isDarkMode
+                                    ? const Color(0xFF1E3A8A)
+                                    : const Color(0xFFDBEAFE),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.person_add_alt_1,
-                                color: Color(0xFF2563EB),
+                                color: isDarkMode
+                                    ? const Color(0xFF93C5FD)
+                                    : const Color(0xFF2563EB),
                                 size: 24,
                               ),
                             ),
@@ -16560,11 +16356,13 @@ class _DashboardPageState extends State<DashboardPage>
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   LiveTranslatedText(
-                                    'Complete Customer Profile',
+                                    'Complete Shop Profile',
                                     style: GoogleFonts.poppins(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w700,
-                                      color: const Color(0xFF1E3A8A),
+                                      color: isDarkMode
+                                          ? Colors.white
+                                          : const Color(0xFF1E3A8A),
                                     ),
                                   ),
                                   const SizedBox(height: 4),
@@ -16572,7 +16370,9 @@ class _DashboardPageState extends State<DashboardPage>
                                     'Please fill your profile details to get started.',
                                     style: GoogleFonts.poppins(
                                       fontSize: 12,
-                                      color: const Color(0xFF3B82F6),
+                                      color: isDarkMode
+                                          ? const Color(0xFF93C5FD)
+                                          : const Color(0xFF3B82F6),
                                     ),
                                   ),
                                 ],
@@ -16813,18 +16613,19 @@ class _DashboardPageState extends State<DashboardPage>
                       if (!kIsWeb) ...[
                         const SizedBox(height: 14),
                         const CompactQuickActions(),
-                        const SizedBox(height: 16),
-
-                        // 7. RECENT BILLS
-                        _buildEnhancedRecentTransactions(),
-                        const SizedBox(height: 16),
                       ],
+                      const SizedBox(height: 16),
+
+                      // 7. RECENT BILLS
+                      _buildEnhancedRecentTransactions(),
+                      const SizedBox(height: 16),
                     ],
                   ],
                 ),
               ),
             ), // closes AppBackground
           ), // closes ErrorBoundary
+        ),
         ),
         if (_showFirstSaleCoach)
           FirstSaleCoachOverlay(

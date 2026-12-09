@@ -8,21 +8,29 @@ class FileDownloadService {
   // Get the Downloads directory on device
   static Future<Directory?> getDownloadsDirectory() async {
     try {
-      // Request permission if needed
-      final status = await Permission.storage.request();
-
-      if (!status.isGranted) {
-        debugPrint('❌ Storage permission denied');
-        return null;
-      }
+      if (kIsWeb) return null;
 
       if (Platform.isAndroid) {
-        // For Android, use Downloads folder
+        // Android 10+ (scoped storage) allows Downloads/app-specific storage
+        // without legacy READ/WRITE_EXTERNAL_STORAGE, which is denied on API 33+.
+        try {
+          final status = await Permission.storage.status;
+          if (!status.isGranted && !status.isPermanentlyDenied) {
+            await Permission.storage.request();
+          }
+        } catch (_) {}
+
         final dir = Directory('/storage/emulated/0/Download');
-        if (!await dir.exists()) {
-          await dir.create(recursive: true);
+        try {
+          if (!await dir.exists()) {
+            await dir.create(recursive: true);
+          }
+          return dir;
+        } catch (_) {
+          // Fall back to app-specific external/documents directory on scoped storage.
+          return await getExternalStorageDirectory() ??
+              await getApplicationDocumentsDirectory();
         }
-        return dir;
       } else if (Platform.isIOS) {
         // For iOS, use Documents directory
         return await getApplicationDocumentsDirectory();

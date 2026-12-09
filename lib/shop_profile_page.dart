@@ -72,6 +72,15 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
   double? _shopLatitude;
   double? _shopLongitude;
   double? _locationAccuracyMeters;
+  String? _locationStatus;
+
+  // GlobalKeys for required fields to enable scroll-to-field on validation error
+  final GlobalKey<FormFieldState<String>> _shopNameKey = GlobalKey();
+  final GlobalKey<FormFieldState<String>> _locationKey = GlobalKey();
+  final GlobalKey<FormFieldState<String>> _shopTypeKey = GlobalKey();
+  final GlobalKey<FormFieldState<String>> _phoneKey = GlobalKey();
+  final GlobalKey<FormFieldState<String>> _emailKey = GlobalKey();
+  final GlobalKey<FormFieldState<String>> _categoriesKey = GlobalKey();
 
   @override
   void initState() {
@@ -1049,6 +1058,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
 
       // Capture the storefront coordinates as well as a readable address.
       // Ask the owner to stand at the shop entrance before using this action.
+      setState(() => _locationStatus = 'Detecting location...');
       final position = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.best,
@@ -1060,6 +1070,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
         _shopLatitude = position.latitude;
         _shopLongitude = position.longitude;
         _locationAccuracyMeters = position.accuracy;
+        _locationStatus = 'Location detected';
       });
       await ScopedSharedPreferences.setString(
         'shop_latitude',
@@ -1195,6 +1206,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
         );
       }
     } catch (e) {
+      setState(() => _locationStatus = 'Could not detect location');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: LiveTranslatedText('Error fetching location: $e')),
       );
@@ -1383,7 +1395,13 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
   }
 
   Future<void> saveShopProfile() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      // Scroll to the first invalid field
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _scrollToFirstInvalidField();
+      });
+      return;
+    }
 
     // First check sync status before saving
     final syncStatus = await ShopProfilePersistenceService.getSyncStatus();
@@ -1483,6 +1501,41 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
       }
     } finally {
       if (mounted) setState(() => isLoading = false);
+    }
+  }
+
+  void _scrollToFirstInvalidField() {
+    // Check each required field in order and scroll to the first invalid one
+    final fields = [
+      _shopNameKey,
+      _locationKey,
+      _shopTypeKey,
+      _phoneKey,
+      _emailKey,
+      _categoriesKey,
+    ];
+
+    for (final key in fields) {
+      final fieldState = key.currentState;
+      if (fieldState != null && fieldState.hasError) {
+        // Scroll to the field
+        final context = fieldState.context;
+        if (context != null) {
+          Scrollable.ensureVisible(
+            context,
+            duration: const Duration(milliseconds: 500),
+            curve: Curves.easeInOut,
+            alignment: 0.1, // Position field near top of viewport
+          );
+          // Focus the field after scroll using FocusScope
+          Future.delayed(const Duration(milliseconds: 100), () {
+            if (mounted && context.mounted) {
+              FocusScope.of(context).requestFocus();
+            }
+          });
+        }
+        break; // Only scroll to the first invalid field
+      }
     }
   }
 
@@ -1878,6 +1931,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
             ),
             const SizedBox(height: 12),
             _StyledField(
+              key: _shopNameKey,
               controller: shopNameController,
               label: 'Shop Name',
               icon: Icons.storefront_rounded,
@@ -1896,6 +1950,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
             ),
             const SizedBox(height: 11),
             _StyledField(
+              key: _locationKey,
               controller: locationController,
               label: 'Location',
               icon: Icons.location_on_rounded,
@@ -1909,10 +1964,26 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
               ),
               validator: (v) => v!.isEmpty ? 'Please enter location' : null,
             ),
+            if (_locationStatus != null) ...[
+              const SizedBox(height: 4),
+              LiveTranslatedText(
+                _locationStatus!,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: _locationStatus == 'Location detected'
+                      ? Colors.green[700]
+                      : _locationStatus == 'Detecting location...'
+                          ? Colors.orange[700]
+                          : Colors.red[700],
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
             const SizedBox(height: 8),
             _buildGoogleMapsSetupCard(),
             const SizedBox(height: 11),
             _StyledField(
+              key: _shopTypeKey,
               controller: shopTypeController,
               label: 'Shop Type',
               icon: Icons.category_rounded,
@@ -1922,6 +1993,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
             ),
             const SizedBox(height: 11),
             _StyledField(
+              key: _phoneKey,
               controller: phoneController,
               label: 'Shop Phone Number',
               icon: Icons.phone_android_rounded,
@@ -1934,6 +2006,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
             ),
             const SizedBox(height: 11),
             _StyledField(
+              key: _emailKey,
               controller: emailController,
               label: 'Shop Email',
               icon: Icons.email_outlined,
@@ -1948,6 +2021,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
             ),
             const SizedBox(height: 11),
             _StyledField(
+              key: _categoriesKey,
               controller: categoriesController,
               label: 'Product Categories',
               icon: Icons.inventory_2_outlined,

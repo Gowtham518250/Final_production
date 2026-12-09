@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:flutter/foundation.dart' show ChangeNotifier, debugPrint;
+import 'package:flutter/foundation.dart' show ChangeNotifier, debugPrint, kIsWeb;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Spoken, step-by-step guidance for users who prefer to hear app instructions.
@@ -11,8 +11,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 class GuidedVoiceService extends ChangeNotifier {
   GuidedVoiceService._() {
     _tts.setStartHandler(() => _updatePlaybackState(speaking: true));
-    _tts.setCompletionHandler(() => _updatePlaybackState(speaking: false));
-    _tts.setCancelHandler(() => _updatePlaybackState(speaking: false));
+    _tts.setCompletionHandler(() {
+      if (_isWithinInternalRestartWindow()) return;
+      _updatePlaybackState(speaking: false);
+    });
+    _tts.setCancelHandler(() {
+      if (_isWithinInternalRestartWindow()) return;
+      _updatePlaybackState(speaking: false);
+    });
     _tts.setErrorHandler((_) => _updatePlaybackState(speaking: false));
   }
 
@@ -23,18 +29,33 @@ class GuidedVoiceService extends ChangeNotifier {
   bool _isSpeaking = false;
   bool _isStarting = false;
   String? _activeStep;
+  String? _currentScreenStep;
+  bool _spokenOnCurrentScreen = false;
+  bool _userStoppedManually = false;
+  DateTime? _internalRestartAt;
   int _requestVersion = 0;
   int _screenGeneration = 0;
   final Map<String, Future<String?>> _localeTasks = {};
+  final Map<String, Map<String, String>> _selectedVoiceCache = {};
   Future<void>? _engineSetup;
 
   bool get isSpeaking => _isSpeaking;
   bool get isStarting => _isStarting;
 
+  bool _isWithinInternalRestartWindow() {
+    if (_isStarting) return true;
+    final restartAt = _internalRestartAt;
+    if (restartAt == null) return false;
+    return DateTime.now().difference(restartAt).inMilliseconds < 250;
+  }
+
   void _updatePlaybackState({required bool speaking}) {
     if (!speaking && _isStarting) return;
     _isSpeaking = speaking;
-    if (speaking) _isStarting = false;
+    if (speaking) {
+      _isStarting = false;
+      _internalRestartAt = null;
+    }
     notifyListeners();
   }
 
@@ -453,19 +474,52 @@ class GuidedVoiceService extends ChangeNotifier {
     return _localeByLanguage.containsKey(baseCode) ? baseCode : 'en';
   }
 
+  /// Register the current page's step without speaking immediately, so a
+  /// subsequent language change can speak this screen's guide from the start.
+  void registerScreenGuide(String step) {
+    _currentScreenStep = step;
+    _userStoppedManually = false;
+  }
+
   Future<void> speakScreenGuide(String step, String languageCode) async {
     final localized = instructionForScreenGuide(step, languageCode);
     if (localized.isEmpty) return;
     _activeStep = step;
-    await _speakText(localized, languageCode);
+    _currentScreenStep = step;
+    _spokenOnCurrentScreen = true;
+    _userStoppedManually = false;
+    final speechText = smoothSpeechText(localized, languageCode);
+    await _speakText(speechText, languageCode);
   }
 
-  /// Restart the active screen instruction in the newly selected language.
-  /// This keeps language switching from leaving an in-progress guide silent.
+  /// Restart the current screen's guidance from the beginning in [languageCode].
+  /// Triggers whenever speech is currently active, was already heard on this
+  /// screen, Guided Mode is active, or the screen is a language/guidance step.
   Future<void> continueCurrentSpeechInLanguage(String languageCode) async {
-    final step = _activeStep;
-    if (step == null || (!_isSpeaking && !_isStarting)) return;
-    await speakScreenGuide(step, languageCode);
+    final activeStep = _activeStep;
+    if ((_isSpeaking || _isStarting) && activeStep != null) {
+      await speakScreenGuide(activeStep, languageCode);
+      return;
+    }
+
+    final screenStep = _currentScreenStep;
+    if (screenStep == null || _userStoppedManually) return;
+
+    final isOnboardingGuide =
+        screenStep == 'languageSelection' || screenStep == 'guidanceChoice';
+    var guidedEnabled = false;
+    if (!isOnboardingGuide && !_spokenOnCurrentScreen) {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        guidedEnabled = prefs.getBool(guidedModePreferenceKey) ?? false;
+      } catch (_) {
+        guidedEnabled = false;
+      }
+    }
+
+    if (isOnboardingGuide || _spokenOnCurrentScreen || guidedEnabled) {
+      await speakScreenGuide(screenStep, languageCode);
+    }
   }
 
   Future<void> _speakText(String text, String languageCode) async {
@@ -478,7 +532,10 @@ class GuidedVoiceService extends ChangeNotifier {
     notifyListeners();
 
     try {
-      if (wasSpeaking) await _tts.stop();
+      if (wasSpeaking) {
+        _internalRestartAt = DateTime.now();
+        await _tts.stop();
+      }
       if (requestVersion != _requestVersion) return;
       _isSpeaking = false;
       await (_engineSetup ??= _configureEngine());
@@ -502,6 +559,11 @@ class GuidedVoiceService extends ChangeNotifier {
         _localeTasks.remove(normalizedCode);
         throw StateError('TTS could not select $selectedLocale');
       }
+      await _selectNaturalVoiceForLocale(
+        selectedLocale: selectedLocale,
+        languageCode: normalizedCode,
+      );
+      await _applyConversationalProsody(normalizedCode);
       if (requestVersion != _requestVersion) return;
       _isSpeaking = true;
       _isStarting = false;
@@ -511,6 +573,7 @@ class GuidedVoiceService extends ChangeNotifier {
       debugPrint('Could not speak $normalizedCode guidance: $error');
       if (requestVersion == _requestVersion) {
         _localeTasks.remove(normalizedCode);
+        _selectedVoiceCache.remove(normalizedCode);
         _engineSetup = null;
         _finishRequest(requestVersion);
         try {
@@ -524,9 +587,348 @@ class GuidedVoiceService extends ChangeNotifier {
 
   Future<void> _configureEngine() async {
     await _tts.awaitSpeakCompletion(false);
-    await _tts.setSpeechRate(0.45);
+    if (!kIsWeb) {
+      try {
+        final rawEngines = await _tts.getEngines.timeout(
+          const Duration(milliseconds: 500),
+        );
+        if (rawEngines is List) {
+          final engines = rawEngines.map((e) => e.toString()).toList();
+          if (engines.contains('com.google.android.tts')) {
+            await _tts.setEngine('com.google.android.tts');
+          }
+        }
+      } catch (_) {
+        // Default platform engine remains active if getEngines is unsupported.
+      }
+    }
+    await _tts.setSpeechRate(0.49);
     await _tts.setPitch(1.0);
     await _tts.setVolume(1.0);
+  }
+
+  Future<void> _applyConversationalProsody(String languageCode) async {
+    // Re-apply after setLanguage/setVoice so OEM engines don't reset cadence.
+    final (rate, pitch) = switch (languageCode) {
+      'en' => (0.50, 1.00),
+      'hi' || 'mr' => (0.48, 1.02),
+      'te' || 'ta' || 'kn' || 'ml' || 'gu' || 'pa' || 'bn' => (0.47, 1.02),
+      _ => (0.49, 1.00),
+    };
+    await _tts.setSpeechRate(rate);
+    await _tts.setPitch(pitch);
+  }
+
+  Future<void> _selectNaturalVoiceForLocale({
+    required String selectedLocale,
+    required String languageCode,
+  }) async {
+    final cached = _selectedVoiceCache[languageCode];
+    if (cached != null) {
+      try {
+        await _tts.setVoice(cached);
+      } catch (_) {
+        _selectedVoiceCache.remove(languageCode);
+      }
+      return;
+    }
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedVoice = prefs.getString('selected_tts_voice')?.trim() ?? '';
+      final savedLocale = prefs.getString('selected_tts_locale')?.trim() ?? '';
+      if (savedVoice.isNotEmpty &&
+          savedLocale.toLowerCase().replaceAll('_', '-').startsWith(
+            languageCode,
+          )) {
+        final chosen = {'name': savedVoice, 'locale': savedLocale};
+        _selectedVoiceCache[languageCode] = chosen;
+        await _tts.setVoice(chosen);
+        return;
+      }
+    } catch (_) {
+      // Proceed with automatic natural voice selection.
+    }
+
+    try {
+      final rawVoices = await _tts.getVoices.timeout(
+        const Duration(milliseconds: 600),
+      );
+      if (rawVoices is! List || rawVoices.isEmpty) return;
+
+      final normalizedTarget = selectedLocale.toLowerCase().replaceAll('_', '-');
+      final candidates = <Map<String, dynamic>>[];
+      for (final entry in rawVoices) {
+        if (entry is! Map) continue;
+        final locale = (entry['locale'] ?? '').toString();
+        final name = (entry['name'] ?? '').toString();
+        if (locale.isEmpty || name.isEmpty) continue;
+        final normLocale = locale.toLowerCase().replaceAll('_', '-');
+        if (normLocale == normalizedTarget ||
+            normLocale == languageCode ||
+            normLocale.startsWith('$languageCode-')) {
+          candidates.add(Map<String, dynamic>.from(entry));
+        }
+      }
+      if (candidates.isEmpty) return;
+
+      candidates.sort(
+        (a, b) => _scoreVoice(
+          b,
+          normalizedTarget,
+        ).compareTo(_scoreVoice(a, normalizedTarget)),
+      );
+      final best = candidates.first;
+      final chosen = {
+        'name': best['name'].toString(),
+        'locale': best['locale'].toString(),
+      };
+      _selectedVoiceCache[languageCode] = chosen;
+      await _tts.setVoice(chosen);
+    } catch (_) {
+      // Platform voice listing unavailable (e.g. unit test mocks); keep default.
+    }
+  }
+
+  static int _scoreVoice(Map<String, dynamic> voice, String targetLocale) {
+    final name = (voice['name'] ?? '').toString().toLowerCase();
+    final locale = (voice['locale'] ?? '')
+        .toString()
+        .toLowerCase()
+        .replaceAll('_', '-');
+    final quality = (voice['quality'] ?? '').toString().toLowerCase();
+
+    var score = 0;
+    if (locale == targetLocale) score += 25;
+    if (name.contains('neural') ||
+        name.contains('wavenet') ||
+        name.contains('natural')) {
+      score += 60;
+    }
+    if (name.contains('studio') ||
+        name.contains('journey') ||
+        name.contains('chirp')) {
+      score += 45;
+    }
+    if (name.contains('network') ||
+        name.contains('enhanced') ||
+        name.contains('premium')) {
+      score += 30;
+    }
+    if (name.contains('google')) score += 20;
+    if (quality.contains('high') || quality == '400' || quality == '500') {
+      score += 20;
+    }
+    const naturalProfiles = <String>[
+      'sfb',
+      'tpf',
+      'knf',
+      'tef',
+      'hif',
+      'en-in-x-enc',
+      'en-in-x-end',
+      'hi-in-x-hid',
+      'te-in-x-ted',
+      'heera',
+      'neerja',
+      'lekha',
+      'veena',
+      'shruti',
+      'swara',
+      'priya',
+      'aria',
+      'ava',
+    ];
+    for (final profile in naturalProfiles) {
+      if (name.contains(profile)) {
+        score += 18;
+        break;
+      }
+    }
+    if (name.contains('compact') ||
+        name.contains('espeak') ||
+        name.contains('pico') ||
+        name.contains('robot') ||
+        name.contains('low')) {
+      score -= 80;
+    }
+    return score;
+  }
+
+  /// Smooths punctuation and mixed English button terms for non-English voices
+  /// so platform TTS speaks in one warm, continuous prosody instead of switching
+  /// abruptly to robotic English phonemes mid-sentence.
+  static String smoothSpeechText(String text, String languageCode) {
+    final code = _normalizeLanguageCode(languageCode);
+    var cleaned = text
+        .replaceAll('/', ' or ')
+        .replaceAll(';', ', ')
+        .replaceAll(' — ', ', ')
+        .replaceAll(' - ', ', ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+
+    if (code == 'en') return cleaned;
+
+    const localizedTermsByLang = <String, Map<String, String>>{
+      'te': {
+        'Continue': 'కొనసాగించండి',
+        'Sign In': 'సైన్ ఇన్',
+        'Register': 'రిజిస్టర్',
+        'Add Sale': 'యాడ్ సేల్',
+        'Save Sales': 'సేవ్ సేల్స్',
+        'Take Photo': 'ఫోటో తీయండి',
+        'Choose Photo': 'ఫోటో ఎంచుకోండి',
+        'Add Product': 'ఉత్పత్తి జోడించండి',
+        'Settings': 'సెట్టింగ్స్',
+        'Bills': 'బిల్స్',
+        'Cash': 'క్యాష్',
+        'U P I': 'యు పి ఐ',
+        'PIN': 'పిన్',
+        'Owner': 'ఓనర్',
+        'Staff': 'స్టాఫ్',
+        'Inventory': 'ఇన్వెంటరీ',
+        'Retail Mind': 'రిటైల్ మైండ్',
+      },
+      'hi': {
+        'Continue': 'जारी रखें',
+        'Sign In': 'साइन इन',
+        'Register': 'रजिस्टर',
+        'Add Sale': 'ऐड सेल',
+        'Save Sales': 'सेव सेल्स',
+        'Take Photo': 'फ़ोटो लें',
+        'Choose Photo': 'फ़ोटो चुनें',
+        'Add Product': 'उत्पाद जोड़ें',
+        'Settings': 'सेटिंग्स',
+        'Bills': 'बिल्स',
+        'Cash': 'कैश',
+        'U P I': 'यू पी आई',
+        'PIN': 'पिन',
+        'Owner': 'ओनर',
+        'Staff': 'स्टाफ',
+        'Inventory': 'इन्वेंटरी',
+        'Retail Mind': 'रिटेल माइंड',
+      },
+      'ta': {
+        'Continue': 'தொடரவும்',
+        'Sign In': 'சைன் இன்',
+        'Register': 'ரெஜிஸ்டர்',
+        'Add Sale': 'விற்பனை சேர்',
+        'Save Sales': 'விற்பனையைச் சேமி',
+        'Take Photo': 'புகைப்படம் எடு',
+        'Choose Photo': 'படத்தைத் தேர்ந்தெடு',
+        'Add Product': 'பொருள் சேர்',
+        'Settings': 'அமைப்புகள்',
+        'Bills': 'பில்கள்',
+        'Cash': 'பணம்',
+        'U P I': 'யு பி ஐ',
+        'PIN': 'பின்',
+        'Retail Mind': 'ரீடெய்ல் மைண்ட்',
+      },
+      'kn': {
+        'Continue': 'ಮುಂದುವರಿಸಿ',
+        'Sign In': 'ಸೈನ್ ಇನ್',
+        'Register': 'ರಿಜಿಸ್ಟರ್',
+        'Add Sale': 'ಆಡ್ ಸೇಲ್',
+        'Save Sales': 'ಸೇವ್ ಸೇಲ್ಸ್',
+        'Take Photo': 'ಫೋಟೋ ತೆಗೆಯಿರಿ',
+        'Choose Photo': 'ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ',
+        'Add Product': 'ಉತ್ಪನ್ನ ಸೇರಿಸಿ',
+        'Settings': 'ಸೆಟ್ಟಿಂಗ್ಸ್',
+        'Bills': 'ಬಿಲ್‌ಗಳು',
+        'Cash': 'ನಗದು',
+        'U P I': 'ಯು ಪಿ ಐ',
+        'PIN': 'ಪಿನ್',
+        'Retail Mind': 'ರಿಟೇಲ್ ಮೈಂಡ್',
+      },
+      'ml': {
+        'Continue': 'തുടരുക',
+        'Sign In': 'സൈൻ ഇൻ',
+        'Register': 'രജിസ്റ്റർ',
+        'Add Sale': 'ആഡ് സെയിൽ',
+        'Save Sales': 'സേവ് സെയിൽസ്',
+        'Take Photo': 'ഫോട്ടോ എടുക്കുക',
+        'Choose Photo': 'ഫോട്ടോ തിരഞ്ഞെടുക്കുക',
+        'Add Product': 'ഉൽപ്പന്നം ചേർക്കുക',
+        'Settings': 'സെറ്റിംഗ്സ്',
+        'Bills': 'ബില്ലുകൾ',
+        'Cash': 'ക്യാഷ്',
+        'U P I': 'യു പി ഐ',
+        'PIN': 'പിൻ',
+        'Retail Mind': 'റീട്ടെയ്ൽ മൈൻഡ്',
+      },
+      'mr': {
+        'Continue': 'पुढे चला',
+        'Sign In': 'साइन इन',
+        'Register': 'रजिस्टर',
+        'Add Sale': 'विक्री जोडा',
+        'Save Sales': 'विक्री जतन करा',
+        'Take Photo': 'फोटो काढा',
+        'Choose Photo': 'फोटो निवडा',
+        'Add Product': 'उत्पादन जोडा',
+        'Settings': 'सेटिंग्ज',
+        'Bills': 'बिले',
+        'Cash': 'रोख',
+        'U P I': 'यू पी आय',
+        'PIN': 'पिन',
+        'Retail Mind': 'रिटेल माइंड',
+      },
+      'gu': {
+        'Continue': 'આગળ વધો',
+        'Sign In': 'સાઇન ઇન',
+        'Register': 'રજિસ્ટર',
+        'Add Sale': 'વેચાણ ઉમેરો',
+        'Save Sales': 'વેચાણ સાચવો',
+        'Take Photo': 'ફોટો લો',
+        'Choose Photo': 'ફોટો પસંદ કરો',
+        'Add Product': 'ઉત્પાદન ઉમેરો',
+        'Settings': 'સેટિંગ્સ',
+        'Bills': 'બિલ્સ',
+        'Cash': 'રોકડ',
+        'U P I': 'યુ પી આઈ',
+        'PIN': 'પિન',
+        'Retail Mind': 'રિટેલ માઇન્ડ',
+      },
+      'pa': {
+        'Continue': 'ਜਾਰੀ ਰੱਖੋ',
+        'Sign In': 'ਸਾਈਨ ਇਨ',
+        'Register': 'ਰਜਿਸਟਰ',
+        'Add Sale': 'ਵਿਕਰੀ ਜੋੜੋ',
+        'Save Sales': 'ਵਿਕਰੀ ਸੰਭਾਲੋ',
+        'Take Photo': 'ਫੋਟੋ ਲਓ',
+        'Choose Photo': 'ਫੋਟੋ ਚੁਣੋ',
+        'Add Product': 'ਉਤਪਾਦ ਜੋੜੋ',
+        'Settings': 'ਸੈਟਿੰਗਾਂ',
+        'Bills': 'ਬਿੱਲ',
+        'Cash': 'ਨਕਦ',
+        'U P I': 'ਯੂ ਪੀ ਆਈ',
+        'PIN': 'ਪਿੰਨ',
+        'Retail Mind': 'ਰਿਟੇਲ ਮਾਈਂਡ',
+      },
+      'bn': {
+        'Continue': 'চালিয়ে যান',
+        'Sign In': 'সাইন ইন',
+        'Register': 'রেজিস্টার',
+        'Add Sale': 'বিক্রি যোগ করুন',
+        'Save Sales': 'বিক্রি সংরক্ষণ করুন',
+        'Take Photo': 'ছবি তুলুন',
+        'Choose Photo': 'ছবি বেছে নিন',
+        'Add Product': 'পণ্য যোগ করুন',
+        'Settings': 'সেটিংস',
+        'Bills': 'বিল',
+        'Cash': 'নগদ',
+        'U P I': 'ইউ পি আই',
+        'PIN': 'পিন',
+        'Retail Mind': 'রিটেইল মাইন্ড',
+      },
+    };
+    final replacements = localizedTermsByLang[code];
+    if (replacements != null) {
+      replacements.forEach((latin, nativeTerm) {
+        cleaned = cleaned.replaceAll(latin, nativeTerm);
+      });
+    }
+    return cleaned.replaceAll(RegExp(r'\s+'), ' ').trim();
   }
 
   void _finishRequest(int requestVersion) {
@@ -571,6 +973,8 @@ class GuidedVoiceService extends ChangeNotifier {
     // A route may change while preferences are being loaded. Only start the
     // prompt if the screen that requested it is still the active screen.
     final screenGeneration = _screenGeneration;
+    _currentScreenStep = step;
+    _userStoppedManually = false;
     try {
       final prefs = await SharedPreferences.getInstance();
       if (screenGeneration != _screenGeneration) return;
@@ -586,6 +990,9 @@ class GuidedVoiceService extends ChangeNotifier {
   /// Payment announcements use a separate service and are not stopped here.
   Future<void> cancelForRouteChange() async {
     _screenGeneration++;
+    _currentScreenStep = null;
+    _spokenOnCurrentScreen = false;
+    _userStoppedManually = false;
     await stop();
   }
 
@@ -611,10 +1018,12 @@ class GuidedVoiceService extends ChangeNotifier {
   }
 
   Future<void> stop() async {
+    _userStoppedManually = true;
     _activeStep = null;
     _requestVersion++;
     _isStarting = false;
     _isSpeaking = false;
+    _internalRestartAt = null;
     notifyListeners();
     try {
       await _tts.stop();

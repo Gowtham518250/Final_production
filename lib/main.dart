@@ -324,9 +324,9 @@ Future<void> _initializeFirebaseForStartup() async {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Apply conservative memory limits before the first frame. Detect the
-  // actual hardware in parallel; until detection completes, low-memory mode is
-  // assumed so translation/list workloads do not spike on 2GB-class phones.
+  // Read installed RAM before the first frame. An 8GB phone must not wait on
+  // plugin detection, and it must not use the 2GB image cache or startup delays.
+  DeviceCapabilityService.instance.primeFromInstalledMemory();
   LowMemoryPerformance.configure();
   unawaited(() async {
     try {
@@ -356,206 +356,6 @@ void main() async {
     // A hung Play Services connection previously froze opening for minutes.
     unawaited(_initializeFirebaseForStartup());
 
-    // 🛡️ SAFE HIVE INITIALIZATION WITH PROPER BACKUP AND ROLLBACK (100/100 STABILITY)
-      if (kIsWeb) {
-        // Web Firebase options - use environment variables or actual config
-        final webApiKey = const String.fromEnvironment(
-          'FIREBASE_WEB_API_KEY',
-          defaultValue: '',
-        );
-        final authDomain = const String.fromEnvironment(
-          'FIREBASE_AUTH_DOMAIN',
-          defaultValue: '',
-        );
-        final projectId = const String.fromEnvironment(
-          'FIREBASE_PROJECT_ID',
-          defaultValue: '',
-        );
-        final storageBucket = const String.fromEnvironment(
-          'FIREBASE_STORAGE_BUCKET',
-          defaultValue: '',
-        );
-        final messagingSenderId = const String.fromEnvironment(
-          'FIREBASE_SENDER_ID',
-          defaultValue: '',
-        );
-        final appId = const String.fromEnvironment(
-          'FIREBASE_WEB_APP_ID',
-          defaultValue: '',
-        );
-
-        if (webApiKey.isNotEmpty &&
-            projectId.isNotEmpty &&
-            appId.isNotEmpty &&
-            messagingSenderId.isNotEmpty) {
-          await Firebase.initializeApp(
-            options: FirebaseOptions(
-              apiKey: webApiKey,
-              authDomain: authDomain.isNotEmpty
-                  ? authDomain
-                  : '$projectId.firebaseapp.com',
-              projectId: projectId,
-              storageBucket: storageBucket.isNotEmpty
-                  ? storageBucket
-                  : '$projectId.appspot.com',
-              messagingSenderId: messagingSenderId,
-              appId: appId,
-            ),
-          ).timeout(const Duration(seconds: 4));
-          firebaseInitialized = true;
-          debugPrint('✅ Firebase initialized for web with environment config');
-        } else {
-          debugPrint(
-            '⚠️ Firebase web credentials not provided in environment variables. Firebase features disabled.',
-          );
-          // Disable Firebase-dependent features
-          firebaseInitialized = false;
-        }
-
-        debugPrint('⚠️ Crashlytics not supported on web, skipping.');
-      } else {
-        // Mobile Firebase initialization with proper error handling and retry logic
-        try {
-          await Firebase.initializeApp().timeout(const Duration(seconds: 4));
-          firebaseInitialized = true;
-          debugPrint('✅ Firebase initialized for mobile');
-
-          // Store initialization state immediately after successful init
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.setBool('firebase_initialized', true);
-
-          // Capture all errors in Crashlytics (production only)
-          FlutterError.onError = (FlutterErrorDetails details) {
-            if (firebaseInitialized) {
-              FirebaseCrashlytics.instance.recordFlutterError(details);
-            }
-            if (kDebugMode) {
-              FlutterError.presentError(details);
-            }
-          };
-
-          // Capture async errors
-          PlatformDispatcher.instance.onError =
-              (Object error, StackTrace stack) {
-                if (firebaseInitialized) {
-                  FirebaseCrashlytics.instance.recordError(error, stack);
-                }
-                if (kDebugMode) {
-                  debugPrint('Uncaught async error: $error\n$stack');
-                }
-                return true;
-              };
-
-          if (kDebugMode) {
-            // Disable Crashlytics in debug mode for faster development
-            if (firebaseInitialized) {
-              await FirebaseCrashlytics.instance
-                  .setCrashlyticsCollectionEnabled(false);
-            }
-          } else {
-            // Enable collection in production
-            if (firebaseInitialized) {
-              await FirebaseCrashlytics.instance
-                  .setCrashlyticsCollectionEnabled(true);
-            }
-          }
-
-          // Initialize Push Notifications only if Firebase is initialized.
-          // Deliberately NOT awaited: FCM token/permission work is network-bound
-          // and must not delay the first frame on 2GB devices.
-          Future<void>(() async {
-            try {
-              await PushNotificationService.initialize();
-              debugPrint('✅ Push Notification Service initialized');
-            } catch (e) {
-              debugPrint('⚠️ Push Notification init error: $e');
-              // Don't disable Firebase entirely - push notifications might fail while other features work
-              await prefs.setBool('push_notifications_enabled', false);
-            }
-          });
-
-          debugPrint('✅ Firebase & Crashlytics initialized');
-        } catch (firebaseError) {
-          debugPrint(
-            '🚨 Firebase mobile initialization failed: $firebaseError',
-          );
-          firebaseInitialized = false;
-
-          // Store failure state
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.setBool('firebase_initialized', false);
-          await prefs.setString(
-            'firebase_init_error',
-            firebaseError.toString(),
-          );
-          await prefs.setInt(
-            'firebase_init_error_timestamp',
-            DateTime.now().millisecondsSinceEpoch,
-          );
-
-          // Set up basic error handlers even without Firebase
-          FlutterError.onError = (FlutterErrorDetails details) {
-            if (kDebugMode) {
-              FlutterError.presentError(details);
-            }
-          };
-
-          PlatformDispatcher
-              .instance
-              .onError = (Object error, StackTrace stack) {
-            if (kDebugMode) {
-              debugPrint(
-                'Uncaught async error (Firebase unavailable): $error\n$stack',
-              );
-            }
-            return true;
-          };
-
-          debugPrint(
-            '⚠️ Running without Firebase - crash reporting and push notifications disabled',
-          );
-        }
-      }
-    } catch (e) {
-      debugPrint('🚨 Firebase outer initialization error: $e');
-      firebaseInitialized = false;
-      // Store Firebase initialization state for feature flagging
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('firebase_initialized', false);
-      await prefs.setString('firebase_init_error', e.toString());
-      await prefs.setInt(
-        'firebase_init_error_timestamp',
-        DateTime.now().millisecondsSinceEpoch,
-      );
-
-      // Set up basic error handlers even without Firebase
-      FlutterError.onError = (FlutterErrorDetails details) {
-        if (kDebugMode) {
-          FlutterError.presentError(details);
-        }
-      };
-
-      PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
-        if (kDebugMode) {
-          debugPrint(
-            'Uncaught async error (Firebase unavailable): $error\n$stack',
-          );
-        }
-        return true;
-      };
-    }
-
-    // Store Firebase initialization state for feature flagging (if not already set)
-    final firebasePrefs = await SharedPreferences.getInstance();
-    if (!firebasePrefs.containsKey('firebase_initialized')) {
-      await firebasePrefs.setBool('firebase_initialized', firebaseInitialized);
-    }
-  } catch (e) {
-    debugPrint('🚨 Firebase startup initialization error: $e');
-  }
-}
-
-    // 🛡️ SAFE HIVE INITIALIZATION WITH PROPER BACKUP AND ROLLBACK (100/100 STABILITY)
     bool hiveRecoveryNeeded = false;
     String? hiveBackupPath;
     bool hiveInitSuccess = false;
@@ -763,48 +563,37 @@ void main() async {
       }
     }
 
-    // Store final Hive status
-    final hivePrefs = await SharedPreferences.getInstance();
-    await hivePrefs.setBool('hive_recovery_needed', hiveRecoveryNeeded);
-    await hivePrefs.setBool(
-      'hive_initialized',
-      hiveInitSuccess || !hiveRecoveryNeeded,
-    );
-
     // Hive path bootstrap is enough for the first interactive frame. Opening
     // every UUID box here blocked the boot splash for minutes on shops with
     // large local histories. Continue storage warmup after MyApp can mount.
     if (!bootstrapReady.isCompleted) bootstrapReady.complete();
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-
-    // 🚀 PRODUCTION ARCHITECTURE INITIALIZATION (Ultra-Fast + Zero Data Loss)
-    try {
-      // EnhancedLocalStorageService.initialize also initializes the persistent
-      // operation queue. Initialize through that owner once, avoiding the
-      // duplicate Hive open/cleanup pass that previously ran on every launch.
-      await EnhancedLocalStorageService.initialize().timeout(
-        const Duration(seconds: 8),
+    unawaited(() async {
+      final hivePrefs = await SharedPreferences.getInstance();
+      await hivePrefs.setBool('hive_recovery_needed', hiveRecoveryNeeded);
+      await hivePrefs.setBool(
+        'hive_initialized',
+        hiveInitSuccess || !hiveRecoveryNeeded,
       );
-      debugPrint(
-        '✅ Enhanced Local Storage Service and operation queue initialized',
-      );
+    }());
 
-      // The canonical SyncService owns the durable outbox. The background
-      // worker remains only as a compatibility adapter for legacy
-      // OperationQueueService operations.
-    } catch (e) {
-      debugPrint('⚠️ Production architecture initialization error: $e');
-      // Preserve the legacy queue fallback when enhanced-store initialization
-      // fails before its own queue initialization completes.
-      try {
-        await OperationQueueService.initialize();
-        debugPrint('✅ Operation Queue Service fallback initialized');
-      } catch (queueError) {
-        if (kDebugMode) {
-          debugPrint('⚠️ Operation queue fallback failed: $queueError');
-        }
-      }
+    // Payment listening must not wait for schema cleanup, sync, or translation
+    // downloads. Those still run later so they do not freeze the first screen.
+    final paymentListenerDelay =
+        DeviceCapabilityService.instance.isLowEndDevice
+        ? const Duration(seconds: 4)
+        : const Duration(milliseconds: 800);
+    if (!kIsWeb) {
+      unawaited(
+        Future<void>.delayed(paymentListenerDelay, () async {
+          try {
+            await initializeBackgroundService();
+          } catch (e) {
+            debugPrint('⚠️ Payment listener start failed: $e');
+          }
+        }),
+      );
     }
+    await Future<void>.delayed(const Duration(milliseconds: 400));
 
     // Set up email credentials once in secure storage
 
@@ -819,7 +608,7 @@ void main() async {
     final backgroundInitializationDelay =
         DeviceCapabilityService.instance.isLowEndDevice
         ? const Duration(seconds: 8)
-        : const Duration(seconds: 3);
+        : const Duration(seconds: 6);
     Future.delayed(backgroundInitializationDelay, () async {
       try {
         // 1. Move the heavy DB purging here so it doesn't block the UI thread
@@ -836,6 +625,26 @@ void main() async {
         }
       } catch (e) {
         if (kDebugMode) debugPrint('⚠️ Deferred Hive cleanup error: $e');
+      }
+      try {
+        // Opening and migrating UUID boxes can process large local histories;
+        // keep it out of the first interactive frames on slower phones.
+        await EnhancedLocalStorageService.initialize().timeout(
+          const Duration(seconds: 8),
+        );
+        debugPrint(
+          '✅ Enhanced Local Storage Service and operation queue initialized',
+        );
+      } catch (e) {
+        debugPrint('⚠️ Production architecture initialization error: $e');
+        try {
+          await OperationQueueService.initialize();
+          debugPrint('✅ Operation Queue Service fallback initialized');
+        } catch (queueError) {
+          if (kDebugMode) {
+            debugPrint('⚠️ Operation queue fallback failed: $queueError');
+          }
+        }
       }
       try {
         await setupEmailCredentialsOnce();
@@ -966,6 +775,8 @@ void main() async {
 
         OnDeviceTranslationPolicy.enableBackgroundModelDownloads();
 
+        // Payment listening is started on its own earlier timer. This pass is
+        // only a retry if that start failed before the service was running.
         if (!kIsWeb) {
           try {
             await initializeBackgroundService();
@@ -1092,6 +903,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   DateTime? _lastFullCloudRefreshAt;
   static const Duration _fullCloudRefreshCooldown = Duration(minutes: 15);
   CancelToken? _syncCancelToken; // Add cancellation token for sync operations
+  StreamSubscription<bool>? _sessionExpiredSubscription;
 
   @override
   void initState() {
@@ -1135,7 +947,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     // FIX-1: Listen for session expiry - OFFLINE-FIRST MODE
     // Only logout if user explicitly logs out or if there's a critical auth error
     // Don't auto-logout on network issues or temporary server problems
-    ApiClient.onSessionExpired.listen((_) async {
+    _sessionExpiredSubscription = ApiClient.onSessionExpired.listen((_) async {
       if (!mounted) return;
 
       // Customer sign-in is handled by the separate customer website.
@@ -1218,6 +1030,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _sessionExpiredSubscription?.cancel();
+    _sessionExpiredSubscription = null;
     PerformanceMonitorService.instance.stopMonitoring();
 
     // Stop all services through adaptive manager
@@ -1723,6 +1537,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     required bool booting,
     required bool authenticated,
   }) {
+    if (booting) return Future<String>.value('/_boot');
+
     final cacheKey = '${booting}:${authenticated}';
     return _startupRouteFutures.putIfAbsent(cacheKey, () async {
       final prefs = await SharedPreferences.getInstance();
@@ -1863,13 +1679,12 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                       : (routeSnapshot.data ?? initialRoute);
                   // Ask about guidance in English, then let the user select the
                   // app language before continuing to authentication or startup.
+                  // REMOVED: Guidance selection from initial flow - moved to Settings
                   final resolvedRoute = !languageProvider.isInitialized
                       ? '/_boot'
-                      : (!languageProvider.hasCompletedGuidanceSelection
-                            ? '/user-guidance'
-                            : (!languageProvider.hasCompletedInitialSelection
+                      : (!languageProvider.hasCompletedInitialSelection
                                   ? '/language-selection'
-                                  : startupRoute));
+                                  : startupRoute);
                   return MaterialApp(
                     navigatorKey: globalNavigatorKey,
                     navigatorObservers: [GuidedVoiceRouteObserver()],
@@ -1920,7 +1735,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
-                          side: const BorderSide(color: AppColors.cardBorder, width: 1),
+                          side: const BorderSide(
+                            color: AppColors.cardBorder,
+                            width: 1,
+                          ),
                         ),
                         margin: EdgeInsets.zero,
                       ),
@@ -1951,7 +1769,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                       outlinedButtonTheme: OutlinedButtonThemeData(
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.brandEmerald,
-                          side: const BorderSide(color: AppColors.brandEmerald, width: 1.5),
+                          side: const BorderSide(
+                            color: AppColors.brandEmerald,
+                            width: 1.5,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),
@@ -1973,6 +1794,44 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                           ),
                         ),
                       ),
+                      filledButtonTheme: FilledButtonThemeData(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.primaryNavy,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 13,
+                          ),
+                        ),
+                      ),
+                      dialogTheme: DialogThemeData(
+                        backgroundColor: Colors.white,
+                        surfaceTintColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                      ),
+                      bottomSheetTheme: const BottomSheetThemeData(
+                        backgroundColor: Colors.white,
+                        surfaceTintColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(24),
+                          ),
+                        ),
+                      ),
+                      snackBarTheme: SnackBarThemeData(
+                        behavior: SnackBarBehavior.floating,
+                        backgroundColor: AppColors.primaryNavy,
+                        contentTextStyle: const TextStyle(color: Colors.white),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
                       visualDensity: VisualDensity.adaptivePlatformDensity,
                     ),
                     darkTheme: ThemeData(
@@ -1987,7 +1846,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                       cardTheme: CardThemeData(
                         color: const Color(0xFF121A2B),
                         surfaceTintColor: Colors.transparent,
-                        elevation: 2,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          side: const BorderSide(
+                            color: Color(0xFF23304A),
+                            width: 1,
+                          ),
+                        ),
                         margin: EdgeInsets.zero,
                       ),
                       appBarTheme: const AppBarTheme(
@@ -2045,6 +1911,46 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                             fontWeight: FontWeight.w600,
                             letterSpacing: 0.5,
                           ),
+                        ),
+                      ),
+                      filledButtonTheme: FilledButtonThemeData(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF6366F1),
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 13,
+                          ),
+                        ),
+                      ),
+                      dialogTheme: DialogThemeData(
+                        backgroundColor: const Color(0xFF121A2B),
+                        surfaceTintColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          side: const BorderSide(color: Color(0xFF23304A)),
+                        ),
+                      ),
+                      bottomSheetTheme: const BottomSheetThemeData(
+                        backgroundColor: Color(0xFF121A2B),
+                        surfaceTintColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(24),
+                          ),
+                        ),
+                      ),
+                      snackBarTheme: SnackBarThemeData(
+                        behavior: SnackBarBehavior.floating,
+                        backgroundColor: const Color(0xFF1E293B),
+                        contentTextStyle: const TextStyle(color: Colors.white),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          side: const BorderSide(color: Color(0xFF334155)),
                         ),
                       ),
                       visualDensity: VisualDensity.adaptivePlatformDensity,
@@ -2248,7 +2154,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         // one. Removed here so the synced page is what actually loads.
                         '/profit-loss': (context) => const ProfitLossPage(),
                         '/chatbot-help': (context) => const ChatbotPage(),
-                        '/agent-control-center': (context) => const AgentControlCenterPage(),
+                        '/agent-control-center': (context) =>
+                            const AgentControlCenterPage(),
                         '/worker-management': (context) {
                           final args = ModalRoute.of(
                             context,

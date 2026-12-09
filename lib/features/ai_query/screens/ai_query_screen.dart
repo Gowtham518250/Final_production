@@ -1,4 +1,5 @@
 import '../../../live_translated_text.dart';
+import '../../../tour/tour.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -11,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
 import '../../../visual_widgets.dart';
+import '../../../widgets/live_ai_voice_indicator.dart';
 import '../models/ai_query_response.dart';
 import '../services/ai_query_service.dart';
 import '../widgets/ai_answer_card.dart';
@@ -51,6 +53,7 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
   bool _voiceTranscriptNeedsReview = false;
   String _inputLanguageCode = 'en';
   bool _voiceLanguageManuallySelected = false;
+  bool _showLanguageSelector = false;
   AIQueryResponse? _currentResponse;
   String? _errorMessage;
   String? _originalTranscript;
@@ -269,7 +272,7 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
       final hasPermission = await _audioRecorder.hasPermission();
       if (!hasPermission) {
         _showMessage(
-          'Microphone permission is required to record your question.',
+          'To speak your question instead of typing, allow microphone access.',
         );
         return;
       }
@@ -574,52 +577,64 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
   @override
   Widget build(BuildContext context) {
     final busy = _isLoading || _isVoiceProcessing;
-    return Scaffold(
-      backgroundColor: const Color(0xFFF3F6FC),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF4F46E5),
-        elevation: 0,
-        centerTitle: false,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: Colors.white,
-            size: 19,
+    return FeatureTour(
+      featureId: 'ai_assistant',
+      steps: AIAssistantTourSteps.steps,
+      onTourComplete: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Great! You can now ask the AI assistant anything.'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
           ),
-          onPressed: () => Navigator.pop(context),
-          tooltip: 'Back',
-        ),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(7),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFF7C3AED), Color(0xFF2563EB)],
-                ),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.auto_awesome_rounded,
-                color: Colors.white,
-                size: 17,
-              ),
+        );
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF3F6FC),
+        appBar: AppBar(
+          backgroundColor: const Color(0xFF4F46E5),
+          elevation: 0,
+          centerTitle: false,
+          leading: IconButton(
+            icon: const Icon(
+              Icons.arrow_back_ios_new_rounded,
+              color: Colors.white,
+              size: 19,
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  LiveTranslatedText(
-                    'Ask Retail Mind',
-                    style: GoogleFonts.inter(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                    ),
+            onPressed: () => Navigator.pop(context),
+            tooltip: 'Back',
+          ),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color(0xFF7C3AED), Color(0xFF2563EB)],
                   ),
-                  LiveTranslatedText(
-                    'Sales · Stock · Attendance insights',
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.auto_awesome_rounded,
+                  color: Colors.white,
+                  size: 17,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    LiveTranslatedText(
+                      'Ask Retail Mind',
+                      style: GoogleFonts.inter(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                    LiveTranslatedText(
+                      'Sales · Stock · Attendance insights',
                     style: GoogleFonts.inter(
                       fontSize: 10.5,
                       color: Colors.white70,
@@ -709,6 +724,7 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
           },
         ),
       ),
+    ),
     );
   }
 
@@ -1471,91 +1487,127 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                DropdownButtonHideUnderline(
-                  child: DropdownButton<VoiceLanguageOption>(
-                    isExpanded: true,
-                    value: _selectedLanguage,
-                    dropdownColor: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    menuMaxHeight: menuHeight,
-                    focusColor: const Color(0xFFEFF6FF),
-                    icon: const Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: Color(0xFF2563EB),
-                    ),
-                    style: GoogleFonts.inter(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      color: primaryText,
-                    ),
-                    selectedItemBuilder: (context) => kVoiceLanguages
-                        .map(
-                          (language) => Align(
-                            alignment: Alignment.centerLeft,
-                            child: LiveTranslatedText(
-                              languageLabel(language),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.inter(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                                color: primaryText,
-                              ),
+                if (!_showLanguageSelector)
+                  GestureDetector(
+                    onTap: () => setState(() => _showLanguageSelector = true),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF3F4F6),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFFE5E7EB)),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          LiveTranslatedText(
+                            'Speaking in ${_selectedLanguage.name}',
+                            style: GoogleFonts.inter(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: primaryText,
                             ),
                           ),
-                        )
-                        .toList(),
-                    items: kVoiceLanguages
-                        .map(
-                          (language) => DropdownMenuItem<VoiceLanguageOption>(
-                            value: language,
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 7),
+                          const Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            color: Color(0xFF2563EB),
+                            size: 20,
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else ...[
+                  DropdownButtonHideUnderline(
+                    child: DropdownButton<VoiceLanguageOption>(
+                      isExpanded: true,
+                      value: _selectedLanguage,
+                      dropdownColor: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      menuMaxHeight: menuHeight,
+                      focusColor: const Color(0xFFEFF6FF),
+                      icon: const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: Color(0xFF2563EB),
+                      ),
+                      style: GoogleFonts.inter(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: primaryText,
+                      ),
+                      selectedItemBuilder: (context) => kVoiceLanguages
+                          .map(
+                            (language) => Align(
+                              alignment: Alignment.centerLeft,
                               child: LiveTranslatedText(
                                 languageLabel(language),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.inter(
                                   fontSize: 14,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w800,
                                   color: primaryText,
                                 ),
                               ),
                             ),
-                          ),
-                        )
-                        .toList(),
-                    onChanged:
-                        (_isRecording || _isVoiceProcessing || _isLoading)
-                        ? null
-                        : (language) {
-                            if (language != null) {
-                              setState(() {
-                                _voiceLanguageManuallySelected = true;
-                                _selectedLanguage = language;
-                                _inputLanguageCode = language.code;
-                              });
-                              // Voice input/output supports all picker languages.
-                              // Change the app-wide UI locale only when a curated
-                              // offline dictionary exists for that language.
-                              final hasCuratedLocale = AppLocalizations
-                                  .supportedLocales
-                                  .any(
-                                    (locale) =>
-                                        locale.languageCode == language.code,
-                                  );
-                              if (hasCuratedLocale) {
-                                unawaited(
-                                  context.read<LanguageProvider>().setLanguage(
-                                    language.code,
+                          )
+                          .toList(),
+                      items: kVoiceLanguages
+                          .map(
+                            (language) => DropdownMenuItem<VoiceLanguageOption>(
+                              value: language,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 7),
+                                child: LiveTranslatedText(
+                                  languageLabel(language),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: primaryText,
                                   ),
-                                );
+                                ),
+                              ),
+                            ),
+                          )
+                          .toList(),
+                      onChanged:
+                          (_isRecording || _isVoiceProcessing || _isLoading)
+                          ? null
+                          : (language) {
+                              if (language != null) {
+                                setState(() {
+                                  _voiceLanguageManuallySelected = true;
+                                  _selectedLanguage = language;
+                                  _inputLanguageCode = language.code;
+                                  _showLanguageSelector = false;
+                                });
+                                // Voice input/output supports all picker languages.
+                                // Change the app-wide UI locale only when a curated
+                                // offline dictionary exists for that language.
+                                final hasCuratedLocale = AppLocalizations
+                                    .supportedLocales
+                                    .any(
+                                      (locale) =>
+                                          locale.languageCode == language.code,
+                                    );
+                                if (hasCuratedLocale) {
+                                  unawaited(
+                                    context.read<LanguageProvider>().setLanguage(
+                                      language.code,
+                                    ),
+                                  );
+                                }
                               }
-                            }
-                          },
+                            },
+                    ),
                   ),
-                ),
+                ],
                 const SizedBox(height: 1),
                 LiveTranslatedText(
                   'Voice input and spoken answers use this language. Device voice support may vary.',
@@ -1710,10 +1762,18 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
         onPressed: busy
             ? null
             : (_isRecording ? _stopRecordingAndAsk : _startRecording),
-        icon: Icon(
-          _isRecording ? Icons.stop_circle_rounded : Icons.mic_rounded,
-          size: 20,
-        ),
+        icon: _isRecording
+            ? const LiveVoiceEqualizer(
+                active: true,
+                barCount: 5,
+                maxHeight: 18,
+                minHeight: 4,
+                barWidth: 2.5,
+                spacing: 2,
+                primaryColor: Color(0xFFDC2626),
+                secondaryColor: Color(0xFFF97316),
+              )
+            : const Icon(Icons.mic_rounded, size: 20),
         label: LiveTranslatedText(
           _isRecording ? 'Stop recording · ${_recordSeconds}s' : 'Tap to speak',
           maxLines: 1,
@@ -1970,75 +2030,20 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
   }
 
   Widget _buildRecordingState() {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF1F2),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFFECACA)),
-      ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.fiber_manual_record_rounded,
-            color: Color(0xFFDC2626),
-            size: 16,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: LiveTranslatedText(
-              'Recording in ${_selectedLanguage.nativeName}. Pause as needed; the recording is kept until you tap Stop.',
-              style: GoogleFonts.inter(
-                fontSize: 12.5,
-                color: const Color(0xFF991B1B),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          LiveTranslatedText(
-            '${_recordSeconds}s',
-            style: GoogleFonts.inter(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: const Color(0xFF991B1B),
-            ),
-          ),
-        ],
-      ),
+    return LiveAiDetectionBanner(
+      title: 'AI Listening live in ${_selectedLanguage.nativeName}',
+      subtitle:
+          'Speak clearly; pause naturally anytime and tap Stop when finished.',
+      trailingLabel: '${_recordSeconds}s',
+      isListening: true,
     );
   }
 
   Widget _buildVoiceProgress() {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFEFF6FF),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFBFDBFE)),
-      ),
-      child: Row(
-        children: [
-          const SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.3,
-              color: Color(0xFF2563EB),
-            ),
-          ),
-          const SizedBox(width: 11),
-          Expanded(
-            child: LiveTranslatedText(
-              'Transcribing ${_selectedLanguage.name}, translating to English, then querying your shop data…',
-              style: GoogleFonts.inter(
-                fontSize: 12.5,
-                color: const Color(0xFF1D4ED8),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return LiveAiDetectionBanner(
+      title: 'AI detecting & translating (${_selectedLanguage.name})',
+      subtitle: 'Converting speech and querying your shop data…',
+      isListening: false,
     );
   }
 

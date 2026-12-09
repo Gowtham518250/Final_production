@@ -45,12 +45,7 @@ class _ShopModulesSectionState extends State<ShopModulesSection> {
 
       // 2. Invoices Count
       try {
-        final email = prefs.getString('email') ?? 'default';
-        final rawSales =
-            prefs.getString('all_sales_$email') ??
-            prefs.getString('all_sales') ??
-            '[]';
-        final List<dynamic> sales = json.decode(rawSales);
+        final sales = await LocalStorageService.loadSales();
         _invoicesCount = sales.where((s) {
           final status =
               s['payment_status']?.toString().toUpperCase() ?? 'PAID';
@@ -146,19 +141,6 @@ class _ShopModulesSectionState extends State<ShopModulesSection> {
                       Navigator.pushNamed(
                         navContext,
                         '/customers',
-                      ).then((_) => widget.onModuleClosed());
-                    },
-                  ),
-                  _buildSheetItem(
-                    ctx,
-                    color: AppColors.kiranaAmber,
-                    icon: Icons.menu_book_rounded,
-                    label: 'Khata',
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      Navigator.pushNamed(
-                        navContext,
-                        '/invoices',
                       ).then((_) => widget.onModuleClosed());
                     },
                   ),

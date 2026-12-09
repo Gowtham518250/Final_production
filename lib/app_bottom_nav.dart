@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'visual_widgets.dart';
 
 /// Modern SaaS bottom navigation bar
-/// 5 tabs: Home, Analytics, Add Sale (center), Store, AI
+/// 4 tabs: Home (0), Add Sale (1), Store (2), AI (3)
 class AppBottomNav extends StatefulWidget {
   final int currentIndex;
   final Function(int) onTap;
@@ -40,7 +40,8 @@ class _AppBottomNavState extends State<AppBottomNav> {
   }
 
   void _handleRestrictedTap(int index) {
-    if (!_isOwner && (index == 1 || index == 3 || index == 4)) {
+    // Staff can use Home (0) and Add Sale (1); Store (2) and AI (3) require owner access.
+    if (!_isOwner && (index == 2 || index == 3)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: LiveTranslatedText(
@@ -56,13 +57,20 @@ class _AppBottomNavState extends State<AppBottomNav> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: AppColors.border, width: 1)),
+        color: isDark ? const Color(0xFF111827) : Colors.white,
+        border: Border(
+          top: BorderSide(
+            color: isDark ? const Color(0xFF1F2937) : AppColors.border,
+            width: 1,
+          ),
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.05),
             blurRadius: 8,
             offset: const Offset(0, -2),
           ),
@@ -132,43 +140,46 @@ class _ModernNavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: isActive
-                    ? activeColor.withValues(alpha: 0.12)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                icon,
-                color: isActive
-                    ? activeColor
-                    : AppColors.textSecondary,
-                size: 18,
-              ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 34,
+                  height: 32,
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: isActive
+                        ? activeColor.withValues(alpha: 0.12)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    icon,
+                    color: isActive ? activeColor : AppColors.textSecondary,
+                    size: 19,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                LiveTranslatedText(
+                  label,
+                  style: GoogleFonts.poppins(
+                    fontSize: 11,
+                    fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
+                    color: isActive ? activeColor : AppColors.textSecondary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
-            const SizedBox(height: 3),
-            LiveTranslatedText(
-              label,
-              style: GoogleFonts.poppins(
-                fontSize: 9,
-                fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-                color: isActive
-                    ? activeColor
-                    : AppColors.textSecondary,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -184,46 +195,56 @@ class _CenterActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              padding: const EdgeInsets.all(8),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [AppColors.brandEmerald, AppColors.brandEmeraldLight],
-                ),
-                borderRadius: const BorderRadius.all(Radius.circular(12)),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x33059669),
-                    blurRadius: 8,
-                    offset: Offset(0, 2),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  padding: const EdgeInsets.all(8),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        AppColors.brandEmerald,
+                        AppColors.brandEmeraldLight,
+                      ],
+                    ),
+                    borderRadius: BorderRadius.all(Radius.circular(12)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Color(0x33059669),
+                        blurRadius: 8,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              child: const Icon(
-                Icons.add_rounded,
-                color: Colors.white,
-                size: 18,
-              ),
+                  child: const Icon(
+                    Icons.add_rounded,
+                    color: Colors.white,
+                    size: 18,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                LiveTranslatedText(
+                  'Add',
+                  style: GoogleFonts.inter(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.brandEmerald,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 3),
-            LiveTranslatedText(
-              'Add',
-              style: GoogleFonts.inter(
-                fontSize: 9,
-                fontWeight: FontWeight.w700,
-                color: AppColors.brandEmerald,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

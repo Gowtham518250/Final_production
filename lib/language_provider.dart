@@ -66,6 +66,14 @@ class LanguageProvider extends ChangeNotifier {
   static bool _isSupported(String languageCode) =>
       languages.any((language) => language['code'] == languageCode);
 
+  static bool _hasEstablishedAccount(SharedPreferences prefs) {
+    final rawId =
+        prefs.get('user_id') ??
+        prefs.get('userId') ??
+        prefs.get('current_scoped_user_id');
+    return (int.tryParse(rawId?.toString() ?? '') ?? 0) > 0;
+  }
+
   /// Choose a safe language for an account that has no saved preference.
   ///
   /// The global language is treated as a legacy migration source only until
@@ -104,6 +112,18 @@ class LanguageProvider extends ChangeNotifier {
         prefs.getBool(initialLanguageSelectionKey) ?? false;
     _hasCompletedGuidanceSelection =
         prefs.getBool(initialGuidanceSelectionKey) ?? false;
+    // Shops that already have an account used the app before this first-launch
+    // guide existed. Do not stop them on the guide or language picker again.
+    if (_hasEstablishedAccount(prefs)) {
+      if (!_hasCompletedGuidanceSelection) {
+        _hasCompletedGuidanceSelection = true;
+        await prefs.setBool(initialGuidanceSelectionKey, true);
+      }
+      if (!_hasCompletedInitialSelection) {
+        _hasCompletedInitialSelection = true;
+        await prefs.setBool(initialLanguageSelectionKey, true);
+      }
+    }
     _isGuidedModeEnabled =
         prefs.getBool(GuidedVoiceService.guidedModePreferenceKey) ?? false;
     _isInitialized = true;
@@ -152,11 +172,12 @@ class LanguageProvider extends ChangeNotifier {
         ? languageCode
         : defaultLanguageCode;
     _locale = Locale(safeCode);
+    notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('language_code', safeCode);
     await _syncSpeechLanguage(prefs, safeCode);
-    // If spoken guidance is in progress, restart that same instruction using
-    // the newly selected language instead of leaving speech stopped.
+    // Restart the current page's voice guidance from the beginning in the
+    // newly selected language when guidance is active or Guided Mode is on.
     await GuidedVoiceService.instance.continueCurrentSpeechInLanguage(safeCode);
     final scopedKey = _preferenceKeyFor(prefs);
     if (scopedKey != 'language_code') {
@@ -168,7 +189,6 @@ class LanguageProvider extends ChangeNotifier {
       // when the next account is established.
       await prefs.setString(pendingLanguageCodeKey, safeCode);
     }
-    notifyListeners();
   }
 
   /// Seed an account with an explicitly selected pre-login language, or a

@@ -10,15 +10,30 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_client.dart';
 import 'app_localizations.dart';
-import 'responsive.dart';
 import 'visual_widgets.dart';
 import 'language_provider.dart';
 import 'guided_voice_service.dart';
 import 'guided_field_controls.dart';
-import 'secure_token_storage.dart';
 import 'session_management.dart';
 import 'user_data_clear_service.dart';
 import 'scoped_shared_preferences.dart';
+
+/// Shared palette aligned with [DecentLoginPage] for visual consistency.
+class _RC {
+  static const navy = Color(0xFF0F2447);
+  static const navyMid = Color(0xFF1B3A6B);
+  static const navyBtn = Color(0xFF1E3A6E);
+  static const teal = Color(0xFF2DD4BF);
+  static const indigo = Color(0xFF4F46E5);
+  static const lavender = Color(0xFFEEF0FF);
+  static const fieldBg = Color(0xFFF7F9FE);
+  static const fieldBorder = Color(0xFFE6EAF5);
+  static const textDark = Color(0xFF0F172A);
+  static const textMuted = Color(0xFF64748B);
+  static const iconMuted = Color(0xFF94A3B8);
+  static const pageBg = Color(0xFFE9EFFA);
+  static const green = Color(0xFF16A34A);
+}
 
 /// NOTE: The previous version of this file was actually implemented as a
 /// LOGIN form (it called POST /auth/login and never touched
@@ -219,474 +234,111 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final topInset = MediaQuery.of(context).padding.top;
+    const headerHeight = 250.0;
+    const overlap = 36.0;
 
     return BackendLoadingOverlay(
       isVisible: isLoading,
       title: l.translate('creatingAccount'),
       subtitle: l.translate('registeringShopSync'),
       icon: Icons.person_add_alt_rounded,
-      accentColor: const Color(0xFF6366F1),
+      accentColor: _RC.indigo,
       child: Scaffold(
-        backgroundColor: const Color(0xFF050816),
+        backgroundColor: _RC.pageBg,
         body: Stack(
           children: [
+            // Navy hero backdrop — matches DecentLoginPage geometry.
             Positioned(
-              top: -100,
-              left: -80,
-              child: IgnorePointer(
-                child: Container(
-                  width: 240,
-                  height: 240,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        const Color(0xFF6366F1).withValues(alpha: 0.18),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              right: -110,
-              top: 160,
-              child: IgnorePointer(
-                child: Container(
-                  width: 280,
-                  height: 280,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        const Color(0xFF14B8A6).withValues(alpha: 0.09),
-                        Colors.transparent,
-                      ],
-                    ),
+              top: 0,
+              left: 0,
+              right: 0,
+              height: topInset + headerHeight + overlap,
+              child: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [_RC.navy, _RC.navyMid, Color(0xFF0A1628)],
                   ),
                 ),
               ),
             ),
             SafeArea(
-              child: Center(
+              bottom: false,
+              child: Align(
+                alignment: Alignment.topCenter,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
+                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 430),
+                    constraints: const BoxConstraints(maxWidth: 440),
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: const _RegisterLanguageSelector(),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            if (Navigator.of(context).canPop())
+                              Material(
+                                color: Colors.white.withValues(alpha: 0.14),
+                                shape: const CircleBorder(),
+                                child: InkWell(
+                                  customBorder: const CircleBorder(),
+                                  onTap: () => Navigator.of(context).pop(),
+                                  child: const Padding(
+                                    padding: EdgeInsets.all(10),
+                                    child: Icon(
+                                      Icons.arrow_back_ios_new_rounded,
+                                      size: 18,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            else
+                              const SizedBox.shrink(),
+                            const _RegisterLanguageSelector(),
+                          ],
                         ),
                         const SizedBox(height: 8),
-                        TweenAnimationBuilder<double>(
-                          tween: Tween(begin: 0.84, end: 1),
-                          duration: const Duration(milliseconds: 620),
-                          curve: Curves.easeOutBack,
-                          builder: (context, scale, child) =>
-                              Transform.scale(scale: scale, child: child),
-                          child: Container(
-                            width: 64,
-                            height: 64,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF101827),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.08),
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(
-                                    0xFF6366F1,
-                                  ).withValues(alpha: 0.18),
-                                  blurRadius: 22,
-                                  offset: const Offset(0, 8),
-                                ),
-                              ],
-                            ),
-                            child: ClipOval(
-                              child: Image.asset(
-                                'assets/shop_logo.png',
-                                cacheWidth: 192,
-                                cacheHeight: 192,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => const Icon(
-                                  Icons.shopping_bag_outlined,
-                                  color: Colors.white,
-                                  size: 30,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        LiveTranslatedText(
-                          l.appTitle,
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.inter(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                            letterSpacing: -0.4,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        LiveTranslatedText(
-                          l.tagline,
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.inter(
-                            fontSize: 11.5,
-                            color: Colors.white.withValues(alpha: 0.56),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
+                        _buildHeader(l),
                         FadeTransition(
                           opacity: _cardScale,
                           child: ScaleTransition(
-                            scale: _cardScale,
-                            child: Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.fromLTRB(
-                                16,
-                                16,
-                                16,
-                                13,
+                            scale: Tween<double>(
+                              begin: 0.96,
+                              end: 1.0,
+                            ).animate(_cardScale),
+                            child: _buildRegisterCard(l),
+                          ),
+                        ),
+                        SizedBox(
+                          height: 88,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Image.asset(
+                                'assets/shop_bottom_left.png',
+                                width: 132,
+                                height: 82,
+                                cacheWidth: 400,
+                                cacheHeight: 250,
+                                fit: BoxFit.contain,
+                                alignment: Alignment.bottomLeft,
+                                excludeFromSemantics: true,
                               ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF0F1723),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.07),
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.24),
-                                    blurRadius: 28,
-                                    offset: const Offset(0, 14),
-                                  ),
-                                ],
+                              Image.asset(
+                                'assets/bag_bottom_right.png',
+                                width: 82,
+                                height: 86,
+                                cacheWidth: 250,
+                                cacheHeight: 260,
+                                fit: BoxFit.contain,
+                                alignment: Alignment.bottomRight,
+                                excludeFromSemantics: true,
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            LiveTranslatedText(
-                                              l.createAccount,
-                                              style: GoogleFonts.inter(
-                                                color: Colors.white,
-                                                fontSize: 18,
-                                                fontWeight: FontWeight.w800,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 3),
-                                            LiveTranslatedText(
-                                              l.enterCredentials,
-                                              style: GoogleFonts.inter(
-                                                color: Colors.white.withValues(
-                                                  alpha: 0.54,
-                                                ),
-                                                fontSize: 10.5,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 5,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: const Color(
-                                            0xFF14B8A6,
-                                          ).withValues(alpha: 0.10),
-                                          borderRadius: BorderRadius.circular(
-                                            999,
-                                          ),
-                                          border: Border.all(
-                                            color: const Color(
-                                              0xFF14B8A6,
-                                            ).withValues(alpha: 0.28),
-                                          ),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(
-                                              Icons.verified_user_rounded,
-                                              size: 13,
-                                              color: Color(0xFF5EEAD4),
-                                            ),
-                                            SizedBox(width: 4),
-                                            LiveTranslatedText(
-                                              l.translate('secure'),
-                                              style: TextStyle(
-                                                color: Color(0xFF99F6E4),
-                                                fontSize: 9.5,
-                                                fontWeight: FontWeight.w700,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  AnimatedSwitcher(
-                                    duration: const Duration(milliseconds: 220),
-                                    child: errorMessage.isEmpty
-                                        ? const SizedBox(height: 12)
-                                        : Container(
-                                            key: ValueKey(errorMessage),
-                                            margin: const EdgeInsets.only(
-                                              top: 12,
-                                            ),
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 10,
-                                              vertical: 9,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: const Color(
-                                                0xFFEF4444,
-                                              ).withValues(alpha: 0.08),
-                                              borderRadius:
-                                                  BorderRadius.circular(11),
-                                              border: Border.all(
-                                                color: const Color(
-                                                  0xFFEF4444,
-                                                ).withValues(alpha: 0.20),
-                                              ),
-                                            ),
-                                            child: Row(
-                                              children: [
-                                                const Icon(
-                                                  Icons.error_outline_rounded,
-                                                  color: Color(0xFFFCA5A5),
-                                                  size: 17,
-                                                ),
-                                                const SizedBox(width: 8),
-                                                Expanded(
-                                                  child: LiveTranslatedText(
-                                                    errorMessage,
-                                                    style: const TextStyle(
-                                                      color: Color(0xFFFCA5A5),
-                                                      fontSize: 11.5,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                  ),
-                                  if (widget.initialEmail?.isNotEmpty == true)
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 10),
-                                      child: LiveTranslatedText(
-                                        'Google profile selected. Confirm your name and email, then set a password to create your account.',
-                                        style: const TextStyle(
-                                          color: Color(0xFF99F6E4),
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  if (context
-                                      .watch<LanguageProvider>()
-                                      .isGuidedModeEnabled) ...[
-                                    const SizedBox(height: 11),
-                                    Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: TextButton.icon(
-                                        onPressed: () async {
-                                          final voice =
-                                              GuidedVoiceService.instance;
-                                          if (voice.isSpeaking) {
-                                            await voice.stop();
-                                          } else {
-                                            await voice.speakStep(
-                                              'register',
-                                              context
-                                                  .read<LanguageProvider>()
-                                                  .locale
-                                                  .languageCode,
-                                            );
-                                          }
-                                        },
-                                        style: TextButton.styleFrom(
-                                          foregroundColor: Colors.white,
-                                        ),
-                                        icon: const Icon(
-                                          Icons.record_voice_over_rounded,
-                                        ),
-                                        label: LiveTranslatedText(
-                                          l.translate('listenRegisterGuidance'),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                  ],
-                                  TextField(
-                                    controller: usernameController,
-                                    style: GoogleFonts.inter(
-                                      color: Colors.white,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                    decoration: _fieldDecoration(
-                                      label: l.translate('username'),
-                                      hint: l.translate('chooseUsername'),
-                                      icon: Icons.person_outline_rounded,
-                                      controller: usernameController,
-                                      step: 'usernameField',
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  TextField(
-                                    controller: shopNameController,
-                                    style: GoogleFonts.inter(
-                                      color: Colors.white,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                    decoration: _fieldDecoration(
-                                      label:
-                                          '${l.shopName} (${l.translate('optional')})',
-                                      hint: l.translate('shopDisplayName'),
-                                      icon: Icons.storefront_outlined,
-                                      controller: shopNameController,
-                                      step: 'shopNameField',
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  TextField(
-                                    controller: emailController,
-                                    keyboardType: TextInputType.emailAddress,
-                                    style: GoogleFonts.inter(
-                                      color: Colors.white,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                    decoration: _fieldDecoration(
-                                      label: l.email,
-                                      hint: l.enterEmail,
-                                      icon: Icons.email_outlined,
-                                      controller: emailController,
-                                      step: 'emailField',
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  TextField(
-                                    controller: passwordController,
-                                    obscureText: !isPasswordVisible,
-                                    style: GoogleFonts.inter(
-                                      color: Colors.white,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                    decoration: _fieldDecoration(
-                                      label: l.password,
-                                      hint: l.enterPassword,
-                                      icon: Icons.lock_outline_rounded,
-                                      controller: passwordController,
-                                      step: 'passwordField',
-                                      suffixIcon: IconButton(
-                                        visualDensity: VisualDensity.compact,
-                                        icon: Icon(
-                                          isPasswordVisible
-                                              ? Icons.visibility_off_rounded
-                                              : Icons.visibility_rounded,
-                                          color: Colors.white70,
-                                          size: 19,
-                                        ),
-                                        onPressed: () => setState(
-                                          () => isPasswordVisible =
-                                              !isPasswordVisible,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 13),
-                                  SizedBox(
-                                    height: 48,
-                                    child: ElevatedButton(
-                                      onPressed: isLoading
-                                          ? null
-                                          : registerUser,
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: const Color(
-                                          0xFF315FAD,
-                                        ),
-                                        foregroundColor: Colors.white,
-                                        elevation: 0,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                        ),
-                                      ),
-                                      child: AnimatedSwitcher(
-                                        duration: const Duration(
-                                          milliseconds: 180,
-                                        ),
-                                        child: isLoading
-                                            ? const SizedBox(
-                                                key: ValueKey('loading'),
-                                                width: 19,
-                                                height: 19,
-                                                child:
-                                                    CircularProgressIndicator(
-                                                      strokeWidth: 2.2,
-                                                      color: Colors.white,
-                                                    ),
-                                              )
-                                            : LiveTranslatedText(
-                                                l.createAccount,
-                                                key: const ValueKey('label'),
-                                                style: GoogleFonts.inter(
-                                                  fontSize: 13,
-                                                  fontWeight: FontWeight.w700,
-                                                  letterSpacing: 0.2,
-                                                ),
-                                              ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(context),
-                                    style: TextButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 8,
-                                      ),
-                                      minimumSize: Size.zero,
-                                      tapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
-                                    ),
-                                    child: LiveTranslatedText(
-                                      l.signIn,
-                                      style: GoogleFonts.inter(
-                                        color: Colors.white.withValues(
-                                          alpha: 0.78,
-                                        ),
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                            ],
                           ),
                         ),
                       ],
@@ -701,48 +353,593 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
     );
   }
 
+  Widget _buildHeader(AppLocalizations l) {
+    return SizedBox(
+      height: 250,
+      child: Stack(
+        children: [
+          Positioned(
+            left: 22,
+            top: 14,
+            right: 150,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: Image.asset(
+                      'assets/shop_logo.png',
+                      cacheWidth: 192,
+                      cacheHeight: 192,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const Icon(
+                        Icons.storefront_rounded,
+                        color: Colors.white,
+                        size: 30,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                RichText(
+                  text: TextSpan(
+                    style: GoogleFonts.inter(
+                      fontSize: 25,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.5,
+                    ),
+                    children: const [
+                      TextSpan(
+                        text: 'RETAIL ',
+                        style: TextStyle(color: Colors.white),
+                      ),
+                      TextSpan(
+                        text: 'MIND',
+                        style: TextStyle(color: _RC.teal),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 2),
+                LiveTranslatedText(
+                  'Smart Analytics & Billing Platform',
+                  style: GoogleFonts.inter(
+                    fontSize: 11,
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                LiveTranslatedText(
+                  l.translate('growBusinessInLanguage'),
+                  style: GoogleFonts.dancingScript(
+                    fontSize: 20,
+                    height: 1.15,
+                    color: Colors.white.withValues(alpha: 0.92),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Container(
+                  width: 110,
+                  height: 2.5,
+                  decoration: BoxDecoration(
+                    color: _RC.teal,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            right: 8,
+            bottom: 0,
+            child: SizedBox(
+              width: 150,
+              height: 170,
+              child: Image.asset(
+                'assets/shop_keeper.png',
+                cacheWidth: 400,
+                cacheHeight: 454,
+                fit: BoxFit.contain,
+                alignment: Alignment.bottomCenter,
+                errorBuilder: (_, __, ___) => Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Container(
+                    width: 110,
+                    height: 110,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.person_add_alt_1_rounded,
+                      color: Colors.white70,
+                      size: 60,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSecureBadge(AppLocalizations l, {required double width}) {
+    return Container(
+      width: width,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F5FF),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _RC.fieldBorder),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.verified_user_rounded, color: _RC.green, size: 22),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                LiveTranslatedText(
+                  l.translate('secureAndSafe'),
+                  style: GoogleFonts.inter(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: _RC.navy,
+                  ),
+                ),
+                LiveTranslatedText(
+                  l.translate('dataProtected'),
+                  style: GoogleFonts.inter(fontSize: 9, color: _RC.textMuted),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGuidanceTile(AppLocalizations l, String langCode) {
+    final voice = GuidedVoiceService.instance;
+    return Material(
+      color: _RC.lavender,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => voice.isSpeaking
+            ? voice.stop()
+            : voice.speakStep('register', langCode),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.record_voice_over_rounded,
+                color: _RC.indigo,
+                size: 24,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    LiveTranslatedText(
+                      l.translate('listenRegisterGuidance'),
+                      style: GoogleFonts.inter(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: _RC.indigo,
+                      ),
+                    ),
+                    LiveTranslatedText(
+                      l.translate('voiceInstructionsLanguage'),
+                      style: GoogleFonts.inter(
+                        fontSize: 11,
+                        color: const Color(0xFF475569),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              AnimatedBuilder(
+                animation: voice,
+                builder: (context, _) {
+                  if (voice.isStarting) {
+                    return const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: _RC.indigo,
+                      ),
+                    );
+                  }
+                  return IconButton(
+                    tooltip: l.translate(
+                      voice.isSpeaking
+                          ? 'stopVoiceGuidance'
+                          : 'playVoiceGuidance',
+                    ),
+                    onPressed: voice.isSpeaking
+                        ? voice.stop
+                        : () => voice.speakStep('register', langCode),
+                    icon: Icon(
+                      voice.isSpeaking
+                          ? Icons.stop_circle_rounded
+                          : Icons.play_circle_fill_rounded,
+                      color: _RC.indigo,
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRegisterCard(AppLocalizations l) {
+    final languageProvider = context.watch<LanguageProvider>();
+    final guidedModeEnabled = languageProvider.isGuidedModeEnabled;
+    final langCode = languageProvider.locale.languageCode;
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [
+          BoxShadow(
+            color: _RC.navy.withValues(alpha: 0.14),
+            blurRadius: 30,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.fromLTRB(18, 20, 18, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final compact = constraints.maxWidth < 460;
+              final badgeWidth = compact
+                  ? constraints.maxWidth
+                  : (constraints.maxWidth * 0.42).clamp(170.0, 190.0);
+              final heading = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  LiveTranslatedText(
+                    l.createAccount,
+                    style: GoogleFonts.inter(
+                      color: _RC.navy,
+                      fontSize: 28,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.7,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  LiveTranslatedText(
+                    l.enterCredentials,
+                    style: GoogleFonts.inter(
+                      color: const Color(0xFF334155),
+                      fontSize: 13.5,
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+              );
+
+              if (compact) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    heading,
+                    const SizedBox(height: 12),
+                    _buildSecureBadge(l, width: badgeWidth),
+                  ],
+                );
+              }
+
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: heading),
+                  const SizedBox(width: 12),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: _buildSecureBadge(l, width: badgeWidth),
+                  ),
+                ],
+              );
+            },
+          ),
+          if (guidedModeEnabled) ...[
+            const SizedBox(height: 16),
+            _buildGuidanceTile(l, langCode),
+          ],
+          if (widget.initialEmail?.isNotEmpty == true) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFECFDF5),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFFA7F3D0)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.check_circle_outline_rounded,
+                    color: Color(0xFF059669),
+                    size: 18,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: LiveTranslatedText(
+                      'Google profile selected. Confirm your name and email, then set a password to create your account.',
+                      style: GoogleFonts.inter(
+                        color: const Color(0xFF065F46),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          if (errorMessage.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF2F2),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFFFCA5A5)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.error_outline_rounded,
+                    color: Color(0xFFEF4444),
+                    size: 18,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: LiveTranslatedText(
+                      errorMessage,
+                      style: GoogleFonts.inter(
+                        color: const Color(0xFFDC2626),
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
+          _fieldShell(
+            TextField(
+              controller: usernameController,
+              enabled: !isLoading,
+              style: GoogleFonts.inter(color: _RC.textDark, fontSize: 14.5),
+              decoration: _fieldDecoration(
+                hint: l.translate('chooseUsername'),
+                icon: Icons.person_outline_rounded,
+                controller: usernameController,
+                step: 'usernameField',
+                langCode: langCode,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _fieldShell(
+            TextField(
+              controller: shopNameController,
+              enabled: !isLoading,
+              style: GoogleFonts.inter(color: _RC.textDark, fontSize: 14.5),
+              decoration: _fieldDecoration(
+                hint: '${l.shopName} (${l.translate('optional')})',
+                icon: Icons.storefront_outlined,
+                controller: shopNameController,
+                step: 'shopNameField',
+                langCode: langCode,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _fieldShell(
+            TextField(
+              controller: emailController,
+              enabled: !isLoading,
+              keyboardType: TextInputType.emailAddress,
+              style: GoogleFonts.inter(color: _RC.textDark, fontSize: 14.5),
+              decoration: _fieldDecoration(
+                hint: l.email,
+                icon: Icons.mail_outline_rounded,
+                controller: emailController,
+                step: 'emailField',
+                langCode: langCode,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _fieldShell(
+            TextField(
+              controller: passwordController,
+              enabled: !isLoading,
+              obscureText: !isPasswordVisible,
+              style: GoogleFonts.inter(color: _RC.textDark, fontSize: 14.5),
+              decoration: _fieldDecoration(
+                hint: l.password,
+                icon: Icons.lock_outline_rounded,
+                controller: passwordController,
+                step: 'passwordField',
+                langCode: langCode,
+                suffixMinWidth: 144,
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    isPasswordVisible
+                        ? Icons.visibility_off_rounded
+                        : Icons.visibility_rounded,
+                    color: _RC.textMuted,
+                    size: 20,
+                  ),
+                  onPressed: isLoading
+                      ? null
+                      : () => setState(
+                          () => isPasswordVisible = !isPasswordVisible,
+                        ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          SizedBox(
+            height: 54,
+            child: ElevatedButton(
+              onPressed: isLoading ? null : registerUser,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _RC.navyBtn,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: _RC.navyBtn.withValues(alpha: 0.7),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                elevation: 0,
+              ),
+              child: isLoading
+                  ? const InfinityLoader(color: Colors.white, size: 28)
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        LiveTranslatedText(
+                          l.createAccount,
+                          style: GoogleFonts.inter(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Icon(Icons.arrow_forward_rounded, size: 20),
+                      ],
+                    ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Material(
+            color: _RC.lavender.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(16),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: isLoading
+                  ? null
+                  : () {
+                      final nav = Navigator.of(context);
+                      if (nav.canPop()) {
+                        nav.pop();
+                      } else {
+                        nav.pushReplacementNamed('/login');
+                      }
+                    },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 14,
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.login_rounded,
+                      color: _RC.indigo,
+                      size: 22,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: RichText(
+                        text: TextSpan(
+                          text: l.translate('alreadyHaveAccount'),
+                          style: GoogleFonts.inter(
+                            color: const Color(0xFF334155),
+                            fontSize: 13,
+                          ),
+                          children: [
+                            const TextSpan(text: ' '),
+                            TextSpan(
+                              text: l.signIn,
+                              style: GoogleFonts.inter(
+                                color: _RC.indigo,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded, color: _RC.indigo),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _fieldShell(Widget child) {
+    return Container(
+      decoration: BoxDecoration(
+        color: _RC.fieldBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _RC.fieldBorder),
+      ),
+      child: child,
+    );
+  }
+
   InputDecoration _fieldDecoration({
-    required String label,
     required String hint,
     required IconData icon,
     required TextEditingController controller,
     required String step,
+    required String langCode,
     Widget? suffixIcon,
+    double? suffixMinWidth,
   }) {
     return InputDecoration(
-      labelText: label,
       hintText: hint,
-      labelStyle: TextStyle(
-        color: Colors.white.withValues(alpha: 0.76),
-        fontSize: 12,
-      ),
-      hintStyle: TextStyle(
-        color: Colors.white.withValues(alpha: 0.34),
-        fontSize: 12,
-      ),
-      isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
-      filled: true,
-      fillColor: const Color(0xFF070D19),
-      prefixIcon: Icon(icon, color: Colors.white70, size: 18),
+      hintStyle: GoogleFonts.inter(color: _RC.iconMuted, fontSize: 14),
+      border: InputBorder.none,
+      contentPadding: const EdgeInsets.symmetric(vertical: 16),
+      prefixIcon: Icon(icon, color: _RC.textMuted, size: 21),
       suffixIcon: GuidedFieldControls(
         step: step,
         controller: controller,
-        languageCode: context.read<LanguageProvider>().locale.languageCode,
+        languageCode: langCode,
         trailing: suffixIcon,
       ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.10)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.10)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF7C83FF), width: 1.2),
-      ),
+      suffixIconConstraints: suffixMinWidth != null
+          ? BoxConstraints(minWidth: suffixMinWidth)
+          : null,
     );
   }
 }
@@ -761,13 +958,20 @@ class _RegisterLanguageSelector extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+        border: Border.all(color: _RC.fieldBorder),
+        boxShadow: [
+          BoxShadow(
+            color: _RC.navy.withValues(alpha: 0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: PopupMenuButton<String>(
         onSelected: (code) => languageProvider.setLanguage(code),
-        color: const Color(0xFF020617),
+        color: Colors.white,
         itemBuilder: (context) => LanguageProvider.languages
             .map(
               (lang) => PopupMenuItem<String>(
@@ -776,44 +980,41 @@ class _RegisterLanguageSelector extends StatelessWidget {
                   children: [
                     LiveTranslatedText(
                       lang['nativeName']!,
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: _RC.textDark),
                     ),
                     const SizedBox(width: 6),
                     if (lang['code'] == currentCode)
-                      const Icon(Icons.check, size: 16, color: Colors.white70),
+                      const Icon(Icons.check, size: 16, color: _RC.indigo),
                   ],
                 ),
               ),
             )
             .toList(),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.language_rounded, size: 18, color: Colors.white),
-              const SizedBox(width: 6),
+              const Icon(Icons.language_rounded, size: 20, color: _RC.navy),
+              const SizedBox(width: 8),
               LiveTranslatedText(
                 AppLocalizations.of(context).language,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
+                style: GoogleFonts.inter(
+                  color: _RC.navy,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               LiveTranslatedText(
                 current['nativeName']!,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.8),
-                  fontSize: 10,
-                ),
+                style: GoogleFonts.inter(color: _RC.textMuted, fontSize: 12),
               ),
-              const SizedBox(width: 4),
-              Icon(
-                Icons.arrow_drop_down,
-                size: 18,
-                color: Colors.white.withValues(alpha: 0.7),
+              const SizedBox(width: 2),
+              const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: 20,
+                color: _RC.navy,
               ),
             ],
           ),

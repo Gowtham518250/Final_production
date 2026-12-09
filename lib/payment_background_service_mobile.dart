@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:flutter_accessibility_service/flutter_accessibility_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'payment_announcement_service.dart';
 import 'payment_alert_deduplicator.dart';
@@ -683,18 +682,6 @@ Future<bool> onStart(ServiceInstance service) async {
       (_) => unawaited(drainPendingBackgroundSms()),
     );
     service.on('stop').listen((_) => smsQueueDrainTimer.cancel());
-
-    try {
-      final accessibilityEnabled =
-          await FlutterAccessibilityService.isAccessibilityPermissionEnabled();
-      debugPrint(
-        accessibilityEnabled
-            ? '✅ Accessibility service permission is enabled'
-            : '⚠️ Accessibility service permission is NOT enabled',
-      );
-    } catch (e) {
-      debugPrint('⚠️ Accessibility status check failed: $e');
-    }
 
     // FIX (critical, part 2): lets the UI isolate promote this service to a
     // real foreground service the moment POST_NOTIFICATIONS is granted,

@@ -1,4 +1,5 @@
 import 'live_translated_text.dart';
+import 'tour/tour.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
@@ -1587,62 +1588,91 @@ class _KhataPageState extends State<KhataPage>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    return Scaffold(
-      backgroundColor: colors.surface,
-      appBar: AppBar(
-        centerTitle: false,
-        title: LiveTranslatedText(
-          'Khata & Pending Udhar',
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w600,
+    final isDark = theme.brightness == Brightness.dark;
+    return FeatureTour(
+      featureId: 'khata',
+      steps: KhataTourSteps.steps,
+      onTourComplete: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Great! You\'ve learned how to use Khata.'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
           ),
-        ),
-        backgroundColor: colors.surface,
-        foregroundColor: colors.onSurface,
-        surfaceTintColor: colors.surface,
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.verified_rounded, color: _success),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const PaidInvoicesPage()),
-              ).then((_) {
-                if (!mounted) return;
+        );
+      },
+      child: Scaffold(
+        backgroundColor: isDark
+            ? const Color(0xFF0A101D)
+            : const Color(0xFFF4F7FC),
+        appBar: AppBar(
+          centerTitle: false,
+          title: LiveTranslatedText(
+            'Khata & Pending Udhar',
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          backgroundColor: isDark ? const Color(0xFF131D31) : Colors.white,
+          foregroundColor: colors.onSurface,
+          surfaceTintColor: isDark ? const Color(0xFF131D31) : Colors.white,
+          elevation: 0,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.add_circle_outline, color: _primary),
+              onPressed: () {
+                // Navigate to add customer
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Add customer feature coming soon'),
+                  ),
+                );
+              },
+              tooltip: 'Add Customer',
+            ),
+            IconButton(
+              icon: const Icon(Icons.verified_rounded, color: _success),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const PaidInvoicesPage()),
+                ).then((_) {
+                  if (!mounted) return;
+                  _loadKhata();
+                  _loadInvoiceAnalytics();
+                });
+              },
+              tooltip: 'Paid Invoices',
+            ),
+            IconButton(
+              icon: const Icon(Icons.refresh_rounded),
+              onPressed: () {
                 _loadKhata();
                 _loadInvoiceAnalytics();
-              });
-            },
-            tooltip: 'Paid Invoices',
-          ),
-          IconButton(
-            icon: const Icon(Icons.refresh_rounded),
-            onPressed: () {
-              _loadKhata();
-              _loadInvoiceAnalytics();
-            },
-            tooltip: 'Refresh',
-          ),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          labelColor: colors.primary,
-          unselectedLabelColor: colors.onSurfaceVariant,
-          indicatorColor: colors.primary,
-          labelStyle: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-          unselectedLabelStyle: theme.textTheme.titleSmall,
-          tabs: const [
-            Tab(child: LiveTranslatedText('Pending Udhar')),
-            Tab(child: LiveTranslatedText('Khata Analytics')),
+              },
+              tooltip: 'Refresh',
+            ),
           ],
+          bottom: TabBar(
+            controller: _tabController,
+            labelColor: const Color(0xFF4F46E5),
+            unselectedLabelColor: colors.onSurfaceVariant,
+            indicatorColor: const Color(0xFF4F46E5),
+            indicatorWeight: 3,
+            labelStyle: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+            unselectedLabelStyle: theme.textTheme.titleSmall,
+            tabs: const [
+              Tab(child: LiveTranslatedText('Pending Udhar')),
+              Tab(child: LiveTranslatedText('Khata Analytics')),
+            ],
+          ),
         ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [_buildKhataTab(), _buildInvoiceAnalyticsTab()],
+        body: TabBarView(
+          controller: _tabController,
+          children: [_buildKhataTab(), _buildInvoiceAnalyticsTab()],
+        ),
       ),
     );
   }
@@ -1695,18 +1725,27 @@ class _KhataPageState extends State<KhataPage>
 
   Widget _buildAnalyticsHeader() {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     final moneyFormat = NumberFormat.currency(
       locale: 'en_IN',
       symbol: '₹',
       decimalDigits: 2,
     );
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.outlineVariant),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF0F2447), Color(0xFF1B3A6B), Color(0xFF312E81)],
+        ),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F2447).withValues(alpha: 0.20),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1721,17 +1760,18 @@ class _KhataPageState extends State<KhataPage>
                     LiveTranslatedText(
                       'Total outstanding',
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
+                        color: Colors.white.withValues(alpha: 0.78),
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 6),
                     LiveTranslatedText(
                       moneyFormat.format(_totalOutstanding),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        color: colors.onSurface,
-                        fontWeight: FontWeight.w600,
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
@@ -1741,27 +1781,30 @@ class _KhataPageState extends State<KhataPage>
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
+                  horizontal: 12,
+                  vertical: 7,
                 ),
                 decoration: BoxDecoration(
-                  color: colors.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(6),
+                  color: Colors.white.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.22),
+                  ),
                 ),
                 child: LiveTranslatedText(
                   '$_pendingCount pending',
                   maxLines: 1,
                   style: theme.textTheme.labelMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF2DD4BF),
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Divider(height: 1, color: colors.outlineVariant),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
+          Divider(height: 1, color: Colors.white.withValues(alpha: 0.14)),
+          const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
@@ -1772,7 +1815,7 @@ class _KhataPageState extends State<KhataPage>
                     symbol: '₹',
                     decimalDigits: 0,
                   ).format(_totalOverdue),
-                  _danger,
+                  const Color(0xFFFCA5A5),
                 ),
               ),
               Expanded(
@@ -1783,7 +1826,7 @@ class _KhataPageState extends State<KhataPage>
                     symbol: '₹',
                     decimalDigits: 0,
                   ).format(_dueThisWeek),
-                  _warning,
+                  const Color(0xFFFCD34D),
                 ),
               ),
               Expanded(
@@ -1794,7 +1837,7 @@ class _KhataPageState extends State<KhataPage>
                     symbol: '₹',
                     decimalDigits: 0,
                   ).format(_collectedToday),
-                  _success,
+                  const Color(0xFF6EE7B7),
                 ),
               ),
             ],
@@ -1806,7 +1849,6 @@ class _KhataPageState extends State<KhataPage>
 
   Widget _buildMiniStat(String label, String value, Color badgeColor) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1814,24 +1856,26 @@ class _KhataPageState extends State<KhataPage>
           children: [
             Icon(Icons.circle, size: 7, color: badgeColor),
             const SizedBox(width: 5),
-            LiveTranslatedText(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: colors.onSurfaceVariant,
+            Expanded(
+              child: LiveTranslatedText(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: Colors.white.withValues(alpha: 0.78),
+                ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: 3),
         LiveTranslatedText(
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.titleSmall?.copyWith(
-            color: colors.onSurface,
-            fontWeight: FontWeight.w600,
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
@@ -1842,6 +1886,7 @@ class _KhataPageState extends State<KhataPage>
   Widget _buildSearchBarAndActions() {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     return Row(
       children: [
         Expanded(
@@ -1853,34 +1898,52 @@ class _KhataPageState extends State<KhataPage>
             },
             decoration: InputDecoration(
               hint: LiveTranslatedText('Search by customer or phone...'),
-              prefixIcon: Icon(Icons.search, color: colors.onSurfaceVariant),
-              fillColor: colors.surface,
+              prefixIcon: const Icon(
+                Icons.search_rounded,
+                color: Color(0xFF4F46E5),
+              ),
+              fillColor: isDark ? const Color(0xFF131D31) : Colors.white,
               filled: true,
               isDense: true,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 14,
+              ),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(14),
                 borderSide: BorderSide(color: colors.outlineVariant),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: colors.outlineVariant),
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.12)
+                      : const Color(0xFFE2E8F0),
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(
+                  color: Color(0xFF4F46E5),
+                  width: 1.5,
+                ),
               ),
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        IconButton.filled(
+        const SizedBox(width: 10),
+        FilledButton.icon(
           onPressed: _batchWhatsAppAllOverdue,
-          icon: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
-          style: IconButton.styleFrom(
-            backgroundColor: const Color(0xFF25D366),
-            padding: const EdgeInsets.all(12),
+          icon: const Icon(Icons.send_rounded, size: 18),
+          label: const LiveTranslatedText('Remind'),
+          style: FilledButton.styleFrom(
+            backgroundColor: const Color(0xFF16A34A),
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(14),
             ),
           ),
-          tooltip: 'WhatsApp All Overdue',
         ),
       ],
     );
@@ -1903,27 +1966,36 @@ class _KhataPageState extends State<KhataPage>
 
   Widget _buildChip(String key, String label, {Color? color}) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final isSelected = _activeFilter == key;
-    final activeColor = color ?? _primary;
+    final activeColor = color ?? const Color(0xFF4F46E5);
 
     return ChoiceChip(
       label: LiveTranslatedText(label),
       selected: isSelected,
+      showCheckmark: false,
       onSelected: (_) {
         setState(() {
           _activeFilter = key;
           _applyFilter();
         });
       },
-      selectedColor: activeColor.withValues(alpha: 0.15),
-      backgroundColor: colors.surface,
+      selectedColor: activeColor,
+      backgroundColor: isDark ? const Color(0xFF131D31) : Colors.white,
       labelStyle: theme.textTheme.labelLarge?.copyWith(
-        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-        color: isSelected ? activeColor : colors.onSurfaceVariant,
+        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+        color: isSelected
+            ? Colors.white
+            : (isDark ? Colors.white70 : const Color(0xFF475569)),
       ),
-      side: BorderSide(color: isSelected ? activeColor : colors.outlineVariant),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+      side: BorderSide(
+        color: isSelected
+            ? activeColor
+            : (isDark
+                  ? Colors.white.withValues(alpha: 0.12)
+                  : const Color(0xFFE2E8F0)),
+      ),
+      shape: const StadiumBorder(),
     );
   }
 
@@ -1957,39 +2029,55 @@ class _KhataPageState extends State<KhataPage>
 
   Widget _buildEmptyState() {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 360),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.check_circle_outline_rounded,
-                size: 40,
-                color: colors.secondary,
-              ),
-              const SizedBox(height: 12),
-              LiveTranslatedText(
-                'All Udhar Clear!',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colors.onSurface,
-                ),
-              ),
-              const SizedBox(height: 4),
-              LiveTranslatedText(
-                'No pending customer balances found.',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-            ],
+      child: Container(
+        width: double.infinity,
+        constraints: const BoxConstraints(maxWidth: 440),
+        padding: const EdgeInsets.symmetric(vertical: 34, horizontal: 24),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF131D31) : Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.10)
+                : const Color(0xFFE2E8F0),
           ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: const Color(0xFF10B981).withValues(alpha: 0.14),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.check_circle_rounded,
+                size: 34,
+                color: Color(0xFF10B981),
+              ),
+            ),
+            const SizedBox(height: 14),
+            LiveTranslatedText(
+              'All Udhar Clear!',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: isDark ? Colors.white : const Color(0xFF0F2447),
+              ),
+            ),
+            const SizedBox(height: 5),
+            LiveTranslatedText(
+              'No pending customer balances found.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: isDark ? Colors.white70 : const Color(0xFF64748B),
+              ),
+            ),
+          ],
         ),
       ),
     );
