@@ -266,21 +266,41 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.check_circle_outline_rounded,
-                        color: Color(0xFF10B981), size: 16),
+                    Icon(
+                      item.hasUnreviewedVoiceEvidence
+                          ? Icons.warning_amber_rounded
+                          : Icons.check_circle_outline_rounded,
+                      color: item.hasUnreviewedVoiceEvidence
+                          ? const Color(0xFFD97706)
+                          : const Color(0xFF10B981),
+                      size: 16,
+                    ),
                     const SizedBox(width: 7),
                     Expanded(
-                      // DISPLAY ONLY: itemName stays the English/catalogue name.
-                      child: OfflineFirstText(
-                        item.itemName,
-                        kind: DisplayKind.productName,
-                        locale: selectedLocale,
-                        style: GoogleFonts.poppins(
-                          color: const Color(0xFF1E293B),
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                      // A backend-provided localized label is display-only;
+                      // itemName remains the English name used for saving.
+                      child: item.displayName.trim().isNotEmpty
+                          ? Text(
+                              item.displayName,
+                              locale: item.displayLanguage.isEmpty
+                                  ? selectedLocale
+                                  : Locale(item.displayLanguage.split('-').first),
+                              style: GoogleFonts.poppins(
+                                color: const Color(0xFF1E293B),
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            )
+                          : OfflineFirstText(
+                              item.itemName,
+                              kind: DisplayKind.productName,
+                              locale: selectedLocale,
+                              style: GoogleFonts.poppins(
+                                color: const Color(0xFF1E293B),
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                     ),
                     const SizedBox(width: 8),
                     Text(
