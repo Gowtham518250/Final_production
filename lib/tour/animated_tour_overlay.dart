@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../live_translated_text.dart';
 import 'tour_step.dart';
 
 /// Animated overlay for tour steps with smooth transitions.
@@ -89,6 +90,7 @@ class _AnimatedTourOverlayState extends State<AnimatedTourOverlay>
 
     // Start animations with slight delay for smooth entry
     Future.delayed(const Duration(milliseconds: 100), () {
+      if (!mounted) return;
       _fadeController.forward();
       _slideController.forward();
       _scaleController.forward();
@@ -107,6 +109,7 @@ class _AnimatedTourOverlayState extends State<AnimatedTourOverlay>
       _progressController.reset();
       
       Future.delayed(const Duration(milliseconds: 50), () {
+        if (!mounted) return;
         _fadeController.forward();
         _slideController.forward();
         _scaleController.forward();
@@ -148,75 +151,78 @@ class _AnimatedTourOverlayState extends State<AnimatedTourOverlay>
   }
 
   Widget _buildOverlayContent() {
-    return Container(
-      color: Colors.black.withOpacity(0.6),
-      child: Center(
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 24),
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.2),
-                blurRadius: 20,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Progress indicator
-              if (widget.showProgress) ...[
-                _buildProgressIndicator(),
-                const SizedBox(height: 20),
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
+        color: Colors.black.withValues(alpha: 0.6),
+        child: Center(
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 24),
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.2),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
               ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Progress indicator
+                if (widget.showProgress) ...[
+                  _buildProgressIndicator(),
+                  const SizedBox(height: 20),
+                ],
 
-              // Icon
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF4F46E5).withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
+                // Icon
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF4F46E5).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.lightbulb_outline,
+                    color: Color(0xFF4F46E5),
+                    size: 24,
+                  ),
                 ),
-                child: const Icon(
-                  Icons.lightbulb_outline,
-                  color: Color(0xFF4F46E5),
-                  size: 24,
-                ),
-              ),
-              const SizedBox(height: 16),
+                const SizedBox(height: 16),
 
-              // Title
-              Text(
-                widget.step.title,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1F2937),
+                // Title
+                LiveTranslatedText(
+                  widget.step.title,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1F2937),
+                  ),
+                  textAlign: TextAlign.center,
                 ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 12),
+                const SizedBox(height: 12),
 
-              // Description
-              Text(
-                widget.step.description,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: Color(0xFF6B7280),
-                  height: 1.5,
+                // Description
+                LiveTranslatedText(
+                  widget.step.description,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF6B7280),
+                    height: 1.5,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
+                const SizedBox(height: 24),
 
-              // Action buttons
-              _buildActionButtons(),
-            ],
+                // Action buttons
+                _buildActionButtons(),
+              ],
+            ),
           ),
         ),
       ),
@@ -261,7 +267,7 @@ class _AnimatedTourOverlayState extends State<AnimatedTourOverlay>
         if (widget.step.skippable)
           TextButton(
             onPressed: widget.onSkip,
-            child: const Text(
+            child: const LiveTranslatedText(
               'Skip',
               style: TextStyle(
                 color: Color(0xFF6B7280),
@@ -299,7 +305,7 @@ class _AnimatedTourOverlayState extends State<AnimatedTourOverlay>
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: Text(
+              child: LiveTranslatedText(
                 widget.isLastStep ? 'Done' : 'Next',
                 style: const TextStyle(
                   fontSize: 14,

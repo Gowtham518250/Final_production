@@ -2695,30 +2695,12 @@ class PriorityVoiceQueue {
     final asyncSpeaker = speaker;
     if (asyncSpeaker != null) {
       unawaited(() async {
-        final eventKey = items.length == 1
-            ? items.single.event?.sourceEventKey?.trim()
-            : null;
-        var claimed = true;
-        if (eventKey != null && eventKey.isNotEmpty) {
-          claimed = await NotificationListenerService.claimPaymentAnnouncement(
-            eventKey,
-          );
-          if (!claimed) {
-            // Native fallback or an earlier signal is already speaking this
-            // payment. Do not start a second announcement.
-            _settleSpeech(text, items, true);
-            return;
-          }
-        }
         var spoken = false;
         try {
           final dedupeKey = items.length == 1 ? items.single.fingerprint : null;
           spoken = await asyncSpeaker(text, dedupeKey);
         } catch (error) {
           PdsLogger.w('VOICE', 'TTS provider failed: $error');
-        }
-        if (!spoken && eventKey != null && eventKey.isNotEmpty) {
-          await NotificationListenerService.releasePaymentAnnouncement(eventKey);
         }
         _settleSpeech(text, items, spoken);
       }());
@@ -4057,9 +4039,10 @@ class PaymentDetectionService {
 
   Future<bool> runInternalTests() async {
     PdsLogger.i('TEST', 'Running engine health check...');
+    final notifOk = await hasNotificationPermission();
     final smsOk = await hasSmsPermission();
-    PdsLogger.i('TEST', 'SMS permission: $smsOk');
-    return smsOk;
+    PdsLogger.i('TEST', 'Notif: $notifOk, SMS: $smsOk');
+    return notifOk || smsOk;
   }
 
   Future<void> _ensureDetectionPermissions() async {
@@ -4231,6 +4214,7 @@ class PaymentDetectionService {
     await TrustedSenderStore.preload(); // FIX-B
 
     await _ensureDetectionPermissions();
+    await _startNotificationListener();
     await _startSmsListener();
     _startTcmDrainTimer();
     _startDedupTimer();
@@ -4352,6 +4336,16 @@ class PaymentDetectionService {
     _healthTimer?.cancel();
     _healthTimer = Timer.periodic(const Duration(minutes: 5), (_) async {
       if (!_isStarted) return;
+      if (PdsConfig.isNotificationEnabled) {
+        final isNotifOk = await hasNotificationPermission();
+        if (!isNotifOk) {
+          _emitStatus(ChannelType.notification, ChannelStatus.permissionDenied);
+        }
+        if (_watchdog.isStale(ChannelType.notification)) {
+          PdsLogger.w('SVC', 'Watchdog: Notif stale — attempting recovery');
+          await _startNotificationListener();
+        }
+      }
       if (PdsConfig.isSmsEnabled) {
         final isSmsOk = await hasSmsPermission();
         if (!isSmsOk) {

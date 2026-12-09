@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../language_provider.dart';
 import '../guided_voice_service.dart';
 import 'tour_manager.dart';
@@ -47,22 +46,15 @@ class FeatureTour extends StatefulWidget {
   State<FeatureTour> createState() => _FeatureTourState();
 }
 
-class _FeatureTourState extends State<FeatureTour>
-    with TickerProviderStateMixin {
+class _FeatureTourState extends State<FeatureTour> {
   int _currentStep = 0;
   bool _isActive = false;
   bool _isInitialized = false;
   bool _isChecking = true;
-  
-  late AnimationController _pulseController;
 
   @override
   void initState() {
     super.initState();
-    _pulseController = AnimationController(
-      duration: const Duration(milliseconds: 1500),
-      vsync: this,
-    )..repeat(reverse: true);
     _checkAndStartTour();
   }
 
@@ -102,29 +94,23 @@ class _FeatureTourState extends State<FeatureTour>
 
   void _playVoiceInstruction() {
     final step = widget.steps[_currentStep];
-    if (step.voiceText != null) {
-      try {
-        final languageCode = Provider.of<LanguageProvider>(
-          context,
-          listen: false,
-        ).locale.languageCode;
-        
-        // Check if guided voice is enabled
-        SharedPreferences.getInstance().then((prefs) {
-          final guidedMode = prefs.getBool('guided_mode_enabled') ?? false;
-          if (guidedMode) {
-            // Use existing voice service - speak step by ID
-            // Note: Voice service uses predefined steps, not custom text
-            GuidedVoiceService.instance.speakStepIfGuided(
-              step.id,
-              languageCode,
-            );
-          }
-        });
-      } catch (e) {
-        // Voice service not available, continue without voice
-        debugPrint('Voice instruction failed: $e');
-      }
+    try {
+      final languageCode = Provider.of<LanguageProvider>(
+        context,
+        listen: false,
+      ).locale.languageCode;
+      final prompt = languageCode == 'te' &&
+              step.voiceText != null &&
+              step.voiceText!.trim().isNotEmpty
+          ? step.voiceText!
+          : step.description;
+      GuidedVoiceService.instance.speakCustomPromptIfGuided(
+        prompt,
+        languageCode,
+      );
+    } catch (e) {
+      // Voice service not available, continue without voice
+      debugPrint('Voice instruction failed: $e');
     }
   }
 
@@ -140,7 +126,8 @@ class _FeatureTourState extends State<FeatureTour>
   }
 
   void _skipTour() {
-    _completeTour();
+    TourManager.instance.markTourCompleted(widget.featureId);
+    setState(() => _isActive = false);
     widget.onTourSkip?.call();
   }
 
@@ -157,12 +144,6 @@ class _FeatureTourState extends State<FeatureTour>
       });
       _playVoiceInstruction();
     }
-  }
-
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    super.dispose();
   }
 
   @override

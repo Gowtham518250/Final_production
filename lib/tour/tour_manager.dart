@@ -71,6 +71,7 @@ class TourManager {
         await _prefs!.remove(key);
       }
     }
+    await _prefs!.setBool(_prefNewUser, true);
   }
 
   /// Reset specific tour.

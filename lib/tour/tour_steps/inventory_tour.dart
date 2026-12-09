@@ -28,7 +28,7 @@ class InventoryTourSteps {
       featureId: 'inventory',
       title: 'Set Prices',
       description: 'Enter the selling price (what customer pays) and optionally the buy price (what you paid).',
-      voiceText: 'విక్రయ ధర (కస్టమర్ చెల్లించేది) మరియు Biblical... TypeName?...',
+      voiceText: 'విక్రయ ధర (కస్టమర్ చెల్లించేది) మరియు కొనుగోలు ధర (మీరు చెల్లించినది) నమోదు చేయండి.',
       targetWidgetKey: 'price_fields',
       action: TourAction.highlight,
       skippable: true,

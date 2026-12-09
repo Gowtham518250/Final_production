@@ -986,6 +986,28 @@ class GuidedVoiceService extends ChangeNotifier {
     }
   }
 
+  /// Speaks custom prompt text (e.g. a feature-tour step) when Guided Voice
+  /// Mode is enabled, without requiring a predefined screen-guide key.
+  Future<void> speakCustomPromptIfGuided(
+    String text,
+    String languageCode,
+  ) async {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return;
+    final screenGeneration = _screenGeneration;
+    _userStoppedManually = false;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (screenGeneration != _screenGeneration) return;
+      if (prefs.getBool(guidedModePreferenceKey) ?? false) {
+        final speechText = smoothSpeechText(trimmed, languageCode);
+        await _speakText(speechText, languageCode);
+      }
+    } catch (error) {
+      debugPrint('Unable to load guided voice preference: $error');
+    }
+  }
+
   /// Cancel screen guidance whenever the navigator moves to another route.
   /// Payment announcements use a separate service and are not stopped here.
   Future<void> cancelForRouteChange() async {
@@ -993,7 +1015,7 @@ class GuidedVoiceService extends ChangeNotifier {
     _currentScreenStep = null;
     _spokenOnCurrentScreen = false;
     _userStoppedManually = false;
-    await stop();
+    await stop(manual: false);
   }
 
   String? _matchAvailableLocale(
@@ -1017,8 +1039,8 @@ class GuidedVoiceService extends ChangeNotifier {
     return null;
   }
 
-  Future<void> stop() async {
-    _userStoppedManually = true;
+  Future<void> stop({bool manual = true}) async {
+    _userStoppedManually = manual;
     _activeStep = null;
     _requestVersion++;
     _isStarting = false;

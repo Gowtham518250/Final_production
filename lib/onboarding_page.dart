@@ -1,9 +1,7 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'live_translated_text.dart';
 import 'visual_widgets.dart';
-import 'tour/tour_manager.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Data model
@@ -30,15 +28,15 @@ const _slides = [
   _Slide(
     titleTelugu: 'మీ దుకాణానికి స్వాగతం',
     titleEnglish: 'Welcome to Retail Mind',
-    subtitleTelugu: 'మీ దుకాణానికి సులభంగా నిర్వహించండి',
+    subtitleTelugu: 'మీ దుకాణాన్ని సులభంగా నిర్వహించండి',
     subtitleEnglish: 'Manage your shop easily',
     descTelugu:
-        'చెల్లిన దుకాణాల కోసం తయారైన యాప్. అన్నీ ఒకే చోట.',
+        'భారతీయ చిన్న వ్యాపారుల కోసం ప్రత్యేకంగా తయారైన యాప్. అన్నీ ఒకే చోట.',
     descEnglish:
         'Built specially for Indian shop owners. Everything in one place.',
   ),
   _Slide(
-    titleTelugu: 'చెల్లింగ పేమెంట్లు చూడండి',
+    titleTelugu: 'UPI పేమెంట్లు వెంటనే చూడండి',
     titleEnglish: 'See When Customers Pay You',
     subtitleTelugu: 'Paytm, PhonePe, GPay — అన్నీ గుర్తించి చూపిస్తాయి',
     subtitleEnglish: 'Paytm, PhonePe, GPay — Detected Automatically',
@@ -86,9 +84,13 @@ class _OnboardingPageState extends State<OnboardingPage> {
   int _currentPage = 0;
 
   Future<void> _completeOnboarding() async {
-    // Mark user as experienced so tours show for new features
-    await TourManager.instance.markUserAsExperienced();
     widget.onComplete();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
   }
 
   void _goNext() {
@@ -120,7 +122,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 padding: const EdgeInsets.all(20),
                 child: TextButton(
                   onPressed: _completeOnboarding,
-                  child: Text(
+                  child: LiveTranslatedText(
                     'Skip',
                     style: GoogleFonts.poppins(
                       fontSize: 14,
@@ -179,7 +181,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
-                            child: Text(
+                            child: LiveTranslatedText(
                               'Back',
                               style: GoogleFonts.poppins(
                                 fontSize: 15,
@@ -201,7 +203,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          child: Text(
+                          child: LiveTranslatedText(
                             _currentPage == _slides.length - 1
                                 ? 'Get Started'
                                 : 'Next',
@@ -274,7 +276,7 @@ class _SlideContent extends StatelessWidget {
           const SizedBox(height: 48),
 
           // Title
-          Text(
+          LiveTranslatedText(
             displayTitle,
             textAlign: TextAlign.center,
             style: GoogleFonts.poppins(
@@ -288,7 +290,7 @@ class _SlideContent extends StatelessWidget {
           const SizedBox(height: 12),
 
           // Subtitle
-          Text(
+          LiveTranslatedText(
             displaySubtitle,
             textAlign: TextAlign.center,
             style: GoogleFonts.poppins(
@@ -311,7 +313,7 @@ class _SlideContent extends StatelessWidget {
                 color: Colors.white.withValues(alpha: 0.12),
               ),
             ),
-            child: Text(
+            child: LiveTranslatedText(
               displayDescription,
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(

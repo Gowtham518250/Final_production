@@ -1026,35 +1026,6 @@ class _DecentLoginPageState extends State<DecentLoginPage>
             ),
           ),
 
-          const SizedBox(height: 8),
-          
-          // Phone number login option
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: isLoading ? null : () {
-                // TODO: Implement phone number login flow
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Phone number login coming soon'),
-                  ),
-                );
-              },
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                minimumSize: Size.zero,
-              ),
-              child: Text(
-                'Use phone number instead',
-                style: GoogleFonts.inter(
-                  fontSize: 12,
-                  color: _C.textMuted,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ),
-
           const SizedBox(height: 12),
 
           // Password

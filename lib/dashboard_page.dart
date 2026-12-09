@@ -1216,7 +1216,14 @@ class _DashboardPageState extends State<DashboardPage>
     // IMPORTANT:
     // This method ONLY CHECKS permission state.
     // It must never block billing by automatically opening Android permission dialogs.
+    bool notifGranted = false;
     bool smsGranted = false;
+
+    try {
+      notifGranted = await PaymentDetectionService.hasNotificationPermission();
+    } catch (e) {
+      if (kDebugMode) debugPrint('⚠️ Notification permission check failed: $e');
+    }
 
     try {
       smsGranted = (await Permission.sms.status).isGranted;
@@ -1226,7 +1233,7 @@ class _DashboardPageState extends State<DashboardPage>
 
     if (!mounted) return;
 
-    final missing = !smsGranted;
+    final missing = !notifGranted || !smsGranted;
 
     setState(() {
       _isPermissionsMissing = missing;
@@ -1382,6 +1389,12 @@ class _DashboardPageState extends State<DashboardPage>
               ),
               const SizedBox(height: 14),
               _buildPaymentPermissionStatusRow(
+                'Notification Access',
+                Icons.notifications_rounded,
+                PaymentDetectionService.hasNotificationPermission(),
+              ),
+              const SizedBox(height: 8),
+              _buildPaymentPermissionStatusRow(
                 'SMS Access',
                 Icons.sms_rounded,
                 Permission.sms.status.then((s) => s.isGranted),
@@ -1419,7 +1432,11 @@ class _DashboardPageState extends State<DashboardPage>
             ),
             ElevatedButton.icon(
               onPressed: () async {
-                if (ctx.mounted) {
+                final notificationAccess =
+                    await requestNotificationAccessWithDisclosure(context);
+                if (notificationAccess !=
+                        NotificationAccessDisclosureResult.declined &&
+                    ctx.mounted) {
                   await requestSmsAccessWithDisclosure(context);
                 }
 
@@ -3788,34 +3805,58 @@ class _DashboardPageState extends State<DashboardPage>
 
   Future<void> _checkSmsPaymentStatus() async {
     try {
-      final granted = await PaymentDetectionService.hasSmsPermission();
-      if (mounted) setState(() => _smsPaymentDetectionActive = granted);
+      final notifGranted =
+          await PaymentDetectionService.hasNotificationPermission();
+      final smsGranted = await PaymentDetectionService.hasSmsPermission();
+      if (mounted) {
+        setState(
+          () => _smsPaymentDetectionActive = notifGranted && smsGranted,
+        );
+      }
     } catch (_) {
       if (mounted) setState(() => _smsPaymentDetectionActive = false);
     }
   }
 
-  // ── SMS Detection Status Chip ─────────────────────────────────────────────
+  // ── Payment Detection Status Chip ─────────────────────────────────────────
   Widget _buildSoundboxStatusChip() {
     final isActive = _smsPaymentDetectionActive;
     return GestureDetector(
       onTap: () async {
         if (!isActive) {
-          final result = await requestSmsAccessWithDisclosure(context);
-          if (result == SmsAccessDisclosureResult.declined) {
+          final notifResult = await requestNotificationAccessWithDisclosure(
+            context,
+          );
+          if (notifResult == NotificationAccessDisclosureResult.declined) {
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text(
-                    'SMS access was left off. Manual billing is still available.',
+                  content: LiveTranslatedText(
+                    'Notification access was left off. Manual billing is still available.',
                   ),
                 ),
               );
             }
             return;
           }
+          if (!mounted) return;
+          final smsResult = await requestSmsAccessWithDisclosure(context);
+          if (smsResult == SmsAccessDisclosureResult.declined) {
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: LiveTranslatedText(
+                    'SMS access was left off. Manual billing is still available.',
+                  ),
+                ),
+              );
+            }
+          }
           await Future<void>.delayed(const Duration(seconds: 1));
           _checkSmsPaymentStatus();
+          if (mounted) {
+            await _checkPermissions(showReminderIfMissing: false);
+          }
         } else {
           // Test the soundbox — speaks a test payment
           PaymentAnnouncementService().speakSimple(
@@ -11970,6 +12011,16 @@ class _DashboardPageState extends State<DashboardPage>
                   children: [
                     Expanded(
                       child: _buildPaymentInlineStatus(
+                        AppLocalizations.of(
+                          context,
+                        ).translate('Notification Access'),
+                        Icons.notifications_none_rounded,
+                        PaymentDetectionService.hasNotificationPermission(),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildPaymentInlineStatus(
                         AppLocalizations.of(context).translate('SMS Access'),
                         Icons.sms_outlined,
                         Permission.sms.status.then((s) => s.isGranted),
@@ -11980,7 +12031,7 @@ class _DashboardPageState extends State<DashboardPage>
                 const SizedBox(height: 14),
                 LiveTranslatedText(
                   AppLocalizations.of(context).translate(
-                    'This reminder stays visible until SMS permission is enabled. Manual billing remains available.',
+                    'This reminder stays visible until notification access and SMS permission are enabled. Manual billing remains available.',
                   ),
                   style: GoogleFonts.poppins(
                     fontSize: 11.5,
@@ -11995,7 +12046,15 @@ class _DashboardPageState extends State<DashboardPage>
                   child: ElevatedButton.icon(
                     onPressed: () async {
                       if (!mounted) return;
-                      await requestSmsAccessWithDisclosure(context);
+                      final notificationAccess =
+                          await requestNotificationAccessWithDisclosure(
+                            context,
+                          );
+                      if (notificationAccess !=
+                              NotificationAccessDisclosureResult.declined &&
+                          mounted) {
+                        await requestSmsAccessWithDisclosure(context);
+                      }
 
                       // Android may take a moment to return from Settings/permission UI.
                       await Future<void>.delayed(
@@ -12004,6 +12063,7 @@ class _DashboardPageState extends State<DashboardPage>
 
                       if (!mounted) return;
                       await _checkPermissions(showReminderIfMissing: false);
+                      await _checkSmsPaymentStatus();
                     },
                     icon: const Icon(Icons.lock_open_rounded, size: 20),
                     label: LiveTranslatedText(
@@ -12066,13 +12126,20 @@ class _DashboardPageState extends State<DashboardPage>
   /// would otherwise have zero indication of that.
   Widget _buildDetectionHealthIndicator() {
     final pds = PaymentDetectionService();
+    final notifStale = pds.isNotificationChannelStale;
     final smsStale = pds.isSmsChannelStale;
-    final isStale = smsStale;
+    final isStale = notifStale && smsStale;
 
     if (!isStale) return const SizedBox.shrink();
 
+    final lastNotif = pds.lastNotificationSeenAt;
     final lastSms = pds.lastSmsSeenAt;
-    final mostRecent = lastSms;
+    DateTime? mostRecent;
+    if (lastNotif != null && lastSms != null) {
+      mostRecent = lastNotif.isAfter(lastSms) ? lastNotif : lastSms;
+    } else {
+      mostRecent = lastNotif ?? lastSms;
+    }
 
     String subtitle;
     if (mostRecent == null) {

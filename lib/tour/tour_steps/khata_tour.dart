@@ -8,7 +8,7 @@ class KhataTourSteps {
       featureId: 'khata',
       title: 'Welcome to Khata',
       description: 'This is where you track who owes you money. Let\'s learn how to add your first customer.',
-      voiceText: 'ఇది మీ ఖాతా పేజీ. ఇక్కడ ఎవరు ఎంత డబ్బు పెట్ట kust... TypeName?...',
+      voiceText: 'ఇది మీ ఖాతా పేజీ. ఇక్కడ ఎవరు ఎంత డబ్బు బాకీ ఉన్నారో తెలుసుకోవచ్చు.',
       targetWidgetKey: 'add_customer_button',
       action: TourAction.highlight,
       skippable: true,

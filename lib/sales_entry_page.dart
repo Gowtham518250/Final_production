@@ -947,8 +947,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
   /// This is not UPI/SMS proof and must be stored as a manual audit mark.
   bool _cashierManualOverride = false;
   bool _posHighContrast = false;
-  // Optimistic default so the permission prompt does not flash before the
-  // initial SMS permission check completes.
+  // Optimistic defaults so the permission prompt does not flash before the
+  // initial notification/SMS permission checks complete.
+  bool _hasNotifPermission = true;
   bool _hasSmsPermission = true;
   double _paidAmount = 0.0; // Actual amount received via UPI/Cash
   double _cashTendered = 0.0; // Cash given by customer for change calculation
@@ -3449,21 +3450,28 @@ class _SalesEntryPageState extends State<SalesEntryPage>
     await Future.delayed(const Duration(milliseconds: 2000));
     if (!mounted) return;
 
+    final hasNotif = await PaymentDetectionService.hasNotificationPermission();
     final hasSms = (await Permission.sms.status).isGranted;
     if (mounted) {
-      setState(() => _hasSmsPermission = hasSms);
+      setState(() {
+        _hasNotifPermission = hasNotif;
+        _hasSmsPermission = hasSms;
+      });
     }
-    if (!hasSms && mounted) {
+    if ((!hasNotif || !hasSms) && mounted) {
       _showPermissionDialog(
         title: 'Enable Payment Detection',
         desc:
-            'Allow SMS access so Retail Mind can detect eligible incoming bank and UPI payment messages. You can continue recording sales manually without SMS access.',
+            'Allow notification access and SMS permission so Retail Mind can detect eligible incoming UPI and bank payment confirmations. You can continue recording sales manually without these permissions.',
         onConfirm: () => _requestSmsAccessAndRecheck(),
       );
     }
   }
 
   Future<void> _requestSmsAccessAndRecheck() async {
+    if (!kIsWeb && !_hasNotifPermission && mounted) {
+      await requestNotificationAccessWithDisclosure(context);
+    }
     if (!kIsWeb && !_hasSmsPermission && mounted) {
       await requestSmsAccessWithDisclosure(context);
     }
@@ -3472,16 +3480,24 @@ class _SalesEntryPageState extends State<SalesEntryPage>
 
   Future<void> _recheckSmsPermission() async {
     try {
+      final hasNotif =
+          !kIsWeb && await PaymentDetectionService.hasNotificationPermission();
       final hasSms = !kIsWeb && (await Permission.sms.status).isGranted;
-      final permissionWasMissing = !_hasSmsPermission;
+      final notifNewlyGranted = hasNotif && !_hasNotifPermission;
+      final smsNewlyGranted = hasSms && !_hasSmsPermission;
       if (mounted) {
-        setState(() => _hasSmsPermission = hasSms);
+        setState(() {
+          _hasNotifPermission = hasNotif;
+          _hasSmsPermission = hasSms;
+        });
       }
-      if (hasSms && permissionWasMissing) {
+      if (notifNewlyGranted || smsNewlyGranted) {
         await restartBackgroundPaymentDetection();
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('⚠️ SMS permission recheck failed: $e');
+      if (kDebugMode) {
+        debugPrint('⚠️ Payment permission recheck failed: $e');
+      }
     }
   }
 
@@ -8402,6 +8418,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                     )
                   else if (!_paymentConfirmed &&
                       _paymentSoundEnabled &&
+                      _hasNotifPermission &&
                       _hasSmsPermission)
                     Container(
                       margin: const EdgeInsets.only(top: 8),
@@ -8422,7 +8439,8 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         ),
                       ),
                     ),
-                  if (!_paymentConfirmed && !_hasSmsPermission) ...[
+                  if (!_paymentConfirmed &&
+                      (!_hasNotifPermission || !_hasSmsPermission)) ...[
                     const SizedBox(height: 10),
                     GestureDetector(
                       onTap: _requestSmsAccessAndRecheck,
@@ -8452,7 +8470,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                             ),
                             const SizedBox(width: 8),
                             LiveTranslatedText(
-                              'Enable SMS access to Auto-Detect Payments',
+                              'Enable SMS & Notification Access to Auto-Detect Payments',
                               style: GoogleFonts.poppins(
                                 fontSize: 11,
                                 color: const Color(0xFFEF4444),

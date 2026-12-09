@@ -58,7 +58,7 @@ class DashboardTourSteps {
       featureId: 'dashboard',
       title: 'Recent Activity',
       description: 'See your recent bills and activity here. You can tap on any bill to view details.',
-      voiceText: 'మీ Regions... TypeName?...',
+      voiceText: 'మీ ఇటీవలి బిల్లులు మరియు కార్యకలాపాలను ఇక్కడ చూడండి. వివరాల కోసం ఏ బిల్లునైనా నొక్కండి.',
       targetWidgetKey: 'recent_activity',
       action: TourAction.highlight,
       skippable: true,

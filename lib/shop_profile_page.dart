@@ -74,13 +74,20 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
   double? _locationAccuracyMeters;
   String? _locationStatus;
 
-  // GlobalKeys for required fields to enable scroll-to-field on validation error
+  // GlobalKeys and FocusNodes for required fields to enable scroll-to-field
+  // and focus on validation error.
   final GlobalKey<FormFieldState<String>> _shopNameKey = GlobalKey();
   final GlobalKey<FormFieldState<String>> _locationKey = GlobalKey();
   final GlobalKey<FormFieldState<String>> _shopTypeKey = GlobalKey();
   final GlobalKey<FormFieldState<String>> _phoneKey = GlobalKey();
   final GlobalKey<FormFieldState<String>> _emailKey = GlobalKey();
   final GlobalKey<FormFieldState<String>> _categoriesKey = GlobalKey();
+  final FocusNode _shopNameFocus = FocusNode();
+  final FocusNode _locationFocus = FocusNode();
+  final FocusNode _shopTypeFocus = FocusNode();
+  final FocusNode _phoneFocus = FocusNode();
+  final FocusNode _emailFocus = FocusNode();
+  final FocusNode _categoriesFocus = FocusNode();
 
   @override
   void initState() {
@@ -1206,6 +1213,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
         );
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() => _locationStatus = 'Could not detect location');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: LiveTranslatedText('Error fetching location: $e')),
@@ -1506,34 +1514,30 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
 
   void _scrollToFirstInvalidField() {
     // Check each required field in order and scroll to the first invalid one
-    final fields = [
-      _shopNameKey,
-      _locationKey,
-      _shopTypeKey,
-      _phoneKey,
-      _emailKey,
-      _categoriesKey,
+    final fields = <(GlobalKey<FormFieldState<String>>, FocusNode)>[
+      (_shopNameKey, _shopNameFocus),
+      (_locationKey, _locationFocus),
+      (_shopTypeKey, _shopTypeFocus),
+      (_phoneKey, _phoneFocus),
+      (_emailKey, _emailFocus),
+      (_categoriesKey, _categoriesFocus),
     ];
 
-    for (final key in fields) {
+    for (final (key, focusNode) in fields) {
       final fieldState = key.currentState;
       if (fieldState != null && fieldState.hasError) {
-        // Scroll to the field
-        final context = fieldState.context;
-        if (context != null) {
-          Scrollable.ensureVisible(
-            context,
-            duration: const Duration(milliseconds: 500),
-            curve: Curves.easeInOut,
-            alignment: 0.1, // Position field near top of viewport
-          );
-          // Focus the field after scroll using FocusScope
-          Future.delayed(const Duration(milliseconds: 100), () {
-            if (mounted && context.mounted) {
-              FocusScope.of(context).requestFocus();
-            }
-          });
-        }
+        final fieldContext = fieldState.context;
+        Scrollable.ensureVisible(
+          fieldContext,
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.easeInOut,
+          alignment: 0.1, // Position field near top of viewport
+        );
+        Future.delayed(const Duration(milliseconds: 100), () {
+          if (mounted) {
+            focusNode.requestFocus();
+          }
+        });
         break; // Only scroll to the first invalid field
       }
     }
@@ -1541,6 +1545,12 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
 
   @override
   void dispose() {
+    _shopNameFocus.dispose();
+    _locationFocus.dispose();
+    _shopTypeFocus.dispose();
+    _phoneFocus.dispose();
+    _emailFocus.dispose();
+    _categoriesFocus.dispose();
     shopNameController.dispose();
     contactPersonController.dispose();
     locationController.dispose();
@@ -1931,7 +1941,8 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
             ),
             const SizedBox(height: 12),
             _StyledField(
-              key: _shopNameKey,
+              fieldKey: _shopNameKey,
+              focusNode: _shopNameFocus,
               controller: shopNameController,
               label: 'Shop Name',
               icon: Icons.storefront_rounded,
@@ -1950,7 +1961,8 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
             ),
             const SizedBox(height: 11),
             _StyledField(
-              key: _locationKey,
+              fieldKey: _locationKey,
+              focusNode: _locationFocus,
               controller: locationController,
               label: 'Location',
               icon: Icons.location_on_rounded,
@@ -1983,7 +1995,8 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
             _buildGoogleMapsSetupCard(),
             const SizedBox(height: 11),
             _StyledField(
-              key: _shopTypeKey,
+              fieldKey: _shopTypeKey,
+              focusNode: _shopTypeFocus,
               controller: shopTypeController,
               label: 'Shop Type',
               icon: Icons.category_rounded,
@@ -1993,7 +2006,8 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
             ),
             const SizedBox(height: 11),
             _StyledField(
-              key: _phoneKey,
+              fieldKey: _phoneKey,
+              focusNode: _phoneFocus,
               controller: phoneController,
               label: 'Shop Phone Number',
               icon: Icons.phone_android_rounded,
@@ -2006,7 +2020,8 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
             ),
             const SizedBox(height: 11),
             _StyledField(
-              key: _emailKey,
+              fieldKey: _emailKey,
+              focusNode: _emailFocus,
               controller: emailController,
               label: 'Shop Email',
               icon: Icons.email_outlined,
@@ -2021,7 +2036,8 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
             ),
             const SizedBox(height: 11),
             _StyledField(
-              key: _categoriesKey,
+              fieldKey: _categoriesKey,
+              focusNode: _categoriesFocus,
               controller: categoriesController,
               label: 'Product Categories',
               icon: Icons.inventory_2_outlined,
@@ -2923,6 +2939,8 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
 }
 
 class _StyledField extends StatelessWidget {
+  final GlobalKey<FormFieldState<String>>? fieldKey;
+  final FocusNode? focusNode;
   final TextEditingController controller;
   final String label;
   final IconData icon;
@@ -2934,6 +2952,8 @@ class _StyledField extends StatelessWidget {
   final VoidCallback? onTap;
 
   const _StyledField({
+    this.fieldKey,
+    this.focusNode,
     required this.controller,
     required this.label,
     required this.icon,
@@ -2961,6 +2981,8 @@ class _StyledField extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         TextFormField(
+          key: fieldKey,
+          focusNode: focusNode,
           controller: controller,
           validator: validator,
           keyboardType: keyboardType,
