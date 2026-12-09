@@ -131,14 +131,47 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
   }
 
   void _notifyChange() {
+    final updatedQuantity = double.tryParse(_qtyCtrl.text) ?? 0.0;
+    final updatedPrice = double.tryParse(_priceCtrl.text) ?? 0.0;
     final updated = widget.item.copyWith(
       itemName: _nameCtrl.text,
-      quantity: double.tryParse(_qtyCtrl.text) ?? 0.0,
-      price: double.tryParse(_priceCtrl.text) ?? 0.0,
+      quantity: updatedQuantity,
+      price: updatedPrice,
       gst: double.tryParse(_gstCtrl.text) ?? 0.0,
       discount: double.tryParse(_discCtrl.text) ?? 0.0,
+      quantityReviewed: widget.item.quantityNeedsConfirmation &&
+              updatedQuantity != widget.item.quantity
+          ? true
+          : null,
+      priceReviewed: widget.item.priceNeedsConfirmation &&
+              updatedPrice != widget.item.price
+          ? true
+          : null,
     );
     widget.onChanged(updated);
+  }
+
+  Widget _voiceReviewToggle({
+    required bool checked,
+    required String label,
+    required ValueChanged<bool?> onChanged,
+  }) {
+    return CheckboxListTile(
+      value: checked,
+      onChanged: onChanged,
+      dense: true,
+      visualDensity: VisualDensity.compact,
+      contentPadding: EdgeInsets.zero,
+      controlAffinity: ListTileControlAffinity.leading,
+      title: LiveTranslatedText(
+        label,
+        style: GoogleFonts.poppins(
+          color: const Color(0xFF475569),
+          fontSize: 10.5,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
   }
 
   @override
@@ -212,8 +245,9 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
                     icon: Icons.inventory_2_rounded,
                     onChanged: (_) => _notifyChange(),
                   ),
-                  if (_nameCtrl.text.trim().isNotEmpty &&
-                      selectedLocale.languageCode.toLowerCase() != 'en')
+                  if (widget.item.displayName.trim().isNotEmpty &&
+                      widget.item.displayName.trim().toLowerCase() !=
+                          widget.item.itemName.trim().toLowerCase())
                     Padding(
                       padding: const EdgeInsets.only(left: 4, top: 3),
                       child: Row(
@@ -221,7 +255,7 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
                         children: [
                           Text(
                             VoiceBillingLocalization.label(
-                              'In your language:',
+                              'In your selected language:',
                               selectedLocale.languageCode,
                             ),
                             locale: selectedLocale,
@@ -232,11 +266,11 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
                           ),
                           const SizedBox(width: 4),
                           Expanded(
-                            // DISPLAY ONLY: the typed/English name is what is saved.
-                            child: OfflineFirstText(
-                              _nameCtrl.text.trim(),
-                              kind: DisplayKind.productName,
-                              locale: selectedLocale,
+                            child: Text(
+                              widget.item.displayName,
+                              locale: widget.item.displayLanguage.isEmpty
+                                  ? selectedLocale
+                                  : Locale(widget.item.displayLanguage.split('-').first),
                               style: GoogleFonts.poppins(
                                 color: const Color(0xFF4F46E5),
                                 fontSize: 10,
@@ -245,6 +279,21 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
                             ),
                           ),
                         ],
+                      ),
+                    )
+                  else if (_nameCtrl.text.trim().isNotEmpty &&
+                      selectedLocale.languageCode.toLowerCase() != 'en')
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4, top: 3),
+                      child: OfflineFirstText(
+                        _nameCtrl.text.trim(),
+                        kind: DisplayKind.productName,
+                        locale: selectedLocale,
+                        style: GoogleFonts.poppins(
+                          color: const Color(0xFF4F46E5),
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                 ],
@@ -301,6 +350,67 @@ class _ProductEntryCardState extends State<_ProductEntryCard> {
             ),
           ],
         ),
+        if (widget.item.isVoiceGenerated &&
+            (widget.item.identityNeedsConfirmation ||
+                widget.item.quantityNeedsConfirmation ||
+                widget.item.priceNeedsConfirmation)) ...[
+          const SizedBox(height: 8),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFFBEB),
+              border: Border.all(color: const Color(0xFFFDE68A)),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                LiveTranslatedText(
+                  'Review required before saving this voice item',
+                  style: GoogleFonts.poppins(
+                    color: const Color(0xFF92400E),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (widget.item.identityNeedsConfirmation)
+                  _voiceReviewToggle(
+                    checked: widget.item.identityReviewed,
+                    label: 'I verified the product name',
+                    onChanged: (value) => context
+                        .read<SalesEntryProvider>()
+                        .reviewVoiceEvidence(
+                          widget.index,
+                          productIdentity: value == true,
+                        ),
+                  ),
+                if (widget.item.quantityNeedsConfirmation)
+                  _voiceReviewToggle(
+                    checked: widget.item.quantityReviewed,
+                    label: 'I verified the quantity and unit',
+                    onChanged: (value) => context
+                        .read<SalesEntryProvider>()
+                        .reviewVoiceEvidence(
+                          widget.index,
+                          quantity: value == true,
+                        ),
+                  ),
+                if (widget.item.priceNeedsConfirmation)
+                  _voiceReviewToggle(
+                    checked: widget.item.priceReviewed,
+                    label: 'I verified the selling price',
+                    onChanged: (value) => context
+                        .read<SalesEntryProvider>()
+                        .reviewVoiceEvidence(
+                          widget.index,
+                          price: value == true,
+                        ),
+                  ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 10),
 
         // Item Subtotal indicator
