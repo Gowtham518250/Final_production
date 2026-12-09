@@ -1677,14 +1677,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                       routeSnapshot.connectionState == ConnectionState.waiting
                       ? '/_boot'
                       : (routeSnapshot.data ?? initialRoute);
-                  // Ask about guidance in English, then let the user select the
-                  // app language before continuing to authentication or startup.
-                  // REMOVED: Guidance selection from initial flow - moved to Settings
+                  // Show user guidance selection with language choice as the initial screen
+                  // TEMPORARY: Always show guidance selection for testing (remove hasCompletedInitialSelection check)
                   final resolvedRoute = !languageProvider.isInitialized
                       ? '/_boot'
-                      : (!languageProvider.hasCompletedInitialSelection
-                                  ? '/language-selection'
-                                  : startupRoute);
+                      : '/user-guidance';
                   return MaterialApp(
                     navigatorKey: globalNavigatorKey,
                     navigatorObservers: [GuidedVoiceRouteObserver()],
