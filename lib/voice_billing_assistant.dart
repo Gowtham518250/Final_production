@@ -2049,7 +2049,10 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
       );
       final response = await ApiClient.postMultipart(
         ApiClient.voiceBillingAudioEndpoint,
-        {'language_code': _selectedLang.code},
+        {
+          'language_code': _selectedLang.code,
+          'audio_duration_ms': elapsedMs.toString(),
+        },
         files: [audioFile],
         timeout: const Duration(seconds: 90),
       );
