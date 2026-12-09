@@ -1,6 +1,25 @@
 class SalesItem {
   final String id;
+  /// Canonical English/catalogue name used for saving and inventory operations.
   final String itemName;
+  /// Display-only localized name returned by the backend for the selected voice language.
+  final String displayName;
+  /// Exact phrase retained from the original speech transcript.
+  final String spokenProductName;
+  final String displayLanguage;
+  /// Candidate product name and ID are suggestions only until identity is reviewed.
+  final String? catalogProductName;
+  final int? catalogCandidateId;
+  final String identityStatus;
+  final bool identityNeedsConfirmation;
+  final bool identityReviewed;
+  final bool quantityNeedsConfirmation;
+  final bool quantityReviewed;
+  final bool priceNeedsConfirmation;
+  final bool priceReviewed;
+  final bool interpretationNeedsConfirmation;
+  final bool interpretationReviewed;
+  final bool isVoiceGenerated;
   final int? productId;
   final double quantity;
   final double price;
@@ -10,6 +29,21 @@ class SalesItem {
   const SalesItem({
     required this.id,
     this.itemName = '',
+    this.displayName = '',
+    this.spokenProductName = '',
+    this.displayLanguage = '',
+    this.catalogProductName,
+    this.catalogCandidateId,
+    this.identityStatus = 'manual',
+    this.identityNeedsConfirmation = false,
+    this.identityReviewed = true,
+    this.quantityNeedsConfirmation = false,
+    this.quantityReviewed = true,
+    this.priceNeedsConfirmation = false,
+    this.priceReviewed = true,
+    this.interpretationNeedsConfirmation = false,
+    this.interpretationReviewed = true,
+    this.isVoiceGenerated = false,
     this.productId,
     this.quantity = 1.0,
     this.price = 0.0,
@@ -19,19 +53,57 @@ class SalesItem {
 
   SalesItem copyWith({
     String? itemName,
+    String? displayName,
+    String? spokenProductName,
+    String? displayLanguage,
+    String? catalogProductName,
+    int? catalogCandidateId,
+    String? identityStatus,
+    bool? identityNeedsConfirmation,
+    bool? identityReviewed,
+    bool? quantityNeedsConfirmation,
+    bool? quantityReviewed,
+    bool? priceNeedsConfirmation,
+    bool? priceReviewed,
+    bool? interpretationNeedsConfirmation,
+    bool? interpretationReviewed,
+    bool? isVoiceGenerated,
     int? productId,
+    bool clearProductId = false,
+    bool clearCatalogCandidateId = false,
     double? quantity,
     double? price,
     double? gst,
     double? discount,
   }) {
+    final nameChanged = itemName != null && itemName != this.itemName;
     return SalesItem(
       id: id,
       itemName: itemName ?? this.itemName,
-      // If the cashier edits the product name, discard the old catalog ID.
-      productId: itemName != null && itemName != this.itemName
+      displayName: nameChanged ? '' : (displayName ?? this.displayName),
+      spokenProductName: nameChanged ? '' : (spokenProductName ?? this.spokenProductName),
+      displayLanguage: nameChanged ? '' : (displayLanguage ?? this.displayLanguage),
+      catalogProductName: nameChanged ? null : (catalogProductName ?? this.catalogProductName),
+      catalogCandidateId: nameChanged || clearCatalogCandidateId
           ? null
-          : (productId ?? this.productId),
+          : (catalogCandidateId ?? this.catalogCandidateId),
+      identityStatus: nameChanged ? 'manual' : (identityStatus ?? this.identityStatus),
+      identityNeedsConfirmation: nameChanged
+          ? false
+          : (identityNeedsConfirmation ?? this.identityNeedsConfirmation),
+      identityReviewed: identityReviewed ?? this.identityReviewed,
+      quantityNeedsConfirmation: quantityNeedsConfirmation ?? this.quantityNeedsConfirmation,
+      quantityReviewed: quantityReviewed ?? this.quantityReviewed,
+      priceNeedsConfirmation: priceNeedsConfirmation ?? this.priceNeedsConfirmation,
+      priceReviewed: priceReviewed ?? this.priceReviewed,
+      interpretationNeedsConfirmation:
+          interpretationNeedsConfirmation ?? this.interpretationNeedsConfirmation,
+      interpretationReviewed: interpretationReviewed ?? this.interpretationReviewed,
+      // Keep voice provenance after a rename so sale submission never falls back
+      // to an automatic catalogue lookup for a manually edited spoken item.
+      isVoiceGenerated: isVoiceGenerated ?? this.isVoiceGenerated,
+      // If the cashier edits the product name, discard all old catalogue identity.
+      productId: clearProductId || nameChanged ? null : (productId ?? this.productId),
       quantity: quantity ?? this.quantity,
       price: price ?? this.price,
       gst: gst ?? this.gst,
@@ -73,4 +145,10 @@ class SalesItem {
   double get totalGstAmount => _money(taxableAmount * effectiveGstRate / 100);
 
   double get finalAmount => _money(taxableAmount + totalGstAmount);
+
+  bool get hasUnreviewedVoiceEvidence =>
+      (identityNeedsConfirmation && !identityReviewed) ||
+      (quantityNeedsConfirmation && !quantityReviewed) ||
+      (priceNeedsConfirmation && !priceReviewed) ||
+      (interpretationNeedsConfirmation && !interpretationReviewed);
 }
