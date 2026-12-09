@@ -4797,13 +4797,36 @@ class _SalesEntryPageState extends State<SalesEntryPage>
       if (currentHasItems) return;
 
       if (!mounted) return;
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: LiveTranslatedText(
-            'Unfinished bill found (${rawEntries.length} items). Restore?',
+          content: Row(
+            children: [
+              Expanded(
+                child: LiveTranslatedText(
+                  'Unfinished bill found (${rawEntries.length} items)',
+                ),
+              ),
+              TextButton(
+                onPressed: () async {
+                  // Clear the draft so it doesn't show again
+                  try {
+                    final prefs = await SharedPreferences.getInstance();
+                    await prefs.remove(_draftKey);
+                  } catch (_) {}
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                  }
+                },
+                child: const Text(
+                  'Cancel',
+                  style: TextStyle(color: Colors.white70),
+                ),
+              ),
+            ],
           ),
           backgroundColor: AppColors.primaryNavy,
-          duration: const Duration(seconds: 8),
+          duration: const Duration(seconds: 15),
           action: SnackBarAction(
             label: 'Restore',
             textColor: AppColors.brandEmeraldLight,
@@ -4835,6 +4858,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   final barcodeCtrl = TextEditingController(
                     text: row['barcode']?.toString() ?? '',
                   );
+                  final discountCtrl = TextEditingController(
+                    text: row['discount']?.toString() ?? '0',
+                  );
 
                   itemCtrl.addListener(() {
                     calculateTotal();
@@ -4848,6 +4874,10 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                     calculateTotal();
                     _autoSaveBillDraft();
                   });
+                  discountCtrl.addListener(() {
+                    calculateTotal();
+                    _autoSaveBillDraft();
+                  });
 
                   entries.add({
                     'item': itemCtrl,
@@ -4855,6 +4885,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                     'price': priceCtrl,
                     'gst': gstCtrl,
                     'barcode': barcodeCtrl,
+                    'discount': discountCtrl,
                   });
                 }
                 if (data['customer_name'] != null &&
