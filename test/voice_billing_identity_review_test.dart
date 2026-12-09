@@ -31,7 +31,10 @@ void main() {
       final quantityReviewed = identityReviewed.copyWith(quantityReviewed: true);
       expect(quantityReviewed.hasUnreviewedVoiceEvidence, isTrue);
 
-      final allReviewed = quantityReviewed.copyWith(priceReviewed: true);
+      final allReviewed = quantityReviewed.copyWith(
+        priceReviewed: true,
+        interpretationReviewed: true,
+      );
       expect(allReviewed.hasUnreviewedVoiceEvidence, isFalse);
       expect(allReviewed.productId, 41);
     });
