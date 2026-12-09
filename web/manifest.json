@@ -1,11 +1,11 @@
 {
-    "name": "retail_mind",
-    "short_name": "retail_mind",
+    "name": "Retail Mind",
+    "short_name": "Retail Mind",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0F2447",
+    "theme_color": "#0F2447",
+    "description": "Smart POS, Inventory, Khata & Analytics for Retailers.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

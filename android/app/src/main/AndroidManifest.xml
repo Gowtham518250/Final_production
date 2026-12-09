@@ -83,35 +83,7 @@
             tools:replace="android:exported,android:foregroundServiceType">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Continuous payment-notification monitoring for Retail Mind using user-enabled SMS and notification access." />
-        </service>
-
-        <receiver
-            android:name="notification.listener.service.NotificationRelayReceiver"
-            android:exported="false" />
-
-        <service android:name="notification.listener.service.NotificationListener"
-                 android:label="@string/notification_listener_label"
-                 android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
-                 android:exported="true">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-        </service>
-
-        <service
-            android:name="slayer.accessibility.service.flutter_accessibility_service.AccessibilityListener"
-            android:label="@string/accessibility_service_label"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
-            android:description="@string/accessibility_service_description"
-            android:exported="true"
-            tools:replace="android:label,android:description,android:exported,android:permission">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/accessibilityservice" />
+                android:value="Continuous payment-SMS monitoring for Retail Mind using user-enabled SMS access." />
         </service>
 
         <service

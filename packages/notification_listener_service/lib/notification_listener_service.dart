@@ -99,6 +99,41 @@ class NotificationListenerService {
     }
   }
 
+  /// First speaker wins. False means another speaker already owns this payment.
+  static Future<bool> claimPaymentAnnouncement(String? eventKey) async {
+    if (!Platform.isAndroid || eventKey == null || eventKey.trim().isEmpty) {
+      return true;
+    }
+    try {
+      return await methodeChannel.invokeMethod<bool>('claimPaymentAnnouncement', {
+            'eventKey': eventKey,
+          }) ??
+          true;
+    } on PlatformException catch (error) {
+      log('Payment announcement claim failed: $error');
+      return true;
+    } on MissingPluginException catch (error) {
+      log('Payment announcement claim unavailable: $error');
+      return true;
+    }
+  }
+
+  /// Lets the native voice fallback speak after Flutter TTS did not complete.
+  static Future<void> releasePaymentAnnouncement(String? eventKey) async {
+    if (!Platform.isAndroid || eventKey == null || eventKey.trim().isEmpty) {
+      return;
+    }
+    try {
+      await methodeChannel.invokeMethod<bool>('releasePaymentAnnouncement', {
+        'eventKey': eventKey,
+      });
+    } on PlatformException catch (error) {
+      log('Payment announcement release failed: $error');
+    } on MissingPluginException catch (error) {
+      log('Payment announcement release unavailable: $error');
+    }
+  }
+
   /// Acknowledge a durable native notification after the detector processed it.
   static Future<bool> acknowledgeNotification(String? eventKey) async {
     if (!Platform.isAndroid || eventKey == null || eventKey.trim().isEmpty) {

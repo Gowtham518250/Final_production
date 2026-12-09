@@ -141,7 +141,17 @@ public class NotificationListener extends NotificationListenerService {
             intent.putExtra(NotificationConstants.HAVE_EXTRA_PICTURE, false);
         }
         sendBroadcast(intent);
-        // If no Flutter listener acknowledges this queued event, announce it natively.
+        Map<String, Object> speechSnapshot = new HashMap<>();
+        speechSnapshot.put("packageName", packageName);
+        speechSnapshot.put("title", intent.getStringExtra(NotificationConstants.NOTIFICATION_TITLE));
+        speechSnapshot.put("content", intent.getStringExtra(NotificationConstants.NOTIFICATION_CONTENT));
+        speechSnapshot.put("bigText", intent.getStringExtra(NotificationConstants.NOTIFICATION_BIG_TEXT));
+        speechSnapshot.put("subText", intent.getStringExtra(NotificationConstants.NOTIFICATION_SUB_TEXT));
+        speechSnapshot.put("summaryText", intent.getStringExtra(NotificationConstants.NOTIFICATION_SUMMARY_TEXT));
+        speechSnapshot.put("textLines", intent.getStringExtra(NotificationConstants.NOTIFICATION_TEXT_LINES));
+        speechSnapshot.put("ticker", intent.getStringExtra(NotificationConstants.NOTIFICATION_TICKER));
+        NativePaymentAnnouncementFallback.remember(eventKey, speechSnapshot);
+        // If Flutter does not claim this payment, announce it once natively.
         NativePaymentAnnouncementFallback.schedule(this, eventKey);
     }
 

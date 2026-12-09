@@ -42,7 +42,6 @@ dependencies:
   connectivity_plus: ^5.0.2
   device_info_plus: ^10.1.0
   crypto: ^3.0.3
-  flutter_accessibility_service: ^1.0.0
   audioplayers: ^5.2.1
   record: 4.4.4
   path: ^1.9.0

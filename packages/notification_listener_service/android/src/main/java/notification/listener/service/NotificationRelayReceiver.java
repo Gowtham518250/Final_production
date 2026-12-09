@@ -28,6 +28,8 @@ public final class NotificationRelayReceiver extends BroadcastReceiver {
     private static final String PENDING = "pending_notification_events";
     // Pending events are never evicted before a successful Dart acknowledgement.
     private static final String ACKED = "acked_event_keys";
+    private static final String SPOKEN = "spoken_announcement_keys";
+    private static final int MAX_SPOKEN_KEYS = 200;
     // Replay tombstones for still-active Android notifications; keep a wide window.
     private static final int MAX_ACKED_KEYS = 10000;
     private static final Object LOCK = new Object();
@@ -198,6 +200,68 @@ public final class NotificationRelayReceiver extends BroadcastReceiver {
                 return false;
             }
         }
+    }
+
+    /** True when one speaker already owns this payment announcement. */
+    public static boolean wasAnnouncementClaimed(Context context, String eventKey) {
+        if (eventKey == null || eventKey.trim().isEmpty()) return false;
+        synchronized (LOCK) {
+            return keyListContains(context, SPOKEN, eventKey);
+        }
+    }
+
+    /**
+     * First speaker wins. A later Flutter or native attempt must stay silent
+     * so one payment is not announced twice.
+     */
+    public static boolean claimAnnouncement(Context context, String eventKey) {
+        if (eventKey == null || eventKey.trim().isEmpty()) return true;
+        synchronized (LOCK) {
+            try {
+                if (keyListContains(context, SPOKEN, eventKey)) return false;
+                SharedPreferences preferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+                JSONArray spoken = new JSONArray(preferences.getString(SPOKEN, "[]"));
+                JSONArray trimmed = new JSONArray();
+                int start = Math.max(0, spoken.length() - MAX_SPOKEN_KEYS + 1);
+                for (int i = start; i < spoken.length(); i++) trimmed.put(spoken.optString(i));
+                trimmed.put(eventKey);
+                return preferences.edit().putString(SPOKEN, trimmed.toString()).commit();
+            } catch (JSONException | RuntimeException error) {
+                Log.e(TAG, "Unable to claim payment announcement", error);
+                return true;
+            }
+        }
+    }
+
+    public static void releaseAnnouncementClaim(Context context, String eventKey) {
+        if (eventKey == null || eventKey.trim().isEmpty()) return;
+        synchronized (LOCK) {
+            try {
+                SharedPreferences preferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+                JSONArray spoken = new JSONArray(preferences.getString(SPOKEN, "[]"));
+                JSONArray remaining = new JSONArray();
+                for (int i = 0; i < spoken.length(); i++) {
+                    String key = spoken.optString(i);
+                    if (!eventKey.equals(key)) remaining.put(key);
+                }
+                preferences.edit().putString(SPOKEN, remaining.toString()).commit();
+            } catch (JSONException | RuntimeException error) {
+                Log.e(TAG, "Unable to release payment announcement claim", error);
+            }
+        }
+    }
+
+    private static boolean keyListContains(Context context, String prefKey, String eventKey) {
+        try {
+            SharedPreferences preferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            JSONArray keys = new JSONArray(preferences.getString(prefKey, "[]"));
+            for (int i = 0; i < keys.length(); i++) {
+                if (eventKey.equals(keys.optString(i))) return true;
+            }
+        } catch (JSONException | RuntimeException error) {
+            Log.e(TAG, "Unable to read announcement keys", error);
+        }
+        return false;
     }
 
     /** True if Dart already acknowledged (fully routed) this exact notification version. */

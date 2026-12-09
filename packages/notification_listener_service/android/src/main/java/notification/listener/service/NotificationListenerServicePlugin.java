@@ -112,6 +112,21 @@ public class NotificationListenerServicePlugin implements FlutterPlugin, Activit
             AtomicPaymentAnnouncementCoordinator.releaseSourceIdentity(
                     context, sourceIdentity);
             result.success(true);
+        } else if (call.method.equals("claimPaymentAnnouncement")) {
+            final String eventKey = call.argument("eventKey");
+            if (eventKey == null || eventKey.trim().isEmpty()) {
+                result.error("InvalidEventKey", "eventKey is required", null);
+                return;
+            }
+            result.success(NotificationRelayReceiver.claimAnnouncement(context, eventKey));
+        } else if (call.method.equals("releasePaymentAnnouncement")) {
+            final String eventKey = call.argument("eventKey");
+            if (eventKey == null || eventKey.trim().isEmpty()) {
+                result.error("InvalidEventKey", "eventKey is required", null);
+                return;
+            }
+            NotificationRelayReceiver.releaseAnnouncementClaim(context, eventKey);
+            result.success(true);
         } else if (call.method.equals("acknowledgeNotification")) {
             final String eventKey = call.argument("eventKey");
             if (eventKey == null || eventKey.trim().isEmpty()) {

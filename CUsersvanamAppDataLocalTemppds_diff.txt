@@ -1,0 +1,432 @@
+commit 01090733dbecec698a6c7d60d3b28b34b6540111
+Author: VANAM GOWTHAM <vanamgowtham123gmail.com>
+Date:   Wed Dec 9 09:13:15 2026 +0530
+
+    my chnages
+
+diff --git a/lib/payment_detection_service.dart b/lib/payment_detection_service.dart
+index 7af875a..edfe882 100644
+--- a/lib/payment_detection_service.dart
++++ b/lib/payment_detection_service.dart
+@@ -94,8 +94,6 @@ import 'dart:convert';
+ import 'dart:math' as math;
+ import 'package:crypto/crypto.dart';
+ import 'package:flutter/services.dart';
+-import 'package:flutter_accessibility_service/accessibility_event.dart';
+-import 'package:flutter_accessibility_service/flutter_accessibility_service.dart';
+ import 'package:notification_listener_service/notification_listener_service.dart';
+ import 'package:notification_listener_service/notification_event.dart';
+ import 'package:permission_handler/permission_handler.dart';
+@@ -269,6 +267,8 @@ class PaymentUiState {
+ 
+   PaymentUiState copyWith({
+     PaymentDecision? decision,
++    String? payerName,
++    String? bankName,
+     bool? isUserConfirmed,
+     bool? isUserRejected,
+     bool? isBillMatch,
+@@ -279,8 +279,8 @@ class PaymentUiState {
+     id: id,
+     decision: decision ?? this.decision,
+     amount: amount,
+-    payerName: payerName,
+-    bankName: bankName,
++    payerName: payerName ?? this.payerName,
++    bankName: bankName ?? this.bankName,
+     isFailed: isFailed,
+     isPartial: isPartial,
+     shortfall: shortfall,
+@@ -926,10 +926,10 @@ class PdsConfig {
+   // ANTI-07
+   static const Duration bankVerifyTimeout = Duration(seconds: 30);
+ 
+-  // Feature flags
+-  static bool isSmsEnabled = true;
+-  static bool isNotificationEnabled = true;
+-  static bool isAccessibilityEnabled = false; // off by default (ANTI-05)
++  // Feature flags — read both SMS and all notification sources and merge
++  // matching alerts into one deduplicated payment record & announcement.
++  static const bool isSmsEnabled = true;
++  static const bool isNotificationEnabled = true;
+   static bool isVoiceEnabled = true;
+   static bool speakPossibleRepeatAlert = false;
+   static bool isBehaviorMemoryEnabled = true;
+@@ -2043,7 +2043,7 @@ class PriorityVoiceQueue {
+   ///   - Requires at least one of: same account OR same payer
+   ///   - Different UTRs always allow both payments
+   ///   - 10-second window only (late echoes only)
+-  static const Duration _weakClaimWindow = Duration(seconds: 10);
++  static const Duration _weakClaimWindow = Duration(seconds: 45);
+   final Map<String, List<_WeakVoiceClaim>> _weakClaims = {};
+ 
+   static String? _normVoiceField(String? value) {
+@@ -2100,9 +2100,7 @@ class PriorityVoiceQueue {
+         continue;
+       }
+       // Conflicting account or payer => these are two different payments.
+-      if (account != null &&
+-          claimAccount != null &&
+-          account != claimAccount) {
++      if (account != null && claimAccount != null && account != claimAccount) {
+         continue;
+       }
+       if (payer != null &&
+@@ -2112,20 +2110,33 @@ class PriorityVoiceQueue {
+           !claimPayer.contains(payer)) {
+         continue;
+       }
+-      final accountMatches = (account != null && claimAccount != null && account == claimAccount);
+-      final payerMatches = (payer != null && claimPayer != null &&
+-          (payer == claimPayer || payer.contains(claimPayer) || claimPayer.contains(payer)));
+-      final referenceMatches = (reference != null && claimReference != null && reference == claimReference);
++      final accountMatches =
++          (account != null && claimAccount != null && account == claimAccount);
++      final payerMatches =
++          (payer != null &&
++          claimPayer != null &&
++          (payer == claimPayer ||
++              payer.contains(claimPayer) ||
++              claimPayer.contains(payer)));
++      final referenceMatches =
++          (reference != null &&
++          claimReference != null &&
++          reference == claimReference);
+       // Cross-modality echo (app notification vs bank SMS / Truecaller):
+       // In Indian UPI, app notifications carry the payer name without an account suffix,
+       // while bank SMS carries the account suffix without a payer name. When they arrive
+       // within the weak window for the same amount and direction without any conflict,
+       // they represent the same real-world payment and must not be announced twice.
+-      final isCrossModality = (origin.contains('notification') && claim.origin.contains('sms')) ||
++      final isCrossModality =
++          (origin.contains('notification') && claim.origin.contains('sms')) ||
+           (origin.contains('sms') && claim.origin.contains('notification')) ||
+-          origin.contains('truecaller') || claim.origin.contains('truecaller');
++          origin.contains('truecaller') ||
++          claim.origin.contains('truecaller');
+ 
+-      if (!accountMatches && !payerMatches && !referenceMatches && !isCrossModality) {
++      if (!accountMatches &&
++          !payerMatches &&
++          !referenceMatches &&
++          !isCrossModality) {
+         continue;
+       }
+       return true;
+@@ -2684,6 +2695,21 @@ class PriorityVoiceQueue {
+     final asyncSpeaker = speaker;
+     if (asyncSpeaker != null) {
+       unawaited(() async {
++        final eventKey = items.length == 1
++            ? items.single.event?.sourceEventKey?.trim()
++            : null;
++        var claimed = true;
++        if (eventKey != null && eventKey.isNotEmpty) {
++          claimed = await NotificationListenerService.claimPaymentAnnouncement(
++            eventKey,
++          );
++          if (!claimed) {
++            // Native fallback or an earlier signal is already speaking this
++            // payment. Do not start a second announcement.
++            _settleSpeech(text, items, true);
++            return;
++          }
++        }
+         var spoken = false;
+         try {
+           final dedupeKey = items.length == 1 ? items.single.fingerprint : null;
+@@ -2691,6 +2717,9 @@ class PriorityVoiceQueue {
+         } catch (error) {
+           PdsLogger.w('VOICE', 'TTS provider failed: $error');
+         }
++        if (!spoken && eventKey != null && eventKey.isNotEmpty) {
++          await NotificationListenerService.releasePaymentAnnouncement(eventKey);
++        }
+         _settleSpeech(text, items, spoken);
+       }());
+       return;
+@@ -2763,37 +2792,6 @@ class _SourceFloodGuard {
+   }
+ }
+ 
+-// =============================================================================
+-// ACCESSIBILITY RATE LIMITER
+-// =============================================================================
+-
+-class _AccRateLimiter {
+-  final _times = <String, List<DateTime>>{};
+-  final _burst = <String, List<DateTime>>{};
+-  final _blockedUntil = <String, DateTime>{};
+-
+-  bool isAllowed(String pkg) {
+-    final now = DateTime.now();
+-    final until = _blockedUntil[pkg];
+-    if (until != null && now.isBefore(until)) return false;
+-    final bt = _burst.putIfAbsent(pkg, () => []);
+-    bt.removeWhere((t) => t.isBefore(now.subtract(PdsConfig.accBurstWindow)));
+-    bt.add(now);
+-    if (bt.length > PdsConfig.accBurstLimit) {
+-      _blockedUntil[pkg] = now.add(PdsConfig.accBurstBlock);
+-      return false;
+-    }
+-    final mt = _times.putIfAbsent(pkg, () => []);
+-    mt.removeWhere((t) => t.isBefore(now.subtract(const Duration(minutes: 1))));
+-    if (mt.length >= PdsConfig.accRateLimitPerMin) return false;
+-    mt.add(now);
+-    return true;
+-  }
+-
+-  void cleanup() =>
+-      _blockedUntil.removeWhere((_, u) => DateTime.now().isAfter(u));
+-}
+-
+ // =============================================================================
+ // CHANNEL WATCHDOG
+ // =============================================================================
+@@ -3820,7 +3818,6 @@ class PaymentDetectionService {
+     holdWindow: () => PdsConfig.soundboxHoldWindow,
+   );
+   final _floodGuard = _SourceFloodGuard();
+-  final _accRateLimit = _AccRateLimiter();
+   final _behaviorMemory = BehavioralMemory();
+   final _watchdog = _ChannelWatchdog();
+   final _stats = PdsSessionStats();
+@@ -3841,7 +3838,6 @@ class PaymentDetectionService {
+   VoiceLanguage _voiceLanguage = VoiceLanguage.english;
+ 
+   StreamSubscription<ServiceNotificationEvent>? _notifSub;
+-  StreamSubscription<AccessibilityEvent>? _accessSub;
+ 
+   final Map<String, DateTime> _dedupStore = {};
+   // Short-lived guard for the same Android notification delivered more than
+@@ -4061,10 +4057,9 @@ class PaymentDetectionService {
+ 
+   Future<bool> runInternalTests() async {
+     PdsLogger.i('TEST', 'Running engine health check...');
+-    final notifOk = await hasNotificationPermission();
+-    final smsOk = await Telephony.instance.requestSmsPermissions ?? false;
+-    PdsLogger.i('TEST', 'Notif: $notifOk, SMS: $smsOk');
+-    return notifOk || smsOk;
++    final smsOk = await hasSmsPermission();
++    PdsLogger.i('TEST', 'SMS permission: $smsOk');
++    return smsOk;
+   }
+ 
+   Future<void> _ensureDetectionPermissions() async {
+@@ -4236,9 +4231,7 @@ class PaymentDetectionService {
+     await TrustedSenderStore.preload(); // FIX-B
+ 
+     await _ensureDetectionPermissions();
+-    await _startNotificationListener();
+     await _startSmsListener();
+-    _startAccessibilityListener();
+     _startTcmDrainTimer();
+     _startDedupTimer();
+     _startDedupSaveTimer();
+@@ -4359,28 +4352,16 @@ class PaymentDetectionService {
+     _healthTimer?.cancel();
+     _healthTimer = Timer.periodic(const Duration(minutes: 5), (_) async {
+       if (!_isStarted) return;
+-      final isNotifOk = await hasNotificationPermission();
+-      if (!isNotifOk) {
+-        _emitStatus(ChannelType.notification, ChannelStatus.permissionDenied);
+-      }
+-      if (_watchdog.isStale(ChannelType.notification)) {
+-        PdsLogger.w('SVC', 'Watchdog: Notif stale — attempting recovery');
+-        await _startNotificationListener();
+-      }
+-
+-      // FIX: SMS channel previously had no self-healing at all here — only
+-      // the notification channel was checked/restarted. If the SMS
+-      // listener died (permission revoked then re-granted, plugin error,
+-      // OS killed the receiver, etc.) it stayed dead with nothing to
+-      // notice or recover it.
+-      final isSmsOk = await hasSmsPermission();
+-      if (!isSmsOk) {
+-        _emitStatus(ChannelType.sms, ChannelStatus.permissionDenied);
+-      }
+-      if (_watchdog.isStale(ChannelType.sms)) {
+-        PdsLogger.w('SVC', 'Watchdog: SMS stale — attempting recovery');
+-        _isSmsListening = false; // allow _startSmsListener to re-attach
+-        await _startSmsListener();
++      if (PdsConfig.isSmsEnabled) {
++        final isSmsOk = await hasSmsPermission();
++        if (!isSmsOk) {
++          _emitStatus(ChannelType.sms, ChannelStatus.permissionDenied);
++        }
++        if (_watchdog.isStale(ChannelType.sms)) {
++          PdsLogger.w('SVC', 'Watchdog: SMS stale — attempting recovery');
++          _isSmsListening = false;
++          await _startSmsListener();
++        }
+       }
+     });
+   }
+@@ -4455,7 +4436,6 @@ class PaymentDetectionService {
+     _guardTimer = Timer.periodic(const Duration(minutes: 10), (_) {
+       try {
+         _floodGuard.cleanup();
+-        _accRateLimit.cleanup();
+         _confirmMgr.cleanup();
+         // FIX: Clean up likely timers that are no longer in history or expired
+         _likelyTimers.removeWhere((id, timer) {
+@@ -4566,87 +4546,6 @@ class PaymentDetectionService {
+     }
+   }
+ 
+-  void _startAccessibilityListener() {
+-    if (!PdsConfig.isAccessibilityEnabled) return;
+-
+-    Future<void>(() async {
+-      try {
+-        final enabled =
+-            await FlutterAccessibilityService.isAccessibilityPermissionEnabled();
+-
+-        if (!enabled) {
+-          _emitStatus(
+-            ChannelType.accessibility,
+-            ChannelStatus.permissionDenied,
+-            detail: 'Accessibility permission is disabled',
+-          );
+-          return;
+-        }
+-
+-        await _accessSub?.cancel();
+-
+-        _accessSub = FlutterAccessibilityService.accessStream.listen(
+-          (event) {
+-            try {
+-              final pkg = (event.packageName ?? '').trim();
+-              final text = _collectAccessibilityText(event).trim();
+-
+-              if (pkg.isEmpty || text.isEmpty) return;
+-              if (pkg == 'com.example.retail_mind') return;
+-
+-              if (_TrustGate.isBlockedPackage(pkg)) return;
+-
+-              if (!_accRateLimit.isAllowed(pkg)) {
+-                _emitStatus(
+-                  ChannelType.accessibility,
+-                  ChannelStatus.rateLimited,
+-                  detail: pkg,
+-                );
+-                return;
+-              }
+-
+-              if (!_floodGuard.isAllowed('acc:$pkg')) {
+-                _emitStatus(
+-                  ChannelType.accessibility,
+-                  ChannelStatus.blocked,
+-                  detail: pkg,
+-                );
+-                return;
+-              }
+-
+-              _processText(
+-                text,
+-                _AppRegistry.identify(pkg),
+-                source: 'accessibility',
+-              );
+-            } catch (e, st) {
+-              PdsLogger.e('L3-ACC', 'Accessibility event handler error', e, st);
+-            }
+-          },
+-          onError: (Object error, StackTrace stack) {
+-            PdsLogger.e('L3-ACC', 'Accessibility stream error', error, stack);
+-            _emitStatus(
+-              ChannelType.accessibility,
+-              ChannelStatus.error,
+-              detail: '$error',
+-            );
+-          },
+-          cancelOnError: false,
+-        );
+-
+-        PdsLogger.i('L3-ACC', 'Accessibility LISTENING (plugin stream)');
+-        _emitStatus(ChannelType.accessibility, ChannelStatus.online);
+-      } catch (e, st) {
+-        PdsLogger.e('L3-ACC', 'Accessibility startup error', e, st);
+-        _emitStatus(
+-          ChannelType.accessibility,
+-          ChannelStatus.error,
+-          detail: '$e',
+-        );
+-      }
+-    });
+-  }
+-
+   // ==========================================================================
+   // PERMISSION HELPERS
+   // ==========================================================================
+@@ -4673,55 +4572,12 @@ class PaymentDetectionService {
+     if (PdsConfig.isSmsEnabled && await hasSmsPermission()) {
+       await _startSmsListener();
+     }
+-    if (PdsConfig.isAccessibilityEnabled) {
+-      _startAccessibilityListener();
+-    }
+   }
+ 
+   static Future<bool> isBatteryOptimizationIgnored() async =>
+       (await Permission.ignoreBatteryOptimizations.status).isGranted;
+   static Future<void> requestBatteryExemption() =>
+       Permission.ignoreBatteryOptimizations.request();
+-  static Future<bool> hasAccessibilityPermission() async {
+-    try {
+-      return await FlutterAccessibilityService.isAccessibilityPermissionEnabled();
+-    } catch (_) {
+-      return false;
+-    }
+-  }
+-
+-  static Future<bool> requestAccessibilityPermission() async {
+-    try {
+-      return await FlutterAccessibilityService.requestAccessibilityPermission();
+-    } catch (_) {
+-      return false;
+-    }
+-  }
+-
+-  static Future<void> openAccessibilitySettings() async {
+-    try {
+-      await FlutterAccessibilityService.requestAccessibilityPermission();
+-    } catch (_) {}
+-  }
+-
+-  String _collectAccessibilityText(AccessibilityEvent event) {
+-    // Some payment apps expose the useful label as a content description,
+-    // hint, or state description instead of AccessibilityEvent.text.
+-    final chunks = <Object?>[
+-      event.text,
+-      _safeValue(() => (event as dynamic).contentDescription),
+-      _safeValue(() => (event as dynamic).hintText),
+-      _safeValue(() => (event as dynamic).paneTitle),
+-      _safeValue(() => (event as dynamic).stateDescription),
+-    ];
+-
+-    for (final child in event.subNodes ?? const <AccessibilityEvent>[]) {
+-      chunks.add(_collectAccessibilityText(child));
+-    }
+-
+-    return PaymentNotificationParser.combine(chunks);
+-  }
+-
+   // ==========================================================================
+   // HANDLERS
+   // ==========================================================================
+@@ -6432,6 +6288,15 @@ class PaymentDetectionService {
+     if (index >= 0) {
+       _recentEmittedPayments[index] = merged;
+     }
++    final existingUi = history.findById(primary.id);
++    if (existingUi != null) {
++      final enrichedUi = existingUi.copyWith(
++        payerName: merged.payerName,
++        bankName: merged.bankName,
++      );
++      history.addOrUpdate(enrichedUi);
++      if (!_uiCtrl.isClosed) _uiCtrl.add(enrichedUi);
++    }
+     return merged;
+   }
+ 

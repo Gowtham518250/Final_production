@@ -43,6 +43,8 @@ import java.util.regex.Pattern;
 final class NativePaymentAnnouncementFallback {
     private static final String TAG = "RetailMindNativeSpeech";
     private static final long FALLBACK_DELAY_MS = 2500L;
+    private static final Map<String, Map<String, Object>> SNAPSHOTS =
+            Collections.synchronizedMap(new HashMap<String, Map<String, Object>>());
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Object LOCK = new Object();
     private static final Set<String> SCHEDULED =
@@ -114,7 +116,7 @@ final class NativePaymentAnnouncementFallback {
             Pattern.CASE_INSENSITIVE);
 
     private static final Pattern CREDIT_PATTERN = Pattern.compile(
-            "\\b(?:credited|received|deposited|cashback received|money received|credit to your account)\\b",
+            "\\b(?:credited|received|deposited|cashback received|money received|credit to your account|paid you|payment successful)\\b",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern DEBIT_PATTERN = Pattern.compile(
             "\\b(?:debited|withdrawn|withdrawal|spent|you sent|sent to|paid to|purchase at|deducted|transferred to)\\b",
@@ -153,12 +155,29 @@ final class NativePaymentAnnouncementFallback {
 
     private NativePaymentAnnouncementFallback() {}
 
+    static void remember(String eventKey, Map<String, Object> event) {
+        if (eventKey == null || eventKey.trim().isEmpty() || event == null) return;
+        if (SNAPSHOTS.size() > 40) SNAPSHOTS.clear();
+        SNAPSHOTS.put(eventKey, new HashMap<>(event));
+    }
+
     static void schedule(Context context, String eventKey) {
         if (eventKey == null || eventKey.trim().isEmpty() || !SCHEDULED.add(eventKey)) return;
         final Context appContext = context.getApplicationContext();
         MAIN.postDelayed(() -> {
-            Map<String, Object> event = NotificationRelayReceiver.getPendingEvent(appContext, eventKey);
-            if (event == null || Boolean.TRUE.equals(event.get("nativeAnnouncementHandled"))) {
+            if (NotificationRelayReceiver.wasAnnouncementClaimed(appContext, eventKey)) {
+                SCHEDULED.remove(eventKey);
+                SNAPSHOTS.remove(eventKey);
+                return;
+            }
+            Map<String, Object> pending = NotificationRelayReceiver.getPendingEvent(appContext, eventKey);
+            if (pending != null && Boolean.TRUE.equals(pending.get("nativeAnnouncementHandled"))) {
+                SCHEDULED.remove(eventKey);
+                SNAPSHOTS.remove(eventKey);
+                return;
+            }
+            Map<String, Object> event = pending != null ? pending : SNAPSHOTS.remove(eventKey);
+            if (event == null) {
                 SCHEDULED.remove(eventKey);
                 return;
             }
@@ -180,6 +199,12 @@ final class NativePaymentAnnouncementFallback {
                     "flutter.payment_sound_lang", "en-US"));
             if (announcement == null) {
                 SCHEDULED.remove(eventKey);
+                SNAPSHOTS.remove(eventKey);
+                return;
+            }
+            if (!NotificationRelayReceiver.claimAnnouncement(appContext, eventKey)) {
+                SCHEDULED.remove(eventKey);
+                SNAPSHOTS.remove(eventKey);
                 return;
             }
 
@@ -448,6 +473,7 @@ final class NativePaymentAnnouncementFallback {
     private static void handleRequestFailure(SpeakRequest request, String reason) {
         NotificationRelayReceiver.markNativeAnnouncementHandled(
                 request.context, request.eventKey, false);
+        NotificationRelayReceiver.releaseAnnouncementClaim(request.context, request.eventKey);
         SCHEDULED.remove(request.eventKey);
         releaseWakeLockIfIdle();
 
@@ -589,7 +615,9 @@ final class NativePaymentAnnouncementFallback {
         for (SpeakRequest request : requests) {
             String utteranceId = null;
             try {
-                if (!NotificationRelayReceiver.isPendingEvent(request.context, request.eventKey)) {
+                if (NotificationRelayReceiver.wasAnnouncementClaimed(request.context, request.eventKey)
+                        && !NotificationRelayReceiver.isPendingEvent(request.context, request.eventKey)
+                        && request.event.isEmpty()) {
                     SCHEDULED.remove(request.eventKey);
                     continue;
                 }
@@ -609,9 +637,11 @@ final class NativePaymentAnnouncementFallback {
                 claim.put("accountSuffix", extractAccount(request.announcement.rawText));
                 claim.put("rawText", request.announcement.rawText);
                 if (AtomicPaymentAnnouncementCoordinator.shouldSuppress(request.context, claim)) {
-                    // Another worker owns this event. It may be Flutter TTS,
-                    // not native TTS, so do not claim native playback completed.
-                    // The owning worker will commit its own completion marker.
+                    // Flutter or an earlier signal already owns this payment.
+                    // Release the native claim so that owner is not blocked,
+                    // and do not speak a second time.
+                    NotificationRelayReceiver.releaseAnnouncementClaim(
+                            request.context, request.eventKey);
                     SCHEDULED.remove(request.eventKey);
                     continue;
                 }

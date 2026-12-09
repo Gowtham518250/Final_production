@@ -11,7 +11,14 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 
-  test('first-sale coach skip persists and replay clears it', () async {
+  test('independent and existing shops do not get the hand tour', () async {
+    expect(await TutorialService.shouldShowFirstSaleCoach(), isFalse);
+  });
+
+  test('guidance opt-in shows the tour until it is skipped', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'guided_voice_mode_enabled': true,
+    });
     expect(await TutorialService.shouldShowFirstSaleCoach(), isTrue);
     await TutorialService.completeFirstSaleCoach();
     expect(await TutorialService.shouldShowFirstSaleCoach(), isFalse);

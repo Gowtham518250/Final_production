@@ -214,5 +214,118 @@ void main() {
         expect(playbackStates.last, (false, false));
       },
     );
+
+    test(
+      'selects natural neural voice over compact voice and smooths prosody',
+      () async {
+        final service = GuidedVoiceService.instance;
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        Map<dynamic, dynamic>? selectedVoice;
+        double? selectedRate;
+        String? spokenText;
+
+        messenger.setMockMethodCallHandler(const MethodChannel('flutter_tts'), (
+          call,
+        ) async {
+          switch (call.method) {
+            case 'getLanguages':
+              return <String>['te-IN'];
+            case 'isLanguageAvailable':
+              return true;
+            case 'getVoices':
+              return <Map<String, String>>[
+                {'name': 'te-in-compact', 'locale': 'te-IN'},
+                {'name': 'te-in-x-tef-network-neural', 'locale': 'te-IN'},
+              ];
+            case 'setVoice':
+              selectedVoice = Map<dynamic, dynamic>.from(
+                call.arguments as Map,
+              );
+              return 1;
+            case 'setSpeechRate':
+              selectedRate = (call.arguments as num).toDouble();
+              return 1;
+            case 'speak':
+              spokenText = call.arguments.toString();
+              return 1;
+            default:
+              return 1;
+          }
+        });
+        addTearDown(() {
+          messenger.setMockMethodCallHandler(
+            const MethodChannel('flutter_tts'),
+            null,
+          );
+        });
+
+        await service.cancelForRouteChange();
+        await service.speakStep('login', 'te');
+
+        expect(selectedVoice?['name'], 'te-in-x-tef-network-neural');
+        expect(selectedRate, greaterThan(0.45));
+        expect(spokenText, isNotNull);
+        // Mixed English button words are localized so the voice stays smooth.
+        expect(spokenText, isNot(contains('Sign In')));
+        await service.stop();
+      },
+    );
+
+    test(
+      'changing language restarts guidance from the beginning even after idle',
+      () async {
+        final service = GuidedVoiceService.instance;
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        final spokenTexts = <String>[];
+        final selectedLocales = <String>[];
+
+        messenger.setMockMethodCallHandler(const MethodChannel('flutter_tts'), (
+          call,
+        ) async {
+          switch (call.method) {
+            case 'getLanguages':
+              return <String>['en-IN', 'te-IN', 'hi-IN'];
+            case 'isLanguageAvailable':
+              return true;
+            case 'setLanguage':
+              selectedLocales.add(call.arguments.toString());
+              return true;
+            case 'speak':
+              spokenTexts.add(call.arguments.toString());
+              return 1;
+            default:
+              return 1;
+          }
+        });
+        addTearDown(() {
+          messenger.setMockMethodCallHandler(
+            const MethodChannel('flutter_tts'),
+            null,
+          );
+        });
+
+        await service.cancelForRouteChange();
+        await service.speakStep('languageSelection', 'en');
+        // Simulate playback completing naturally before the user switches language.
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .handlePlatformMessage(
+              'flutter_tts',
+              const StandardMethodCodec().encodeMethodCall(
+                const MethodCall('speak.onComplete', null),
+              ),
+              (_) {},
+            );
+        await Future<void>.delayed(Duration.zero);
+
+        await service.continueCurrentSpeechInLanguage('hi');
+
+        expect(selectedLocales.last, 'hi-IN');
+        expect(spokenTexts.length, 2);
+        expect(spokenTexts.last, contains('अपनी भाषा चुनें'));
+        await service.stop();
+      },
+    );
   });
 }

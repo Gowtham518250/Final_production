@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:retail_mind/payment_detection_service.dart' show PdsConfig;
 import 'package:retail_mind/payment_event.dart';
 import 'package:retail_mind/soundbox_announcement_coordinator.dart';
 
 PaymentEvent _credit({
   required String id,
   required String source,
+  PaymentApp? app,
   String? reference,
   String? payer,
   DateTime? at,
@@ -12,7 +14,7 @@ PaymentEvent _credit({
   id: id,
   amount: 500,
   timestamp: at ?? DateTime(2026, 11, 7, 9, 0),
-  app: source == 'sms' ? PaymentApp.bankSms : PaymentApp.phonePe,
+  app: app ?? (source == 'sms' ? PaymentApp.bankSms : PaymentApp.phonePe),
   payerName: payer,
   referenceId: reference,
   rawText: 'credited 500',
@@ -144,4 +146,74 @@ void main() {
     expect(box.notePrimary(laterSms, 'ui'), isFalse);
   });
 
+  test(
+    'merges PhonePe and Bank App notifications into a single announcement',
+    () {
+      final spoken = <String>[];
+      void Function()? pending;
+      final box = SoundboxAnnouncementCoordinator<String>(
+        speak: (event, _) => spoken.add(
+          '${event.id}:${event.payerName ?? ''}:${event.normalizedReferenceId ?? ''}',
+        ),
+        holdWindow: () => const Duration(seconds: 4),
+        schedule: (duration, callback) {
+          pending = callback;
+          return () => pending = null;
+        },
+      );
+
+      final phonePe = _credit(
+        id: 'pp-1',
+        source: 'notification',
+        app: PaymentApp.phonePe,
+        payer: 'Ramesh',
+      );
+      final hdfc = _credit(
+        id: 'hdfc-1',
+        source: 'notification',
+        app: PaymentApp.hdfc,
+        reference: '512345678901',
+      );
+
+      expect(box.matchesHeldReceipt(hdfc), isFalse);
+      expect(box.notePrimary(phonePe, 'ui'), isTrue);
+      expect(box.matchesHeldReceipt(hdfc), isTrue);
+      expect(box.notePrimary(hdfc, 'ui'), isTrue);
+
+      expect(spoken, ['pp-1:Ramesh:512345678901']);
+      expect(pending, isNull);
+    },
+  );
+
+  test(
+    'distinct references on different notification apps announce separately',
+    () {
+      final spoken = <String>[];
+      final box = SoundboxAnnouncementCoordinator<String>(
+        speak: (event, _) => spoken.add(event.id),
+        holdWindow: () => Duration.zero,
+      );
+
+      final phonePe = _credit(
+        id: 'pp-1',
+        source: 'notification',
+        app: PaymentApp.phonePe,
+        reference: '412345678901',
+      );
+      final hdfc = _credit(
+        id: 'hdfc-2',
+        source: 'notification',
+        app: PaymentApp.hdfc,
+        reference: '412345678902',
+      );
+
+      expect(box.notePrimary(phonePe, 'ui'), isFalse);
+      expect(box.notePrimary(hdfc, 'ui'), isFalse);
+    },
+  );
+
+  test('all sources (SMS + Notification) are enabled for multi-source reading', () {
+    expect(PdsConfig.isSmsEnabled, isTrue);
+    expect(PdsConfig.isNotificationEnabled, isTrue);
+  });
 }

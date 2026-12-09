@@ -47,6 +47,26 @@ void main() {
       },
     );
 
+    test('existing accounts skip the first-launch guide', () async {
+      SharedPreferences.setMockInitialValues({
+        'user_id': 42,
+        'user_role': 'OWNER',
+        'language_code': 'te',
+      });
+
+      final provider = LanguageProvider();
+      await provider.initialized;
+
+      expect(provider.hasCompletedGuidanceSelection, isTrue);
+      expect(provider.hasCompletedInitialSelection, isTrue);
+      expect(provider.isGuidedModeEnabled, isFalse);
+      final prefs = await SharedPreferences.getInstance();
+      expect(
+        prefs.getBool(LanguageProvider.initialGuidanceSelectionKey),
+        isTrue,
+      );
+    });
+
     test('loads and saves the current account language separately', () async {
       SharedPreferences.setMockInitialValues({
         'user_id': 42,
