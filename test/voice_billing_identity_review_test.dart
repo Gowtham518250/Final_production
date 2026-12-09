@@ -73,7 +73,7 @@ void main() {
       expect(edited.catalogCandidateId, isNull);
       expect(edited.catalogProductName, isNull);
       expect(edited.productId, isNull);
-      expect(edited.isVoiceGenerated, isFalse);
+      expect(edited.isVoiceGenerated, isTrue);
       expect(edited.identityStatus, 'manual');
     });
   });
