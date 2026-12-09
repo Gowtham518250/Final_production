@@ -425,6 +425,7 @@ class SalesEntryProvider extends ChangeNotifier {
             itemName: name,
             displayName: displayName,
             spokenProductName: spokenProductName,
+            displayLanguage: displayLanguage,
             catalogProductName: catalogProductName.isEmpty ? null : catalogProductName,
             catalogCandidateId: candidateId,
             identityStatus: identityStatus.isEmpty
