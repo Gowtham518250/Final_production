@@ -74,9 +74,9 @@ class SalesItem {
     return SalesItem(
       id: id,
       itemName: itemName ?? this.itemName,
-      displayName: displayName ?? this.displayName,
-      spokenProductName: spokenProductName ?? this.spokenProductName,
-      displayLanguage: displayLanguage ?? this.displayLanguage,
+      displayName: nameChanged ? '' : (displayName ?? this.displayName),
+      spokenProductName: nameChanged ? '' : (spokenProductName ?? this.spokenProductName),
+      displayLanguage: nameChanged ? '' : (displayLanguage ?? this.displayLanguage),
       catalogProductName: nameChanged ? null : (catalogProductName ?? this.catalogProductName),
       catalogCandidateId: nameChanged || clearCatalogCandidateId
           ? null
