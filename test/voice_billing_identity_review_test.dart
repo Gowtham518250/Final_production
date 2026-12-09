@@ -19,6 +19,8 @@ void main() {
         quantityReviewed: false,
         priceNeedsConfirmation: true,
         priceReviewed: false,
+        interpretationNeedsConfirmation: true,
+        interpretationReviewed: false,
         isVoiceGenerated: true,
       );
 
