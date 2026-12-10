@@ -27,8 +27,8 @@ class UserGuidancePage extends StatefulWidget {
 class _UserGuidancePageState extends State<UserGuidancePage>
     with TickerProviderStateMixin {
   // ------------------------------------------------------------- palette
-  static const _bg = Color(0xFFFFFFFF);
-  static const _ink = Color(0xFF111827);
+  // Brand
+  static const _ink = Color(0xFF0F172A);
   static const _muted = Color(0xFF5B6475);
   static const _purple = Color(0xFF5B2CC9);
   static const _purpleSoft = Color(0xFFF4EFFF);
@@ -37,6 +37,20 @@ class _UserGuidancePageState extends State<UserGuidancePage>
   static const _amber = Color(0xFFF59E0B);
   static const _peach = Color(0xFFFFE8CC);
   static const _line = Color(0xFFE5E7EB);
+
+  // Option A — "On my own": confident emerald / teal
+  static const _tealDeep = Color(0xFF0F766E);
+  static const _tealMid = Color(0xFF14B8A6);
+  static const _tealLight = Color(0xFF99F6E4);
+  static const _tealSoft = Color(0xFFF0FDFA);
+  static const _tealLine = Color(0xFF5EEAD4);
+
+  // Option B — "Guide me": calm, trustworthy blue
+  static const _blueDeep = Color(0xFF1D4ED8);
+  static const _blueMid = Color(0xFF3B82F6);
+  static const _blueLight = Color(0xFFBFDBFE);
+  static const _blueSoft = Color(0xFFEFF6FF);
+  static const _blueLine = Color(0xFF93C5FD);
 
   static const Map<String, Map<String, String>> _copy = {
     'en': {
@@ -236,10 +250,14 @@ class _UserGuidancePageState extends State<UserGuidancePage>
   /// Endless ambient loop (floating hero, sparkles, shimmer, pulse).
   late final AnimationController _loop = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 3200),
+    duration: const Duration(milliseconds: 3600),
   )..repeat();
 
   Map<String, String> get _labels => _copy[_selectedLanguage] ?? _copy['en']!;
+
+  /// Keeps the trailing "?" glued to the last word so it never sits alone.
+  String get _title =>
+      _labels['title']!.replaceFirstMapped(RegExp(r'\s*\?$'), (_) => '\u2060?');
 
   @override
   void initState() {
@@ -315,7 +333,6 @@ class _UserGuidancePageState extends State<UserGuidancePage>
 
   // ------------------------------------------------------------------ UI
 
-  /// Soft light background with two slowly drifting colour blobs.
   Widget _background() {
     return AnimatedBuilder(
       animation: _loop,
@@ -330,19 +347,24 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0xFFFFFBF6), _bg],
+                  colors: [Color(0xFFFFF8F0), Color(0xFFFFFFFF)],
                 ),
               ),
             ),
             Positioned(
               top: -90 + 12 * a,
               right: -80 + 10 * b,
-              child: _blob(280, _peach.withValues(alpha: 0.75)),
+              child: _blob(290, _peach.withValues(alpha: 0.8)),
+            ),
+            Positioned(
+              top: 380 + 16 * b,
+              left: -140 + 10 * a,
+              child: _blob(260, _tealLight.withValues(alpha: 0.35)),
             ),
             Positioned(
               bottom: -120 + 14 * b,
-              left: -100 + 12 * a,
-              child: _blob(300, _purpleSoft),
+              right: -110 + 12 * a,
+              child: _blob(300, _blueLight.withValues(alpha: 0.45)),
             ),
           ],
         );
@@ -366,7 +388,6 @@ class _UserGuidancePageState extends State<UserGuidancePage>
       padding: const EdgeInsets.fromLTRB(20, 12, 16, 0),
       child: Row(
         children: [
-          // Logo tile with a gentle breathing glow.
           AnimatedBuilder(
             animation: _loop,
             builder: (context, child) {
@@ -468,7 +489,6 @@ class _UserGuidancePageState extends State<UserGuidancePage>
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
       child: Row(
         children: [
-          // Active segment fills in on entry.
           TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: 1),
             duration: const Duration(milliseconds: 900),
@@ -504,11 +524,13 @@ class _UserGuidancePageState extends State<UserGuidancePage>
   Widget _languageRail() {
     final languages = LanguageProvider.languages;
     return SizedBox(
-      height: 46,
+      // Extra height + vertical padding so selected-chip shadows are not clipped.
+      height: 60,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
         physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 7),
         itemCount: languages.length + 1,
         separatorBuilder: (_, i) => SizedBox(width: i == 0 ? 0 : 8),
         itemBuilder: (context, index) {
@@ -533,7 +555,7 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                   ),
                 ),
                 const SizedBox(width: 10),
-                Container(width: 1, height: 28, color: _line),
+                Center(child: Container(width: 1, height: 28, color: _line)),
                 const SizedBox(width: 10),
               ],
             );
@@ -559,7 +581,7 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                   boxShadow: selected
                       ? [
                           BoxShadow(
-                            color: _purple.withValues(alpha: 0.32),
+                            color: _purple.withValues(alpha: 0.30),
                             blurRadius: 14,
                             offset: const Offset(0, 5),
                           ),
@@ -608,37 +630,32 @@ class _UserGuidancePageState extends State<UserGuidancePage>
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 280),
-                transitionBuilder: (child, anim) => FadeTransition(
-                  opacity: anim,
-                  child: SlideTransition(
-                    position: Tween(
-                      begin: const Offset(0, 0.12),
-                      end: Offset.zero,
-                    ).animate(anim),
-                    child: child,
-                  ),
-                ),
-                child: Text(
-                  _labels['title']!,
-                  key: ValueKey('t$_selectedLanguage'),
-                  style: const TextStyle(
-                    color: _ink,
-                    fontSize: 27,
-                    fontWeight: FontWeight.w900,
-                    height: 1.22,
-                    letterSpacing: -0.4,
-                  ),
-                ),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 280),
+            transitionBuilder: (child, anim) => FadeTransition(
+              opacity: anim,
+              child: SlideTransition(
+                position: Tween(
+                  begin: const Offset(0, 0.12),
+                  end: Offset.zero,
+                ).animate(anim),
+                child: child,
               ),
-            ],
+            ),
+            child: Text(
+              _title,
+              key: ValueKey('t$_selectedLanguage'),
+              style: const TextStyle(
+                color: _ink,
+                fontSize: 25,
+                fontWeight: FontWeight.w900,
+                height: 1.28,
+                letterSpacing: -0.3,
+              ),
+            ),
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         _heroArt(),
       ],
     );
@@ -650,8 +667,8 @@ class _UserGuidancePageState extends State<UserGuidancePage>
       builder: (context, _) {
         final p = _loop.value * 2 * math.pi;
         return SizedBox(
-          width: 150,
-          height: 150,
+          width: 158,
+          height: 158,
           child: Stack(
             clipBehavior: Clip.none,
             alignment: Alignment.center,
@@ -659,18 +676,19 @@ class _UserGuidancePageState extends State<UserGuidancePage>
               Transform.translate(
                 offset: Offset(0, 4 * math.sin(p)),
                 child: Container(
-                  width: 132,
-                  height: 132,
+                  width: 140,
+                  height: 140,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: const RadialGradient(
                       colors: [Color(0xFFFFF3DD), _peach],
                     ),
+                    border: Border.all(color: Colors.white, width: 3),
                     boxShadow: [
                       BoxShadow(
-                        color: _amber.withValues(alpha: 0.25),
-                        blurRadius: 24,
-                        offset: const Offset(0, 10),
+                        color: _amber.withValues(alpha: 0.28),
+                        blurRadius: 26,
+                        offset: const Offset(0, 12),
                       ),
                     ],
                   ),
@@ -679,13 +697,12 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                       'assets/shop_keeper.png',
                       fit: BoxFit.cover,
                       alignment: Alignment.bottomCenter,
-                      cacheWidth: 300,
+                      cacheWidth: 320,
                       filterQuality: FilterQuality.medium,
                       excludeFromSemantics: true,
-                      errorBuilder: (_, __, ___) => const Icon(
-                        Icons.person_rounded,
-                        size: 64,
-                        color: _orange,
+                      // Vector fallback if the PNG is missing.
+                      errorBuilder: (_, __, ___) => CustomPaint(
+                        painter: _IllustrationPainter(_Illustration.solo),
                       ),
                     ),
                   ),
@@ -693,18 +710,18 @@ class _UserGuidancePageState extends State<UserGuidancePage>
               ),
               Positioned(
                 top: 2,
-                right: 6,
-                child: _Sparkle(size: 20, phase: p, offset: 0),
+                right: 8,
+                child: _Sparkle(size: 22, phase: p, offset: 0),
               ),
               Positioned(
-                top: 30,
+                top: 34,
                 right: -4,
                 child: _Sparkle(size: 12, phase: p, offset: 2.1),
               ),
               Positioned(
-                bottom: 12,
+                bottom: 14,
                 left: -2,
-                child: _Sparkle(size: 14, phase: p, offset: 4.0),
+                child: _Sparkle(size: 15, phase: p, offset: 4.0),
               ),
             ],
           ),
@@ -731,7 +748,6 @@ class _UserGuidancePageState extends State<UserGuidancePage>
             child: AnimatedBuilder(
               animation: _loop,
               builder: (context, child) {
-                // Soft pulsing ring while idle to invite a tap.
                 final pulse = active
                     ? 0.0
                     : (0.5 + 0.5 * math.sin(_loop.value * 2 * math.pi));
@@ -740,7 +756,7 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                     borderRadius: BorderRadius.circular(999),
                     boxShadow: [
                       BoxShadow(
-                        color: _purple.withValues(alpha: 0.10 + 0.14 * pulse),
+                        color: _purple.withValues(alpha: 0.08 + 0.12 * pulse),
                         blurRadius: 10 + 12 * pulse,
                         spreadRadius: 1.5 * pulse,
                       ),
@@ -752,8 +768,8 @@ class _UserGuidancePageState extends State<UserGuidancePage>
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 240),
                 curve: Curves.easeOutCubic,
-                height: 60,
-                padding: const EdgeInsets.symmetric(horizontal: 18),
+                height: 62,
+                padding: const EdgeInsets.fromLTRB(10, 0, 16, 0),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(999),
                   color: active ? _purpleSoft : Colors.white,
@@ -764,17 +780,27 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                 ),
                 child: Row(
                   children: [
-                    SizedBox(
-                      width: 30,
+                    Container(
+                      width: 42,
+                      height: 42,
+                      alignment: Alignment.center,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFF8B5CF6), _purple],
+                        ),
+                      ),
                       child: active
-                          ? const _Equalizer(color: _purple)
+                          ? const _Equalizer(color: Colors.white)
                           : const Icon(
-                              Icons.volume_up_outlined,
-                              color: _purple,
-                              size: 28,
+                              Icons.volume_up_rounded,
+                              color: Colors.white,
+                              size: 23,
                             ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         '${_labels['listen']} • ${_labels['audioHelp']}',
@@ -793,10 +819,12 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                       transitionBuilder: (c, a) =>
                           ScaleTransition(scale: a, child: c),
                       child: Icon(
-                        active ? Icons.stop_rounded : Icons.play_arrow_rounded,
+                        active
+                            ? Icons.stop_circle_rounded
+                            : Icons.play_circle_fill_rounded,
                         key: ValueKey(active),
                         color: _orange,
-                        size: 30,
+                        size: 34,
                       ),
                     ),
                   ],
@@ -812,123 +840,155 @@ class _UserGuidancePageState extends State<UserGuidancePage>
   Widget _choice({
     required String title,
     required String subtitle,
-    required IconData fallbackIcon,
-    required String asset,
-    required List<Color> tileColors,
     required bool guidedMode,
+    required _Illustration illustration,
+    required List<Color> artColors,
+    required Color accent,
+    required Color accentSoft,
+    required Color accentLine,
+    required IconData badgeIcon,
   }) {
     final selected = _guidedMode == guidedMode;
-    return Padding(
-      padding: const EdgeInsets.only(top: 14),
-      child: Semantics(
-        button: true,
-        selected: selected,
-        label: '$title. $subtitle',
-        child: _Pressable(
-          onTap: () => _selectMode(guidedMode),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 280),
-            curve: Curves.easeOutCubic,
-            constraints: const BoxConstraints(minHeight: 112),
-            padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              color: selected ? const Color(0xFFF8F5FF) : Colors.white,
-              border: Border.all(
-                color: selected ? _purple : _line,
-                width: selected ? 2 : 1,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: selected
-                      ? _purple.withValues(alpha: 0.20)
-                      : Colors.black.withValues(alpha: 0.05),
-                  blurRadius: selected ? 26 : 14,
-                  offset: Offset(0, selected ? 10 : 5),
-                ),
-              ],
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '$title. $subtitle',
+      child: _Pressable(
+        onTap: () => _selectMode(guidedMode),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOutCubic,
+          constraints: const BoxConstraints(minHeight: 122),
+          padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(26),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: selected
+                  ? [accentSoft, Colors.white]
+                  : [Colors.white, Colors.white],
             ),
-            child: Row(
-              children: [
-                // Illustration (falls back to a coloured icon tile).
-                AnimatedScale(
-                  scale: selected ? 1.06 : 1,
-                  duration: const Duration(milliseconds: 320),
-                  curve: Curves.easeOutBack,
-                  child: Container(
-                    width: 84,
-                    height: 84,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: tileColors,
-                      ),
-                    ),
-                    child: ClipOval(
-                      child: Image.asset(
-                        asset,
-                        fit: BoxFit.cover,
-                        alignment: Alignment.bottomCenter,
-                        cacheWidth: 200,
-                        excludeFromSemantics: true,
-                        errorBuilder: (_, __, ___) =>
-                            Icon(fallbackIcon, size: 38, color: Colors.white),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
+            border: Border.all(
+              color: selected ? accent : _line,
+              width: selected ? 2 : 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: selected
+                    ? accent.withValues(alpha: 0.24)
+                    : Colors.black.withValues(alpha: 0.05),
+                blurRadius: selected ? 28 : 14,
+                offset: Offset(0, selected ? 12 : 5),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              // Illustration disc with a small accent badge.
+              AnimatedScale(
+                scale: selected ? 1.05 : 1,
+                duration: const Duration(milliseconds: 340),
+                curve: Curves.easeOutBack,
+                child: SizedBox(
+                  width: 92,
+                  height: 92,
+                  child: Stack(
+                    clipBehavior: Clip.none,
                     children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          color: _ink,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          height: 1.25,
+                      Container(
+                        width: 92,
+                        height: 92,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: artColors,
+                          ),
+                          border: Border.all(color: Colors.white, width: 3),
+                          boxShadow: [
+                            BoxShadow(
+                              color: artColors.last.withValues(alpha: 0.35),
+                              blurRadius: 14,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: ClipOval(
+                          child: CustomPaint(
+                            painter: _IllustrationPainter(illustration),
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        subtitle,
-                        style: const TextStyle(
-                          color: _muted,
-                          fontSize: 14,
-                          height: 1.35,
+                      Positioned(
+                        right: -2,
+                        bottom: -2,
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: accent,
+                            border: Border.all(color: Colors.white, width: 2.5),
+                          ),
+                          child: Icon(badgeIcon, size: 16, color: Colors.white),
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 10),
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 380),
-                  switchInCurve: Curves.elasticOut,
-                  switchOutCurve: Curves.easeIn,
-                  transitionBuilder: (child, anim) =>
-                      ScaleTransition(scale: anim, child: child),
-                  child: selected
-                      ? const Icon(
-                          Icons.check_circle_rounded,
-                          key: ValueKey('on'),
-                          color: _purple,
-                          size: 36,
-                        )
-                      : const Icon(
-                          Icons.radio_button_unchecked_rounded,
-                          key: ValueKey('off'),
-                          color: Color(0xFFC5CBD6),
-                          size: 36,
-                        ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 260),
+                      style: TextStyle(
+                        color: selected ? accent : _ink,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        height: 1.28,
+                      ),
+                      child: Text(title),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        color: _muted,
+                        fontSize: 14,
+                        height: 1.38,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 10),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 400),
+                switchInCurve: Curves.elasticOut,
+                switchOutCurve: Curves.easeIn,
+                transitionBuilder: (child, anim) =>
+                    ScaleTransition(scale: anim, child: child),
+                child: selected
+                    ? Icon(
+                        Icons.check_circle_rounded,
+                        key: const ValueKey('on'),
+                        color: accent,
+                        size: 36,
+                      )
+                    : Icon(
+                        Icons.radio_button_unchecked_rounded,
+                        key: const ValueKey('off'),
+                        color: accentLine,
+                        size: 36,
+                      ),
+              ),
+            ],
           ),
         ),
       ),
@@ -938,7 +998,7 @@ class _UserGuidancePageState extends State<UserGuidancePage>
   Widget _continueBar() {
     final enabled = !_saving;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 6, 20, 10),
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -949,7 +1009,7 @@ class _UserGuidancePageState extends State<UserGuidancePage>
             child: _Pressable(
               onTap: enabled ? _continue : null,
               child: Container(
-                height: 62,
+                height: 64,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(22),
                   gradient: LinearGradient(
@@ -973,7 +1033,7 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                   child: AnimatedBuilder(
                     animation: _loop,
                     builder: (context, _) {
-                      // Light sweep across the button once per cycle.
+                      // A wide, soft glint sweeping across once per cycle.
                       final sweep = const Interval(
                         0.55,
                         1.0,
@@ -986,16 +1046,16 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                           if (enabled)
                             Positioned.fill(
                               child: Align(
-                                alignment: Alignment(-2.2 + 4.4 * sweep, 0),
+                                alignment: Alignment(-2.6 + 5.2 * sweep, 0),
                                 child: FractionallySizedBox(
-                                  widthFactor: 0.28,
+                                  widthFactor: 0.45,
                                   heightFactor: 1,
                                   child: DecoratedBox(
                                     decoration: BoxDecoration(
                                       gradient: LinearGradient(
                                         colors: [
                                           Colors.white.withValues(alpha: 0),
-                                          Colors.white.withValues(alpha: 0.35),
+                                          Colors.white.withValues(alpha: 0.16),
                                           Colors.white.withValues(alpha: 0),
                                         ],
                                       ),
@@ -1061,7 +1121,7 @@ class _UserGuidancePageState extends State<UserGuidancePage>
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: _bg,
+        backgroundColor: Colors.white,
         body: Stack(
           children: [
             Positioned.fill(child: _background()),
@@ -1081,74 +1141,102 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                         begin: 0.08,
                         child: _progress(),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 6),
                       _Reveal(
                         controller: _entrance,
                         begin: 0.16,
                         child: _languageRail(),
                       ),
                       Expanded(
-                        child: SingleChildScrollView(
-                          physics: const BouncingScrollPhysics(),
-                          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _Reveal(
-                                controller: _entrance,
-                                begin: 0.24,
-                                child: _hero(),
+                        // Content spreads out on tall screens, scrolls on short.
+                        child: LayoutBuilder(
+                          builder: (context, cons) => SingleChildScrollView(
+                            physics: const BouncingScrollPhysics(),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: cons.maxHeight,
                               ),
-                              const SizedBox(height: 6),
-                              _Reveal(
-                                controller: _entrance,
-                                begin: 0.30,
-                                child: Text(
-                                  _labels['subtitle']!,
-                                  style: const TextStyle(
-                                    color: _muted,
-                                    fontSize: 15,
-                                    height: 1.4,
+                              child: IntrinsicHeight(
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    20,
+                                    8,
+                                    20,
+                                    12,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      _Reveal(
+                                        controller: _entrance,
+                                        begin: 0.24,
+                                        child: _hero(),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      _Reveal(
+                                        controller: _entrance,
+                                        begin: 0.30,
+                                        child: Text(
+                                          _labels['subtitle']!,
+                                          style: const TextStyle(
+                                            color: _muted,
+                                            fontSize: 15,
+                                            height: 1.4,
+                                          ),
+                                        ),
+                                      ),
+                                      const Spacer(),
+                                      const SizedBox(height: 14),
+                                      _Reveal(
+                                        controller: _entrance,
+                                        begin: 0.38,
+                                        child: _listenButton(),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      _Reveal(
+                                        controller: _entrance,
+                                        begin: 0.46,
+                                        child: _choice(
+                                          title: _labels['independent']!,
+                                          subtitle: _labels['independentHint']!,
+                                          guidedMode: false,
+                                          illustration: _Illustration.solo,
+                                          artColors: const [
+                                            _tealLight,
+                                            _tealMid,
+                                          ],
+                                          accent: _tealDeep,
+                                          accentSoft: _tealSoft,
+                                          accentLine: _tealLine,
+                                          badgeIcon: Icons.touch_app_rounded,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 14),
+                                      _Reveal(
+                                        controller: _entrance,
+                                        begin: 0.54,
+                                        child: _choice(
+                                          title: _labels['guided']!,
+                                          subtitle: _labels['guidedHint']!,
+                                          guidedMode: true,
+                                          illustration: _Illustration.duo,
+                                          artColors: const [
+                                            _blueLight,
+                                            _blueMid,
+                                          ],
+                                          accent: _blueDeep,
+                                          accentSoft: _blueSoft,
+                                          accentLine: _blueLine,
+                                          badgeIcon: Icons.route_rounded,
+                                        ),
+                                      ),
+                                      const Spacer(),
+                                    ],
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 18),
-                              _Reveal(
-                                controller: _entrance,
-                                begin: 0.38,
-                                child: _listenButton(),
-                              ),
-                              _Reveal(
-                                controller: _entrance,
-                                begin: 0.46,
-                                child: _choice(
-                                  title: _labels['independent']!,
-                                  subtitle: _labels['independentHint']!,
-                                  fallbackIcon: Icons.touch_app_rounded,
-                                  asset: 'assets/guidance_independent.png',
-                                  tileColors: const [
-                                    Color(0xFFFFC27A),
-                                    Color(0xFFF97316),
-                                  ],
-                                  guidedMode: false,
-                                ),
-                              ),
-                              _Reveal(
-                                controller: _entrance,
-                                begin: 0.54,
-                                child: _choice(
-                                  title: _labels['guided']!,
-                                  subtitle: _labels['guidedHint']!,
-                                  fallbackIcon: Icons.route_rounded,
-                                  asset: 'assets/guidance_guided.png',
-                                  tileColors: const [
-                                    Color(0xFF9B7BFF),
-                                    Color(0xFF5B2CC9),
-                                  ],
-                                  guidedMode: true,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                         ),
                       ),
@@ -1167,6 +1255,259 @@ class _UserGuidancePageState extends State<UserGuidancePage>
       ),
     );
   }
+}
+
+// ======================================================================
+// Illustrations (pure vector — no image assets required)
+// ======================================================================
+
+enum _Illustration { solo, duo }
+
+class _IllustrationPainter extends CustomPainter {
+  _IllustrationPainter(this.kind);
+
+  final _Illustration kind;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width;
+
+    // Soft background accents.
+    final soft = Paint()..color = Colors.white.withValues(alpha: 0.30);
+    canvas.drawCircle(Offset(s * 0.84, s * 0.20), s * 0.07, soft);
+    canvas.drawCircle(Offset(s * 0.14, s * 0.34), s * 0.04, soft);
+    canvas.drawCircle(
+      Offset(s * 0.5, s * 0.55),
+      s * 0.46,
+      Paint()..color = Colors.white.withValues(alpha: 0.12),
+    );
+
+    if (kind == _Illustration.solo) {
+      _person(
+        canvas,
+        cx: s * 0.5,
+        base: s * 1.02,
+        u: s * 0.165,
+        skin: const Color(0xFFF1B48A),
+        shirt: const Color(0xFFFFF1DC),
+        apron: const Color(0xFFF97316),
+        hair: const Color(0xFF2B1D16),
+        phone: true,
+      );
+    } else {
+      // Helper on the left, shopkeeper on the right.
+      _person(
+        canvas,
+        cx: s * 0.30,
+        base: s * 1.02,
+        u: s * 0.125,
+        skin: const Color(0xFFF4C7A1),
+        shirt: const Color(0xFFDCEBFA),
+        apron: null,
+        hair: const Color(0xFF3B2A20),
+        mustache: false,
+      );
+      _person(
+        canvas,
+        cx: s * 0.70,
+        base: s * 1.02,
+        u: s * 0.135,
+        skin: const Color(0xFFE9A97C),
+        shirt: const Color(0xFFFFF1DC),
+        apron: const Color(0xFFF59E0B),
+        hair: const Color(0xFF1F1611),
+      );
+      // Speech bubble with a tick: "I'll show you".
+      final bubble = RRect.fromLTRBR(
+        s * 0.40,
+        s * 0.08,
+        s * 0.66,
+        s * 0.30,
+        Radius.circular(s * 0.07),
+      );
+      canvas.drawRRect(bubble, Paint()..color = Colors.white);
+      final tail = Path()
+        ..moveTo(s * 0.47, s * 0.29)
+        ..lineTo(s * 0.45, s * 0.38)
+        ..lineTo(s * 0.54, s * 0.29)
+        ..close();
+      canvas.drawPath(tail, Paint()..color = Colors.white);
+      final tick = Path()
+        ..moveTo(s * 0.46, s * 0.19)
+        ..lineTo(s * 0.51, s * 0.245)
+        ..lineTo(s * 0.60, s * 0.135);
+      canvas.drawPath(
+        tick,
+        Paint()
+          ..color = const Color(0xFF1D4ED8)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = s * 0.035
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+    }
+  }
+
+  void _person(
+    Canvas c, {
+    required double cx,
+    required double base,
+    required double u,
+    required Color skin,
+    required Color shirt,
+    required Color hair,
+    Color? apron,
+    bool mustache = true,
+    bool phone = false,
+  }) {
+    final skinShade = Color.lerp(skin, Colors.black, 0.12)!;
+    final r = 1.25 * u;
+    final cy = base - 3.95 * u;
+
+    // Body
+    c.drawRRect(
+      RRect.fromLTRBR(
+        cx - 2.3 * u,
+        base - 2.6 * u,
+        cx + 2.3 * u,
+        base + 2.5 * u,
+        Radius.circular(1.5 * u),
+      ),
+      Paint()..color = shirt,
+    );
+    if (apron != null) {
+      c.drawRRect(
+        RRect.fromLTRBR(
+          cx - 1.4 * u,
+          base - 2.25 * u,
+          cx + 1.4 * u,
+          base + 2.5 * u,
+          Radius.circular(0.6 * u),
+        ),
+        Paint()..color = apron,
+      );
+      // Apron pocket.
+      c.drawRRect(
+        RRect.fromLTRBR(
+          cx - 0.7 * u,
+          base - 0.7 * u,
+          cx + 0.7 * u,
+          base + 0.2 * u,
+          Radius.circular(0.25 * u),
+        ),
+        Paint()..color = Colors.black.withValues(alpha: 0.10),
+      );
+    } else {
+      // Collar for the plain shirt.
+      final collar = Path()
+        ..moveTo(cx - 0.55 * u, base - 2.6 * u)
+        ..lineTo(cx, base - 1.8 * u)
+        ..lineTo(cx + 0.55 * u, base - 2.6 * u)
+        ..close();
+      c.drawPath(collar, Paint()..color = Colors.white.withValues(alpha: 0.9));
+    }
+
+    // Neck
+    c.drawRRect(
+      RRect.fromLTRBR(
+        cx - 0.4 * u,
+        base - 3.3 * u,
+        cx + 0.4 * u,
+        base - 2.4 * u,
+        Radius.circular(0.2 * u),
+      ),
+      Paint()..color = skinShade,
+    );
+
+    // Ears + head
+    final skinPaint = Paint()..color = skin;
+    c.drawCircle(Offset(cx - r, cy + 0.1 * r), 0.2 * r, skinPaint);
+    c.drawCircle(Offset(cx + r, cy + 0.1 * r), 0.2 * r, skinPaint);
+    c.drawCircle(Offset(cx, cy), r, skinPaint);
+
+    // Hair (clipped cap)
+    c.save();
+    c.clipRect(
+      Rect.fromLTRB(cx - 2 * r, cy - 2 * r, cx + 2 * r, cy - 0.38 * r),
+    );
+    c.drawCircle(Offset(cx, cy - 0.1 * r), 1.08 * r, Paint()..color = hair);
+    c.restore();
+
+    // Eyes
+    final eye = Paint()..color = const Color(0xFF2B1D16);
+    c.drawCircle(Offset(cx - 0.4 * r, cy + 0.02 * r), 0.09 * r, eye);
+    c.drawCircle(Offset(cx + 0.4 * r, cy + 0.02 * r), 0.09 * r, eye);
+
+    // Smile
+    c.drawArc(
+      Rect.fromCenter(
+        center: Offset(cx, cy + 0.5 * r),
+        width: 0.6 * r,
+        height: 0.36 * r,
+      ),
+      0.2,
+      math.pi - 0.4,
+      false,
+      Paint()
+        ..color = const Color(0xFF7A2E1D)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.08 * r
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Moustache
+    if (mustache) {
+      final m = Path()
+        ..moveTo(cx - 0.55 * r, cy + 0.42 * r)
+        ..quadraticBezierTo(cx - 0.28 * r, cy + 0.2 * r, cx, cy + 0.36 * r)
+        ..quadraticBezierTo(
+          cx + 0.28 * r,
+          cy + 0.2 * r,
+          cx + 0.55 * r,
+          cy + 0.42 * r,
+        );
+      c.drawPath(
+        m,
+        Paint()
+          ..color = hair
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.17 * r
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+
+    // Phone + hand
+    if (phone) {
+      c.save();
+      c.translate(cx + 1.25 * u, base - 1.55 * u);
+      c.rotate(-0.28);
+      c.drawRRect(
+        RRect.fromLTRBR(
+          -0.5 * u,
+          -0.9 * u,
+          0.5 * u,
+          0.9 * u,
+          Radius.circular(0.2 * u),
+        ),
+        Paint()..color = const Color(0xFF111827),
+      );
+      c.drawRRect(
+        RRect.fromLTRBR(
+          -0.4 * u,
+          -0.78 * u,
+          0.4 * u,
+          0.72 * u,
+          Radius.circular(0.14 * u),
+        ),
+        Paint()..color = const Color(0xFF5EEAD4),
+      );
+      c.restore();
+      c.drawCircle(Offset(cx + 0.95 * u, base - 0.9 * u), 0.38 * u, skinPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _IllustrationPainter old) => old.kind != kind;
 }
 
 // ======================================================================
@@ -1257,7 +1598,7 @@ class _Dot extends StatelessWidget {
   );
 }
 
-/// Twinkling four-point star used around the hero illustration.
+/// Twinkling star used around the hero illustration.
 class _Sparkle extends StatelessWidget {
   const _Sparkle({
     required this.size,
@@ -1321,9 +1662,9 @@ class _EqualizerState extends State<_Equalizer>
       children: List.generate(4, (i) {
         final t = math.sin(_controller.value * 2 * math.pi + i * 1.3).abs();
         return Container(
-          width: 3.5,
-          height: 8 + 16 * t,
-          margin: const EdgeInsets.symmetric(horizontal: 1.5),
+          width: 3,
+          height: 6 + 14 * t,
+          margin: const EdgeInsets.symmetric(horizontal: 1.3),
           decoration: BoxDecoration(
             color: widget.color,
             borderRadius: BorderRadius.circular(2),

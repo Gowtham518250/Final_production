@@ -25,14 +25,33 @@ class UserGuidanceSelectionPage extends StatefulWidget {
       _UserGuidanceSelectionPageState();
 }
 
-class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
-  // Palette
-  static const _ink = Color(0xFF071326); // deepest background
-  static const _navy = Color(0xFF12386A); // brand navy
-  static const _navyMid = Color(0xFF0E2B54);
-  static const _teal = Color(0xFF08B995); // brand green
-  static const _mint = Color(0xFF2DD4BF); // highlight
-  static const _onTeal = Color(0xFF06223F); // text on teal (AA contrast)
+class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage>
+    with TickerProviderStateMixin {
+  // ------------------------------------------------------------- palette
+  // Brand
+  static const _ink = Color(0xFF0F172A);
+  static const _muted = Color(0xFF5B6475);
+  static const _purple = Color(0xFF5B2CC9);
+  static const _purpleSoft = Color(0xFFF4EFFF);
+  static const _purpleLine = Color(0xFFD9CCF7);
+  static const _orange = Color(0xFFF97316);
+  static const _amber = Color(0xFFF59E0B);
+  static const _peach = Color(0xFFFFE8CC);
+  static const _line = Color(0xFFE5E7EB);
+
+  // Option A — "On my own": confident emerald / teal
+  static const _tealDeep = Color(0xFF0F766E);
+  static const _tealMid = Color(0xFF14B8A6);
+  static const _tealLight = Color(0xFF99F6E4);
+  static const _tealSoft = Color(0xFFF0FDFA);
+  static const _tealLine = Color(0xFF5EEAD4);
+
+  // Option B — "Guide me": calm, trustworthy blue
+  static const _blueDeep = Color(0xFF1D4ED8);
+  static const _blueMid = Color(0xFF3B82F6);
+  static const _blueLight = Color(0xFFBFDBFE);
+  static const _blueSoft = Color(0xFFEFF6FF);
+  static const _blueLine = Color(0xFF93C5FD);
 
   static const Map<String, Map<String, String>> _copy = {
     'en': {
@@ -42,8 +61,7 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
       'title': 'How would you like to use the app?',
       'subtitle': 'Choose the option that feels right for you.',
       'listen': 'Listen to this page',
-      'seeMore': 'See more',
-      'showLess': 'Show less',
+      'audioHelp': 'Audio help',
       'independent': 'I can use the app on my own',
       'independentHint': 'I’m comfortable exploring by myself.',
       'guided': 'I need step-by-step guidance',
@@ -61,8 +79,7 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
       'title': 'మీరు యాప్‌ను ఎలా ఉపయోగించాలనుకుంటున్నారు?',
       'subtitle': 'మీకు సరైనదిగా అనిపించే ఎంపికను ఎంచుకోండి.',
       'listen': 'ఈ పేజీని వినండి',
-      'seeMore': 'మరిన్ని చూడండి',
-      'showLess': 'తక్కువ చూపించండి',
+      'audioHelp': 'ఆడియో సహాయం',
       'independent': 'నేను యాప్‌ను స్వయంగా ఉపయోగించగలను',
       'independentHint': 'నేనే సులభంగా ఉపయోగించగలను.',
       'guided': 'నాకు దశలవారీగా మార్గదర్శనం కావాలి',
@@ -80,8 +97,7 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
       'title': 'आप ऐप का उपयोग कैसे करना चाहेंगे?',
       'subtitle': 'अपने लिए सही विकल्प चुनें।',
       'listen': 'इस पेज को सुनें',
-      'seeMore': 'और देखें',
-      'showLess': 'कम दिखाएँ',
+      'audioHelp': 'ऑडियो सहायता',
       'independent': 'मैं ऐप खुद इस्तेमाल कर सकता/सकती हूँ',
       'independentHint': 'मैं खुद ऐप चलाने में सहज हूँ।',
       'guided': 'मुझे हर कदम पर मार्गदर्शन चाहिए',
@@ -99,8 +115,7 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
       'title': 'செயலியை எப்படிப் பயன்படுத்த விரும்புகிறீர்கள்?',
       'subtitle': 'உங்களுக்கு ஏற்ற விருப்பத்தைத் தேர்ந்தெடுக்கவும்.',
       'listen': 'இந்தப் பக்கத்தைக் கேளுங்கள்',
-      'seeMore': 'மேலும் காண்க',
-      'showLess': 'குறைவாகக் காட்டு',
+      'audioHelp': 'ஆடியோ உதவி',
       'independent': 'நானே செயலியைப் பயன்படுத்த முடியும்',
       'independentHint': 'நானாகப் பயன்படுத்துவதில் எனக்கு வசதியாக உள்ளது.',
       'guided': 'ஒவ்வொரு படியாகவும் வழிகாட்டுதல் வேண்டும்',
@@ -119,8 +134,7 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
       'title': 'ಆ್ಯಪ್ ಅನ್ನು ನೀವು ಹೇಗೆ ಬಳಸಲು ಬಯಸುತ್ತೀರಿ?',
       'subtitle': 'ನಿಮಗೆ ಸರಿಹೊಂದುವ ಆಯ್ಕೆಯನ್ನು ಆರಿಸಿ.',
       'listen': 'ಈ ಪುಟವನ್ನು ಆಲಿಸಿ',
-      'seeMore': 'ಇನ್ನಷ್ಟು ನೋಡಿ',
-      'showLess': 'ಕಡಿಮೆ ತೋರಿಸಿ',
+      'audioHelp': 'ಆಡಿಯೋ ಸಹಾಯ',
       'independent': 'ನಾನು ಆ್ಯಪ್ ಅನ್ನು ಸ್ವತಃ ಬಳಸಬಲ್ಲೆ',
       'independentHint': 'ನಾನೇ ಬಳಸಿಕೊಳ್ಳಲು ನನಗೆ ಅನುಕೂಲವಾಗಿದೆ.',
       'guided': 'ಹಂತ ಹಂತದ ಮಾರ್ಗದರ್ಶನ ಬೇಕು',
@@ -138,8 +152,7 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
       'title': 'ആപ്പ് എങ്ങനെ ഉപയോഗിക്കാനാണ് നിങ്ങൾ ആഗ്രഹിക്കുന്നത്?',
       'subtitle': 'നിങ്ങൾക്ക് അനുയോജ്യമായ മാർഗം തിരഞ്ഞെടുക്കുക.',
       'listen': 'ഈ പേജ് കേൾക്കുക',
-      'seeMore': 'കൂടുതൽ കാണുക',
-      'showLess': 'കുറച്ച് കാണിക്കുക',
+      'audioHelp': 'ഓഡിയോ സഹായം',
       'independent': 'എനിക്ക് ആപ്പ് തനിയെ ഉപയോഗിക്കാം',
       'independentHint': 'സ്വയം ഉപയോഗിക്കാൻ എനിക്ക് ആത്മവിശ്വാസമുണ്ട്.',
       'guided': 'ഘട്ടംഘട്ടമായുള്ള നിർദ്ദേശങ്ങൾ വേണം',
@@ -158,8 +171,7 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
       'title': 'तुम्हाला अॅप कसे वापरायचे आहे?',
       'subtitle': 'तुमच्यासाठी योग्य पर्याय निवडा.',
       'listen': 'हे पान ऐका',
-      'seeMore': 'आणखी पहा',
-      'showLess': 'कमी दाखवा',
+      'audioHelp': 'ऑडिओ मदत',
       'independent': 'मी अॅप स्वतः वापरू शकतो/शकते',
       'independentHint': 'मला स्वतः अॅप वापरणे सोयीचे वाटते.',
       'guided': 'मला प्रत्येक टप्प्यावर मार्गदर्शन हवे',
@@ -177,8 +189,7 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
       'title': 'તમે એપનો ઉપયોગ કેવી રીતે કરવા માંગો છો?',
       'subtitle': 'તમને યોગ્ય લાગે તે વિકલ્પ પસંદ કરો.',
       'listen': 'આ પેજ સાંભળો',
-      'seeMore': 'વધુ જુઓ',
-      'showLess': 'ઓછું બતાવો',
+      'audioHelp': 'ઓડિયો મદદ',
       'independent': 'હું એપ જાતે વાપરી શકું છું',
       'independentHint': 'મને જાતે એપ વાપરવામાં સરળતા છે.',
       'guided': 'મને પગલાં પ્રમાણે માર્ગદર્શન જોઈએ',
@@ -196,8 +207,7 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
       'title': 'ਤੁਸੀਂ ਐਪ ਨੂੰ ਕਿਵੇਂ ਵਰਤਣਾ ਚਾਹੁੰਦੇ ਹੋ?',
       'subtitle': 'ਆਪਣੇ ਲਈ ਢੁੱਕਵਾਂ ਵਿਕਲਪ ਚੁਣੋ।',
       'listen': 'ਇਹ ਪੰਨਾ ਸੁਣੋ',
-      'seeMore': 'ਹੋਰ ਵੇਖੋ',
-      'showLess': 'ਘੱਟ ਵਿਖਾਓ',
+      'audioHelp': 'ਆਡੀਓ ਮਦਦ',
       'independent': 'ਮੈਂ ਐਪ ਆਪਣੇ ਆਪ ਵਰਤ ਸਕਦਾ/ਸਕਦੀ ਹਾਂ',
       'independentHint': 'ਮੈਨੂੰ ਆਪਣੇ ਆਪ ਐਪ ਵਰਤਣ ਵਿੱਚ ਆਸਾਨੀ ਹੈ।',
       'guided': 'ਮੈਨੂੰ ਕਦਮ-ਦਰ-ਕਦਮ ਸੇਧ ਚਾਹੀਦੀ ਹੈ',
@@ -215,8 +225,7 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
       'title': 'আপনি অ্যাপটি কীভাবে ব্যবহার করতে চান?',
       'subtitle': 'আপনার জন্য উপযুক্ত বিকল্পটি বেছে নিন।',
       'listen': 'এই পৃষ্ঠাটি শুনুন',
-      'seeMore': 'আরও দেখুন',
-      'showLess': 'কম দেখান',
+      'audioHelp': 'অডিও সহায়তা',
       'independent': 'আমি নিজেই অ্যাপটি ব্যবহার করতে পারি',
       'independentHint': 'নিজে ব্যবহার করতে আমি স্বচ্ছন্দ।',
       'guided': 'ধাপে ধাপে নির্দেশনা চাই',
@@ -233,11 +242,28 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
   bool _saving = false;
   String _selectedLanguage = LanguageProvider.defaultLanguageCode;
 
+  /// One-shot entrance choreography (staggered reveals).
+  late final AnimationController _entrance = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1500),
+  );
+
+  /// Endless ambient loop (floating hero, sparkles, shimmer, pulse).
+  late final AnimationController _loop = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 3600),
+  )..repeat();
+
   Map<String, String> get _labels => _copy[_selectedLanguage] ?? _copy['en']!;
+
+  /// Keeps the trailing "?" glued to the last word so it never sits alone.
+  String get _title =>
+      _labels['title']!.replaceFirstMapped(RegExp(r'\s*\?$'), (_) => '\u2060?');
 
   @override
   void initState() {
     super.initState();
+    _entrance.forward();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         GuidedVoiceService.instance.speakStep(
@@ -248,11 +274,19 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
     });
   }
 
+  @override
+  void dispose() {
+    _entrance.dispose();
+    _loop.dispose();
+    super.dispose();
+  }
+
   // ---------------------------------------------------------------- logic
 
   Future<void> _continue({bool? guidedMode}) async {
     if (_saving) return;
     final selectedGuidedMode = guidedMode ?? _guidedMode;
+    HapticFeedback.mediumImpact();
     setState(() => _saving = true);
     try {
       await widget.onContinue(selectedGuidedMode, _selectedLanguage, context);
@@ -301,33 +335,45 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
   // ------------------------------------------------------------------ UI
 
   Widget _background() {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [_navyMid, _ink],
+    return AnimatedBuilder(
+      animation: _loop,
+      builder: (context, _) {
+        final a = math.sin(_loop.value * 2 * math.pi);
+        final b = math.cos(_loop.value * 2 * math.pi);
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFFFF8F0), Color(0xFFFFFFFF)],
+                ),
+              ),
             ),
-          ),
-        ),
-        Positioned(
-          top: -110,
-          right: -90,
-          child: _glow(300, _mint.withValues(alpha: 0.30)),
-        ),
-        Positioned(
-          bottom: -140,
-          left: -120,
-          child: _glow(320, const Color(0xFF3848CB).withValues(alpha: 0.28)),
-        ),
-      ],
+            Positioned(
+              top: -90 + 12 * a,
+              right: -80 + 10 * b,
+              child: _blob(290, _peach.withValues(alpha: 0.8)),
+            ),
+            Positioned(
+              top: 380 + 16 * b,
+              left: -140 + 10 * a,
+              child: _blob(260, _tealLight.withValues(alpha: 0.35)),
+            ),
+            Positioned(
+              bottom: -120 + 14 * b,
+              right: -110 + 12 * a,
+              child: _blob(300, _blueLight.withValues(alpha: 0.45)),
+            ),
+          ],
+        );
+      },
     );
   }
 
-  Widget _glow(double size, Color color) => IgnorePointer(
+  Widget _blob(double size, Color color) => IgnorePointer(
     child: Container(
       width: size,
       height: size,
@@ -340,31 +386,38 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
 
   Widget _brandHeader() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+      padding: const EdgeInsets.fromLTRB(20, 12, 16, 0),
       child: Row(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [_teal, _mint],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: _teal.withValues(alpha: 0.45),
-                  blurRadius: 18,
-                  offset: const Offset(0, 6),
+          AnimatedBuilder(
+            animation: _loop,
+            builder: (context, child) {
+              final glow = 0.28 + 0.14 * math.sin(_loop.value * 2 * math.pi);
+              return Container(
+                width: 54,
+                height: 54,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [_orange, _amber],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: _orange.withValues(alpha: glow),
+                      blurRadius: 22,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+                child: child,
+              );
+            },
             child: const Icon(
               Icons.storefront_rounded,
-              color: _onTeal,
-              size: 24,
+              color: Colors.white,
+              size: 28,
             ),
           ),
           const SizedBox(width: 12),
@@ -377,47 +430,54 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
                     children: [
                       TextSpan(
                         text: 'RETAIL ',
-                        style: TextStyle(color: Colors.white),
+                        style: TextStyle(color: _ink),
                       ),
                       TextSpan(
                         text: 'MIND',
-                        style: TextStyle(color: _mint),
+                        style: TextStyle(color: _purple),
                       ),
                     ],
                   ),
                   style: TextStyle(
-                    fontSize: 19,
+                    fontSize: 22,
                     fontWeight: FontWeight.w900,
-                    letterSpacing: 0.6,
+                    letterSpacing: 0.4,
                   ),
                 ),
-                const SizedBox(height: 1),
+                const SizedBox(height: 2),
                 Text(
                   _labels['tagline']!,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.72),
-                    fontSize: 11.5,
+                  style: const TextStyle(
+                    color: _muted,
+                    fontSize: 12,
+                    height: 1.25,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
           TextButton(
             onPressed: _saving ? null : () => _continue(guidedMode: false),
             style: TextButton.styleFrom(
-              foregroundColor: Colors.white,
-              minimumSize: const Size(56, 38),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              side: BorderSide(color: Colors.white.withValues(alpha: 0.28)),
-              shape: const StadiumBorder(),
+              foregroundColor: _orange,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              minimumSize: const Size(48, 40),
             ),
-            child: Text(
-              _labels['skip']!,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _labels['skip']!,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded, size: 20),
+              ],
             ),
           ),
         ],
@@ -427,22 +487,34 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
 
   Widget _progress() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
       child: Row(
         children: [
-          const _ProgressSegment(active: true),
-          const SizedBox(width: 5),
-          const _ProgressSegment(active: false),
-          const SizedBox(width: 5),
-          const _ProgressSegment(active: false),
-          const SizedBox(width: 12),
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 900),
+            curve: Curves.easeOutCubic,
+            builder: (context, t, _) => Container(
+              width: 18 + 18 * t,
+              height: 6,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6),
+                gradient: const LinearGradient(colors: [_orange, _amber]),
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          const _Dot(),
+          const SizedBox(width: 6),
+          const _Dot(),
+          const SizedBox(width: 14),
           Text(
             _labels['step']!,
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.7),
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.8,
+            style: const TextStyle(
+              color: _orange,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.6,
             ),
           ),
         ],
@@ -450,50 +522,101 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
     );
   }
 
-  /// Horizontal, always-visible language chips: easier to discover than a
-  /// dropdown for first-time users, and each one is shown in its own script.
   Widget _languageRail() {
     final languages = LanguageProvider.languages;
     return SizedBox(
-      height: 44,
+      // Extra height + vertical padding so selected-chip shadows are not clipped.
+      height: 60,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        itemCount: languages.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (context, i) {
-          final language = languages[i];
+        clipBehavior: Clip.none,
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 7),
+        itemCount: languages.length + 1,
+        separatorBuilder: (_, i) => SizedBox(width: i == 0 ? 0 : 8),
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return Row(
+              children: [
+                Semantics(
+                  label: _labels['chooseLanguage'],
+                  child: Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
+                      border: Border.all(color: _line),
+                    ),
+                    child: const Icon(
+                      Icons.language_rounded,
+                      color: _muted,
+                      size: 22,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Center(child: Container(width: 1, height: 28, color: _line)),
+                const SizedBox(width: 10),
+              ],
+            );
+          }
+          final language = languages[index - 1];
           final code = language['code']!;
           final selected = code == _selectedLanguage;
           return Semantics(
             button: true,
             selected: selected,
             label: language['name'],
-            child: GestureDetector(
+            child: _Pressable(
               onTap: _saving ? null : () => _selectLanguage(code),
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeOutCubic,
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutBack,
                 alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.symmetric(horizontal: selected ? 18 : 16),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(999),
-                  color: selected
-                      ? Colors.white
-                      : Colors.white.withValues(alpha: 0.08),
-                  border: Border.all(
-                    color: selected
-                        ? Colors.white
-                        : Colors.white.withValues(alpha: 0.2),
-                  ),
+                  color: selected ? _purple : Colors.white,
+                  border: Border.all(color: selected ? _purple : _line),
+                  boxShadow: selected
+                      ? [
+                          BoxShadow(
+                            color: _purple.withValues(alpha: 0.30),
+                            blurRadius: 14,
+                            offset: const Offset(0, 5),
+                          ),
+                        ]
+                      : const [],
                 ),
-                child: Text(
-                  language['nativeName']!,
-                  style: TextStyle(
-                    color: selected ? _navy : Colors.white,
-                    fontSize: 14,
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      child: selected
+                          ? const Padding(
+                              padding: EdgeInsets.only(right: 6),
+                              child: Icon(
+                                Icons.check_rounded,
+                                color: Colors.white,
+                                size: 18,
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                    Text(
+                      language['nativeName']!,
+                      style: TextStyle(
+                        color: selected ? Colors.white : _muted,
+                        fontSize: 14.5,
+                        fontWeight: selected
+                            ? FontWeight.w800
+                            : FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -508,287 +631,365 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                _labels['title']!,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  height: 1.22,
-                  letterSpacing: -0.5,
-                ),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 280),
+            transitionBuilder: (child, anim) => FadeTransition(
+              opacity: anim,
+              child: SlideTransition(
+                position: Tween(
+                  begin: const Offset(0, 0.12),
+                  end: Offset.zero,
+                ).animate(anim),
+                child: child,
               ),
-              const SizedBox(height: 8),
-              Text(
-                _labels['subtitle']!,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.74),
-                  fontSize: 14.5,
-                  height: 1.4,
-                ),
+            ),
+            child: Text(
+              _title,
+              key: ValueKey('t$_selectedLanguage'),
+              style: const TextStyle(
+                color: _ink,
+                fontSize: 25,
+                fontWeight: FontWeight.w900,
+                height: 1.28,
+                letterSpacing: -0.3,
               ),
-            ],
+            ),
           ),
         ),
-        const SizedBox(width: 12),
-        SizedBox(
-          width: 112,
-          height: 112,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Container(
-                width: 104,
-                height: 104,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      _mint.withValues(alpha: 0.38),
-                      _mint.withValues(alpha: 0.04),
-                    ],
-                  ),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.18),
-                  ),
-                ),
-              ),
-              Image.asset(
-                'assets/shop_keeper.png',
-                width: 104,
-                height: 104,
-                cacheWidth: 220,
-                cacheHeight: 220,
-                filterQuality: FilterQuality.medium,
-                fit: BoxFit.contain,
-                alignment: Alignment.bottomCenter,
-                excludeFromSemantics: true,
-                errorBuilder: (_, __, ___) => const Icon(
-                  Icons.person_rounded,
-                  size: 56,
-                  color: Colors.white,
-                ),
-              ),
-            ],
-          ),
-        ),
+        const SizedBox(width: 8),
+        _heroArt(),
       ],
     );
   }
 
-  Widget _listenButton() {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: AnimatedBuilder(
-        animation: GuidedVoiceService.instance,
-        builder: (context, _) {
-          final voice = GuidedVoiceService.instance;
-          final active = voice.isSpeaking || voice.isStarting;
-          return Semantics(
-            button: true,
-            label: _labels['listen'],
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(999),
-                onTap: _saving
-                    ? null
-                    : () => active
-                          ? voice.stop()
-                          : voice.speakStep(
-                              'guidanceChoice',
-                              _selectedLanguage,
-                            ),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOutCubic,
-                  padding: const EdgeInsets.fromLTRB(8, 8, 18, 8),
+  Widget _heroArt() {
+    return AnimatedBuilder(
+      animation: _loop,
+      builder: (context, _) {
+        final p = _loop.value * 2 * math.pi;
+        return SizedBox(
+          width: 158,
+          height: 158,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              Transform.translate(
+                offset: Offset(0, 4 * math.sin(p)),
+                child: Container(
+                  width: 140,
+                  height: 140,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(999),
-                    color: active
-                        ? _mint.withValues(alpha: 0.18)
-                        : Colors.white.withValues(alpha: 0.08),
-                    border: Border.all(
-                      color: active
-                          ? _mint
-                          : Colors.white.withValues(alpha: 0.24),
-                      width: active ? 1.4 : 1,
+                    shape: BoxShape.circle,
+                    gradient: const RadialGradient(
+                      colors: [Color(0xFFFFF3DD), _peach],
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 36,
-                        height: 36,
-                        alignment: Alignment.center,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [_teal, _mint],
-                          ),
-                        ),
-                        child: active
-                            ? const _Equalizer(color: _onTeal)
-                            : const Icon(
-                                Icons.volume_up_rounded,
-                                size: 20,
-                                color: _onTeal,
-                              ),
+                    border: Border.all(color: Colors.white, width: 3),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _amber.withValues(alpha: 0.28),
+                        blurRadius: 26,
+                        offset: const Offset(0, 12),
                       ),
-                      const SizedBox(width: 10),
-                      Flexible(
-                        child: Text(
-                          _labels['listen']!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      if (active) ...[
-                        const SizedBox(width: 8),
-                        Icon(
-                          Icons.stop_rounded,
-                          size: 18,
-                          color: Colors.white.withValues(alpha: 0.85),
-                        ),
-                      ],
                     ],
+                  ),
+                  child: ClipOval(
+                    child: Image.asset(
+                      'assets/shop_keeper.png',
+                      fit: BoxFit.cover,
+                      alignment: Alignment.bottomCenter,
+                      cacheWidth: 320,
+                      filterQuality: FilterQuality.medium,
+                      excludeFromSemantics: true,
+                      // Vector fallback if the PNG is missing.
+                      errorBuilder: (_, __, ___) => CustomPaint(
+                        painter: _IllustrationPainter(_Illustration.solo),
+                      ),
+                    ),
                   ),
                 ),
               ),
+              Positioned(
+                top: 2,
+                right: 8,
+                child: _Sparkle(size: 22, phase: p, offset: 0),
+              ),
+              Positioned(
+                top: 34,
+                right: -4,
+                child: _Sparkle(size: 12, phase: p, offset: 2.1),
+              ),
+              Positioned(
+                bottom: 14,
+                left: -2,
+                child: _Sparkle(size: 15, phase: p, offset: 4.0),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _listenButton() {
+    return AnimatedBuilder(
+      animation: GuidedVoiceService.instance,
+      builder: (context, _) {
+        final voice = GuidedVoiceService.instance;
+        final active = voice.isSpeaking || voice.isStarting;
+        return Semantics(
+          button: true,
+          label: _labels['listen'],
+          child: _Pressable(
+            onTap: _saving
+                ? null
+                : () => active
+                      ? voice.stop()
+                      : voice.speakStep('guidanceChoice', _selectedLanguage),
+            child: AnimatedBuilder(
+              animation: _loop,
+              builder: (context, child) {
+                final pulse = active
+                    ? 0.0
+                    : (0.5 + 0.5 * math.sin(_loop.value * 2 * math.pi));
+                return Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(999),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _purple.withValues(alpha: 0.08 + 0.12 * pulse),
+                        blurRadius: 10 + 12 * pulse,
+                        spreadRadius: 1.5 * pulse,
+                      ),
+                    ],
+                  ),
+                  child: child,
+                );
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 240),
+                curve: Curves.easeOutCubic,
+                height: 62,
+                padding: const EdgeInsets.fromLTRB(10, 0, 16, 0),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(999),
+                  color: active ? _purpleSoft : Colors.white,
+                  border: Border.all(
+                    color: active ? _purple : _purpleLine,
+                    width: active ? 2 : 1.5,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      alignment: Alignment.center,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFF8B5CF6), _purple],
+                        ),
+                      ),
+                      child: active
+                          ? const _Equalizer(color: Colors.white)
+                          : const Icon(
+                              Icons.volume_up_rounded,
+                              color: Colors.white,
+                              size: 23,
+                            ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        '${_labels['listen']} • ${_labels['audioHelp']}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: _purple,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 200),
+                      transitionBuilder: (c, a) =>
+                          ScaleTransition(scale: a, child: c),
+                      child: Icon(
+                        active
+                            ? Icons.stop_circle_rounded
+                            : Icons.play_circle_fill_rounded,
+                        key: ValueKey(active),
+                        color: _orange,
+                        size: 34,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 
   Widget _choice({
     required String title,
     required String subtitle,
-    required IconData icon,
-    required List<Color> tileColors,
     required bool guidedMode,
+    required _Illustration illustration,
+    required List<Color> artColors,
+    required Color accent,
+    required Color accentSoft,
+    required Color accentLine,
+    required IconData badgeIcon,
   }) {
     final selected = _guidedMode == guidedMode;
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Semantics(
-        button: true,
-        selected: selected,
-        label: '$title. $subtitle',
-        child: GestureDetector(
-          onTap: () => _selectMode(guidedMode),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 240),
-            curve: Curves.easeOutCubic,
-            constraints: const BoxConstraints(minHeight: 92),
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              color: selected
-                  ? Colors.white
-                  : Colors.white.withValues(alpha: 0.07),
-              border: Border.all(
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '$title. $subtitle',
+      child: _Pressable(
+        onTap: () => _selectMode(guidedMode),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOutCubic,
+          constraints: const BoxConstraints(minHeight: 122),
+          padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(26),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: selected
+                  ? [accentSoft, Colors.white]
+                  : [Colors.white, Colors.white],
+            ),
+            border: Border.all(
+              color: selected ? accent : _line,
+              width: selected ? 2 : 1,
+            ),
+            boxShadow: [
+              BoxShadow(
                 color: selected
-                    ? _mint
-                    : Colors.white.withValues(alpha: 0.16),
-                width: selected ? 2 : 1,
+                    ? accent.withValues(alpha: 0.24)
+                    : Colors.black.withValues(alpha: 0.05),
+                blurRadius: selected ? 28 : 14,
+                offset: Offset(0, selected ? 12 : 5),
               ),
-              boxShadow: selected
-                  ? [
-                      BoxShadow(
-                        color: _mint.withValues(alpha: 0.35),
-                        blurRadius: 28,
-                        offset: const Offset(0, 10),
-                      ),
-                    ]
-                  : const [],
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 60,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(18),
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: tileColors,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: tileColors.last.withValues(alpha: 0.4),
-                        blurRadius: 14,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: Icon(icon, size: 30, color: Colors.white),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
+            ],
+          ),
+          child: Row(
+            children: [
+              // Illustration disc with a small accent badge.
+              AnimatedScale(
+                scale: selected ? 1.05 : 1,
+                duration: const Duration(milliseconds: 340),
+                curve: Curves.easeOutBack,
+                child: SizedBox(
+                  width: 92,
+                  height: 92,
+                  child: Stack(
+                    clipBehavior: Clip.none,
                     children: [
-                      AnimatedDefaultTextStyle(
-                        duration: const Duration(milliseconds: 240),
-                        style: TextStyle(
-                          color: selected ? _navy : Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          height: 1.22,
+                      Container(
+                        width: 92,
+                        height: 92,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: artColors,
+                          ),
+                          border: Border.all(color: Colors.white, width: 3),
+                          boxShadow: [
+                            BoxShadow(
+                              color: artColors.last.withValues(alpha: 0.35),
+                              blurRadius: 14,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
                         ),
-                        child: Text(title),
+                        child: ClipOval(
+                          child: CustomPaint(
+                            painter: _IllustrationPainter(illustration),
+                          ),
+                        ),
                       ),
-                      const SizedBox(height: 5),
-                      AnimatedDefaultTextStyle(
-                        duration: const Duration(milliseconds: 240),
-                        style: TextStyle(
-                          color: selected
-                              ? const Color(0xFF5B6E8A)
-                              : Colors.white.withValues(alpha: 0.72),
-                          fontSize: 13.5,
-                          height: 1.3,
+                      Positioned(
+                        right: -2,
+                        bottom: -2,
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: accent,
+                            border: Border.all(color: Colors.white, width: 2.5),
+                          ),
+                          child: Icon(badgeIcon, size: 16, color: Colors.white),
                         ),
-                        child: Text(subtitle),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 10),
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 220),
-                  transitionBuilder: (child, anim) =>
-                      ScaleTransition(scale: anim, child: child),
-                  child: selected
-                      ? const Icon(
-                          Icons.check_circle_rounded,
-                          key: ValueKey('on'),
-                          color: _teal,
-                          size: 30,
-                        )
-                      : Icon(
-                          Icons.radio_button_unchecked_rounded,
-                          key: const ValueKey('off'),
-                          color: Colors.white.withValues(alpha: 0.5),
-                          size: 30,
-                        ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 260),
+                      style: TextStyle(
+                        color: selected ? accent : _ink,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        height: 1.28,
+                      ),
+                      child: Text(title),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        color: _muted,
+                        fontSize: 14,
+                        height: 1.38,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 10),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 400),
+                switchInCurve: Curves.elasticOut,
+                switchOutCurve: Curves.easeIn,
+                transitionBuilder: (child, anim) =>
+                    ScaleTransition(scale: anim, child: child),
+                child: selected
+                    ? Icon(
+                        Icons.check_circle_rounded,
+                        key: const ValueKey('on'),
+                        color: accent,
+                        size: 36,
+                      )
+                    : Icon(
+                        Icons.radio_button_unchecked_rounded,
+                        key: const ValueKey('off'),
+                        color: accentLine,
+                        size: 36,
+                      ),
+              ),
+            ],
           ),
         ),
       ),
@@ -798,7 +999,7 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
   Widget _continueBar() {
     final enabled = !_saving;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -806,73 +1007,110 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
             button: true,
             enabled: enabled,
             label: _labels['continue'],
-            child: Material(
-              color: Colors.transparent,
-              child: Ink(
-                height: 58,
+            child: _Pressable(
+              onTap: enabled ? _continue : null,
+              child: Container(
+                height: 64,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(22),
                   gradient: LinearGradient(
                     colors: enabled
-                        ? const [_teal, _mint]
+                        ? const [_orange, _amber]
                         : [
-                            _teal.withValues(alpha: 0.55),
-                            _mint.withValues(alpha: 0.55),
+                            _orange.withValues(alpha: 0.6),
+                            _amber.withValues(alpha: 0.6),
                           ],
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: _teal.withValues(alpha: enabled ? 0.45 : 0.15),
+                      color: _orange.withValues(alpha: enabled ? 0.38 : 0.12),
                       blurRadius: 24,
                       offset: const Offset(0, 10),
                     ),
                   ],
                 ),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: enabled ? _continue : null,
-                  child: Center(
-                    child: _saving
-                        ? const SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.6,
-                              color: _onTeal,
-                            ),
-                          )
-                        : Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                _labels['continue']!,
-                                style: const TextStyle(
-                                  color: _onTeal,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w800,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(22),
+                  child: AnimatedBuilder(
+                    animation: _loop,
+                    builder: (context, _) {
+                      // A wide, soft glint sweeping across once per cycle.
+                      final sweep = const Interval(
+                        0.55,
+                        1.0,
+                        curve: Curves.easeInOut,
+                      ).transform(_loop.value);
+                      final nudge =
+                          3.5 * math.sin(_loop.value * 4 * math.pi).abs();
+                      return Stack(
+                        children: [
+                          if (enabled)
+                            Positioned.fill(
+                              child: Align(
+                                alignment: Alignment(-2.6 + 5.2 * sweep, 0),
+                                child: FractionallySizedBox(
+                                  widthFactor: 0.45,
+                                  heightFactor: 1,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        colors: [
+                                          Colors.white.withValues(alpha: 0),
+                                          Colors.white.withValues(alpha: 0.16),
+                                          Colors.white.withValues(alpha: 0),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
-                              const SizedBox(width: 10),
-                              const Icon(
-                                Icons.arrow_forward_rounded,
-                                color: _onTeal,
-                                size: 24,
-                              ),
-                            ],
+                            ),
+                          Center(
+                            child: _saving
+                                ? const SizedBox(
+                                    width: 26,
+                                    height: 26,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 3,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        _labels['continue']!,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 19,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Transform.translate(
+                                        offset: Offset(nudge, 0),
+                                        child: const Icon(
+                                          Icons.arrow_forward_rounded,
+                                          color: Colors.white,
+                                          size: 26,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                           ),
+                        ],
+                      );
+                    },
                   ),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Text(
             _labels['later']!,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.6),
-              fontSize: 12,
-            ),
+            style: const TextStyle(color: _muted, fontSize: 12.5),
           ),
         ],
       ),
@@ -881,100 +1119,519 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _ink,
-      body: Stack(
-        children: [
-          Positioned.fill(child: _background()),
-          SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
-                child: Column(
-                  children: [
-                    _brandHeader(),
-                    _progress(),
-                    const SizedBox(height: 14),
-                    _languageRail(),
-                    Expanded(
-                      // One entrance moment for the whole content block.
-                      child: TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0, end: 1),
-                        duration: const Duration(milliseconds: 650),
-                        curve: Curves.easeOutCubic,
-                        builder: (context, t, child) => Opacity(
-                          opacity: t,
-                          child: Transform.translate(
-                            offset: Offset(0, 18 * (1 - t)),
-                            child: child,
-                          ),
-                        ),
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(20, 22, 20, 12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _hero(),
-                              const SizedBox(height: 16),
-                              _listenButton(),
-                              const SizedBox(height: 10),
-                              _choice(
-                                title: _labels['independent']!,
-                                subtitle: _labels['independentHint']!,
-                                icon: Icons.touch_app_rounded,
-                                tileColors: const [
-                                  Color(0xFF0FB5B5),
-                                  Color(0xFF078F98),
-                                ],
-                                guidedMode: false,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        body: Stack(
+          children: [
+            Positioned.fill(child: _background()),
+            SafeArea(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 520),
+                  child: Column(
+                    children: [
+                      _Reveal(
+                        controller: _entrance,
+                        begin: 0.0,
+                        child: _brandHeader(),
+                      ),
+                      _Reveal(
+                        controller: _entrance,
+                        begin: 0.08,
+                        child: _progress(),
+                      ),
+                      const SizedBox(height: 6),
+                      _Reveal(
+                        controller: _entrance,
+                        begin: 0.16,
+                        child: _languageRail(),
+                      ),
+                      Expanded(
+                        // Content spreads out on tall screens, scrolls on short.
+                        child: LayoutBuilder(
+                          builder: (context, cons) => SingleChildScrollView(
+                            physics: const BouncingScrollPhysics(),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: cons.maxHeight,
                               ),
-                              _choice(
-                                title: _labels['guided']!,
-                                subtitle: _labels['guidedHint']!,
-                                icon: Icons.route_rounded,
-                                tileColors: const [
-                                  Color(0xFF6C7BFF),
-                                  Color(0xFF3848CB),
-                                ],
-                                guidedMode: true,
+                              child: IntrinsicHeight(
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    20,
+                                    8,
+                                    20,
+                                    12,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      _Reveal(
+                                        controller: _entrance,
+                                        begin: 0.24,
+                                        child: _hero(),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      _Reveal(
+                                        controller: _entrance,
+                                        begin: 0.30,
+                                        child: Text(
+                                          _labels['subtitle']!,
+                                          style: const TextStyle(
+                                            color: _muted,
+                                            fontSize: 15,
+                                            height: 1.4,
+                                          ),
+                                        ),
+                                      ),
+                                      const Spacer(),
+                                      const SizedBox(height: 14),
+                                      _Reveal(
+                                        controller: _entrance,
+                                        begin: 0.38,
+                                        child: _listenButton(),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      _Reveal(
+                                        controller: _entrance,
+                                        begin: 0.46,
+                                        child: _choice(
+                                          title: _labels['independent']!,
+                                          subtitle: _labels['independentHint']!,
+                                          guidedMode: false,
+                                          illustration: _Illustration.solo,
+                                          artColors: const [
+                                            _tealLight,
+                                            _tealMid,
+                                          ],
+                                          accent: _tealDeep,
+                                          accentSoft: _tealSoft,
+                                          accentLine: _tealLine,
+                                          badgeIcon: Icons.touch_app_rounded,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 14),
+                                      _Reveal(
+                                        controller: _entrance,
+                                        begin: 0.54,
+                                        child: _choice(
+                                          title: _labels['guided']!,
+                                          subtitle: _labels['guidedHint']!,
+                                          guidedMode: true,
+                                          illustration: _Illustration.duo,
+                                          artColors: const [
+                                            _blueLight,
+                                            _blueMid,
+                                          ],
+                                          accent: _blueDeep,
+                                          accentSoft: _blueSoft,
+                                          accentLine: _blueLine,
+                                          badgeIcon: Icons.route_rounded,
+                                        ),
+                                      ),
+                                      const Spacer(),
+                                    ],
+                                  ),
+                                ),
                               ),
-                            ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    _continueBar(),
-                  ],
+                      _Reveal(
+                        controller: _entrance,
+                        begin: 0.62,
+                        child: _continueBar(),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-class _ProgressSegment extends StatelessWidget {
-  const _ProgressSegment({required this.active});
+// ======================================================================
+// Illustrations (pure vector — no image assets required)
+// ======================================================================
 
-  final bool active;
+enum _Illustration { solo, duo }
+
+class _IllustrationPainter extends CustomPainter {
+  _IllustrationPainter(this.kind);
+
+  final _Illustration kind;
 
   @override
-  Widget build(BuildContext context) => AnimatedContainer(
-    duration: const Duration(milliseconds: 200),
-    width: active ? 34 : 18,
-    height: 5,
-    decoration: BoxDecoration(
-      color: active
-          ? const Color(0xFF2DD4BF)
-          : Colors.white.withValues(alpha: 0.22),
-      borderRadius: BorderRadius.circular(5),
+  void paint(Canvas canvas, Size size) {
+    final s = size.width;
+
+    // Soft background accents.
+    final soft = Paint()..color = Colors.white.withValues(alpha: 0.30);
+    canvas.drawCircle(Offset(s * 0.84, s * 0.20), s * 0.07, soft);
+    canvas.drawCircle(Offset(s * 0.14, s * 0.34), s * 0.04, soft);
+    canvas.drawCircle(
+      Offset(s * 0.5, s * 0.55),
+      s * 0.46,
+      Paint()..color = Colors.white.withValues(alpha: 0.12),
+    );
+
+    if (kind == _Illustration.solo) {
+      _person(
+        canvas,
+        cx: s * 0.5,
+        base: s * 1.02,
+        u: s * 0.165,
+        skin: const Color(0xFFF1B48A),
+        shirt: const Color(0xFFFFF1DC),
+        apron: const Color(0xFFF97316),
+        hair: const Color(0xFF2B1D16),
+        phone: true,
+      );
+    } else {
+      // Helper on the left, shopkeeper on the right.
+      _person(
+        canvas,
+        cx: s * 0.30,
+        base: s * 1.02,
+        u: s * 0.125,
+        skin: const Color(0xFFF4C7A1),
+        shirt: const Color(0xFFDCEBFA),
+        apron: null,
+        hair: const Color(0xFF3B2A20),
+        mustache: false,
+      );
+      _person(
+        canvas,
+        cx: s * 0.70,
+        base: s * 1.02,
+        u: s * 0.135,
+        skin: const Color(0xFFE9A97C),
+        shirt: const Color(0xFFFFF1DC),
+        apron: const Color(0xFFF59E0B),
+        hair: const Color(0xFF1F1611),
+      );
+      // Speech bubble with a tick: "I'll show you".
+      final bubble = RRect.fromLTRBR(
+        s * 0.40,
+        s * 0.08,
+        s * 0.66,
+        s * 0.30,
+        Radius.circular(s * 0.07),
+      );
+      canvas.drawRRect(bubble, Paint()..color = Colors.white);
+      final tail = Path()
+        ..moveTo(s * 0.47, s * 0.29)
+        ..lineTo(s * 0.45, s * 0.38)
+        ..lineTo(s * 0.54, s * 0.29)
+        ..close();
+      canvas.drawPath(tail, Paint()..color = Colors.white);
+      final tick = Path()
+        ..moveTo(s * 0.46, s * 0.19)
+        ..lineTo(s * 0.51, s * 0.245)
+        ..lineTo(s * 0.60, s * 0.135);
+      canvas.drawPath(
+        tick,
+        Paint()
+          ..color = const Color(0xFF1D4ED8)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = s * 0.035
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+    }
+  }
+
+  void _person(
+    Canvas c, {
+    required double cx,
+    required double base,
+    required double u,
+    required Color skin,
+    required Color shirt,
+    required Color hair,
+    Color? apron,
+    bool mustache = true,
+    bool phone = false,
+  }) {
+    final skinShade = Color.lerp(skin, Colors.black, 0.12)!;
+    final r = 1.25 * u;
+    final cy = base - 3.95 * u;
+
+    // Body
+    c.drawRRect(
+      RRect.fromLTRBR(
+        cx - 2.3 * u,
+        base - 2.6 * u,
+        cx + 2.3 * u,
+        base + 2.5 * u,
+        Radius.circular(1.5 * u),
+      ),
+      Paint()..color = shirt,
+    );
+    if (apron != null) {
+      c.drawRRect(
+        RRect.fromLTRBR(
+          cx - 1.4 * u,
+          base - 2.25 * u,
+          cx + 1.4 * u,
+          base + 2.5 * u,
+          Radius.circular(0.6 * u),
+        ),
+        Paint()..color = apron,
+      );
+      // Apron pocket.
+      c.drawRRect(
+        RRect.fromLTRBR(
+          cx - 0.7 * u,
+          base - 0.7 * u,
+          cx + 0.7 * u,
+          base + 0.2 * u,
+          Radius.circular(0.25 * u),
+        ),
+        Paint()..color = Colors.black.withValues(alpha: 0.10),
+      );
+    } else {
+      // Collar for the plain shirt.
+      final collar = Path()
+        ..moveTo(cx - 0.55 * u, base - 2.6 * u)
+        ..lineTo(cx, base - 1.8 * u)
+        ..lineTo(cx + 0.55 * u, base - 2.6 * u)
+        ..close();
+      c.drawPath(collar, Paint()..color = Colors.white.withValues(alpha: 0.9));
+    }
+
+    // Neck
+    c.drawRRect(
+      RRect.fromLTRBR(
+        cx - 0.4 * u,
+        base - 3.3 * u,
+        cx + 0.4 * u,
+        base - 2.4 * u,
+        Radius.circular(0.2 * u),
+      ),
+      Paint()..color = skinShade,
+    );
+
+    // Ears + head
+    final skinPaint = Paint()..color = skin;
+    c.drawCircle(Offset(cx - r, cy + 0.1 * r), 0.2 * r, skinPaint);
+    c.drawCircle(Offset(cx + r, cy + 0.1 * r), 0.2 * r, skinPaint);
+    c.drawCircle(Offset(cx, cy), r, skinPaint);
+
+    // Hair (clipped cap)
+    c.save();
+    c.clipRect(
+      Rect.fromLTRB(cx - 2 * r, cy - 2 * r, cx + 2 * r, cy - 0.38 * r),
+    );
+    c.drawCircle(Offset(cx, cy - 0.1 * r), 1.08 * r, Paint()..color = hair);
+    c.restore();
+
+    // Eyes
+    final eye = Paint()..color = const Color(0xFF2B1D16);
+    c.drawCircle(Offset(cx - 0.4 * r, cy + 0.02 * r), 0.09 * r, eye);
+    c.drawCircle(Offset(cx + 0.4 * r, cy + 0.02 * r), 0.09 * r, eye);
+
+    // Smile
+    c.drawArc(
+      Rect.fromCenter(
+        center: Offset(cx, cy + 0.5 * r),
+        width: 0.6 * r,
+        height: 0.36 * r,
+      ),
+      0.2,
+      math.pi - 0.4,
+      false,
+      Paint()
+        ..color = const Color(0xFF7A2E1D)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.08 * r
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Moustache
+    if (mustache) {
+      final m = Path()
+        ..moveTo(cx - 0.55 * r, cy + 0.42 * r)
+        ..quadraticBezierTo(cx - 0.28 * r, cy + 0.2 * r, cx, cy + 0.36 * r)
+        ..quadraticBezierTo(
+          cx + 0.28 * r,
+          cy + 0.2 * r,
+          cx + 0.55 * r,
+          cy + 0.42 * r,
+        );
+      c.drawPath(
+        m,
+        Paint()
+          ..color = hair
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.17 * r
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+
+    // Phone + hand
+    if (phone) {
+      c.save();
+      c.translate(cx + 1.25 * u, base - 1.55 * u);
+      c.rotate(-0.28);
+      c.drawRRect(
+        RRect.fromLTRBR(
+          -0.5 * u,
+          -0.9 * u,
+          0.5 * u,
+          0.9 * u,
+          Radius.circular(0.2 * u),
+        ),
+        Paint()..color = const Color(0xFF111827),
+      );
+      c.drawRRect(
+        RRect.fromLTRBR(
+          -0.4 * u,
+          -0.78 * u,
+          0.4 * u,
+          0.72 * u,
+          Radius.circular(0.14 * u),
+        ),
+        Paint()..color = const Color(0xFF5EEAD4),
+      );
+      c.restore();
+      c.drawCircle(Offset(cx + 0.95 * u, base - 0.9 * u), 0.38 * u, skinPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _IllustrationPainter old) => old.kind != kind;
+}
+
+// ======================================================================
+// Helpers
+// ======================================================================
+
+/// Fade + rise, driven by a slice of the shared entrance controller.
+class _Reveal extends StatelessWidget {
+  const _Reveal({
+    required this.controller,
+    required this.begin,
+    required this.child,
+  });
+
+  final AnimationController controller;
+  final double begin;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final interval = Interval(
+      begin,
+      math.min(1.0, begin + 0.38),
+      curve: Curves.easeOutCubic,
+    );
+    return AnimatedBuilder(
+      animation: controller,
+      child: child,
+      builder: (context, child) {
+        final t = interval.transform(controller.value);
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(
+            offset: Offset(0, 24 * (1 - t)),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Tactile press-down scale for any tappable.
+class _Pressable extends StatefulWidget {
+  const _Pressable({required this.child, this.onTap});
+
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  State<_Pressable> createState() => _PressableState();
+}
+
+class _PressableState extends State<_Pressable> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (_down != v && widget.onTap != null) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTapDown: (_) => _set(true),
+    onTapUp: (_) => _set(false),
+    onTapCancel: () => _set(false),
+    onTap: widget.onTap,
+    child: AnimatedScale(
+      scale: _down ? 0.97 : 1,
+      duration: const Duration(milliseconds: 120),
+      curve: Curves.easeOut,
+      child: widget.child,
     ),
   );
 }
 
-/// Small animated sound bars shown while the voice guide is speaking.
+class _Dot extends StatelessWidget {
+  const _Dot();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 18,
+    height: 6,
+    decoration: BoxDecoration(
+      color: const Color(0xFFE2E5EC),
+      borderRadius: BorderRadius.circular(6),
+    ),
+  );
+}
+
+/// Twinkling star used around the hero illustration.
+class _Sparkle extends StatelessWidget {
+  const _Sparkle({
+    required this.size,
+    required this.phase,
+    required this.offset,
+  });
+
+  final double size;
+  final double phase;
+  final double offset;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = 0.5 + 0.5 * math.sin(phase * 2 + offset);
+    return Opacity(
+      opacity: 0.35 + 0.65 * t,
+      child: Transform.rotate(
+        angle: 0.4 * math.sin(phase + offset),
+        child: Transform.scale(
+          scale: 0.7 + 0.5 * t,
+          child: Icon(
+            Icons.auto_awesome_rounded,
+            size: size,
+            color: const Color(0xFFF5B83D),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Animated sound bars shown while the voice guide is speaking.
 class _Equalizer extends StatefulWidget {
   const _Equalizer({required this.color});
 
@@ -1007,8 +1664,8 @@ class _EqualizerState extends State<_Equalizer>
         final t = math.sin(_controller.value * 2 * math.pi + i * 1.3).abs();
         return Container(
           width: 3,
-          height: 6 + 12 * t,
-          margin: const EdgeInsets.symmetric(horizontal: 1.5),
+          height: 6 + 14 * t,
+          margin: const EdgeInsets.symmetric(horizontal: 1.3),
           decoration: BoxDecoration(
             color: widget.color,
             borderRadius: BorderRadius.circular(2),
