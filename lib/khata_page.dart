@@ -102,7 +102,9 @@ class _KhataPageState extends State<KhataPage>
     ) {
       if (!mounted ||
           !events.any(
-            (event) => event['type']?.toString() == 'order.status_changed',
+            (event) =>
+                event['type']?.toString() == 'order.status_changed' ||
+                event['type']?.toString() == 'khata.changed',
           )) {
         return;
       }
@@ -135,6 +137,10 @@ class _KhataPageState extends State<KhataPage>
             }
           }
         }
+        await _loadKhata();
+        break;
+      case 'khata.changed':
+        await SyncService.downloadUserDataSafe();
         await _loadKhata();
         break;
       case 'payment.updated':
