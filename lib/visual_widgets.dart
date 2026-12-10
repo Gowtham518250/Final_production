@@ -12,52 +12,67 @@ import 'package:google_fonts/google_fonts.dart';
 
 // ── PRIMARY COLOR PALETTE ─────────────────────────────────────────────────
 class AppColors {
-  // ── Fintech Startup Design System Tokens ─────────────────────────
-  static const primaryNavy = Color(0xFF0F172A); // #0F172A - Deep SaaS/Fintech Navy
-  static const primaryNavyDark = Color(0xFF1E293B); // #1E293B - Dark Slate/Card Surface
-  static const brandEmerald = Color(0xFF059669); // #059669 - Payment success, primary actions
-  static const brandEmeraldLight = Color(0xFF10B981); // #10B981 - Voice active, confirmed badge
-  static const upiBlue = Color(0xFF2563EB); // #2563EB - Digital UPI payments, banking sync
-  static const kiranaAmber = Color(0xFFD97706); // #D97706 - Low stock alerts, credit/udhaar
-  static const kiranaAmberLight = Color(0xFFF59E0B); // #F59E0B - Caution / unconfirmed items
-  static const surfaceOffWhite = Color(0xFFF8FAFC); // #F8FAFC - Anti-glare background
-  static const cardBorder = Color(0xFFE2E8F0); // #E2E8F0 - Crisp subtle card border
+  // ── Purple Theme Design System Tokens ─────────────────────────
+  static const primaryPurple = Color(0xFF7C3AED); // #7C3AED - Purple primary
+  static const primaryPurpleDark = Color(0xFF6D28D9); // #6D28D9 - Darker Purple
+  static const primaryPurpleLight = Color(0xFFA78BFA); // #A78BFA - Light Purple
+  static const brandEmerald = Color(
+    0xFF10B981,
+  ); // #10B981 - Payment success, primary actions
+  static const brandEmeraldLight = Color(
+    0xFF34D399,
+  ); // #34D399 - Voice active, confirmed badge
+  static const upiBlue = Color(
+    0xFF3B82F6,
+  ); // #3B82F6 - Digital UPI payments, banking sync
+  static const kiranaAmber = Color(
+    0xFFF59E0B,
+  ); // #F59E0B - Low stock alerts, credit/udhaar
+  static const kiranaAmberLight = Color(
+    0xFFFBBF24,
+  ); // #FBBF24 - Caution / unconfirmed items
+  static const surfaceOffWhite = Color(
+    0xFFF8FAFC,
+  ); // #F8FAFC - Anti-glare background
+  static const cardBorder = Color(
+    0xFFE2E8F0,
+  ); // #E2E8F0 - Crisp subtle card border
 
   // Semantic tokens for SalesEntryPage
-  static const brand = Color(0xFF2563EB); // Modernized to UPI Blue
-  static const brandLight = Color(0xFFEFF6FF);
-  static const brandHover = Color(0xFF1D4ED8);
-  static const brandSubtle = Color(0xFF60A5FA);
+  static const brand = primaryPurple; // Changed to Purple
+  static const brandLight = Color(0xFFF5F3FF); // Purple tint
+  static const brandHover = primaryPurpleDark; // Darker Purple
+  static const brandSubtle = primaryPurpleLight; // Light Purple
   static const positive = brandEmerald;
   static const listening = brandEmeraldLight;
   static const caution = kiranaAmber;
   static const critical = Color(0xFFEF4444);
   static const rowSurface = surfaceOffWhite;
   static const rowBorder = cardBorder;
-  static const subtotalSurface = Color(0xFFF1F5F9);
-  static const subtotalText = primaryNavy;
+  static const subtotalSurface = Color(0xFFF5F3FF); // Purple tint
+  static const subtotalText = primaryPurple;
 
-  // Brand Colors (Professional Navy Theme)
-  static const primary = primaryNavy; // #0F172A - Main Brand
-  static const primaryHover = primaryNavyDark; // #1E293B - Darker Navy
-  static const primaryLight = Color(0xFFF1F5F9); // Navy Tint
+  // Brand Colors (Purple Theme)
+  static const primary = primaryPurple; // #7C3AED - Main Brand Purple
+  static const primaryHover = primaryPurpleDark; // #6D28D9 - Darker Purple
+  static const primaryLight = Color(0xFFF5F3FF); // Purple Tint
 
   // Status Colors
-  static const success = brandEmerald; // #059669 - Green
-  static const warning = kiranaAmber; // #D97706 - Amber
+  static const success = brandEmerald; // #10B981 - Green
+  static const warning = kiranaAmber; // #F59E0B - Amber
   static const danger = Color(0xFFEF4444); // Red
-  static const info = upiBlue; // #2563EB - Blue
+  static const info = upiBlue; // #3B82F6 - Blue
 
   // Background & Surface
   static const background = surfaceOffWhite; // #F8FAFC - Light Slate Gray
   static const surface = Color(0xFFFFFFFF); // Pure White
-  static const surfaceAlt = Color(0xFFF1F5F9); // Slate 100
+  static const surfaceAlt = Color(0xFFF5F3FF); // Purple tint
   static const surfaceHover = cardBorder; // #E2E8F0 - Slate 200
 
   // Text Colors
-  static const textPrimary = primaryNavy; // #0F172A - Slate 900
-  static const textSecondary = Color(0xFF475569); // Slate 600
-  static const textTertiary = Color(0xFF94A3B8); // Slate 400
+  static const textPrimary = Color(0xFF1E1B4B); // #1E1B4B - Dark Purple-Black
+  static const textSecondary = Color(0xFF4B5563); // Slate 600
+  static const textTertiary = Color(0xFF9CA3AF); // Slate 400
   static const textMuted = textTertiary;
   static const textInverse = Color(0xFFFFFFFF); // White Text
 
@@ -67,14 +82,16 @@ class AppColors {
   static const divider = cardBorder; // Divider Color
 
   // Legacy Aliases (for compatibility)
+  static const primaryNavy = primaryPurple; // Mapped to Purple
+  static const primaryNavyDark = primaryPurpleDark; // Mapped to Dark Purple
   static const secondary = upiBlue;
   static const accent = brandEmerald;
   static const electric = primary;
   static const coral = danger;
-  static const cardDark = primaryNavyDark; // #1E293B - Slate 800
-  static const surfaceDark = primaryNavy; // #0F172A - Slate 900
-  static const surfaceDark2 = primaryNavyDark; // #1E293B - Slate 800
-  static const borderDark2 = Color(0xFF334155); // Slate 700
+  static const cardDark = primaryPurpleDark; // Dark Purple
+  static const surfaceDark = primaryPurple; // Purple
+  static const surfaceDark2 = primaryPurpleDark; // Dark Purple
+  static const borderDark2 = Color(0xFF8B5CF6); // Purple border
   static const text1 = textPrimary;
   static const text2 = textSecondary;
   static const error = danger;
@@ -147,11 +164,7 @@ class AppIconBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * 0.3),
       ),
       child: Center(
-        child: Icon(
-          icon,
-          color: iconColor,
-          size: iconSize,
-        ),
+        child: Icon(icon, color: iconColor, size: iconSize),
       ),
     );
   }

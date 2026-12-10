@@ -41,7 +41,9 @@ class KhataPage extends StatefulWidget {
 
 class _KhataPageState extends State<KhataPage>
     with SingleTickerProviderStateMixin {
-  static const Color _primary = AppColors.primary; // #635BFF
+  static const Color _primary = AppColors.primaryPurple; // #7C3AED - Purple
+  static const Color _primaryDark =
+      AppColors.primaryPurpleDark; // #6D28D9 - Dark Purple
   static const Color _danger = Color(0xFFEF4444); // Red
   static const Color _success = Color(0xFF10B981); // Green
   static const Color _warning = Color(0xFFF59E0B); // Amber
@@ -1030,7 +1032,7 @@ class _KhataPageState extends State<KhataPage>
                             style: GoogleFonts.inter(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: const Color(0xFF1E293B),
+                              color: const Color(0xFF6D28D9),
                             ),
                           ),
                           LiveTranslatedText(
@@ -1583,7 +1585,7 @@ class _KhataPageState extends State<KhataPage>
             fontWeight: FontWeight.w500,
           ),
         ),
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: const Color(0xFF6D28D9),
         duration: const Duration(seconds: 3),
         behavior: SnackBarBehavior.floating,
       ),
@@ -1661,9 +1663,9 @@ class _KhataPageState extends State<KhataPage>
           ],
           bottom: TabBar(
             controller: _tabController,
-            labelColor: const Color(0xFF4F46E5),
+            labelColor: const Color(0xFF7C3AED),
             unselectedLabelColor: colors.onSurfaceVariant,
-            indicatorColor: const Color(0xFF4F46E5),
+            indicatorColor: const Color(0xFF7C3AED),
             indicatorWeight: 3,
             labelStyle: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
@@ -1742,12 +1744,12 @@ class _KhataPageState extends State<KhataPage>
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF0F2447), Color(0xFF1B3A6B), Color(0xFF312E81)],
+          colors: [Color(0xFF5B21B6), Color(0xFF7C3AED), Color(0xFF7C3AED)],
         ),
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F2447).withValues(alpha: 0.20),
+            color: const Color(0xFF5B21B6).withValues(alpha: 0.20),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -1906,7 +1908,7 @@ class _KhataPageState extends State<KhataPage>
               hint: LiveTranslatedText('Search by customer or phone...'),
               prefixIcon: const Icon(
                 Icons.search_rounded,
-                color: Color(0xFF4F46E5),
+                color: Color(0xFF7C3AED),
               ),
               fillColor: isDark ? const Color(0xFF131D31) : Colors.white,
               filled: true,
@@ -1930,7 +1932,7 @@ class _KhataPageState extends State<KhataPage>
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
                 borderSide: const BorderSide(
-                  color: Color(0xFF4F46E5),
+                  color: Color(0xFF7C3AED),
                   width: 1.5,
                 ),
               ),
@@ -1974,7 +1976,7 @@ class _KhataPageState extends State<KhataPage>
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final isSelected = _activeFilter == key;
-    final activeColor = color ?? const Color(0xFF4F46E5);
+    final activeColor = color ?? const Color(0xFF7C3AED);
 
     return ChoiceChip(
       label: LiveTranslatedText(label),
@@ -2072,7 +2074,7 @@ class _KhataPageState extends State<KhataPage>
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white : const Color(0xFF0F2447),
+                color: isDark ? Colors.white : const Color(0xFF5B21B6),
               ),
             ),
             const SizedBox(height: 5),
@@ -2121,7 +2123,7 @@ class _KhataPageState extends State<KhataPage>
                         style: GoogleFonts.inter(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF0F172A),
+                          color: const Color(0xFF5B21B6),
                         ),
                       ),
                       TextButton.icon(
@@ -2156,7 +2158,7 @@ class _KhataPageState extends State<KhataPage>
                               style: GoogleFonts.inter(
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
-                                color: const Color(0xFF0F172A),
+                                color: const Color(0xFF5B21B6),
                               ),
                             ),
                             const SizedBox(height: 3),
@@ -2337,7 +2339,7 @@ class _KhataPageState extends State<KhataPage>
                 style: GoogleFonts.inter(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF0F172A),
+                  color: const Color(0xFF5B21B6),
                 ),
               ),
             ],
@@ -2434,7 +2436,7 @@ class _KhataPageState extends State<KhataPage>
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF3730A3), Color(0xFF6366F1), Color(0xFF7C3AED)],
+          colors: [Color(0xFF6D28D9), Color(0xFFA78BFA), Color(0xFF7C3AED)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -2581,7 +2583,7 @@ class _KhataPageState extends State<KhataPage>
         border: Border.all(color: const Color(0xFFE8ECF4)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.035),
+            color: const Color(0xFF5B21B6).withValues(alpha: 0.035),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -2605,7 +2607,7 @@ class _KhataPageState extends State<KhataPage>
             style: GoogleFonts.inter(
               fontSize: 20,
               fontWeight: FontWeight.w900,
-              color: const Color(0xFF0F172A),
+              color: const Color(0xFF5B21B6),
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -2650,7 +2652,7 @@ class _KhataPageState extends State<KhataPage>
             style: GoogleFonts.inter(
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFF0F172A),
+              color: const Color(0xFF5B21B6),
             ),
           ),
           const SizedBox(height: 16),
@@ -2905,7 +2907,7 @@ class _KhataPageState extends State<KhataPage>
                     style: GoogleFonts.inter(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF0F172A),
+                      color: const Color(0xFF5B21B6),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -2929,7 +2931,7 @@ class _KhataPageState extends State<KhataPage>
                   style: GoogleFonts.inter(
                     fontSize: 14,
                     fontWeight: FontWeight.w900,
-                    color: const Color(0xFF0F172A),
+                    color: const Color(0xFF5B21B6),
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -3035,7 +3037,7 @@ class _KhataPageState extends State<KhataPage>
                             style: GoogleFonts.inter(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: const Color(0xFF1E293B),
+                              color: const Color(0xFF6D28D9),
                             ),
                           ),
                           LiveTranslatedText(
@@ -3135,7 +3137,7 @@ class _KhataPageState extends State<KhataPage>
                     style: GoogleFonts.inter(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF0F172A),
+                      color: const Color(0xFF5B21B6),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -3267,7 +3269,7 @@ class _KhataPageState extends State<KhataPage>
             style: GoogleFonts.inter(
               fontSize: 14,
               fontWeight: bold ? FontWeight.bold : FontWeight.w500,
-              color: color ?? const Color(0xFF0F172A),
+              color: color ?? const Color(0xFF5B21B6),
             ),
           ),
         ],
@@ -3378,7 +3380,7 @@ class _KhataPageState extends State<KhataPage>
               style: GoogleFonts.inter(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
-                color: const Color(0xFF1E293B),
+                color: const Color(0xFF6D28D9),
               ),
             ),
             const SizedBox(height: 6),
