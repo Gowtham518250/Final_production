@@ -33,28 +33,35 @@ class NotificationService {
   @visibleForTesting
   static int allocateNotificationIdForTesting() => _nextLocalNotificationId();
 
-  /// Send a silent test notification to register the app in Android notification settings
-  /// This is called after permission is granted to ensure the app appears in "Device & app notifications"
+  /// Send a test notification to register the app in Android notification settings
+  /// This is called after channels are created to ensure the app appears in "Device & app notifications"
+  /// Android only lists apps in notification settings after they have posted at least one notification
   Future<void> _sendTestNotification() async {
     if (!kIsWeb && Platform.isAndroid) {
       try {
+        // Use higher importance to ensure the notification is actually posted
         const androidDetails = AndroidNotificationDetails(
           'export_channel',
           'Data Exports',
           channelDescription: 'Notifications for completed data exports',
-          importance: Importance.low,
-          priority: Priority.low,
-          playSound: false,
-          enableVibration: false,
+          importance: Importance.high,
+          priority: Priority.high,
+          playSound: true,
+          enableVibration: true,
           autoCancel: true,
         );
+
+        // Small delay to ensure channels are fully registered in the system
+        await Future<void>.delayed(const Duration(milliseconds: 500));
 
         await _notificationsPlugin.show(
           _nextLocalNotificationId(),
           'Retail Mind',
-          'Notifications are ready',
+          'Notifications enabled',
           const NotificationDetails(android: androidDetails),
         );
+
+        if (kDebugMode) debugPrint('✅ Test notification sent successfully');
       } catch (e) {
         if (kDebugMode) debugPrint('⚠️ Test notification error: $e');
       }
@@ -160,16 +167,15 @@ class NotificationService {
 
           // Send a test notification to ensure the app appears in system notification settings
           // This is required for Android to list the app in "Device & app notifications"
-          if (status.isGranted) {
-            try {
-              await _sendTestNotification();
-              if (kDebugMode)
-                debugPrint(
-                  '✅ Test notification sent to register app in settings',
-                );
-            } catch (e) {
-              if (kDebugMode) debugPrint('⚠️ Test notification failed: $e');
-            }
+          // Send it regardless of permission status to register the channels
+          try {
+            await _sendTestNotification();
+            if (kDebugMode)
+              debugPrint(
+                '✅ Test notification sent to register app in settings',
+              );
+          } catch (e) {
+            if (kDebugMode) debugPrint('⚠️ Test notification failed: $e');
           }
         } catch (e) {
           if (kDebugMode)
