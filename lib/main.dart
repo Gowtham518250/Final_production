@@ -13,6 +13,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'app_localizations.dart';
 import 'enterprise_pnl_page.dart';
 import 'purchase_orders_page.dart';
@@ -324,6 +325,9 @@ Future<void> _initializeFirebaseForStartup() async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Enable runtime font fetching for Google Fonts
+  GoogleFonts.config.allowRuntimeFetching = true;
 
   // Read installed RAM before the first frame. An 8GB phone must not wait on
   // plugin detection, and it must not use the 2GB image cache or startup delays.
