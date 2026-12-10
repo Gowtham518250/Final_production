@@ -77,12 +77,14 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
   // GlobalKeys and FocusNodes for required fields to enable scroll-to-field
   // and focus on validation error.
   final GlobalKey<FormFieldState<String>> _shopNameKey = GlobalKey();
+  final GlobalKey<FormFieldState<String>> _contactPersonKey = GlobalKey();
   final GlobalKey<FormFieldState<String>> _locationKey = GlobalKey();
   final GlobalKey<FormFieldState<String>> _shopTypeKey = GlobalKey();
   final GlobalKey<FormFieldState<String>> _phoneKey = GlobalKey();
   final GlobalKey<FormFieldState<String>> _emailKey = GlobalKey();
   final GlobalKey<FormFieldState<String>> _categoriesKey = GlobalKey();
   final FocusNode _shopNameFocus = FocusNode();
+  final FocusNode _contactPersonFocus = FocusNode();
   final FocusNode _locationFocus = FocusNode();
   final FocusNode _shopTypeFocus = FocusNode();
   final FocusNode _phoneFocus = FocusNode();
@@ -727,7 +729,18 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
         }
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: LiveTranslatedText('❌ Could not read UPI ID: $e')),
+          SnackBar(
+            backgroundColor: AppColors.danger,
+            content: Row(
+              children: [
+                const Icon(Icons.error_outline, color: Colors.white),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: LiveTranslatedText('❌ Could not read UPI ID: $e'),
+                ),
+              ],
+            ),
+          ),
         );
       }
     }
@@ -754,7 +767,16 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: LiveTranslatedText('Error picking image: $e')),
+        SnackBar(
+          backgroundColor: AppColors.danger,
+          content: Row(
+            children: [
+              const Icon(Icons.error_outline, color: Colors.white),
+              const SizedBox(width: 8),
+              Expanded(child: LiveTranslatedText('Error picking image: $e')),
+            ],
+          ),
+        ),
       );
     }
   }
@@ -939,7 +961,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadii.button),
         border: Border.all(color: _borderColor),
       ),
       child: Column(
@@ -952,7 +974,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
                 height: 42,
                 decoration: BoxDecoration(
                   color: const Color(0xFFE8F1FF),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.input),
                 ),
                 child: const Icon(
                   Icons.location_on_rounded,
@@ -1216,7 +1238,18 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
       if (!mounted) return;
       setState(() => _locationStatus = 'Could not detect location');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: LiveTranslatedText('Error fetching location: $e')),
+        SnackBar(
+          backgroundColor: AppColors.danger,
+          content: Row(
+            children: [
+              const Icon(Icons.location_off, color: Colors.white),
+              const SizedBox(width: 8),
+              Expanded(
+                child: LiveTranslatedText('Error fetching location: $e'),
+              ),
+            ],
+          ),
+        ),
       );
     }
   }
@@ -1382,7 +1415,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: bgColor,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppRadii.small),
             border: Border.all(color: bgColor.withValues(alpha: 0.3)),
           ),
           child: Row(
@@ -1516,6 +1549,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
     // Check each required field in order and scroll to the first invalid one
     final fields = <(GlobalKey<FormFieldState<String>>, FocusNode)>[
       (_shopNameKey, _shopNameFocus),
+      (_contactPersonKey, _contactPersonFocus),
       (_locationKey, _locationFocus),
       (_shopTypeKey, _shopTypeFocus),
       (_phoneKey, _phoneFocus),
@@ -1546,6 +1580,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
   @override
   void dispose() {
     _shopNameFocus.dispose();
+    _contactPersonFocus.dispose();
     _locationFocus.dispose();
     _shopTypeFocus.dispose();
     _phoneFocus.dispose();
@@ -1921,7 +1956,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
       padding: const EdgeInsets.fromLTRB(11, 12, 11, 10),
       decoration: BoxDecoration(
         color: _surfaceColor,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadii.button),
         border: Border.all(color: _borderColor),
       ),
       child: Form(
@@ -1951,6 +1986,8 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
             ),
             const SizedBox(height: 11),
             _StyledField(
+              fieldKey: _contactPersonKey,
+              focusNode: _contactPersonFocus,
               controller: contactPersonController,
               label: 'Owner / Contact Person',
               icon: Icons.person_outline_rounded,
@@ -1985,8 +2022,8 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
                   color: _locationStatus == 'Location detected'
                       ? Colors.green[700]
                       : _locationStatus == 'Detecting location...'
-                          ? Colors.orange[700]
-                          : Colors.red[700],
+                      ? Colors.orange[700]
+                      : Colors.red[700],
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -2011,11 +2048,17 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
               controller: phoneController,
               label: 'Shop Phone Number',
               icon: Icons.phone_android_rounded,
-              hint: 'e.g. +91 9876543210',
+              hint: 'e.g. 9876543210',
               keyboardType: TextInputType.phone,
               validator: (v) {
                 final digits = (v ?? '').replaceAll(RegExp(r'\D'), '');
-                return digits.length < 10 ? 'Enter a valid phone number' : null;
+                if (digits.length < 10) {
+                  return 'Enter a valid 10-digit phone number';
+                }
+                if (digits.length > 10) {
+                  return 'Enter a valid 10-digit phone number (without +91)';
+                }
+                return null;
               },
             ),
             const SizedBox(height: 11),
@@ -2129,7 +2172,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
               decoration: BoxDecoration(
                 color: _fieldBackground,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadii.input),
                 border: Border.all(color: _borderColor),
               ),
               child: Row(
@@ -2303,7 +2346,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: _surfaceColor,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppRadii.card),
         border: Border.all(color: _borderColor),
       ),
       child: Column(
@@ -2315,7 +2358,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: AppColors.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.input),
                 ),
                 child: const Icon(
                   Icons.cloud_upload_rounded,
@@ -2527,7 +2570,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: _surfaceColor,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppRadii.card),
         border: Border.all(color: _borderColor),
       ),
       child: Column(
@@ -2539,7 +2582,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: AppColors.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.input),
                 ),
                 child: const Icon(
                   Icons.fingerprint_rounded,
@@ -2682,7 +2725,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: _surfaceColor,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppRadii.card),
         border: Border.all(color: _borderColor),
       ),
       child: Column(
@@ -2694,7 +2737,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: AppColors.electric.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.input),
                 ),
                 child: const Icon(
                   Icons.security_rounded,
@@ -2752,7 +2795,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
                   foregroundColor: AppColors.electric,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadii.input),
                   ),
                   side: BorderSide(
                     color: AppColors.electric.withValues(alpha: 0.3),
@@ -2799,7 +2842,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
                 labelStyle: const TextStyle(color: _secondaryTextColor),
                 counterText: '',
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.input),
                 ),
               ),
             ),
@@ -2817,7 +2860,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
                 labelStyle: const TextStyle(color: _secondaryTextColor),
                 counterText: '',
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.input),
                 ),
               ),
             ),
@@ -2876,7 +2919,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.red.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppRadii.card),
         border: Border.all(color: Colors.red.withValues(alpha: 0.2)),
       ),
       child: Column(
@@ -2888,7 +2931,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: Colors.red.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.input),
                 ),
                 child: const Icon(
                   Icons.warning_rounded,
@@ -2927,7 +2970,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.input),
                 ),
               ),
             ),
@@ -3008,19 +3051,19 @@ class _StyledField extends StatelessWidget {
             filled: true,
             fillColor: _ShopProfilePageState._fieldBackground,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadii.input),
               borderSide: const BorderSide(
                 color: _ShopProfilePageState._borderColor,
               ),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadii.input),
               borderSide: const BorderSide(
                 color: _ShopProfilePageState._borderColor,
               ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadii.input),
               borderSide: BorderSide(
                 color: AppColors.primary.withValues(alpha: 0.72),
                 width: 1.2,

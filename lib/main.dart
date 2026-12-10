@@ -50,7 +50,7 @@ import 'language_provider.dart';
 import 'language_selection_page.dart';
 import 'guided_voice_service.dart';
 import 'guided_dictation_overlay.dart';
-import 'user_guidance_selection_page.dart';
+import 'user_guidance_page.dart';
 import 'app_theme_controller.dart';
 import 'app_motion.dart';
 import 'providers/setup.dart';
@@ -579,8 +579,7 @@ void main() async {
 
     // Payment listening must not wait for schema cleanup, sync, or translation
     // downloads. Those still run later so they do not freeze the first screen.
-    final paymentListenerDelay =
-        DeviceCapabilityService.instance.isLowEndDevice
+    final paymentListenerDelay = DeviceCapabilityService.instance.isLowEndDevice
         ? const Duration(seconds: 4)
         : const Duration(milliseconds: 800);
     if (!kIsWeb) {
@@ -2018,17 +2017,15 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                     routes: (() {
                       final Map<String, WidgetBuilder> routes = {
                         '/_boot': (context) => const _AppBootSplash(),
-                        '/user-guidance': (context) =>
-                            UserGuidanceSelectionPage(
-                              onContinue:
-                                  (guidedMode, languageCode, pageContext) =>
-                                      _completeGuidanceSelection(
-                                        guidedMode,
-                                        languageCode,
-                                        pageContext,
-                                        languageProvider,
-                                      ),
-                            ),
+                        '/user-guidance': (context) => UserGuidancePage(
+                          onContinue: (guidedMode, languageCode, pageContext) =>
+                              _completeGuidanceSelection(
+                                guidedMode,
+                                languageCode,
+                                pageContext,
+                                languageProvider,
+                              ),
+                        ),
                         '/language-selection': (context) =>
                             LanguageSelectionPage(
                               onContinue: (code, pageContext) =>

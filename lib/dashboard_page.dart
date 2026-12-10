@@ -1288,11 +1288,19 @@ class _DashboardPageState extends State<DashboardPage>
     // FIX (critical): the restart signal above only re-attaches the SMS listener —
     // it does nothing to stop Android from killing the background isolate
     // once the app is backgrounded, because the service was never promoted
-    // to a real foreground service. Request POST_NOTIFICATIONS (required
-    // for foreground mode on Android 13+) and battery-optimization
-    // exemption (OEMs like Xiaomi/Oppo/Vivo/Samsung kill background
-    // processes even in foreground mode unless whitelisted) here, then
+    // to a real foreground service. Create notification channels FIRST, then
+    // request POST_NOTIFICATIONS (required for foreground mode on Android 13+)
+    // and battery-optimization exemption (OEMs like Xiaomi/Oppo/Vivo/Samsung kill
+    // background processes even in foreground mode unless whitelisted) here, then
     // promote the service now that both should be granted.
+
+    // Create notification channels BEFORE requesting permission so app appears in system settings
+    try {
+      await NotificationService().init();
+    } catch (e) {
+      if (kDebugMode) debugPrint('⚠️ Notification service init failed: $e');
+    }
+
     try {
       final notifStatus = await Permission.notification.status;
       if (!notifStatus.isGranted) {
@@ -1343,7 +1351,7 @@ class _DashboardPageState extends State<DashboardPage>
         return AlertDialog(
           backgroundColor: Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(AppRadii.card),
           ),
           titlePadding: const EdgeInsets.fromLTRB(22, 22, 22, 8),
           contentPadding: const EdgeInsets.fromLTRB(22, 8, 22, 8),
@@ -1351,7 +1359,7 @@ class _DashboardPageState extends State<DashboardPage>
           title: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: AppSpacing.paddingSm,
                 decoration: BoxDecoration(
                   color: const Color(0xFFEF4444).withValues(alpha: 0.12),
                   shape: BoxShape.circle,
@@ -1393,7 +1401,7 @@ class _DashboardPageState extends State<DashboardPage>
                 Icons.notifications_rounded,
                 PaymentDetectionService.hasNotificationPermission(),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.xs),
               _buildPaymentPermissionStatusRow(
                 'SMS Access',
                 Icons.sms_rounded,
@@ -1405,7 +1413,7 @@ class _DashboardPageState extends State<DashboardPage>
                 padding: const EdgeInsets.all(11),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFEF2F2),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.input),
                   border: Border.all(color: const Color(0xFFFECACA)),
                 ),
                 child: LiveTranslatedText(
@@ -1834,8 +1842,8 @@ class _DashboardPageState extends State<DashboardPage>
           ),
           if (isLoading)
             const SizedBox(
-              width: 16,
-              height: 16,
+              width: 24,
+              height: 24,
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           else if (onRetry != null)
@@ -2052,7 +2060,7 @@ class _DashboardPageState extends State<DashboardPage>
             constraints: const BoxConstraints(maxWidth: 400),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(32),
+              borderRadius: BorderRadius.circular(AppRadii.large),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.1),
@@ -2102,7 +2110,7 @@ class _DashboardPageState extends State<DashboardPage>
                           color: Colors.grey[600],
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: AppSpacing.md),
                       // Details list
                       ...steps[currentStep].details
                           .map(
@@ -2137,7 +2145,7 @@ class _DashboardPageState extends State<DashboardPage>
                 ),
                 // Footer Navigation
                 Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: AppSpacing.paddingMd,
                   child: Row(
                     children: [
                       // Progress dots
@@ -2164,7 +2172,9 @@ class _DashboardPageState extends State<DashboardPage>
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.input,
+                              ),
                             ),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 24,
@@ -2188,7 +2198,9 @@ class _DashboardPageState extends State<DashboardPage>
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.secondary,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.input,
+                              ),
                             ),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 24,
@@ -2692,7 +2704,7 @@ class _DashboardPageState extends State<DashboardPage>
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.xs),
               _buildOnlineStoreSwitch(activeColor: Colors.green),
             ],
           ),
@@ -2702,7 +2714,7 @@ class _DashboardPageState extends State<DashboardPage>
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: isDark ? const Color(0xFF052E1A) : const Color(0xFFF0FDF4),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppRadii.button),
               border: Border.all(
                 color: const Color(0xFF16A34A).withValues(alpha: 0.32),
               ),
@@ -2745,7 +2757,7 @@ class _DashboardPageState extends State<DashboardPage>
                                 color: Color(0xFF16A34A),
                                 size: 21,
                               ),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: AppSpacing.xs),
                               Expanded(
                                 child: LiveTranslatedText(
                                   'Your shop is live at',
@@ -2800,7 +2812,7 @@ class _DashboardPageState extends State<DashboardPage>
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.xs),
                 LiveTranslatedText(
                   'Share this link with customers so they can visit your online store.',
                   style: GoogleFonts.poppins(
@@ -2821,7 +2833,7 @@ class _DashboardPageState extends State<DashboardPage>
                     color: isDark
                         ? Colors.black.withValues(alpha: 0.18)
                         : Colors.white,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadii.input),
                     border: Border.all(
                       color: const Color(0xFF16A34A).withValues(alpha: 0.18),
                     ),
@@ -2833,13 +2845,15 @@ class _DashboardPageState extends State<DashboardPage>
                         size: 19,
                         color: Color(0xFF16A34A),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.xs),
                       Expanded(
                         child: InkWell(
                           onTap: _openOnlineStoreUrl,
                           borderRadius: BorderRadius.circular(6),
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppSpacing.xs,
+                            ),
                             child: LiveTranslatedText(
                               AppEndpoints.customerShopUrl(_onlineStoreShopId!),
                               maxLines: 2,
@@ -2867,7 +2881,7 @@ class _DashboardPageState extends State<DashboardPage>
                     ],
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.xs),
                 Row(
                   children: [
                     if (_onlineStoreShopId != null && _onlineStoreShopId! > 0)
@@ -2883,7 +2897,7 @@ class _DashboardPageState extends State<DashboardPage>
                         ),
                       ),
                     if (_onlineStoreShopId != null && _onlineStoreShopId! > 0)
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.xs),
                     TextButton.icon(
                       onPressed: _openOnlineStoreUrl,
                       icon: const Icon(Icons.open_in_new_rounded, size: 17),
@@ -2996,7 +3010,7 @@ class _DashboardPageState extends State<DashboardPage>
                   color: Color(0xFF4F46E5),
                   size: 19,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: LiveTranslatedText(
                     'Turn this on to appear in the customer marketplace. Only enabled shops can be searched or ordered from.',
@@ -3011,7 +3025,7 @@ class _DashboardPageState extends State<DashboardPage>
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.sm),
             ScaleTransition(
               scale: _onlineStorePulse,
               child: SizedBox(
@@ -3035,7 +3049,7 @@ class _DashboardPageState extends State<DashboardPage>
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadii.input),
                     ),
                   ),
                 ),
@@ -3809,9 +3823,7 @@ class _DashboardPageState extends State<DashboardPage>
           await PaymentDetectionService.hasNotificationPermission();
       final smsGranted = await PaymentDetectionService.hasSmsPermission();
       if (mounted) {
-        setState(
-          () => _smsPaymentDetectionActive = notifGranted && smsGranted,
-        );
+        setState(() => _smsPaymentDetectionActive = notifGranted && smsGranted);
       }
     } catch (_) {
       if (mounted) setState(() => _smsPaymentDetectionActive = false);
@@ -4308,10 +4320,10 @@ class _DashboardPageState extends State<DashboardPage>
         children: [
           if (icon != null) ...[
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: AppSpacing.paddingXs,
               decoration: BoxDecoration(
                 color: const Color(0xFF4F46E5).withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadii.input),
               ),
               child: Icon(icon, size: 18, color: const Color(0xFF4F46E5)),
             ),
@@ -4360,11 +4372,11 @@ class _DashboardPageState extends State<DashboardPage>
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadii.button),
         child: Ink(
           decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadii.button),
             boxShadow: [
               BoxShadow(
                 color: color.withValues(alpha: 0.35),
@@ -4379,7 +4391,7 @@ class _DashboardPageState extends State<DashboardPage>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(icon, size: 22, color: Colors.white),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.xs),
                 LiveTranslatedText(
                   label,
                   textAlign: TextAlign.center,
@@ -4506,7 +4518,7 @@ class _DashboardPageState extends State<DashboardPage>
                 _showVoiceCustomizer(navContext, (fn) => setState(fn));
               },
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.xs),
           ],
         ),
       ),
@@ -5331,7 +5343,7 @@ class _DashboardPageState extends State<DashboardPage>
                 ).then((_) => _loadSales());
               },
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.xs),
           ],
         ),
       ),
@@ -5372,7 +5384,7 @@ class _DashboardPageState extends State<DashboardPage>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    padding: AppSpacing.paddingSm,
                     decoration: BoxDecoration(
                       color: const Color(0xFF4F46E5).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(14),
@@ -5447,7 +5459,7 @@ class _DashboardPageState extends State<DashboardPage>
                   ),
                   decoration: BoxDecoration(
                     color: glass,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadii.input),
                     border: Border.all(color: border2.withValues(alpha: 0.6)),
                   ),
                   child: Column(
@@ -5678,7 +5690,7 @@ class _DashboardPageState extends State<DashboardPage>
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadii.button),
         border: Border.all(color: borderColor.withValues(alpha: 0.25)),
         boxShadow: [
           BoxShadow(
@@ -5692,7 +5704,7 @@ class _DashboardPageState extends State<DashboardPage>
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: AppSpacing.paddingSm,
             decoration: BoxDecoration(
               color: scoreColor.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(14),
@@ -5763,12 +5775,15 @@ class _DashboardPageState extends State<DashboardPage>
       ).then((_) => _loadRemarketing()),
       child: Container(
         margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: 12,
+        ),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [Colors.orange[400]!, Colors.orange[600]!],
           ),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadii.input),
           boxShadow: [
             BoxShadow(
               color: Colors.orange.withValues(alpha: 0.3),
@@ -5780,7 +5795,7 @@ class _DashboardPageState extends State<DashboardPage>
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: AppSpacing.paddingXs,
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
@@ -5865,10 +5880,13 @@ class _DashboardPageState extends State<DashboardPage>
         Container(
           width: double.infinity,
           margin: const EdgeInsets.only(bottom: 24),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: 14,
+          ),
           decoration: BoxDecoration(
             color: const Color(0xFFFEF2F2), // Red 50
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadii.button),
             border: Border.all(color: const Color(0xFFFECACA)), // Red 200
             boxShadow: [
               BoxShadow(
@@ -5883,7 +5901,7 @@ class _DashboardPageState extends State<DashboardPage>
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: AppSpacing.paddingXs,
                   decoration: BoxDecoration(
                     color: const Color(0xFFEF4444),
                     borderRadius: BorderRadius.circular(10),
@@ -6129,10 +6147,10 @@ class _DashboardPageState extends State<DashboardPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: AppSpacing.paddingXs,
             decoration: BoxDecoration(
               color: Color(0xFF6366F1).withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadii.small),
             ),
             child: Icon(icon, color: const Color(0xFF6366F1), size: 20),
           ),
@@ -6368,7 +6386,10 @@ class _DashboardPageState extends State<DashboardPage>
                   style: TextStyle(color: Colors.white, fontSize: 12),
                 ),
                 backgroundColor: const Color(0xFF10B981),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xs,
+                  vertical: 4,
+                ),
               ),
             ),
           // Series A Investor Metrics Button
@@ -6646,10 +6667,13 @@ class _DashboardPageState extends State<DashboardPage>
 
   Widget _actionButtons() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: 4,
+      ),
       decoration: BoxDecoration(
         color: glass.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadii.input),
         border: Border.all(color: border, width: 0.5),
       ),
       child: SingleChildScrollView(
@@ -6669,7 +6693,17 @@ class _DashboardPageState extends State<DashboardPage>
                   );
                   if (mounted)
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: LiveTranslatedText(result['message'])),
+                      SnackBar(
+                        content: Row(
+                          children: [
+                            const Icon(Icons.check_circle, color: Colors.white),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: LiveTranslatedText(result['message']),
+                            ),
+                          ],
+                        ),
+                      ),
                     );
                 },
               ),
@@ -6801,7 +6835,7 @@ class _DashboardPageState extends State<DashboardPage>
         return AlertDialog(
           backgroundColor: const Color(0xFF0F172A),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(AppRadii.card),
           ),
           title: Row(
             children: [
@@ -6848,7 +6882,10 @@ class _DashboardPageState extends State<DashboardPage>
   Widget _buildVoiceLangItem(String code, String label) {
     bool isSelected = _paymentSoundLang == code;
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: 4,
+      ),
       title: LiveTranslatedText(
         label,
         style: GoogleFonts.poppins(
@@ -6976,7 +7013,7 @@ class _DashboardPageState extends State<DashboardPage>
       child: Tooltip(
         message: label,
         child: Container(
-          padding: const EdgeInsets.all(8),
+          padding: AppSpacing.paddingXs,
           decoration: BoxDecoration(
             color: glass,
             borderRadius: BorderRadius.circular(999),
@@ -7096,10 +7133,10 @@ class _DashboardPageState extends State<DashboardPage>
       itemBuilder: (_, idx) {
         final it = items[idx];
         return Container(
-          padding: const EdgeInsets.all(16),
+          padding: AppSpacing.paddingSm,
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadii.button),
             border: Border.all(color: Colors.grey.withValues(alpha: 0.15)),
             boxShadow: [
               BoxShadow(
@@ -7195,7 +7232,7 @@ class _DashboardPageState extends State<DashboardPage>
                         violet.withValues(alpha: 0.1),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppRadii.button),
                     border: Border.all(color: indigo.withValues(alpha: 0.3)),
                   ),
                   child: Column(
@@ -7241,7 +7278,7 @@ class _DashboardPageState extends State<DashboardPage>
                         cyan.withValues(alpha: 0.1),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppRadii.button),
                     border: Border.all(color: emerald.withValues(alpha: 0.3)),
                   ),
                   child: Column(
@@ -7292,7 +7329,7 @@ class _DashboardPageState extends State<DashboardPage>
                         Color(0xFF6366F1).withValues(alpha: 0.1),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppRadii.button),
                     border: Border.all(
                       color: Color(0xFF6366F1).withValues(alpha: 0.3),
                     ),
@@ -7341,7 +7378,7 @@ class _DashboardPageState extends State<DashboardPage>
                         Color(0xFFEF4444).withValues(alpha: 0.1),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppRadii.button),
                     border: Border.all(
                       color: Color(0xFFEF4444).withValues(alpha: 0.3),
                     ),
@@ -7394,7 +7431,7 @@ class _DashboardPageState extends State<DashboardPage>
                         Color(0xFF22C55E).withValues(alpha: 0.1),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppRadii.button),
                     border: Border.all(
                       color: Color(0xFF22C55E).withValues(alpha: 0.3),
                     ),
@@ -7440,7 +7477,7 @@ class _DashboardPageState extends State<DashboardPage>
                         orange.withValues(alpha: 0.1),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppRadii.button),
                     border: Border.all(color: amber.withValues(alpha: 0.3)),
                   ),
                   child: Column(
@@ -7476,7 +7513,7 @@ class _DashboardPageState extends State<DashboardPage>
                         const Color(0xFF22D3EE).withValues(alpha: 0.10),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppRadii.button),
                     border: Border.all(
                       color: const Color(0xFF6366F1).withValues(alpha: 0.30),
                     ),
@@ -7554,7 +7591,7 @@ class _DashboardPageState extends State<DashboardPage>
                         Color(0xFF6366F1).withValues(alpha: 0.1),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppRadii.button),
                     border: Border.all(
                       color: Color(0xFF8B5CF6).withValues(alpha: 0.3),
                     ),
@@ -7726,7 +7763,7 @@ class _DashboardPageState extends State<DashboardPage>
             child: Container(
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppRadii.button),
                 border: Border.all(color: Colors.grey[200]!),
                 boxShadow: [
                   BoxShadow(
@@ -7746,10 +7783,10 @@ class _DashboardPageState extends State<DashboardPage>
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(8),
+                          padding: AppSpacing.paddingXs,
                           decoration: BoxDecoration(
                             color: color.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppRadii.input),
                             border: Border.all(
                               color: color.withValues(alpha: 0.2),
                             ),
@@ -7814,7 +7851,7 @@ class _DashboardPageState extends State<DashboardPage>
                           ),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.xs),
                     LiveTranslatedText(
                       title,
                       style: TextStyle(
@@ -7878,7 +7915,7 @@ class _DashboardPageState extends State<DashboardPage>
     return Container(
       decoration: BoxDecoration(
         color: const Color(0xFFF3F4F6),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadii.input),
         border: Border.all(color: const Color(0xFFE5E7EB)),
       ),
       padding: const EdgeInsets.all(4),
@@ -7899,7 +7936,7 @@ class _DashboardPageState extends State<DashboardPage>
                 ),
                 decoration: BoxDecoration(
                   color: selected ? Colors.white : Colors.transparent,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppRadii.small),
                   boxShadow: selected
                       ? [
                           BoxShadow(
@@ -8015,7 +8052,7 @@ class _DashboardPageState extends State<DashboardPage>
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.xs),
           Stack(
             children: [
               RepaintBoundary(child: chart),
@@ -8025,10 +8062,10 @@ class _DashboardPageState extends State<DashboardPage>
                 child: GestureDetector(
                   onTap: _showExportOptionsDialog,
                   child: Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: AppSpacing.paddingXs,
                     decoration: BoxDecoration(
                       color: Colors.blueAccent.withValues(alpha: 0.8),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadii.input),
                       boxShadow: const [
                         BoxShadow(
                           color: Colors.black26,
@@ -8073,7 +8110,10 @@ class _DashboardPageState extends State<DashboardPage>
       child: Transform.translate(
         offset: Offset(0, _slideAnimation.value),
         child: GlassContainer(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: 12,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -8285,7 +8325,10 @@ class _DashboardPageState extends State<DashboardPage>
       child: Transform.translate(
         offset: Offset(0, _slideAnimation.value),
         child: GlassContainer(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: 12,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -8490,7 +8533,7 @@ class _DashboardPageState extends State<DashboardPage>
                           color: const Color(
                             0xFFB388FF,
                           ).withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(AppRadii.input),
                           border: Border.all(
                             color: const Color(
                               0xFFB388FF,
@@ -8519,7 +8562,7 @@ class _DashboardPageState extends State<DashboardPage>
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.sm),
                   SizedBox(
                     height: 200,
                     child: BarChart(
@@ -8631,12 +8674,12 @@ class _DashboardPageState extends State<DashboardPage>
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.sm),
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: Colors.grey[50],
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadii.input),
                       border: Border.all(color: Colors.grey[200]!),
                     ),
                     child: Column(
@@ -8650,7 +8693,7 @@ class _DashboardPageState extends State<DashboardPage>
                             color: const Color(0xFF1F2937),
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: AppSpacing.xs),
                         ...entries.map(
                           (e) => Padding(
                             padding: const EdgeInsets.only(bottom: 6),
@@ -9004,7 +9047,7 @@ class _DashboardPageState extends State<DashboardPage>
               color: const Color(0xFF1F2937),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.sm),
           SizedBox(
             height: 250,
             child: LineChart(
@@ -9083,7 +9126,7 @@ class _DashboardPageState extends State<DashboardPage>
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.sm),
           Wrap(
             spacing: 12,
             runSpacing: 8,
@@ -9097,7 +9140,7 @@ class _DashboardPageState extends State<DashboardPage>
                 ),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppRadii.small),
                   border: Border.all(color: color.withValues(alpha: 0.3)),
                 ),
                 child: Row(
@@ -9111,7 +9154,7 @@ class _DashboardPageState extends State<DashboardPage>
                         shape: BoxShape.circle,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.xs),
                     SizedBox(
                       width: math.min(
                         MediaQuery.sizeOf(context).width * 0.42,
@@ -9209,7 +9252,7 @@ class _DashboardPageState extends State<DashboardPage>
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppRadii.input),
                           ),
                           child: Row(
                             children: [
@@ -9233,7 +9276,7 @@ class _DashboardPageState extends State<DashboardPage>
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.sm),
                     SizedBox(
                       height: 220,
                       child: BarChart(
@@ -9408,7 +9451,7 @@ class _DashboardPageState extends State<DashboardPage>
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.sm),
                     // Legend
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -9421,7 +9464,7 @@ class _DashboardPageState extends State<DashboardPage>
                             borderRadius: BorderRadius.circular(3),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSpacing.xs),
                         LiveTranslatedText(
                           '${AppLocalizations.of(context).revenueLeaders} per product',
                           style: TextStyle(
@@ -9511,7 +9554,7 @@ class _DashboardPageState extends State<DashboardPage>
                         ),
                         decoration: BoxDecoration(
                           color: const Color(0xFF6366F1).withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(AppRadii.input),
                         ),
                         child: Row(
                           children: [
@@ -9535,7 +9578,7 @@ class _DashboardPageState extends State<DashboardPage>
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.sm),
                   SizedBox(
                     height: 200,
                     child: LineChart(
@@ -9689,7 +9732,7 @@ class _DashboardPageState extends State<DashboardPage>
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.sm),
                   // Trend indicator
                   Row(
                     children: [
@@ -9702,7 +9745,7 @@ class _DashboardPageState extends State<DashboardPage>
                             : Colors.red,
                         size: 16,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.xs),
                       LiveTranslatedText(
                         _calculateTrend(recentEntries) >= 0
                             ? AppLocalizations.of(context).upwardTrend
@@ -9828,7 +9871,7 @@ class _DashboardPageState extends State<DashboardPage>
             child: Container(
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(AppRadii.card),
                 boxShadow: [
                   BoxShadow(
                     color: const Color(0xFF6366F1).withValues(alpha: 0.08),
@@ -9846,12 +9889,12 @@ class _DashboardPageState extends State<DashboardPage>
                     child: Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(10),
+                          padding: AppSpacing.paddingSm,
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
                               colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
                             ),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppRadii.input),
                           ),
                           child: const Icon(
                             Icons.pie_chart_rounded,
@@ -10010,7 +10053,7 @@ class _DashboardPageState extends State<DashboardPage>
                                             shape: BoxShape.circle,
                                           ),
                                         ),
-                                        const SizedBox(width: 8),
+                                        const SizedBox(width: AppSpacing.xs),
                                         Expanded(
                                           child: Column(
                                             crossAxisAlignment:
@@ -10199,7 +10242,7 @@ class _DashboardPageState extends State<DashboardPage>
               child: Container(
                 decoration: BoxDecoration(
                   color: const Color(0xFF0F172A),
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(AppRadii.card),
                   boxShadow: [
                     BoxShadow(
                       color: const Color(0xFF6366F1).withValues(alpha: 0.18),
@@ -10217,12 +10260,14 @@ class _DashboardPageState extends State<DashboardPage>
                       child: Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(10),
+                            padding: AppSpacing.paddingSm,
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
                                 colors: [Color(0xFF6366F1), Color(0xFF06B6D4)],
                               ),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.input,
+                              ),
                             ),
                             child: const Icon(
                               Icons.radar,
@@ -10406,7 +10451,7 @@ class _DashboardPageState extends State<DashboardPage>
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
+                                    const SizedBox(width: AppSpacing.xs),
                                     Expanded(
                                       child: Stack(
                                         children: [
@@ -10441,7 +10486,7 @@ class _DashboardPageState extends State<DashboardPage>
                                         ],
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
+                                    const SizedBox(width: AppSpacing.xs),
                                     LiveTranslatedText(
                                       '$qty',
                                       style: GoogleFonts.poppins(
@@ -10481,7 +10526,7 @@ class _DashboardPageState extends State<DashboardPage>
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadii.button),
         border: Border.all(color: Colors.grey[200]!),
         boxShadow: [
           BoxShadow(
@@ -10511,7 +10556,7 @@ class _DashboardPageState extends State<DashboardPage>
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.xs),
           LiveTranslatedText(
             value,
             style: const TextStyle(
@@ -10536,14 +10581,14 @@ class _DashboardPageState extends State<DashboardPage>
     return Column(
       children: [
         Container(
-          padding: const EdgeInsets.all(8),
+          padding: AppSpacing.paddingXs,
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.1),
             shape: BoxShape.circle,
           ),
           child: Icon(icon, color: color, size: 18),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.xs),
         LiveTranslatedText(
           value,
           style: TextStyle(
@@ -10602,7 +10647,7 @@ class _DashboardPageState extends State<DashboardPage>
             offset: Offset(0, _slideAnimation.value),
             child: GlassContainer(
               padding: const EdgeInsets.all(20),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(AppRadii.card),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -10615,12 +10660,12 @@ class _DashboardPageState extends State<DashboardPage>
                       letterSpacing: -0.3,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.xs),
                   LiveTranslatedText(
                     'Live transactions per hour (auto-updates with new sales)',
                     style: TextStyle(fontSize: 12, color: Colors.grey[400]),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpacing.md),
 
                   SizedBox(
                     height: 220,
@@ -10848,7 +10893,7 @@ class _DashboardPageState extends State<DashboardPage>
                         ),
                       )
                     : ListView.builder(
-                        padding: const EdgeInsets.all(16),
+                        padding: AppSpacing.paddingSm,
                         itemCount: filteredSales.length,
                         itemBuilder: (context, index) {
                           final s = filteredSales[index];
@@ -10872,7 +10917,9 @@ class _DashboardPageState extends State<DashboardPage>
                             margin: const EdgeInsets.only(bottom: 12),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.05),
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.button,
+                              ),
                               border: Border.all(
                                 color: Colors.white.withValues(alpha: 0.1),
                               ),
@@ -10893,7 +10940,9 @@ class _DashboardPageState extends State<DashboardPage>
                                         begin: Alignment.topLeft,
                                         end: Alignment.bottomRight,
                                       ),
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadii.input,
+                                      ),
                                     ),
                                     child: const Icon(
                                       Icons.shopping_bag,
@@ -10938,7 +10987,9 @@ class _DashboardPageState extends State<DashboardPage>
                                                 fontSize: 11,
                                               ),
                                             ),
-                                            const SizedBox(width: 8),
+                                            const SizedBox(
+                                              width: AppSpacing.xs,
+                                            ),
                                             const Icon(
                                               Icons.calendar_today,
                                               semanticLabel: 'Calendar Today',
@@ -10961,7 +11012,7 @@ class _DashboardPageState extends State<DashboardPage>
                                       ],
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
+                                  const SizedBox(width: AppSpacing.xs),
                                   LiveTranslatedText(
                                     '\u20b9${totalVal.toStringAsFixed(2)}',
                                     style: const TextStyle(
@@ -10996,7 +11047,7 @@ class _DashboardPageState extends State<DashboardPage>
             offset: Offset(0, _slideAnimation.value),
             child: GlassContainer(
               padding: EdgeInsets.zero,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(AppRadii.card),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -11022,7 +11073,9 @@ class _DashboardPageState extends State<DashboardPage>
                               vertical: 8,
                             ),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.input,
+                              ),
                               side: BorderSide(
                                 color: Colors.white.withValues(alpha: 0.2),
                                 width: 1,
@@ -11075,7 +11128,7 @@ class _DashboardPageState extends State<DashboardPage>
                                 strokeWidth: 3,
                               ),
                             ),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: AppSpacing.sm),
                             LiveTranslatedText(
                               _salesHistoryHydrating
                                   ? 'Restoring your sales history…'
@@ -11148,11 +11201,13 @@ class _DashboardPageState extends State<DashboardPage>
                         ),
                         child: InkWell(
                           onTap: () => _showRecentBillDetails(bill),
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(AppRadii.button),
                           child: Container(
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.button,
+                              ),
                               border: Border.all(
                                 color: Colors.white.withValues(alpha: 0.15),
                               ),
@@ -11216,7 +11271,7 @@ class _DashboardPageState extends State<DashboardPage>
                                           ],
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
+                                      const SizedBox(width: AppSpacing.xs),
                                       ConstrainedBox(
                                         constraints: const BoxConstraints(
                                           maxWidth: 100,
@@ -11328,7 +11383,9 @@ class _DashboardPageState extends State<DashboardPage>
                             ),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.input,
+                              ),
                             ),
                           ),
                           child: LiveTranslatedText(
@@ -11390,7 +11447,7 @@ class _DashboardPageState extends State<DashboardPage>
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: AppSpacing.paddingXs,
                 decoration: BoxDecoration(
                   color: Colors.amber.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
@@ -11437,7 +11494,7 @@ class _DashboardPageState extends State<DashboardPage>
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.sm),
           SizedBox(
             height: 100,
             child: ListView.builder(
@@ -11597,7 +11654,7 @@ class _DashboardPageState extends State<DashboardPage>
                       Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(10),
+                            padding: AppSpacing.paddingSm,
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 colors: [
@@ -11702,10 +11759,12 @@ class _DashboardPageState extends State<DashboardPage>
                         child: Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.all(8),
+                              padding: AppSpacing.paddingXs,
                               decoration: BoxDecoration(
                                 color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.input,
+                                ),
                                 boxShadow: [
                                   BoxShadow(
                                     color: const Color(
@@ -11843,7 +11902,7 @@ class _DashboardPageState extends State<DashboardPage>
             ),
           ],
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpacing.md),
       ],
     );
   }
@@ -11863,7 +11922,7 @@ class _DashboardPageState extends State<DashboardPage>
           color: isDark
               ? color.withValues(alpha: 0.15)
               : color.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadii.button),
           border: Border.all(
             color: isDark
                 ? color.withValues(alpha: 0.4)
@@ -11878,7 +11937,7 @@ class _DashboardPageState extends State<DashboardPage>
               color: isDark ? color.withValues(alpha: 0.9) : color,
               size: 28,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.xs),
             LiveTranslatedText(
               label,
               textAlign: TextAlign.center,
@@ -11912,7 +11971,7 @@ class _DashboardPageState extends State<DashboardPage>
           child: Container(
             width: double.infinity,
             margin: const EdgeInsets.only(bottom: 20),
-            padding: const EdgeInsets.all(16),
+            padding: AppSpacing.paddingSm,
             decoration: BoxDecoration(
               color: const Color(0xFFFEF2F2),
               borderRadius: BorderRadius.circular(18),
@@ -12018,7 +12077,7 @@ class _DashboardPageState extends State<DashboardPage>
                         PaymentDetectionService.hasNotificationPermission(),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: _buildPaymentInlineStatus(
                         AppLocalizations.of(context).translate('SMS Access'),
@@ -12506,7 +12565,7 @@ class _DashboardPageState extends State<DashboardPage>
               'Set a PIN to protect sensitive areas',
               style: GoogleFonts.poppins(color: Colors.white60, fontSize: 12),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.sm),
             TextField(
               controller: oldController,
               keyboardType: TextInputType.number,
@@ -12518,11 +12577,11 @@ class _DashboardPageState extends State<DashboardPage>
                 labelStyle: const TextStyle(color: Colors.white60),
                 counterText: '',
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.input),
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.sm),
             TextField(
               controller: newController,
               keyboardType: TextInputType.number,
@@ -12534,7 +12593,7 @@ class _DashboardPageState extends State<DashboardPage>
                 labelStyle: const TextStyle(color: Colors.white60),
                 counterText: '',
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.input),
                 ),
               ),
             ),
@@ -12604,10 +12663,10 @@ class _DashboardPageState extends State<DashboardPage>
         title: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: AppSpacing.paddingXs,
               decoration: BoxDecoration(
                 color: const Color(0xFF8B5CF6).withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadii.input),
               ),
               child: const Icon(
                 Icons.fingerprint_rounded,
@@ -12635,7 +12694,7 @@ class _DashboardPageState extends State<DashboardPage>
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: Colors.red.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.input),
                   border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
                 ),
                 child: Row(
@@ -12664,12 +12723,12 @@ class _DashboardPageState extends State<DashboardPage>
                 'Enable fingerprint or face recognition for faster owner login',
                 style: GoogleFonts.poppins(color: Colors.white60, fontSize: 12),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.sm),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.input),
                   border: Border.all(
                     color: Colors.white.withValues(alpha: 0.1),
                   ),
@@ -13024,9 +13083,18 @@ class _DashboardPageState extends State<DashboardPage>
         );
       }
     } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: LiveTranslatedText('Error: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.danger,
+          content: Row(
+            children: [
+              const Icon(Icons.error_outline, color: Colors.white),
+              const SizedBox(width: 8),
+              Expanded(child: LiveTranslatedText('Error: $e')),
+            ],
+          ),
+        ),
+      );
     }
   }
 
@@ -13164,8 +13232,8 @@ class _DashboardPageState extends State<DashboardPage>
                         : _retryPendingCloudSync,
                     icon: _retryingUnsyncedBills
                         ? const SizedBox(
-                            width: 16,
-                            height: 16,
+                            width: 24,
+                            height: 24,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.sync_rounded, size: 18),
@@ -13250,7 +13318,8 @@ class _DashboardPageState extends State<DashboardPage>
         ? (_lowStockFailed ? '!' : '…')
         : _lowStockProducts.length.toString();
 
-    final isDark = isDarkMode || Theme.of(context).brightness == Brightness.dark;
+    final isDark =
+        isDarkMode || Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 16),
@@ -13261,10 +13330,7 @@ class _DashboardPageState extends State<DashboardPage>
           end: Alignment.bottomRight,
           colors: isDark
               ? const [Color(0xFF131D31), Color(0xFF0F172A)]
-              : [
-                  Colors.white,
-                  const Color(0xFFF5F7FA).withValues(alpha: 0.95),
-                ],
+              : [Colors.white, const Color(0xFFF5F7FA).withValues(alpha: 0.95)],
         ),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
@@ -13274,8 +13340,9 @@ class _DashboardPageState extends State<DashboardPage>
         ),
         boxShadow: [
           BoxShadow(
-            color: (isDark ? Colors.black : const Color(0xFF4F46E5))
-                .withValues(alpha: isDark ? 0.28 : 0.07),
+            color: (isDark ? Colors.black : const Color(0xFF4F46E5)).withValues(
+              alpha: isDark ? 0.28 : 0.07,
+            ),
             blurRadius: 24,
             offset: const Offset(0, 10),
           ),
@@ -13292,9 +13359,9 @@ class _DashboardPageState extends State<DashboardPage>
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF4F46E5).withValues(
-                    alpha: isDark ? 0.22 : 0.1,
-                  ),
+                  color: const Color(
+                    0xFF4F46E5,
+                  ).withValues(alpha: isDark ? 0.22 : 0.1),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: LiveTranslatedText(
@@ -13327,10 +13394,8 @@ class _DashboardPageState extends State<DashboardPage>
                             minHeight: 34,
                           ),
                           tooltip: 'Subscription plans',
-                          onPressed: () => Navigator.pushNamed(
-                            context,
-                            '/subscriptions',
-                          ),
+                          onPressed: () =>
+                              Navigator.pushNamed(context, '/subscriptions'),
                           icon: Icon(
                             Icons.workspace_premium_rounded,
                             color: isDark
@@ -13379,7 +13444,9 @@ class _DashboardPageState extends State<DashboardPage>
                                   tapTargetSize:
                                       MaterialTapTargetSize.shrinkWrap,
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadii.input,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -13412,9 +13479,7 @@ class _DashboardPageState extends State<DashboardPage>
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: isDark
-                  ? const Color(0xFFA5B4FC)
-                  : const Color(0xFF6366F1),
+              color: isDark ? const Color(0xFFA5B4FC) : const Color(0xFF6366F1),
             ),
           ),
           const SizedBox(height: 12),
@@ -13431,7 +13496,7 @@ class _DashboardPageState extends State<DashboardPage>
                       const Color(0xFF10B981),
                     ), // 🔒 CHANGED: "Today's Revenue" to "Total Sales"
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: _buildMetricCard(
                       'Total Bills',
@@ -13442,7 +13507,7 @@ class _DashboardPageState extends State<DashboardPage>
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.xs),
               Row(
                 children: [
                   Expanded(
@@ -13453,7 +13518,7 @@ class _DashboardPageState extends State<DashboardPage>
                       const Color(0xFF6366F1),
                     ), // 🔒 NEW: Added Online Orders
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: _buildMetricCard(
                       'Low Stock',
@@ -13480,12 +13545,13 @@ class _DashboardPageState extends State<DashboardPage>
     Color color, {
     bool isWarning = false,
   }) {
-    final isDark = isDarkMode || Theme.of(context).brightness == Brightness.dark;
+    final isDark =
+        isDarkMode || Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: isDark ? 0.16 : 0.1),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadii.input),
         border: Border.all(color: color.withValues(alpha: isDark ? 0.30 : 0.2)),
       ),
       child: Column(
@@ -13575,7 +13641,7 @@ class _DashboardPageState extends State<DashboardPage>
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 20),
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.paddingSm,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
@@ -13599,7 +13665,7 @@ class _DashboardPageState extends State<DashboardPage>
                 size: 20,
                 color: Color(0xFF6366F1),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.xs),
               LiveTranslatedText(
                 'Live Activity',
                 style: GoogleFonts.poppins(
@@ -13649,7 +13715,7 @@ class _DashboardPageState extends State<DashboardPage>
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 20),
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.paddingSm,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
@@ -13674,7 +13740,7 @@ class _DashboardPageState extends State<DashboardPage>
                 size: 20,
                 color: Colors.white,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.xs),
               LiveTranslatedText(
                 'Today\'s Live Sales',
                 style: GoogleFonts.poppins(
@@ -13752,7 +13818,7 @@ class _DashboardPageState extends State<DashboardPage>
             ),
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.xs),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -13849,7 +13915,7 @@ class _DashboardPageState extends State<DashboardPage>
               ],
             ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: AppSpacing.lg),
           LiveTranslatedText(
             'Your Business Journey Starts Here',
             textAlign: TextAlign.center,
@@ -13870,7 +13936,7 @@ class _DashboardPageState extends State<DashboardPage>
               height: 1.5,
             ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: AppSpacing.lg),
           // Action Button
           ElevatedButton(
             onPressed: () => Navigator.pushNamed(
@@ -13914,7 +13980,7 @@ class _DashboardPageState extends State<DashboardPage>
   Widget _buildGettingStartedSection() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(24),
+      padding: AppSpacing.paddingMd,
       decoration: BoxDecoration(
         color: AppColors.upiBlue.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(20),
@@ -13934,7 +14000,7 @@ class _DashboardPageState extends State<DashboardPage>
               color: AppColors.primaryNavy,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.sm),
           _buildStepCard(
             '1. Make your first bill',
             'Add products and create a bill',
@@ -13958,7 +14024,7 @@ class _DashboardPageState extends State<DashboardPage>
             false,
             () => Navigator.pushNamed(context, '/khata'),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.sm),
           LiveTranslatedText(
             'You can explore other features later from the menu.',
             style: GoogleFonts.poppins(
@@ -13981,30 +14047,23 @@ class _DashboardPageState extends State<DashboardPage>
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.paddingSm,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: const Color(0xFFE5E7EB),
-            width: 1,
-          ),
+          borderRadius: BorderRadius.circular(AppRadii.button),
+          border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
         ),
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: AppSpacing.paddingSm,
               decoration: BoxDecoration(
                 color: AppColors.upiBlue.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                icon,
-                color: AppColors.upiBlue,
-                size: 20,
-              ),
+              child: Icon(icon, color: AppColors.upiBlue, size: 20),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -14044,7 +14103,7 @@ class _DashboardPageState extends State<DashboardPage>
       height: 280,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppRadii.card),
         border: Border.all(color: Colors.grey[200]!, width: 1.5),
       ),
       child: Center(
@@ -14067,7 +14126,7 @@ class _DashboardPageState extends State<DashboardPage>
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.xs),
             LiveTranslatedText(
               'Add sales data to see visualizations',
               style: TextStyle(color: Colors.grey[300], fontSize: 13),
@@ -14105,7 +14164,7 @@ class _DashboardPageState extends State<DashboardPage>
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         color: Colors.grey[50],
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadii.button),
         border: Border.all(color: Colors.grey[200]!),
       ),
       child: Row(
@@ -14117,9 +14176,9 @@ class _DashboardPageState extends State<DashboardPage>
             padding: const EdgeInsets.symmetric(horizontal: 2),
             child: Material(
               color: isSelected ? filterColor : Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadii.input),
               child: InkWell(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadii.input),
                 onTap: () {
                   _onFilterChanged(index);
                   if (kDebugMode)
@@ -14145,7 +14204,7 @@ class _DashboardPageState extends State<DashboardPage>
                   ),
                   decoration: BoxDecoration(
                     color: isSelected ? filterColor : Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadii.input),
                     boxShadow: isSelected
                         ? [
                             BoxShadow(
@@ -14199,7 +14258,7 @@ class _DashboardPageState extends State<DashboardPage>
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: AppSpacing.paddingSm,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
@@ -14214,7 +14273,7 @@ class _DashboardPageState extends State<DashboardPage>
               ),
               child: Icon(icon, color: color, size: 22),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.xs),
             LiveTranslatedText(
               title,
               textAlign: TextAlign.center,
@@ -14239,7 +14298,7 @@ class _DashboardPageState extends State<DashboardPage>
       builder: (BuildContext context) => Dialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: Container(
-          padding: const EdgeInsets.all(24),
+          padding: AppSpacing.paddingMd,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             gradient: LinearGradient(
@@ -14257,7 +14316,7 @@ class _DashboardPageState extends State<DashboardPage>
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    padding: AppSpacing.paddingSm,
                     decoration: BoxDecoration(
                       color: const Color(0xFFF59E0B).withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(10),
@@ -14280,7 +14339,7 @@ class _DashboardPageState extends State<DashboardPage>
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.sm),
               LiveTranslatedText(
                 '${AppLocalizations.of(context).total} ${AppLocalizations.of(context).products}: ${uniqueProducts.length}',
                 style: TextStyle(
@@ -14289,7 +14348,7 @@ class _DashboardPageState extends State<DashboardPage>
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.sm),
               Divider(color: Colors.grey[300]),
               const SizedBox(height: 12),
               SizedBox(
@@ -14369,14 +14428,14 @@ class _DashboardPageState extends State<DashboardPage>
                         },
                       ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.sm),
               ElevatedButton(
                 onPressed: () => Navigator.pop(context),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFF59E0B),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadii.input),
                   ),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 32,
@@ -14399,7 +14458,9 @@ class _DashboardPageState extends State<DashboardPage>
     showDialog(
       context: context,
       builder: (BuildContext context) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.card),
+        ),
         backgroundColor:
             Colors.transparent, // Let the widget handle its own look
         child: SingleChildScrollView(
@@ -14420,7 +14481,7 @@ class _DashboardPageState extends State<DashboardPage>
       builder: (BuildContext context) => Dialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: Container(
-          padding: const EdgeInsets.all(24),
+          padding: AppSpacing.paddingMd,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             gradient: LinearGradient(
@@ -14440,7 +14501,7 @@ class _DashboardPageState extends State<DashboardPage>
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    padding: AppSpacing.paddingSm,
                     decoration: BoxDecoration(
                       color: const Color(0xFF8B5CF6).withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(10),
@@ -14466,10 +14527,10 @@ class _DashboardPageState extends State<DashboardPage>
               const SizedBox(height: 20),
               // Store Info
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: AppSpacing.paddingSm,
                 decoration: BoxDecoration(
                   color: isDarkMode ? const Color(0xFF3A3A3A) : Colors.white,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.input),
                   border: Border.all(
                     color: isDarkMode ? Colors.grey[700]! : Colors.grey[300]!,
                   ),
@@ -14497,13 +14558,13 @@ class _DashboardPageState extends State<DashboardPage>
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.sm),
               // App Settings
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: AppSpacing.paddingSm,
                 decoration: BoxDecoration(
                   color: isDarkMode ? const Color(0xFF3A3A3A) : Colors.white,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.input),
                   border: Border.all(
                     color: isDarkMode ? Colors.grey[700]! : Colors.grey[300]!,
                   ),
@@ -14552,7 +14613,7 @@ class _DashboardPageState extends State<DashboardPage>
                         vertical: 12,
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadii.input),
                         side: BorderSide(color: Colors.grey[300]!),
                       ),
                     ),
@@ -14563,7 +14624,7 @@ class _DashboardPageState extends State<DashboardPage>
                       backgroundColor: Colors.red.withValues(alpha: 0.1),
                       foregroundColor: Colors.red,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadii.input),
                       ),
                     ),
                     onPressed: () => _performLogout(context),
@@ -14633,12 +14694,12 @@ class _DashboardPageState extends State<DashboardPage>
         builder: (ctx, setDlgState) => AlertDialog(
           backgroundColor: const Color(0xFF0D1018),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(AppRadii.card),
           ),
           title: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: AppSpacing.paddingXs,
                 decoration: BoxDecoration(
                   color: const Color(0xFF22C55E).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
@@ -14685,7 +14746,7 @@ class _DashboardPageState extends State<DashboardPage>
                       height: 220,
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(AppRadii.button),
                         boxShadow: [
                           BoxShadow(
                             color: const Color(
@@ -14714,7 +14775,7 @@ class _DashboardPageState extends State<DashboardPage>
                       height: 220,
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(AppRadii.button),
                         boxShadow: [
                           BoxShadow(
                             color: const Color(
@@ -14805,7 +14866,7 @@ class _DashboardPageState extends State<DashboardPage>
                         height: 180,
                         decoration: BoxDecoration(
                           color: Color(0xFF22C55E).withValues(alpha: 0.07),
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(AppRadii.button),
                           border: Border.all(
                             color: Color(0xFF22C55E).withValues(alpha: 0.4),
                             width: 2,
@@ -14842,14 +14903,14 @@ class _DashboardPageState extends State<DashboardPage>
                         ),
                       ),
                     ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.sm),
 
                   // Sound Settings Section
                   Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: AppSpacing.paddingSm,
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.03),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadii.button),
                       border: Border.all(
                         color: Colors.white.withValues(alpha: 0.05),
                       ),
@@ -14976,7 +15037,9 @@ class _DashboardPageState extends State<DashboardPage>
                                   vertical: 0,
                                 ),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadii.small,
+                                  ),
                                 ),
                               ),
                               child: LiveTranslatedText(
@@ -14989,12 +15052,12 @@ class _DashboardPageState extends State<DashboardPage>
                             ),
                           ],
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppSpacing.sm),
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.03),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppRadii.input),
                             border: Border.all(color: Colors.white10),
                           ),
                           child: Column(
@@ -15008,7 +15071,7 @@ class _DashboardPageState extends State<DashboardPage>
                                     color: Color(0xFF22C55E),
                                     size: 14,
                                   ),
-                                  const SizedBox(width: 8),
+                                  const SizedBox(width: AppSpacing.xs),
                                   LiveTranslatedText(
                                     'Play Store Compliance',
                                     style: GoogleFonts.poppins(
@@ -15034,7 +15097,7 @@ class _DashboardPageState extends State<DashboardPage>
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.sm),
 
                   if (_qrImageBytes != null)
                     TextButton.icon(
@@ -15171,7 +15234,7 @@ class _DashboardPageState extends State<DashboardPage>
         color: Theme.of(context).brightness == Brightness.dark
             ? AppColors.surfaceDark.withValues(alpha: 0.6)
             : Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppRadii.card),
         border: Border.all(
           color: AppColors.primary.withValues(alpha: 0.15),
           width: 2,
@@ -15183,7 +15246,7 @@ class _DashboardPageState extends State<DashboardPage>
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: AppSpacing.paddingXs,
                 decoration: BoxDecoration(
                   color: AppColors.accent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
@@ -15208,7 +15271,7 @@ class _DashboardPageState extends State<DashboardPage>
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.md),
           Expanded(
             child: ScatterChart(
               ScatterChartData(
@@ -15278,7 +15341,7 @@ class _DashboardPageState extends State<DashboardPage>
           Container(
             height: MediaQuery.of(context).size.height * 0.55,
             margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(8),
+            padding: AppSpacing.paddingXs,
             child: logoBytes != null
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(20),
@@ -15475,7 +15538,7 @@ class _DashboardPageState extends State<DashboardPage>
             ),
           const Spacer(),
           Divider(color: Colors.grey[200]),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.sm),
           _buildSidebarItem(
             Icons.logout,
             AppLocalizations.of(context).logout,
@@ -15524,12 +15587,15 @@ class _DashboardPageState extends State<DashboardPage>
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         margin: const EdgeInsets.only(bottom: 12, right: 100),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: 12,
+        ),
         decoration: BoxDecoration(
           color: isSelected
               ? const Color(0xFF6366F1).withValues(alpha: 0.15)
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadii.button),
           border: Border.all(
             color: isSelected
                 ? const Color(0xFF6366F1).withValues(alpha: 0.3)
@@ -15545,7 +15611,7 @@ class _DashboardPageState extends State<DashboardPage>
                   : const Color(0xFF6B7280),
               size: 22,
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: LiveTranslatedText(
                 title,
@@ -15631,7 +15697,7 @@ class _DashboardPageState extends State<DashboardPage>
           String? helper,
         }) {
           return Container(
-            padding: const EdgeInsets.all(16),
+            padding: AppSpacing.paddingSm,
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.075),
               borderRadius: BorderRadius.circular(18),
@@ -15644,7 +15710,7 @@ class _DashboardPageState extends State<DashboardPage>
                   height: 38,
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadii.input),
                   ),
                   child: Icon(icon, color: color, size: 19),
                 ),
@@ -15800,7 +15866,7 @@ class _DashboardPageState extends State<DashboardPage>
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.sm),
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(18),
@@ -15854,7 +15920,7 @@ class _DashboardPageState extends State<DashboardPage>
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.sm),
                 Row(
                   children: [
                     Expanded(
@@ -15903,7 +15969,7 @@ class _DashboardPageState extends State<DashboardPage>
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.xs),
                 LiveTranslatedText(
                   'Closing uses the same canonical daily analytics shown on the dashboard, so the values stay consistent.',
                   style: GoogleFonts.poppins(
@@ -16269,7 +16335,8 @@ class _DashboardPageState extends State<DashboardPage>
             bottomNavigationBar: bottomNavigationBar,
             body: ErrorBoundary(
               onError: (error, stack) {
-                if (kDebugMode) debugPrint('🔴 Dashboard Error: $error\n$stack');
+                if (kDebugMode)
+                  debugPrint('🔴 Dashboard Error: $error\n$stack');
               },
               child: AppBackground(
                 child: RefreshIndicator(
@@ -16287,412 +16354,424 @@ class _DashboardPageState extends State<DashboardPage>
                     children: [
                       _buildGreetingHeader(),
 
-                    // Put the owner's daily results and actions before setup and
-                    // reporting content so the most time-sensitive work is visible
-                    // near the top of the dashboard.
-                    _buildLowStockBanner(),
-                    if (!_isStaffMode) _buildPendingOnlineOrdersNotice(),
-                    if (_pendingInvoices.isNotEmpty) _buildPendingInvoices(),
-                    if (!_isStaffMode) _buildModernPerformanceOverview(),
+                      // Put the owner's daily results and actions before setup and
+                      // reporting content so the most time-sensitive work is visible
+                      // near the top of the dashboard.
+                      _buildLowStockBanner(),
+                      if (!_isStaffMode) _buildPendingOnlineOrdersNotice(),
+                      if (_pendingInvoices.isNotEmpty) _buildPendingInvoices(),
+                      if (!_isStaffMode) _buildModernPerformanceOverview(),
 
-                    // Keep the local payment detection history easy to reach.
-                    Card(
-                      margin: const EdgeInsets.only(bottom: 16),
-                      elevation: 0,
-                      color: isDarkMode
-                          ? const Color(0xFF0F2922)
-                          : const Color(0xFFE8F5E9),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        side: BorderSide(
-                          color: isDarkMode
-                              ? const Color(0xFF1E4D3E)
-                              : const Color(0xFFA5D6A7),
+                      // Keep the local payment detection history easy to reach.
+                      Card(
+                        margin: const EdgeInsets.only(bottom: 16),
+                        elevation: 0,
+                        color: isDarkMode
+                            ? const Color(0xFF0F2922)
+                            : const Color(0xFFE8F5E9),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadii.button),
+                          side: BorderSide(
+                            color: isDarkMode
+                                ? const Color(0xFF1E4D3E)
+                                : const Color(0xFFA5D6A7),
+                          ),
                         ),
-                      ),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: isDarkMode
-                              ? const Color(0xFF134E4A)
-                              : const Color(0xFFC8E6C9),
-                          child: Icon(
-                            Icons.account_balance_wallet_outlined,
+                        child: ListTile(
+                          leading: CircleAvatar(
+                            backgroundColor: isDarkMode
+                                ? const Color(0xFF134E4A)
+                                : const Color(0xFFC8E6C9),
+                            child: Icon(
+                              Icons.account_balance_wallet_outlined,
+                              color: isDarkMode
+                                  ? const Color(0xFF5EEAD4)
+                                  : const Color(0xFF2E7D32),
+                            ),
+                          ),
+                          title: LiveTranslatedText(
+                            'Online Payment History',
+                            style: TextStyle(
+                              color: isDarkMode
+                                  ? const Color(0xFFA7F3D0)
+                                  : const Color(0xFF1B5E20),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          subtitle: LiveTranslatedText(
+                            'View detected and confirmed incoming payments',
+                            style: TextStyle(
+                              color: isDarkMode
+                                  ? const Color(0xFF6EE7B7)
+                                  : const Color(0xFF2E7D32),
+                            ),
+                          ),
+                          trailing: Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            size: 16,
                             color: isDarkMode
                                 ? const Color(0xFF5EEAD4)
                                 : const Color(0xFF2E7D32),
                           ),
-                        ),
-                        title: LiveTranslatedText(
-                          'Online Payment History',
-                          style: TextStyle(
-                            color: isDarkMode
-                                ? const Color(0xFFA7F3D0)
-                                : const Color(0xFF1B5E20),
-                            fontWeight: FontWeight.w700,
+                          onTap: () => Navigator.pushNamed(
+                            context,
+                            '/online-payment-history',
                           ),
                         ),
-                        subtitle: LiveTranslatedText(
-                          'View detected and confirmed incoming payments',
-                          style: TextStyle(
-                            color: isDarkMode
-                                ? const Color(0xFF6EE7B7)
-                                : const Color(0xFF2E7D32),
-                          ),
-                        ),
-                        trailing: Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          size: 16,
-                          color: isDarkMode
-                              ? const Color(0xFF5EEAD4)
-                              : const Color(0xFF2E7D32),
-                        ),
-                        onTap: () => Navigator.pushNamed(
-                          context,
-                          '/online-payment-history',
-                        ),
                       ),
-                    ),
 
-                    // 0.0001 ONLINE SHOPPING CTA
-                    // Keep this immediately below the dashboard summary so owners
-                    // can discover and enable marketplace ordering without digging
-                    // through Shop Modules.
-                    if (!_isStaffMode) ...[
-                      _buildOnlineStoreStatusCard(),
-                      const SizedBox(height: 10),
-                      _buildGrowMyShopCard(),
-                      const SizedBox(height: 16),
-                    ],
+                      // 0.0001 ONLINE SHOPPING CTA
+                      // Keep this immediately below the dashboard summary so owners
+                      // can discover and enable marketplace ordering without digging
+                      // through Shop Modules.
+                      if (!_isStaffMode) ...[
+                        _buildOnlineStoreStatusCard(),
+                        const SizedBox(height: 10),
+                        _buildGrowMyShopCard(),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
 
-                    // 0.001 PAYMENT DETECTION SETUP — keep this visible and highlighted
-                    // until the OS reports that every required permission is enabled.
-                    if (!_isStaffMode && _isPermissionsMissing)
-                      _buildPermissionWarning(),
+                      // 0.001 PAYMENT DETECTION SETUP — keep this visible and highlighted
+                      // until the OS reports that every required permission is enabled.
+                      if (!_isStaffMode && _isPermissionsMissing)
+                        _buildPermissionWarning(),
 
-                    // 0.002 PAYMENT DETECTION HEALTH — shown once permissions are
-                    // granted. Previously, once the permission banner disappeared,
-                    // a merchant had no way to know if detection quietly stopped
-                    // working (OS killed the background service, channel went
-                    // stale, etc.) — it just silently failed forever. This surfaces
-                    // the watchdog heartbeat that already existed internally but
-                    // was never rendered anywhere.
-                    if (!_isStaffMode &&
-                        !_isPermissionsMissing &&
-                        _paymentPermissionCheckComplete)
-                      _buildDetectionHealthIndicator(),
+                      // 0.002 PAYMENT DETECTION HEALTH — shown once permissions are
+                      // granted. Previously, once the permission banner disappeared,
+                      // a merchant had no way to know if detection quietly stopped
+                      // working (OS killed the background service, channel went
+                      // stale, etc.) — it just silently failed forever. This surfaces
+                      // the watchdog heartbeat that already existed internally but
+                      // was never rendered anywhere.
+                      if (!_isStaffMode &&
+                          !_isPermissionsMissing &&
+                          _paymentPermissionCheckComplete)
+                        _buildDetectionHealthIndicator(),
 
-                    // 0.01 FIRST LOGIN PROFILE PROMPT
-                    if (shopName.isEmpty ||
-                        shopName == 'My Shop' ||
-                        shopName == 'AI Shop Pro') ...[
-                      Container(
-                        margin: const EdgeInsets.only(bottom: 16),
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: isDarkMode
-                              ? const Color(0xFF13223D)
-                              : const Color(0xFFEFF6FF),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: isDarkMode
-                                ? const Color(0xFF1E3A8A)
-                                : const Color(0xFFBFDBFE),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: isDarkMode
-                                    ? const Color(0xFF1E3A8A)
-                                    : const Color(0xFFDBEAFE),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                Icons.person_add_alt_1,
-                                color: isDarkMode
-                                    ? const Color(0xFF93C5FD)
-                                    : const Color(0xFF2563EB),
-                                size: 24,
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  LiveTranslatedText(
-                                    'Complete Shop Profile',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: isDarkMode
-                                          ? Colors.white
-                                          : const Color(0xFF1E3A8A),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  LiveTranslatedText(
-                                    'Please fill your profile details to get started.',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 12,
-                                      color: isDarkMode
-                                          ? const Color(0xFF93C5FD)
-                                          : const Color(0xFF3B82F6),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            ElevatedButton(
-                              onPressed: () => Navigator.pushNamed(
-                                context,
-                                '/shop-profile',
-                              ).then((_) => _refreshShopProfileAfterEdit()),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF2563EB),
-                                foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 8,
-                                ),
-                                elevation: 0,
-                              ),
-                              child: LiveTranslatedText(
-                                'Fill Now',
-                                style: GoogleFonts.poppins(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-
-                    // 0.05 UNSYNCED SALES WARNING — the only real defense against
-                    // OS-level "Clear app data" wiping local-only sales: make sure
-                    // the shop owner can SEE there's something at risk before they
-                    // ever go near phone settings, rather than finding out after.
-                    if (_unsyncedBillsCount > 0) ...[
-                      const SizedBox(height: 12),
-                      _buildUnsyncedSalesWarning(),
-                    ],
-
-                    if (_analyticsIntegrityErrorCount > 0) ...[
-                      const SizedBox(height: 12),
-                      _buildAnalyticsIntegrityWarning(),
-                    ],
-
-                    // 0.0 Daily Health Score (single owner signal)
-                    if (!_isStaffMode) _buildDailyHealthScoreCard(),
-
-                    // Today's business summary was removed to keep the dashboard lean.
-                    if (!_isStaffMode) _buildMarketingBanner(),
-
-                    // 0.4 ASK RETAIL MIND (AI NATURAL LANGUAGE QUERY)
-                    if (!_isStaffMode) ...[
-                      const SizedBox(height: 12),
-                      DashboardAiQueryCard(
-                        onTap: () => Navigator.pushNamed(context, '/query'),
-                      ),
-                    ],
-
-                    // 0.5 LIVE SALES TICKER
-                    _buildLiveSalesTicker(),
-
-                    // 1. GETTING STARTED (Only for new users with no sales)
-                    if (sales.isEmpty) ...[
-                      _buildGettingStartedSection(),
-                      const SizedBox(height: 32),
-                    ],
-
-                    // 3. SHOP SETUP ALERT (Only if not setup AND has sales - otherwise redundant with getting started)
-                    if (!_isShopSetup && sales.isNotEmpty)
-                      GestureDetector(
-                        onTap: () => Navigator.pushNamed(
-                          context,
-                          '/shop-profile',
-                        ).then((_) => _refreshShopProfileAfterEdit()),
-                        child: Container(
-                          width: double.infinity,
-                          margin: const EdgeInsets.only(bottom: 24),
-                          padding: const EdgeInsets.all(16),
+                      // 0.01 FIRST LOGIN PROFILE PROMPT
+                      if (shopName.isEmpty ||
+                          shopName == 'My Shop' ||
+                          shopName == 'AI Shop Pro') ...[
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 16),
+                          padding: AppSpacing.paddingSm,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                            color: isDarkMode
+                                ? const Color(0xFF13223D)
+                                : const Color(0xFFEFF6FF),
+                            borderRadius: BorderRadius.circular(
+                              AppRadii.button,
                             ),
-                            borderRadius: BorderRadius.circular(16),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(
-                                  0xFF6366F1,
-                                ).withValues(alpha: 0.3),
-                                blurRadius: 15,
-                                offset: const Offset(0, 5),
-                              ),
-                            ],
+                            border: Border.all(
+                              color: isDarkMode
+                                  ? const Color(0xFF1E3A8A)
+                                  : const Color(0xFFBFDBFE),
+                            ),
                           ),
                           child: Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.all(10),
+                                padding: AppSpacing.paddingSm,
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.2),
+                                  color: isDarkMode
+                                      ? const Color(0xFF1E3A8A)
+                                      : const Color(0xFFDBEAFE),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
-                                  Icons.storefront_rounded,
-                                  semanticLabel: 'Storefront Rounded',
-                                  color: Colors.white,
+                                child: Icon(
+                                  Icons.person_add_alt_1,
+                                  color: isDarkMode
+                                      ? const Color(0xFF93C5FD)
+                                      : const Color(0xFF2563EB),
                                   size: 24,
                                 ),
                               ),
-                              const SizedBox(width: 16),
+                              const SizedBox(width: AppSpacing.sm),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     LiveTranslatedText(
-                                      AppLocalizations.of(context).shopDetails,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
+                                      'Complete Shop Profile',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                        color: isDarkMode
+                                            ? Colors.white
+                                            : const Color(0xFF1E3A8A),
                                       ),
                                     ),
+                                    const SizedBox(height: 4),
                                     LiveTranslatedText(
-                                      AppLocalizations.of(
-                                        context,
-                                      ).allContactIncluded,
-                                      style: TextStyle(
-                                        color: Colors.white.withValues(
-                                          alpha: 0.85,
-                                        ),
+                                      'Please fill your profile details to get started.',
+                                      style: GoogleFonts.poppins(
                                         fontSize: 12,
+                                        color: isDarkMode
+                                            ? const Color(0xFF93C5FD)
+                                            : const Color(0xFF3B82F6),
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
-                              const Icon(
-                                Icons.arrow_forward_ios_rounded,
-                                semanticLabel: 'Arrow Forward Ios Rounded',
-                                color: Colors.white,
-                                size: 16,
+                              const SizedBox(width: AppSpacing.xs),
+                              ElevatedButton(
+                                onPressed: () => Navigator.pushNamed(
+                                  context,
+                                  '/shop-profile',
+                                ).then((_) => _refreshShopProfileAfterEdit()),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF2563EB),
+                                  foregroundColor: Colors.white,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadii.small,
+                                    ),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 8,
+                                  ),
+                                  elevation: 0,
+                                ),
+                                child: LiveTranslatedText(
+                                  'Fill Now',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
                         ),
-                      ),
-
-                    // 4. SUMMARY METRICS (KPI Strip)
-                    if (sales.isNotEmpty && !_isStaffMode) ...[
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Row(
-                          children: [
-                            SizedBox(
-                              width: 160,
-                              child: KpiGlassCard(
-                                label: AppLocalizations.of(context).sales,
-                                value: '₹${_formatCompactNumber(totalSales)}',
-                                subtitle: _currentFilterLabel.isEmpty
-                                    ? 'All time'
-                                    : _currentFilterLabel,
-                                icon: Icons.payments,
-                                color: AppColors.primary,
-                                trendPercent: _dailyGrowth,
-                                onTap: () =>
-                                    _scrollToCharts(1), // Open Line Chart
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            SizedBox(
-                              width: 160,
-                              child: KpiGlassCard(
-                                label: AppLocalizations.of(
-                                  context,
-                                ).transactions,
-                                value: totalTransactions.toString(),
-                                subtitle: AppLocalizations.of(context).bills,
-                                icon: Icons.receipt_long,
-                                color: AppColors.secondary,
-                                onTap: () =>
-                                    _scrollToCharts(0), // Open Bar Chart
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            SizedBox(
-                              width: 160,
-                              child: KpiGlassCard(
-                                label: AppLocalizations.of(context).avgOrder,
-                                value: '₹${_formatCompactNumber(averageSale)}',
-                                subtitle: AppLocalizations.of(context).avgOrder,
-                                icon: Icons.insights,
-                                color: AppColors.accent,
-                                onTap: () =>
-                                    _scrollToCharts(2), // Open Pie Chart
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
-                        child: _buildEnhancedTimeFilter(),
-                      ),
-                      const SizedBox(height: 16),
-                      _buildChartSelector(),
-                      const SizedBox(height: 16),
-                      _buildActiveChart(),
-                      const SizedBox(height: 8),
-                      const SizedBox(height: 12),
-                      _buildMonthlyProductChart(),
-                      const SizedBox(height: 24),
-                    ],
-
-                    const SizedBox(height: 8),
-                    // 5. SHOP MODULES
-                    if (!_isStaffMode) ...[
-                      ShopModulesSection(onModuleClosed: _loadSales),
-                      const SizedBox(height: 24),
-                    ],
-
-                    // 6. OPERATIONS & REPORTS
-                    if (!_isStaffMode) ...[
-                      OperationsReportsSection(
-                        onShareDailyReport: _shareDailyReport,
-                        onWorkerManagementClosed: _loadSales,
-                      ),
-                      const SizedBox(height: 16),
-                      const PrinterMonetizationBanner(),
-                      if (!kIsWeb) ...[
-                        const SizedBox(height: 14),
-                        const CompactQuickActions(),
                       ],
-                      const SizedBox(height: 16),
 
-                      // 7. RECENT BILLS
-                      _buildEnhancedRecentTransactions(),
-                      const SizedBox(height: 16),
+                      // 0.05 UNSYNCED SALES WARNING — the only real defense against
+                      // OS-level "Clear app data" wiping local-only sales: make sure
+                      // the shop owner can SEE there's something at risk before they
+                      // ever go near phone settings, rather than finding out after.
+                      if (_unsyncedBillsCount > 0) ...[
+                        const SizedBox(height: 12),
+                        _buildUnsyncedSalesWarning(),
+                      ],
+
+                      if (_analyticsIntegrityErrorCount > 0) ...[
+                        const SizedBox(height: 12),
+                        _buildAnalyticsIntegrityWarning(),
+                      ],
+
+                      // 0.0 Daily Health Score (single owner signal)
+                      if (!_isStaffMode) _buildDailyHealthScoreCard(),
+
+                      // Today's business summary was removed to keep the dashboard lean.
+                      if (!_isStaffMode) _buildMarketingBanner(),
+
+                      // 0.4 ASK RETAIL MIND (AI NATURAL LANGUAGE QUERY)
+                      if (!_isStaffMode) ...[
+                        const SizedBox(height: 12),
+                        DashboardAiQueryCard(
+                          onTap: () => Navigator.pushNamed(context, '/query'),
+                        ),
+                      ],
+
+                      // 0.5 LIVE SALES TICKER
+                      _buildLiveSalesTicker(),
+
+                      // 1. GETTING STARTED (Only for new users with no sales)
+                      if (sales.isEmpty) ...[
+                        _buildGettingStartedSection(),
+                        const SizedBox(height: AppSpacing.lg),
+                      ],
+
+                      // 3. SHOP SETUP ALERT (Only if not setup AND has sales - otherwise redundant with getting started)
+                      if (!_isShopSetup && sales.isNotEmpty)
+                        GestureDetector(
+                          onTap: () => Navigator.pushNamed(
+                            context,
+                            '/shop-profile',
+                          ).then((_) => _refreshShopProfileAfterEdit()),
+                          child: Container(
+                            width: double.infinity,
+                            margin: const EdgeInsets.only(bottom: 24),
+                            padding: AppSpacing.paddingSm,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.button,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(
+                                    0xFF6366F1,
+                                  ).withValues(alpha: 0.3),
+                                  blurRadius: 15,
+                                  offset: const Offset(0, 5),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: AppSpacing.paddingSm,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.2),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.storefront_rounded,
+                                    semanticLabel: 'Storefront Rounded',
+                                    color: Colors.white,
+                                    size: 24,
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      LiveTranslatedText(
+                                        AppLocalizations.of(
+                                          context,
+                                        ).shopDetails,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      LiveTranslatedText(
+                                        AppLocalizations.of(
+                                          context,
+                                        ).allContactIncluded,
+                                        style: TextStyle(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.85,
+                                          ),
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.arrow_forward_ios_rounded,
+                                  semanticLabel: 'Arrow Forward Ios Rounded',
+                                  color: Colors.white,
+                                  size: 16,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                      // 4. SUMMARY METRICS (KPI Strip)
+                      if (sales.isNotEmpty && !_isStaffMode) ...[
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          physics: const BouncingScrollPhysics(),
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Row(
+                            children: [
+                              SizedBox(
+                                width: 160,
+                                child: KpiGlassCard(
+                                  label: AppLocalizations.of(context).sales,
+                                  value: '₹${_formatCompactNumber(totalSales)}',
+                                  subtitle: _currentFilterLabel.isEmpty
+                                      ? 'All time'
+                                      : _currentFilterLabel,
+                                  icon: Icons.payments,
+                                  color: AppColors.primary,
+                                  trendPercent: _dailyGrowth,
+                                  onTap: () =>
+                                      _scrollToCharts(1), // Open Line Chart
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              SizedBox(
+                                width: 160,
+                                child: KpiGlassCard(
+                                  label: AppLocalizations.of(
+                                    context,
+                                  ).transactions,
+                                  value: totalTransactions.toString(),
+                                  subtitle: AppLocalizations.of(context).bills,
+                                  icon: Icons.receipt_long,
+                                  color: AppColors.secondary,
+                                  onTap: () =>
+                                      _scrollToCharts(0), // Open Bar Chart
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              SizedBox(
+                                width: 160,
+                                child: KpiGlassCard(
+                                  label: AppLocalizations.of(context).avgOrder,
+                                  value:
+                                      '₹${_formatCompactNumber(averageSale)}',
+                                  subtitle: AppLocalizations.of(
+                                    context,
+                                  ).avgOrder,
+                                  icon: Icons.insights,
+                                  color: AppColors.accent,
+                                  onTap: () =>
+                                      _scrollToCharts(2), // Open Pie Chart
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          physics: const BouncingScrollPhysics(),
+                          child: _buildEnhancedTimeFilter(),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        _buildChartSelector(),
+                        const SizedBox(height: AppSpacing.sm),
+                        _buildActiveChart(),
+                        const SizedBox(height: AppSpacing.xs),
+                        const SizedBox(height: 12),
+                        _buildMonthlyProductChart(),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+
+                      const SizedBox(height: AppSpacing.xs),
+                      // 5. SHOP MODULES
+                      if (!_isStaffMode) ...[
+                        ShopModulesSection(onModuleClosed: _loadSales),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+
+                      // 6. OPERATIONS & REPORTS
+                      if (!_isStaffMode) ...[
+                        OperationsReportsSection(
+                          onShareDailyReport: _shareDailyReport,
+                          onWorkerManagementClosed: _loadSales,
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        const PrinterMonetizationBanner(),
+                        if (!kIsWeb) ...[
+                          const SizedBox(height: 14),
+                          const CompactQuickActions(),
+                        ],
+                        const SizedBox(height: AppSpacing.sm),
+
+                        // 7. RECENT BILLS
+                        _buildEnhancedRecentTransactions(),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-            ), // closes AppBackground
-          ), // closes ErrorBoundary
-        ),
+              ), // closes AppBackground
+            ), // closes ErrorBoundary
+          ),
         ),
         if (_showFirstSaleCoach)
           FirstSaleCoachOverlay(
@@ -16809,7 +16888,7 @@ class _DashboardPageState extends State<DashboardPage>
                             : startRecording(type),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.all(10),
+                          padding: AppSpacing.paddingSm,
                           decoration: BoxDecoration(
                             color: isRecording
                                 ? Colors.red
@@ -16823,12 +16902,12 @@ class _DashboardPageState extends State<DashboardPage>
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.xs),
                       // Upload Button
                       GestureDetector(
                         onTap: () => pickAudio(type),
                         child: Container(
-                          padding: const EdgeInsets.all(10),
+                          padding: AppSpacing.paddingSm,
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.1),
                             shape: BoxShape.circle,
@@ -16858,7 +16937,7 @@ class _DashboardPageState extends State<DashboardPage>
                         ),
                       ),
                       if (currentPath != null) ...[
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSpacing.xs),
                         // Play preview
                         GestureDetector(
                           onTap: () async {
@@ -16873,7 +16952,7 @@ class _DashboardPageState extends State<DashboardPage>
                             size: 24,
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSpacing.xs),
                         // Delete
                         GestureDetector(
                           onTap: () => setInnerState(() {
@@ -16982,7 +17061,7 @@ class _DashboardPageState extends State<DashboardPage>
                                   color: Colors.blueAccent,
                                   size: 18,
                                 ),
-                                const SizedBox(width: 8),
+                                const SizedBox(width: AppSpacing.xs),
                                 LiveTranslatedText(
                                   'AI Voice Selection',
                                   style: GoogleFonts.poppins(
@@ -16993,7 +17072,7 @@ class _DashboardPageState extends State<DashboardPage>
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: AppSpacing.xs),
                             DropdownButtonFormField<String>(
                               isExpanded: true,
                               dropdownColor: const Color(0xFF1E2235),
@@ -17269,7 +17348,7 @@ class _DashboardPageState extends State<DashboardPage>
           return AlertDialog(
             backgroundColor: const Color(0xFF0F172A),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(AppRadii.card),
             ),
             title: Column(
               children: [
@@ -17646,7 +17725,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.md),
             LiveTranslatedText(
               'Shop Settings Hub',
               style: GoogleFonts.poppins(
@@ -17654,7 +17733,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.xs),
             LiveTranslatedText(
               'Manage branding, payments & data',
               style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey[500]),
@@ -17671,14 +17750,14 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
                     ? const Color(0xFF10B981)
                     : const Color(0xFFEF4444);
                 return Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 16),
+                  margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 12,
                   ),
                   decoration: BoxDecoration(
                     color: statusColor.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadii.input),
                     border: Border.all(
                       color: statusColor.withValues(alpha: 0.3),
                     ),
@@ -17686,10 +17765,10 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
                   child: Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(8),
+                        padding: AppSpacing.paddingXs,
                         decoration: BoxDecoration(
                           color: statusColor.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppRadii.small),
                         ),
                         child: Icon(
                           isConnected
@@ -17732,7 +17811,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
                 );
               },
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.md),
 
             // Live Activity Feed
             if (context
@@ -17758,7 +17837,9 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
                     ),
                   ),
                   Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 16),
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(14),
@@ -17819,13 +17900,13 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
                       },
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpacing.md),
                 ],
               ),
 
             // Profile Header
             _buildProfileHeader(),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.md),
 
             // Branding Section
             _buildSectionHeader('Shop Branding', Icons.brush_rounded),
@@ -17861,7 +17942,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.amber[50],
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadii.input),
                     border: Border.all(color: Colors.amber[200]!),
                   ),
                   child: Row(
@@ -17961,16 +18042,19 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
             ),
 
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: AppSpacing.xs,
+              ),
               child: ListTile(
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadii.button),
                 ),
                 leading: Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: AppSpacing.paddingSm,
                   decoration: BoxDecoration(
                     color: Colors.blueGrey.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadii.input),
                   ),
                   child: Icon(
                     widget.isDarkMode
@@ -18046,7 +18130,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
 
             const SizedBox(height: 40),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: ElevatedButton(
                 onPressed: () {
                   widget.onSave(
@@ -18144,7 +18228,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
                     ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.sm),
           LiveTranslatedText(
             _shopCtrl.text.isEmpty ? 'My Shop' : _shopCtrl.text,
             style: GoogleFonts.poppins(
@@ -18164,7 +18248,10 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
 
   Widget _buildSectionHeader(String title, IconData icon) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: 12,
+      ),
       child: Row(
         children: [
           Icon(icon, size: 18, color: const Color(0xFF1F2937)),
@@ -18188,7 +18275,10 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
     required IconData icon,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
       child: TextField(
         controller: ctrl,
         onChanged: (v) => setState(() {}),
@@ -18220,7 +18310,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
             borderRadius: BorderRadius.circular(14),
             borderSide: const BorderSide(color: Color(0xFF6366F1), width: 1.5),
           ),
-          contentPadding: const EdgeInsets.all(16),
+          contentPadding: AppSpacing.paddingSm,
         ),
       ),
     );
@@ -18233,7 +18323,10 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
     VoidCallback onTap,
   ) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: 12,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -18257,7 +18350,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
               width: double.infinity,
               decoration: BoxDecoration(
                 color: Colors.grey[50],
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppRadii.button),
                 border: Border.all(color: Colors.grey[200]!, width: 1.5),
               ),
               child: bytes != null
@@ -18310,7 +18403,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
                           color: Colors.grey[300],
                           size: 32,
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: AppSpacing.xs),
                         LiveTranslatedText(
                           'TAP TO UPLOAD',
                           style: GoogleFonts.poppins(
@@ -18337,15 +18430,20 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
     required Color color,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: 4,
+      ),
       child: ListTile(
         onTap: onTap,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.button),
+        ),
         leading: Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadii.input),
           ),
           child: Icon(icon, color: color, size: 20),
         ),
@@ -18457,7 +18555,7 @@ class _AiFeatureCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.paddingSm,
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
@@ -18473,14 +18571,14 @@ class _AiFeatureCard extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: AppSpacing.paddingSm,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadii.input),
               ),
               child: Icon(icon, color: color, size: 24),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

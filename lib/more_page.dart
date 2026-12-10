@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'tutorial_service.dart';
 import 'tour/tour_manager.dart';
+import 'visual_widgets.dart';
 
 /// A mobile-first hub for less frequently used Retail Mind modules.
 class MorePage extends StatelessWidget {
@@ -157,7 +158,7 @@ class MorePage extends StatelessWidget {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(AppRadii.card),
                     boxShadow: [
                       BoxShadow(
                         color: _primary.withValues(alpha: 0.18),
@@ -261,7 +262,7 @@ class MorePage extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppRadii.button),
                     border: Border.all(color: const Color(0xFFE5EAF3)),
                   ),
                   child: Row(
@@ -340,7 +341,9 @@ Future<void> _onActionTap(BuildContext context, _MoreAction action) async {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Feature tours reset. They will show again on next visit.'),
+        content: Text(
+          'Feature tours reset. They will show again on next visit.',
+        ),
         backgroundColor: Colors.green,
         duration: Duration(seconds: 2),
       ),
@@ -390,7 +393,7 @@ class _MoreActionCard extends StatelessWidget {
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: action.color.withValues(alpha: 0.11),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadii.input),
                     ),
                     child: Icon(action.icon, color: action.color, size: 21),
                   ),

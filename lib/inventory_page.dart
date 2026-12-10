@@ -996,7 +996,7 @@ class _InventoryPageState extends State<InventoryPage>
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: const Color(0xFFF1F5F9),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadii.input),
         border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
       child: Center(child: image),
@@ -1075,13 +1075,13 @@ class _InventoryPageState extends State<InventoryPage>
                     final item = images[index];
                     final url = item['image_url']?.toString() ?? '';
                     return InkWell(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadii.input),
                       onTap: () => Navigator.of(dialogContext).pop(url),
                       child: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           border: Border.all(color: const Color(0xFFE2E8F0)),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(AppRadii.input),
                         ),
                         child: Row(
                           children: [
@@ -1844,7 +1844,9 @@ class _InventoryPageState extends State<InventoryPage>
                               color: _isListening
                                   ? Colors.red.withValues(alpha: 0.1)
                                   : _primary.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.input,
+                              ),
                               border: Border.all(
                                 color: _isListening
                                     ? Colors.red.withValues(alpha: 0.3)
@@ -1948,7 +1950,9 @@ class _InventoryPageState extends State<InventoryPage>
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: _primary.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.input,
+                              ),
                               border: Border.all(
                                 color: _primary.withValues(alpha: 0.3),
                               ),
@@ -1999,36 +2003,40 @@ class _InventoryPageState extends State<InventoryPage>
                     value: _catC.text.isEmpty ? null : _catC.text,
                     decoration: InputDecoration(
                       labelText: 'Category',
-                      prefixIcon: Icon(Icons.category, color: _primary, size: 20),
+                      prefixIcon: Icon(
+                        Icons.category,
+                        color: _primary,
+                        size: 20,
+                      ),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadii.input),
                         borderSide: BorderSide(color: Colors.grey.shade300),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadii.input),
                         borderSide: BorderSide(color: Colors.grey.shade300),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadii.input),
                         borderSide: const BorderSide(color: _primary, width: 2),
                       ),
                       filled: true,
                       fillColor: Colors.grey.shade50,
                     ),
-                    items: [
-                      'Groceries',
-                      'Dairy',
-                      'Personal Care',
-                      'Household',
-                      'Snacks',
-                      'Beverages',
-                      'Custom',
-                    ].map(
-                      (c) => DropdownMenuItem(
-                        value: c,
-                        child: Text(c),
-                      ),
-                    ).toList(),
+                    items:
+                        [
+                              'Groceries',
+                              'Dairy',
+                              'Personal Care',
+                              'Household',
+                              'Snacks',
+                              'Beverages',
+                              'Custom',
+                            ]
+                            .map(
+                              (c) => DropdownMenuItem(value: c, child: Text(c)),
+                            )
+                            .toList(),
                     onChanged: (v) {
                       if (v == 'Custom') {
                         _catC.clear();
@@ -2043,7 +2051,7 @@ class _InventoryPageState extends State<InventoryPage>
                     decoration: BoxDecoration(
                       color: const Color(0xFFF8FAFC),
                       border: Border.all(color: const Color(0xFFE2E8F0)),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadii.button),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2172,15 +2180,15 @@ class _InventoryPageState extends State<InventoryPage>
                         size: 20,
                       ),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadii.input),
                         borderSide: BorderSide(color: Colors.grey.shade300),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadii.input),
                         borderSide: BorderSide(color: Colors.grey.shade300),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadii.input),
                         borderSide: const BorderSide(color: _primary, width: 2),
                       ),
                       filled: true,
@@ -2215,7 +2223,7 @@ class _InventoryPageState extends State<InventoryPage>
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(AppRadii.input),
                         ),
                       ),
                       // 🔧 FIX: this button previously had no loading state at
@@ -2289,10 +2297,7 @@ class _InventoryPageState extends State<InventoryPage>
         decoration: InputDecoration(
           labelText: label,
           helperText: helperText,
-          helperStyle: TextStyle(
-            fontSize: 11,
-            color: Colors.grey.shade600,
-          ),
+          helperStyle: TextStyle(fontSize: 11, color: Colors.grey.shade600),
           prefixIcon: Icon(icon, color: _primary, size: 20),
           suffixIcon: GuidedFieldControls(
             step: 'inputField',
@@ -2300,15 +2305,15 @@ class _InventoryPageState extends State<InventoryPage>
             languageCode: context.read<LanguageProvider>().locale.languageCode,
           ),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadii.input),
             borderSide: BorderSide(color: Colors.grey.shade300),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadii.input),
             borderSide: BorderSide(color: Colors.grey.shade300),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadii.input),
             borderSide: const BorderSide(color: _primary, width: 2),
           ),
           filled: true,
@@ -2375,7 +2380,9 @@ class _InventoryPageState extends State<InventoryPage>
               onPressed: () async {
                 final code = await Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const QrScannerPage()),
+                  MaterialPageRoute(
+                    builder: (context) => const QrScannerPage(),
+                  ),
                 );
                 if (code != null && mounted) {
                   // Check if it's in local inventory first
@@ -2465,7 +2472,9 @@ class _InventoryPageState extends State<InventoryPage>
           backgroundColor: const Color(0xFF4F46E5),
           foregroundColor: Colors.white,
           elevation: 4,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.button),
+          ),
           icon: const Icon(Icons.add_rounded),
           label: LiveTranslatedText(
             l.addProduct,
@@ -2493,7 +2502,7 @@ class _InventoryPageState extends State<InventoryPage>
               height: 56,
               decoration: BoxDecoration(
                 color: colors.primaryContainer,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadii.input),
               ),
               child: Icon(
                 Icons.inventory_2_outlined,
@@ -2522,7 +2531,7 @@ class _InventoryPageState extends State<InventoryPage>
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: colors.errorContainer,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppRadii.small),
                   border: Border.all(
                     color: colors.error.withValues(alpha: 0.3),
                   ),
@@ -2557,7 +2566,7 @@ class _InventoryPageState extends State<InventoryPage>
                   side: BorderSide(color: colors.outline),
                   minimumSize: const Size.fromHeight(48),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppRadii.small),
                   ),
                 ),
               ),
@@ -2572,7 +2581,7 @@ class _InventoryPageState extends State<InventoryPage>
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppRadii.small),
                 ),
               ),
             ),
@@ -2761,15 +2770,15 @@ class _InventoryPageState extends State<InventoryPage>
                     vertical: 12,
                   ),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppRadii.small),
                     borderSide: BorderSide(color: colors.outlineVariant),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppRadii.small),
                     borderSide: BorderSide(color: colors.outlineVariant),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppRadii.small),
                     borderSide: BorderSide(color: colors.primary, width: 1.5),
                   ),
                 ),
@@ -2802,7 +2811,7 @@ class _InventoryPageState extends State<InventoryPage>
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: colors.primaryContainer,
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(AppRadii.small),
                           ),
                           child: Icon(
                             Icons.search_off_rounded,
@@ -2875,7 +2884,7 @@ class _InventoryPageState extends State<InventoryPage>
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: isDark ? 0.24 : 0.14),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppRadii.small),
                 ),
                 child: Icon(icon, size: 16, color: color),
               ),
@@ -3335,7 +3344,7 @@ class _InventoryPageState extends State<InventoryPage>
                     label: const LiveTranslatedText('Unit of Measure'),
                     prefixIcon: const Icon(Icons.scale_rounded),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadii.input),
                     ),
                   ),
                   items: supportedUnits
@@ -3361,7 +3370,7 @@ class _InventoryPageState extends State<InventoryPage>
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadii.input),
                       ),
                     ),
                     onPressed: isSaving
@@ -3627,7 +3636,7 @@ class _InventoryPageState extends State<InventoryPage>
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: const Color(0xFFEEF2FF),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadii.input),
           border: Border.all(color: _primary.withValues(alpha: 0.32), width: 1),
         ),
         child: const Icon(Icons.language_rounded, color: _primary, size: 23),

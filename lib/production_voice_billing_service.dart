@@ -9,7 +9,12 @@ import 'voice_billing_safety_policy.dart';
 /// Production voice-billing line produced after speech normalization,
 /// multilingual parsing, catalog resolution, and price/unit enrichment.
 class VoiceBillingLine {
-  final String name;
+  final String name; // Canonical English name used for inventory matching
+  final String? displayName; // Display name in the selected language - UI only
+  final String? displayLanguage; // Language code of the display name
+  final bool
+  nameNeedsConfirmation; // Whether the product translation needs review
+  final String? nameWarning; // Explanation for uncertain translation
   final double quantity;
   final String unit;
   final double price;
@@ -22,6 +27,10 @@ class VoiceBillingLine {
 
   const VoiceBillingLine({
     required this.name,
+    this.displayName,
+    this.displayLanguage,
+    this.nameNeedsConfirmation = false,
+    this.nameWarning,
     required this.quantity,
     required this.unit,
     required this.price,
@@ -36,6 +45,10 @@ class VoiceBillingLine {
   Map<String, dynamic> toMap() => {
     'name': name,
     'product_name': name,
+    'display_name': displayName,
+    'display_language': displayLanguage,
+    'name_needs_confirmation': nameNeedsConfirmation,
+    'name_warning': nameWarning,
     'qty': quantity,
     'quantity': quantity,
     'unit': unit,
@@ -510,9 +523,11 @@ class ProductionVoiceBillingService {
     for (final line in lines) {
       final idx = merged.indexWhere((existing) {
         final sameName =
-            existing.name.trim().toLowerCase() == line.name.trim().toLowerCase();
+            existing.name.trim().toLowerCase() ==
+            line.name.trim().toLowerCase();
         final sameUnit =
-            existing.unit.trim().toLowerCase() == line.unit.trim().toLowerCase();
+            existing.unit.trim().toLowerCase() ==
+            line.unit.trim().toLowerCase();
         return sameName &&
             VoiceBillingSafetyPolicy.canMerge(
               currentName: existing.name,
@@ -539,6 +554,11 @@ class ProductionVoiceBillingService {
 
       merged[idx] = VoiceBillingLine(
         name: previous.name,
+        displayName: previous.displayName ?? line.displayName,
+        displayLanguage: previous.displayLanguage ?? line.displayLanguage,
+        nameNeedsConfirmation:
+            previous.nameNeedsConfirmation || line.nameNeedsConfirmation,
+        nameWarning: previous.nameWarning ?? line.nameWarning,
         quantity: previous.quantity + line.quantity,
         unit: previous.unit.isNotEmpty ? previous.unit : line.unit,
         price: preferredPrice,

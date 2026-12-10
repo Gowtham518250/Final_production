@@ -33,6 +33,34 @@ class NotificationService {
   @visibleForTesting
   static int allocateNotificationIdForTesting() => _nextLocalNotificationId();
 
+  /// Send a silent test notification to register the app in Android notification settings
+  /// This is called after permission is granted to ensure the app appears in "Device & app notifications"
+  Future<void> _sendTestNotification() async {
+    if (!kIsWeb && Platform.isAndroid) {
+      try {
+        const androidDetails = AndroidNotificationDetails(
+          'export_channel',
+          'Data Exports',
+          channelDescription: 'Notifications for completed data exports',
+          importance: Importance.low,
+          priority: Priority.low,
+          playSound: false,
+          enableVibration: false,
+          autoCancel: true,
+        );
+
+        await _notificationsPlugin.show(
+          _nextLocalNotificationId(),
+          'Retail Mind',
+          'Notifications are ready',
+          const NotificationDetails(android: androidDetails),
+        );
+      } catch (e) {
+        if (kDebugMode) debugPrint('⚠️ Test notification error: $e');
+      }
+    }
+  }
+
   // 🔒 CRITICAL: Track initialization state to prevent re-entry
   bool _isInitialized = false;
   bool _isInitializing = false;
@@ -83,7 +111,8 @@ class NotificationService {
             },
       );
 
-      // Create notification channel for Android 8.0+
+      // Create notification channel for Android 8.0+ BEFORE requesting permission
+      // This ensures the app appears in system notification settings
       if (!kIsWeb && Platform.isAndroid) {
         try {
           final androidPlugin = _notificationsPlugin
@@ -91,26 +120,57 @@ class NotificationService {
                 AndroidFlutterLocalNotificationsPlugin
               >();
 
-          const AndroidNotificationChannel channel = AndroidNotificationChannel(
-            'export_channel',
-            'Data Exports',
-            description: 'Notifications for completed data exports',
-            importance: Importance.max,
-          );
+          // Create multiple channels so the app is properly registered in system settings
+          const channels = [
+            AndroidNotificationChannel(
+              'export_channel',
+              'Data Exports',
+              description: 'Notifications for completed data exports',
+              importance: Importance.max,
+            ),
+            AndroidNotificationChannel(
+              'payment_detection_alerts_audible',
+              'Payment Alerts',
+              description: 'Local payment-detection alerts from Retail Mind.',
+              importance: Importance.high,
+            ),
+            AndroidNotificationChannel(
+              'payment_detection_alerts_silent',
+              'Payment Alerts (Silent)',
+              description: 'Silent payment-detection alerts from Retail Mind.',
+              importance: Importance.high,
+            ),
+          ];
 
-          await androidPlugin?.createNotificationChannel(channel);
+          for (final channel in channels) {
+            await androidPlugin?.createNotificationChannel(channel);
+          }
 
-          if (kDebugMode) debugPrint('✅ Android notification channel created');
+          if (kDebugMode) debugPrint('✅ Android notification channels created');
         } catch (e) {
           if (kDebugMode)
-            debugPrint('⚠️ Error creating notification channel: $e');
+            debugPrint('⚠️ Error creating notification channels: $e');
         }
 
-        // Request permission explicitly for Android 13+ using permission_handler
+        // Request permission explicitly for Android 13+ AFTER creating channels
         try {
           final status = await Permission.notification.request();
           if (kDebugMode)
             debugPrint('📱 Notification permission status: $status');
+
+          // Send a test notification to ensure the app appears in system notification settings
+          // This is required for Android to list the app in "Device & app notifications"
+          if (status.isGranted) {
+            try {
+              await _sendTestNotification();
+              if (kDebugMode)
+                debugPrint(
+                  '✅ Test notification sent to register app in settings',
+                );
+            } catch (e) {
+              if (kDebugMode) debugPrint('⚠️ Test notification failed: $e');
+            }
+          }
         } catch (e) {
           if (kDebugMode)
             debugPrint('⚠️ Error requesting notification permission: $e');

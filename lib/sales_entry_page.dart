@@ -518,7 +518,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             appBar: AppBar(title: const LiveTranslatedText('Voice billing')),
             body: SafeArea(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                padding: AppSpacing.paddingSm,
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 620),
@@ -605,7 +605,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 _openVoiceBillingAssistant();
               },
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.xs),
           ],
         ),
       ),
@@ -834,7 +834,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.sm),
             LiveTranslatedText(
               '1. Voice Input (Mic) Language:',
               style: GoogleFonts.poppins(
@@ -842,7 +842,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 fontSize: 14,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.xs),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -894,7 +894,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       .toList(),
             ),
             const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16.0),
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
               child: Divider(),
             ),
             LiveTranslatedText(
@@ -906,10 +906,10 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             ),
             const SizedBox(height: 12),
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.paddingSm,
               decoration: BoxDecoration(
                 color: Colors.blue.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadii.input),
                 border: Border.all(color: Colors.blue.withValues(alpha: 0.2)),
               ),
               child: Row(
@@ -1236,7 +1236,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
         title: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: AppSpacing.paddingXs,
               decoration: BoxDecoration(
                 color: const Color(0xFF6366F1).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
@@ -1267,7 +1267,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
               'I heard:',
               style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.xs),
             ...preview.map(
               (item) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
@@ -1278,7 +1278,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       color: Color(0xFF10B981),
                       size: 18,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: LiveTranslatedText(
                         item,
@@ -1327,7 +1327,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
               backgroundColor: const Color(0xFF6366F1),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadii.input),
               ),
             ),
             onPressed: () => Navigator.pop(ctx, true),
@@ -1348,7 +1348,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             content: Row(
               children: [
                 const Icon(Icons.check_circle, color: Colors.white),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.xs),
                 LiveTranslatedText(
                   '✅ ${segments.length} items added by Voice AI!',
                   style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
@@ -1358,7 +1358,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             backgroundColor: const Color(0xFF10B981),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadii.input),
             ),
             duration: const Duration(seconds: 3),
           ),
@@ -1678,7 +1678,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
         builder: (ctx) => AlertDialog(
           backgroundColor: Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadii.button),
           ),
           title: Row(
             children: [
@@ -1923,7 +1923,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
               content: Row(
                 children: [
                   const Icon(Icons.warning_amber_rounded, color: Colors.white),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: LiveTranslatedText(
                       '⚠️ LOW STOCK: $pName (Only $stockQty left)',
@@ -1938,7 +1938,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
               duration: const Duration(seconds: 4),
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadii.input),
               ),
             ),
           );
@@ -2121,7 +2121,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                                     .languageCode,
                               ),
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.input,
+                                ),
                               ),
                             ),
                           ),
@@ -2145,7 +2147,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                                     .languageCode,
                               ),
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.input,
+                                ),
                               ),
                             ),
                           ),
@@ -2169,10 +2173,19 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                                     .languageCode,
                               ),
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.input,
+                                ),
                               ),
                             ),
                           ),
+                          const SizedBox(height: 12),
+                          const Divider(
+                            height: 24,
+                            thickness: 1,
+                            color: AppColors.border,
+                          ),
+                          const SizedBox(height: 12),
                         ],
                       ),
                     ),
@@ -2182,7 +2195,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       child: Container(
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.72),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(AppRadii.input),
                         ),
                         child: Center(
                           child: Column(
@@ -2232,7 +2245,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                     foregroundColor: Colors.white,
                     minimumSize: const Size(108, 46),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadii.input),
                     ),
                   ),
                   onPressed: isSaving
@@ -2290,8 +2303,10 @@ class _SalesEntryPageState extends State<SalesEntryPage>
         ? const Color(0xFFEF4444)
         : const Color(0xFF10B981),
     behavior: SnackBarBehavior.floating,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    margin: const EdgeInsets.all(16),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadii.input),
+    ),
+    margin: AppSpacing.paddingSm,
   );
 
   List<Map<String, dynamic>> _knownProducts = [];
@@ -3223,7 +3238,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.sm),
             TextField(
               controller: amountController,
               keyboardType: TextInputType.number,
@@ -3252,11 +3267,11 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       .languageCode,
                 ),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.input),
                   borderSide: BorderSide.none,
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.input),
                   borderSide: const BorderSide(
                     color: Color(0xFF10B981),
                     width: 2,
@@ -3944,7 +3959,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   ),
                 ),
               ],
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.xs),
               Text(
                 AppLocalization.translateText(
                   'Current balance ₹${remainingDue.toStringAsFixed(2)}. If verified, this sale will show ₹${(remainingDue - estimatedReceipt).toStringAsFixed(2)} remaining.',
@@ -4180,7 +4195,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
       builder: (context) => Dialog(
         backgroundColor: Colors.white,
         insetPadding: const EdgeInsets.all(20),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.card),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -4216,9 +4233,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       border: Border.all(
                         color: Colors.grey.withValues(alpha: 0.2),
                       ),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadii.button),
                     ),
-                    padding: const EdgeInsets.all(16),
+                    padding: AppSpacing.paddingSm,
                     child: LowMemoryPerformance.memoryImage(
                       bytes,
                       logicalSize: 280,
@@ -4230,7 +4247,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       maxPixels: 720,
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpacing.md),
                   LiveTranslatedText(
                     '₹${totalAmount.toStringAsFixed(2)}',
                     style: GoogleFonts.spaceMono(
@@ -4239,7 +4256,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       color: Colors.black,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.xs),
                   LiveTranslatedText(
                     'PAYMENT AMOUNT',
                     style: GoogleFonts.poppins(
@@ -4254,7 +4271,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             ),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.paddingSm,
               decoration: BoxDecoration(
                 color: Color(0xFF22C55E).withValues(alpha: 0.05),
                 borderRadius: const BorderRadius.vertical(
@@ -4270,7 +4287,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                     color: Color(0xFF22C55E),
                     size: 18,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.xs),
                   LiveTranslatedText(
                     'Secure Automatic Payment Detection Active',
                     style: GoogleFonts.poppins(
@@ -5502,7 +5519,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             builder: (ctx) => AlertDialog(
               backgroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(AppRadii.card),
               ),
               content: SingleChildScrollView(
                 child: Column(
@@ -5535,7 +5552,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: const Color(0xFFFFF7ED),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(AppRadii.input),
                           border: Border.all(color: const Color(0xFFF59E0B)),
                         ),
                         child: LiveTranslatedText(
@@ -5607,7 +5624,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         ),
                       ),
                     ],
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.sm),
 
                     // â”€â”€ QR CODE (points to actual PDF file) â”€â”€
                     Container(
@@ -5616,7 +5633,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         border: Border.all(
                           color: Colors.indigo.withValues(alpha: 0.15),
                         ),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(AppRadii.button),
                         color: Colors.indigo.withValues(alpha: 0.03),
                       ),
                       child: Column(
@@ -5686,12 +5703,14 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.input,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.xs),
 
                     // â”€â”€ PRINT â”€â”€
                     SizedBox(
@@ -5722,7 +5741,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                           side: const BorderSide(color: Color(0xFF10B981)),
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppRadii.input),
                           ),
                         ),
                       ),
@@ -5744,7 +5763,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       backgroundColor: const Color(0xFF6366F1),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadii.input),
                       ),
                     ),
                     child: LiveTranslatedText(
@@ -5943,7 +5962,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: Colors.red.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.input),
                   border: Border.all(color: Colors.red.withValues(alpha: 0.1)),
                 ),
                 child: Column(
@@ -6388,10 +6407,10 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             saveSalesButton,
-                            const SizedBox(height: 8),
+                            const SizedBox(height: AppSpacing.xs),
                             generateBillButton,
                             if (totalAmount > 0) ...[
-                              const SizedBox(height: 8),
+                              const SizedBox(height: AppSpacing.xs),
                               borrowButton,
                             ],
                           ],
@@ -6451,7 +6470,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                                             : submitAllSales,
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
+                                    const SizedBox(width: AppSpacing.xs),
                                     Expanded(
                                       child: _buildBottomButton(
                                         label: 'Generate Bill',
@@ -6470,7 +6489,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                                   ],
                                 ),
                                 if (totalAmount > 0) ...[
-                                  const SizedBox(height: 8),
+                                  const SizedBox(height: AppSpacing.xs),
                                   _buildBottomButton(
                                     label: isLoading
                                         ? 'Recording...'
@@ -6622,8 +6641,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                                   ).withValues(alpha: 0.28),
                                   borderRadius: BorderRadius.circular(999),
                                   border: Border.all(
-                                    color: const Color(0xFF2DD4BF)
-                                        .withValues(alpha: 0.45),
+                                    color: const Color(
+                                      0xFF2DD4BF,
+                                    ).withValues(alpha: 0.45),
                                   ),
                                 ),
                                 child: const Row(
@@ -6863,7 +6883,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
           tooltip: 'Quick Scan Product',
           onTap: _scanProductCode,
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpacing.xs),
       ],
     );
   }
@@ -6974,7 +6994,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
     final remainingDue = math.max(0.0, totalAmount - _paidAmount).toDouble();
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.paddingSm,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
@@ -6994,7 +7014,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: AppSpacing.paddingXs,
                 decoration: BoxDecoration(
                   color: const Color(0xFF4F46E5).withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(10),
@@ -7112,7 +7132,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               color: const Color(0xFFF9FAFB),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadii.input),
               border: Border.all(color: const Color(0xFFE5E7EB)),
             ),
             child: Row(
@@ -7173,7 +7193,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             ),
           ),
           if (_pendingDetectedPaymentAmount != null) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.xs),
             LiveTranslatedText(
               'Detected ₹${_pendingDetectedPaymentAmount!.toStringAsFixed(2)} — verifying; not counted as received yet.',
               style: GoogleFonts.poppins(
@@ -7188,14 +7208,14 @@ class _SalesEntryPageState extends State<SalesEntryPage>
           Row(
             children: [
               _MetaChip(icon: Icons.inventory_2, label: '$itemCount Items'),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.xs),
               if (_withTax && totalGstCalc > 0)
                 _MetaChip(
                   icon: Icons.percent_rounded,
                   label: 'GST ₹${totalGstCalc.toStringAsFixed(0)}',
                 ),
               if (_schemeDiscount > 0 || _flashSaleDiscount > 0) ...[
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.xs),
                 if (_schemeDiscount > 0)
                   _MetaChip(
                     icon: Icons.local_offer_rounded,
@@ -7426,7 +7446,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: AppSpacing.paddingXs,
                   decoration: BoxDecoration(
                     color: const Color(0xFF4F46E5).withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(10),
@@ -7485,9 +7505,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(999),
                           border: Border.all(
-                            color: const Color(0xFF4F46E5).withValues(
-                              alpha: 0.25,
-                            ),
+                            color: const Color(
+                              0xFF4F46E5,
+                            ).withValues(alpha: 0.25),
                           ),
                         ),
                         child: Row(
@@ -7596,13 +7616,15 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         alignment: Alignment.topLeft,
                         child: Material(
                           elevation: 8,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(AppRadii.input),
                           color: const Color(0xFFF3F4F6),
                           child: Container(
                             constraints: const BoxConstraints(maxHeight: 200),
                             width: MediaQuery.of(ctx).size.width - 180,
                             child: ListView.builder(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: AppSpacing.xs,
+                              ),
                               itemCount: options.length,
                               shrinkWrap: true,
                               itemBuilder: (ctx, idx) {
@@ -7641,7 +7663,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.sm),
 
             // Product entries
             ListView.separated(
@@ -7682,7 +7704,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.xs),
               ..._recentHistory.map(
                 (ev) => Container(
                   margin: const EdgeInsets.only(bottom: 8),
@@ -7698,7 +7720,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadii.input),
                     border: Border.all(
                       color:
                           (ev.isFailed ? Colors.red : const Color(0xFF6366F1))
@@ -7790,7 +7812,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
               ),
             ],
 
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.sm),
 
             // Add Product button
             SizedBox(
@@ -7822,7 +7844,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
               ),
             ),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.sm),
 
             // â”€â”€ Payment Status Summary â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
             if (totalAmount > 0) _buildPosStatusChip(),
@@ -7835,7 +7857,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 ),
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(alpha: 0.03),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.input),
                   border: Border.all(
                     color: Colors.black.withValues(alpha: 0.06),
                   ),
@@ -7871,7 +7893,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -7901,7 +7923,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
@@ -7966,7 +7988,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 child: Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: AppSpacing.paddingXs,
                       decoration: const BoxDecoration(
                         color: Color(0xFFD97706),
                         shape: BoxShape.circle,
@@ -8045,7 +8067,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: const Color(0xFF6366F1).withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadii.input),
                       border: Border.all(
                         color: const Color(0xFF6366F1).withValues(alpha: 0.2),
                       ),
@@ -8173,7 +8195,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadii.input),
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       child: LiveTranslatedText(
@@ -8192,7 +8214,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
     return Container(
       decoration: BoxDecoration(
         color: const Color(0xFFF9FAFB),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadii.button),
         border: Border.all(color: const Color(0xFFE5E7EB)),
       ),
       padding: const EdgeInsets.all(14),
@@ -8214,7 +8236,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
           Container(
             decoration: BoxDecoration(
               color: const Color(0xFFF3F4F6),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadii.input),
             ),
             padding: const EdgeInsets.all(4),
             child: Row(
@@ -8264,7 +8286,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                           width: 2,
                         ),
                       ),
-                      padding: const EdgeInsets.all(16),
+                      padding: AppSpacing.paddingSm,
                       child: QrImageView(
                         data:
                             'upi://pay?pa=$_upiId&pn=${Uri.encodeComponent(_shopNameForDynamicQr!)}&am=${totalAmount.toStringAsFixed(2)}&cu=INR&tn=Bill-${DateTime.now().millisecondsSinceEpoch % 10000}',
@@ -8281,7 +8303,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         ),
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.xs),
                     LiveTranslatedText(
                       'Scan to Pay Exactly ₹${totalAmount.toStringAsFixed(2)}',
                       style: GoogleFonts.poppins(
@@ -8297,7 +8319,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
               Center(
                 child: Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(24),
+                  padding: AppSpacing.paddingMd,
                   decoration: BoxDecoration(
                     color: const Color(0xFF6366F1).withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(20),
@@ -8316,7 +8338,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   child: Column(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(16),
+                        padding: AppSpacing.paddingSm,
                         decoration: BoxDecoration(
                           color: AppColors.upiBlue.withValues(alpha: 0.1),
                           shape: BoxShape.circle,
@@ -8327,7 +8349,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                           size: 42,
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpacing.sm),
                       LiveTranslatedText(
                         'Online Payment Not Setup',
                         style: GoogleFonts.poppins(
@@ -8336,7 +8358,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                           fontSize: 16,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpacing.xs),
                       AnimatedBuilder(
                         animation: _totalPulse,
                         builder: (context, child) => Container(
@@ -8348,7 +8370,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                             color: const Color(0xFF22C55E).withValues(
                               alpha: 0.06 + (0.06 * _totalPulse.value),
                             ),
-                            borderRadius: BorderRadius.circular(24),
+                            borderRadius: BorderRadius.circular(AppRadii.card),
                             border: Border.all(
                               color: const Color(0xFF22C55E).withValues(
                                 alpha: 0.2 + (0.2 * _totalPulse.value),
@@ -8418,7 +8440,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                             backgroundColor: AppColors.upiBlue,
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.input,
+                              ),
                             ),
                             elevation: 0,
                           ),
@@ -8499,7 +8523,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                               color: Color(0xFFEF4444),
                               size: 16,
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: AppSpacing.xs),
                             LiveTranslatedText(
                               'Enable SMS & Notification Access to Auto-Detect Payments',
                               style: GoogleFonts.poppins(
@@ -8547,7 +8571,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                                     color: Color(0xFFD97706),
                                     size: 16,
                                   ),
-                                  const SizedBox(width: 8),
+                                  const SizedBox(width: AppSpacing.xs),
                                   LiveTranslatedText(
                                     'Disable Battery Saver for 24/7 Soundbox Alerts [Fix]',
                                     style: GoogleFonts.poppins(
@@ -8631,7 +8655,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.xs),
                   if (SalePaymentPolicy.isPartialPaid(_paidAmount, totalAmount))
                     GestureDetector(
                       onTap: _showPartialCashDialog,
@@ -8642,7 +8666,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFF59E0B).withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppRadii.small),
                           border: Border.all(
                             color: const Color(
                               0xFFF59E0B,
@@ -8657,7 +8681,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                               color: Color(0xFFF59E0B),
                               size: 14,
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: AppSpacing.xs),
                             LiveTranslatedText(
                               'Record Partial Cash (Rs.)',
                               style: GoogleFonts.poppins(
@@ -8698,7 +8722,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         color: Color(0xFF22C55E),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.xs),
                     LiveTranslatedText(
                       'Auto-detecting payments...',
                       style: GoogleFonts.poppins(
@@ -8728,7 +8752,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 decoration: BoxDecoration(
                   color: const Color(0xFF22C55E).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.input),
                   border: Border.all(
                     color: const Color(0xFF22C55E).withValues(alpha: 0.4),
                   ),
@@ -8743,7 +8767,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                           color: Color(0xFF22C55E),
                           size: 18,
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSpacing.xs),
                         LiveTranslatedText(
                           '${AppLocalizations.of(context).paymentConfirmed} ✍️“',
                           style: GoogleFonts.poppins(
@@ -8771,7 +8795,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: Colors.amber.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.input),
                   border: Border.all(
                     color: Colors.amber.withValues(alpha: 0.3),
                   ),
@@ -8783,7 +8807,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       color: Colors.amber,
                       size: 16,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: LiveTranslatedText(
                         'No payment QR uploaded. Go to Dashboard → Receive Payment to add your QR.',
@@ -8909,7 +8933,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 ],
               ),
               if (_paymentConfirmed) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.xs),
                 Row(
                   children: [
                     const Icon(
@@ -8993,7 +9017,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   },
                 ),
                 for (final note in quickNotes) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.xs),
                   ActionChip(
                     label: LiveTranslatedText('₹$note'),
                     labelStyle: GoogleFonts.spaceMono(
@@ -9014,7 +9038,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                     },
                   ),
                 ],
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.xs),
                 ActionChip(
                   avatar: const Icon(
                     Icons.edit_note_rounded,
@@ -9053,7 +9077,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
         decoration: BoxDecoration(
           color: selected ? color.withValues(alpha: 0.12) : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadii.input),
           border: Border.all(
             color: selected
                 ? color.withValues(alpha: 0.6)
@@ -9515,13 +9539,13 @@ class _InlineEntryFormState extends State<_InlineEntryForm> {
                 alignment: Alignment.topLeft,
                 child: Material(
                   elevation: 12,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadii.button),
                   color: Colors.white,
                   child: Container(
                     constraints: const BoxConstraints(maxHeight: 280),
                     width: MediaQuery.of(ctx).size.width - 60,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadii.button),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(alpha: 0.1),
@@ -9531,7 +9555,9 @@ class _InlineEntryFormState extends State<_InlineEntryForm> {
                       ],
                     ),
                     child: ListView.builder(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.xs,
+                      ),
                       itemCount: options.length,
                       shrinkWrap: true,
                       itemBuilder: (ctx, idx) {
@@ -9552,7 +9578,7 @@ class _InlineEntryFormState extends State<_InlineEntryForm> {
                           ),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppRadii.input),
                             border: Border.all(
                               color: const Color(0xFFE5E7EB),
                               width: 1,
@@ -9624,7 +9650,7 @@ class _InlineEntryFormState extends State<_InlineEntryForm> {
                                     ],
                                   ),
                                 ),
-                                const SizedBox(width: 8),
+                                const SizedBox(width: AppSpacing.xs),
                                 LiveTranslatedText(
                                   '₹${option['price']}',
                                   style: GoogleFonts.poppins(
@@ -9633,7 +9659,7 @@ class _InlineEntryFormState extends State<_InlineEntryForm> {
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                const SizedBox(width: 8),
+                                const SizedBox(width: AppSpacing.xs),
                                 LiveTranslatedText(
                                   'GST: ${option['gst']}%',
                                   style: GoogleFonts.poppins(
@@ -9680,7 +9706,7 @@ class _InlineEntryFormState extends State<_InlineEntryForm> {
             },
             onChanged: (_) => onChanged(),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.xs),
 
           LayoutBuilder(
             builder: (context, constraints) {
@@ -9688,9 +9714,9 @@ class _InlineEntryFormState extends State<_InlineEntryForm> {
                 return Column(
                   children: [
                     quantityField(),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.xs),
                     unitPriceField(),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.xs),
                     discountField(),
                   ],
                 );
@@ -9698,15 +9724,15 @@ class _InlineEntryFormState extends State<_InlineEntryForm> {
               return Row(
                 children: [
                   Expanded(flex: 2, child: quantityField()),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.xs),
                   Expanded(flex: 3, child: unitPriceField()),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.xs),
                   Expanded(flex: 2, child: discountField()),
                 ],
               );
             },
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.xs),
 
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -9768,7 +9794,7 @@ class _InlineEntryFormState extends State<_InlineEntryForm> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.xs),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -9843,7 +9869,9 @@ class _ItemEditModalState extends State<_ItemEditModal> {
     _unitCtrl = TextEditingController(text: 'kg'); // Default unit
     _rateCtrl = TextEditingController(text: widget.entry['price']!.text);
     _discPctCtrl = TextEditingController(text: '0');
-    _discAmtCtrl = TextEditingController(text: widget.entry['discount']?.text ?? '0');
+    _discAmtCtrl = TextEditingController(
+      text: widget.entry['discount']?.text ?? '0',
+    );
     _gstCtrl = TextEditingController(text: widget.entry['gst']?.text ?? '0');
     _nameFocus = FocusNode();
     _qtyFocus = FocusNode();
@@ -9876,10 +9904,10 @@ class _ItemEditModalState extends State<_ItemEditModal> {
   double get _subtotal => _quantity * _rate;
   double get _discountPct => double.tryParse(_discPctCtrl.text) ?? 0.0;
   double get _discountAmt => double.tryParse(_discAmtCtrl.text) ?? 0.0;
-  double get _effectiveDiscount => _discountAmt > 0
-      ? _discountAmt
-      : (_subtotal * _discountPct / 100);
-  double get _taxableAmount => (_subtotal - _effectiveDiscount).clamp(0.0, double.infinity);
+  double get _effectiveDiscount =>
+      _discountAmt > 0 ? _discountAmt : (_subtotal * _discountPct / 100);
+  double get _taxableAmount =>
+      (_subtotal - _effectiveDiscount).clamp(0.0, double.infinity);
   double get _taxRate => _selectedTax == 'None'
       ? 0.0
       : double.tryParse(_selectedTax.replaceAll('%', '')) ?? 0.0;
@@ -9899,7 +9927,9 @@ class _ItemEditModalState extends State<_ItemEditModal> {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.button),
+      ),
       child: Container(
         width: double.infinity,
         constraints: const BoxConstraints(maxWidth: 400),
@@ -9926,7 +9956,7 @@ class _ItemEditModalState extends State<_ItemEditModal> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.sm),
 
             // Item Name / Code
             Text(
@@ -9955,15 +9985,15 @@ class _ItemEditModalState extends State<_ItemEditModal> {
                         fontSize: 14,
                       ),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppRadii.small),
                         borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppRadii.small),
                         borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppRadii.small),
                         borderSide: const BorderSide(color: Color(0xFF4F46E5)),
                       ),
                       contentPadding: const EdgeInsets.symmetric(
@@ -9973,7 +10003,7 @@ class _ItemEditModalState extends State<_ItemEditModal> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.xs),
                 OutlinedButton.icon(
                   onPressed: () {},
                   icon: const Icon(Icons.add, size: 16),
@@ -10006,7 +10036,7 @@ class _ItemEditModalState extends State<_ItemEditModal> {
                 padding: EdgeInsets.zero,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.sm),
 
             // Quantity and Unit
             Row(
@@ -10034,16 +10064,22 @@ class _ItemEditModalState extends State<_ItemEditModal> {
                         ),
                         decoration: InputDecoration(
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                            borderRadius: BorderRadius.circular(AppRadii.small),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE5E7EB),
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                            borderRadius: BorderRadius.circular(AppRadii.small),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE5E7EB),
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFF4F46E5)),
+                            borderRadius: BorderRadius.circular(AppRadii.small),
+                            borderSide: const BorderSide(
+                              color: Color(0xFF4F46E5),
+                            ),
                           ),
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12,
@@ -10076,16 +10112,22 @@ class _ItemEditModalState extends State<_ItemEditModal> {
                         ),
                         decoration: InputDecoration(
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                            borderRadius: BorderRadius.circular(AppRadii.small),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE5E7EB),
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                            borderRadius: BorderRadius.circular(AppRadii.small),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE5E7EB),
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFF4F46E5)),
+                            borderRadius: BorderRadius.circular(AppRadii.small),
+                            borderSide: const BorderSide(
+                              color: Color(0xFF4F46E5),
+                            ),
                           ),
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12,
@@ -10098,7 +10140,7 @@ class _ItemEditModalState extends State<_ItemEditModal> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.sm),
 
             // Rate and Tax
             Row(
@@ -10127,16 +10169,22 @@ class _ItemEditModalState extends State<_ItemEditModal> {
                         decoration: InputDecoration(
                           prefixText: '₹',
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                            borderRadius: BorderRadius.circular(AppRadii.small),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE5E7EB),
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                            borderRadius: BorderRadius.circular(AppRadii.small),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE5E7EB),
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFF4F46E5)),
+                            borderRadius: BorderRadius.circular(AppRadii.small),
+                            borderSide: const BorderSide(
+                              color: Color(0xFF4F46E5),
+                            ),
                           ),
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12,
@@ -10165,7 +10213,7 @@ class _ItemEditModalState extends State<_ItemEditModal> {
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         decoration: BoxDecoration(
                           border: Border.all(color: const Color(0xFFE5E7EB)),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppRadii.small),
                         ),
                         child: DropdownButtonHideUnderline(
                           child: DropdownButton<String>(
@@ -10203,7 +10251,7 @@ class _ItemEditModalState extends State<_ItemEditModal> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: const Color(0xFFF9FAFB),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadii.small),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -10216,8 +10264,11 @@ class _ItemEditModalState extends State<_ItemEditModal> {
                       color: const Color(0xFF64748B),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  _totalRow('Subtotal (Rate x Qty)', '₹${_subtotal.toStringAsFixed(2)}'),
+                  const SizedBox(height: AppSpacing.xs),
+                  _totalRow(
+                    'Subtotal (Rate x Qty)',
+                    '₹${_subtotal.toStringAsFixed(2)}',
+                  ),
                   const SizedBox(height: 6),
                   Row(
                     children: [
@@ -10228,7 +10279,7 @@ class _ItemEditModalState extends State<_ItemEditModal> {
                           color: const Color(0xFF64748B),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.xs),
                       SizedBox(
                         width: 60,
                         child: TextField(
@@ -10244,12 +10295,14 @@ class _ItemEditModalState extends State<_ItemEditModal> {
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(4),
-                              borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                              borderSide: const BorderSide(
+                                color: Color(0xFFE5E7EB),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.xs),
                       SizedBox(
                         width: 70,
                         child: TextField(
@@ -10265,7 +10318,9 @@ class _ItemEditModalState extends State<_ItemEditModal> {
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(4),
-                              borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                              borderSide: const BorderSide(
+                                color: Color(0xFFE5E7EB),
+                              ),
                             ),
                           ),
                         ),
@@ -10275,12 +10330,9 @@ class _ItemEditModalState extends State<_ItemEditModal> {
                   const SizedBox(height: 6),
                   _totalRow('Tax %', '$_selectedTax'),
                   _totalRow('Tax Amount', '₹${_taxAmount.toStringAsFixed(2)}'),
-                  const SizedBox(height: 8),
-                  Container(
-                    height: 1,
-                    color: const Color(0xFFE5E7EB),
-                  ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.xs),
+                  Container(height: 1, color: const Color(0xFFE5E7EB)),
+                  const SizedBox(height: AppSpacing.xs),
                   _totalRow(
                     'Total Amount',
                     '₹${_total.toStringAsFixed(2)}',
@@ -10302,7 +10354,7 @@ class _ItemEditModalState extends State<_ItemEditModal> {
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppRadii.small),
                       ),
                     ),
                     child: Text(
@@ -10479,23 +10531,23 @@ class _SalesFieldState extends State<_SalesField> {
             ? widget.accentColor.withValues(alpha: 0.08)
             : const Color(0xFFF9FAFB),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadii.input),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadii.input),
           borderSide: BorderSide(color: const Color(0xFFE5E7EB)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadii.input),
           borderSide: BorderSide(color: widget.accentColor, width: 2.0),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadii.input),
           borderSide: const BorderSide(color: Color(0xFFEF4444)),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadii.input),
           borderSide: const BorderSide(color: Color(0xFFEF4444), width: 2.0),
         ),
         errorStyle: GoogleFonts.poppins(
@@ -10540,7 +10592,7 @@ class _MessageBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadii.input),
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(
@@ -10609,8 +10661,8 @@ class _ActionBtn extends StatelessWidget {
         child: Center(
           child: isLoading
               ? SizedBox(
-                  width: 16,
-                  height: 16,
+                  width: 24,
+                  height: 24,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation<Color>(
@@ -10728,7 +10780,7 @@ class _QrDialog extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppRadii.button),
               ),
               child: Image.network(
                 qrImageUrl,
@@ -10745,7 +10797,7 @@ class _QrDialog extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: const Color(0xFF0A0F1A),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadii.input),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
               ),
               child: Column(
@@ -10767,7 +10819,7 @@ class _QrDialog extends StatelessWidget {
                       color: Colors.white54,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.xs),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
@@ -10787,7 +10839,7 @@ class _QrDialog extends StatelessWidget {
                           );
                         },
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.xs),
                       _TextBtn(
                         label: 'Share',
                         icon: Icons.share_rounded,
@@ -10841,7 +10893,7 @@ class _TextBtn extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
           color: const Color(0xFF6366F1).withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(AppRadii.small),
           border: Border.all(
             color: const Color(0xFF6366F1).withValues(alpha: 0.3),
           ),
@@ -10884,7 +10936,7 @@ class _AppBarIconBtn extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadii.input),
           child: SizedBox(
             width: 48,
             height: 56,
@@ -11214,7 +11266,7 @@ class _BillImageDialogState extends State<_BillImageDialog> {
                   GestureDetector(
                     onTap: () => Navigator.pop(ctx),
                     child: Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: AppSpacing.paddingXs,
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(10),
@@ -11360,7 +11412,7 @@ class _BillImageDialogState extends State<_BillImageDialog> {
                             gradient: const LinearGradient(
                               colors: [AppColors.brand, Color(0xFF8B5CF6)],
                             ),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppRadii.input),
                             boxShadow: [
                               BoxShadow(
                                 color: AppColors.brand.withValues(alpha: 0.4),
@@ -11537,7 +11589,7 @@ class _BillCard extends StatelessWidget {
                 errorBuilder: (context, error, stackTrace) => const SizedBox(),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.xs),
           ],
           LiveTranslatedText(
             shopName.toUpperCase(),
@@ -11611,7 +11663,7 @@ class _BillCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.xs),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -12117,14 +12169,14 @@ class _StickySecondaryBtn extends StatelessWidget {
     final bool enabled = onTap != null && !isLoading;
     return Material(
       color: enabled ? color.withValues(alpha: 0.08) : const Color(0xFFF3F4F6),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadii.input),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadii.input),
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadii.input),
             border: Border.all(
               color: enabled
                   ? color.withValues(alpha: 0.25)
@@ -12174,7 +12226,7 @@ class _MetaChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: chipColor.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadii.small),
         border: Border.all(color: chipColor.withValues(alpha: 0.2)),
       ),
       child: Row(

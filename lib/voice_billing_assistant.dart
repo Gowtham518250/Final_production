@@ -8,6 +8,7 @@ import 'app_motion.dart';
 import 'widgets/offline_first_text.dart';
 import 'widgets/live_ai_voice_indicator.dart';
 import 'guided_dictation_overlay.dart';
+import 'visual_widgets.dart';
 // =============================================================================
 // voice_billing_assistant.dart  —  V3 MULTI-LANGUAGE AI VOICE BILLING
 // =============================================================================
@@ -697,7 +698,15 @@ const _languages = <_LangConfig>[
 // ─── NLP Parser ───────────────────────────────────────────────────────────────
 
 class ParsedItem {
-  final String name;
+  final String
+  name; // Canonical English name used for inventory matching, product ID validation, editing, saving, duplicate matching, and stock deduction
+  final String?
+  displayName; // Display name in the selected language - only for UI rendering, never used for business logic
+  final String?
+  displayLanguage; // Language code of the display name (e.g., 'te', 'hi')
+  final bool
+  nameNeedsConfirmation; // Whether the product translation needs review
+  final String? nameWarning; // Explanation for uncertain translation
   final double qty;
   final String unit;
   final double price;
@@ -713,6 +722,10 @@ class ParsedItem {
 
   ParsedItem({
     required this.name,
+    this.displayName,
+    this.displayLanguage,
+    this.nameNeedsConfirmation = false,
+    this.nameWarning,
     required this.qty,
     required this.unit,
     required this.price,
@@ -736,6 +749,10 @@ class ParsedItem {
   Map<String, dynamic> toMap() => {
     'name': name,
     'product_name': name,
+    'display_name': displayName,
+    'display_language': displayLanguage,
+    'name_needs_confirmation': nameNeedsConfirmation,
+    'name_warning': nameWarning,
     'qty': qty,
     'quantity': qty,
     'unit': unit,
@@ -868,9 +885,11 @@ class MultiLangVoiceParser {
     // Patterns tried in order of specificity (higher index = lower confidence):
     // [qty] [unit?] [name] [price]
     // Indian scripts character class + English
-    const indianChar = r'[a-z\u0900-\u097f\u0b80-\u0bff\u0c00-\u0c7f\u0c80-\u0cff\u0d00-\u0d7f\u0980-\u09ff\u0a80-\u0aff\u0a00-\u0a7f]';
+    const indianChar =
+        r'[a-z\u0900-\u097f\u0b80-\u0bff\u0c00-\u0c7f\u0c80-\u0cff\u0d00-\u0d7f\u0980-\u09ff\u0a80-\u0aff\u0a00-\u0a7f]';
     const prodName = '$indianChar+(?:\\s+$indianChar+)*';
-    const unitWord = r'(?:kg|kilo|kilos|kilogram|kilograms|g|gm|gram|grams|l|lt|ltr|liter|liters|litre|litres|ml|packet|packets|pkt|pkts|piece|pieces|pcs|pc|dozen|doz|box|boxes|bottle|bottles|pau|pav|can|cans|tin|tins|bar|bars|किलो|ग्राम|लीटर|पैकेट|पीस|டஜன்|கிலோ|லிட்டர்|కిలో|లీటరు|లీటర్లు|ಬೀಸ|ಲೀಟರ್)';
+    const unitWord =
+        r'(?:kg|kilo|kilos|kilogram|kilograms|g|gm|gram|grams|l|lt|ltr|liter|liters|litre|litres|ml|packet|packets|pkt|pkts|piece|pieces|pcs|pc|dozen|doz|box|boxes|bottle|bottles|pau|pav|can|cans|tin|tins|bar|bars|किलो|ग्राम|लीटर|पैकेट|पीस|டஜன்|கிலோ|லிட்டர்|కిలో|లీటరు|లీటర్లు|ಬೀಸ|ಲೀಟರ್)';
 
     // Patterns tried in order of specificity (higher index = lower confidence):
     final patterns = [
@@ -895,20 +914,14 @@ class MultiLangVoiceParser {
         caseSensitive: false,
       ),
       // 4: "2 sugar" (qty + name, no price)
-      RegExp(
-        '(\\d+\\.?\\d*)\\s+($prodName)',
-        caseSensitive: false,
-      ),
+      RegExp('(\\d+\\.?\\d*)\\s+($prodName)', caseSensitive: false),
       // 5: "sugar 60" or "sugar 2" (name + one number)
       RegExp(
         '($prodName)\\s+(\\d+\\.?\\d*)\\s*(?:rupees?|rs\\.?|inr|rupya|rupaye)?',
         caseSensitive: false,
       ),
       // 6: "sugar" (just name)
-      RegExp(
-        '($prodName)',
-        caseSensitive: false,
-      ),
+      RegExp('($prodName)', caseSensitive: false),
     ];
 
     for (int pi = 0; pi < patterns.length; pi++) {
@@ -948,7 +961,11 @@ class MultiLangVoiceParser {
         name = match.group(1) ?? '';
         double val = double.tryParse(match.group(2) ?? '1') ?? 1;
         // If > 25 or currency mentioned, likely price. Otherwise likely quantity
-        final bool hasCurrency = match.group(0)?.contains(RegExp(r'rupee|rs|inr|rup', caseSensitive: false)) ?? false;
+        final bool hasCurrency =
+            match
+                .group(0)
+                ?.contains(RegExp(r'rupee|rs|inr|rup', caseSensitive: false)) ??
+            false;
         if (val > 25 || hasCurrency) {
           price = val;
           qty = 1.0;
@@ -1452,7 +1469,11 @@ class MultiLangVoiceParser {
             : normalized.length;
         final seg = normalized.substring(start, end).trim();
         if (seg.isNotEmpty) {
-          final it = await _parseSegment(seg, lang, knownProducts: knownProducts);
+          final it = await _parseSegment(
+            seg,
+            lang,
+            knownProducts: knownProducts,
+          );
           if (it != null && it.name.isNotEmpty) {
             qtyItems.add(it);
           }
@@ -1911,10 +1932,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
     return _hint;
   }
 
-  String get _liveSpokenPreview => VoiceBillingDisplay.liveTypedPreview(
-    _transcriptCtrl.text,
-    _selectedLang.code,
-  );
+  String get _liveSpokenPreview => _transcriptCtrl.text.trim();
 
   String _catalogKey(String value) =>
       value.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '');
@@ -2146,11 +2164,23 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
         final name = (raw['product_name'] ?? raw['name'] ?? raw['item'] ?? '')
             .toString()
             .trim();
-        final serverLocalName = (raw['product_name_local'] ?? '')
+        final rawProductId = (raw['product_id'] ?? '').toString().trim();
+        // Extract backend-provided display name fields for native-language display
+        final displayName =
+            (raw['display_name'] ?? raw['product_name_local'] ?? '')
+                .toString()
+                .trim();
+        final displayLanguage = (raw['display_language'] ?? '')
             .toString()
             .trim();
-        if (name.isNotEmpty && serverLocalName.isNotEmpty) {
-          _serverLocalNames[name.toLowerCase()] = serverLocalName;
+        final nameNeedsConfirmation = raw['name_needs_confirmation'] == true;
+        final nameWarning = (raw['name_warning'] ?? '').toString().trim();
+
+        // Cache server-provided local name for offline display
+        if (name.isNotEmpty && displayName.isNotEmpty) {
+          final cacheKey =
+              '${rawProductId.isNotEmpty ? rawProductId : name.toLowerCase()}_$displayLanguage';
+          _serverLocalNames[cacheKey] = displayName;
         }
         final quantity = double.tryParse(
           (raw['quantity'] ?? raw['qty'] ?? '').toString(),
@@ -2175,12 +2205,13 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
         final quantityPriceAmbiguous =
             VoiceBillingSafetyPolicy.requiresManualReview(raw);
         if (quantityPriceAmbiguous) {
-          final serverReviewText = (raw['confirmation_question'] ??
-                  raw['review_reason'] ??
-                  raw['unit_warning'] ??
-                  '')
-              .toString()
-              .trim();
+          final serverReviewText =
+              (raw['confirmation_question'] ??
+                      raw['review_reason'] ??
+                      raw['unit_warning'] ??
+                      '')
+                  .toString()
+                  .trim();
           final reviewWarning = serverReviewText.isNotEmpty
               ? serverReviewText
               : 'Please verify the quantity, unit and price for "$name" before billing.';
@@ -2207,20 +2238,19 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
         // catalogue evidence check succeeds. Require that ID to exist in this
         // device's shop catalogue too; a similar name or high AI confidence is
         // not sufficient to authorize stock-backed billing.
-        final rawProductId =
-            (raw['product_id'] ?? '').toString().trim();
         final serverAuthorizedCatalogLink =
             VoiceBillingPricePolicy.serverAllowsCatalogLink(
-          catalogMatched: raw['catalog_matched'],
-          productId: rawProductId,
-        );
+              catalogMatched: raw['catalog_matched'],
+              productId: rawProductId,
+            );
         final idMatchedProduct = serverAuthorizedCatalogLink
             ? _findKnownProductById(rawProductId)
             : null;
         final exactNameProduct = serverAuthorizedCatalogLink
             ? _findKnownProduct(name)
             : null;
-        final idNameMismatch = idMatchedProduct != null &&
+        final idNameMismatch =
+            idMatchedProduct != null &&
             !_isProductNameConsistentWithCatalog(name, idMatchedProduct);
         final unknownProductId =
             serverAuthorizedCatalogLink && idMatchedProduct == null;
@@ -2264,6 +2294,12 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
           items.add(
             ParsedItem(
               name: name,
+              displayName: displayName.isNotEmpty ? displayName : null,
+              displayLanguage: displayLanguage.isNotEmpty
+                  ? displayLanguage
+                  : null,
+              nameNeedsConfirmation: nameNeedsConfirmation,
+              nameWarning: nameWarning.isNotEmpty ? nameWarning : null,
               qty: quantity,
               unit: unit.isEmpty ? 'pc' : unit,
               price: hasSpokenPrice ? spokenPrice : 0.0,
@@ -2310,8 +2346,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
           detectedPrice: spokenPrice,
           cataloguePrice: catalogPrice,
           productName: canonicalName,
-          spokenPriceNeedsConfirmation:
-              raw['price_needs_confirmation'] == true,
+          spokenPriceNeedsConfirmation: raw['price_needs_confirmation'] == true,
         );
         if (!priceResolution.hasPrice) {
           final warning =
@@ -2335,12 +2370,14 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
         // can translate each message without losing either review reason.
         var remainingPriceWarning = priceWarning;
         if (raw['confidence_inferred'] == true) {
-          remainingPriceWarning =
-              remainingPriceWarning.replaceAll(confidenceInferredWarning, '').trim();
+          remainingPriceWarning = remainingPriceWarning
+              .replaceAll(confidenceInferredWarning, '')
+              .trim();
         }
         if (raw['quantity_inferred'] == true) {
-          remainingPriceWarning =
-              remainingPriceWarning.replaceAll(quantityInferredWarning, '').trim();
+          remainingPriceWarning = remainingPriceWarning
+              .replaceAll(quantityInferredWarning, '')
+              .trim();
         }
         if (remainingPriceWarning.isNotEmpty &&
             !warnings.contains(remainingPriceWarning)) {
@@ -2384,6 +2421,12 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
         items.add(
           ParsedItem(
             name: canonicalName,
+            displayName: displayName.isNotEmpty ? displayName : null,
+            displayLanguage: displayLanguage.isNotEmpty
+                ? displayLanguage
+                : null,
+            nameNeedsConfirmation: nameNeedsConfirmation,
+            nameWarning: nameWarning.isNotEmpty ? nameWarning : null,
             qty: quantity,
             unit: unit,
             price: priceResolution.price!,
@@ -3059,11 +3102,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
     } catch (_) {}
   }
 
-  ({
-    List<ParsedItem> items,
-    List<String> warnings,
-    String interpretedText,
-  })
+  ({List<ParsedItem> items, List<String> warnings, String interpretedText})
   _reviewScaleNormalizedResult({
     required String transcriptBeforeNormalization,
     required String normalizedTranscript,
@@ -3136,7 +3175,9 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
         interpretedText = correctedResult.interpretedText;
       } catch (error) {
         if (kDebugMode) {
-          debugPrint('🎙️ [VoiceBilling] cloud service unavailable or returned error: $error');
+          debugPrint(
+            '🎙️ [VoiceBilling] cloud service unavailable or returned error: $error',
+          );
         }
         items = <ParsedItem>[];
         warnings = <String>[
@@ -3246,6 +3287,11 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
       final current = merged[idx];
       merged[idx] = ParsedItem(
         name: current.name,
+        displayName: current.displayName ?? item.displayName,
+        displayLanguage: current.displayLanguage ?? item.displayLanguage,
+        nameNeedsConfirmation:
+            current.nameNeedsConfirmation || item.nameNeedsConfirmation,
+        nameWarning: current.nameWarning ?? item.nameWarning,
         qty: current.qty + item.qty,
         unit: current.unit.isNotEmpty ? current.unit : item.unit,
         price: item.price > 0 ? item.price : current.price,
@@ -3549,15 +3595,15 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
     final averageSttConfidence = _sttConfidenceSamples.isEmpty
         ? null
         : _sttConfidenceSamples.reduce((a, b) => a + b) /
-            _sttConfidenceSamples.length;
-    final recognitionSource = _usedCloudSTTForCurrentBill &&
-            _usedDeviceSTTForCurrentBill
+              _sttConfidenceSamples.length;
+    final recognitionSource =
+        _usedCloudSTTForCurrentBill && _usedDeviceSTTForCurrentBill
         ? 'mixed'
         : _usedCloudSTTForCurrentBill
-            ? 'cloud'
-            : _usedDeviceSTTForCurrentBill
-                ? 'device'
-                : 'manual';
+        ? 'cloud'
+        : _usedDeviceSTTForCurrentBill
+        ? 'device'
+        : 'manual';
 
     VoiceFeedbackLearningService.recordAccuracyMetrics(
       languageCode: _selectedLang.code,
@@ -3599,7 +3645,9 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
         content: _localizedMessage(msg),
         backgroundColor: isError ? Colors.deepOrange : const Color(0xFF00C853),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.input),
+        ),
       ),
     );
   }
@@ -3707,10 +3755,16 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
     return null;
   }
 
-  String _localizedItemName(String name) {
-    final key = name.trim().toLowerCase();
-    return _serverLocalNames[key] ??
-        _itemNameLocal[_selectedDisplayLocale.languageCode]?[key] ??
+  String _localizedItemName(
+    String name, {
+    String? productId,
+    String? languageCode,
+  }) {
+    final lang = languageCode ?? _selectedDisplayLocale.languageCode;
+    final cacheKey = '${productId ?? name.toLowerCase()}_$lang';
+    return _serverLocalNames[cacheKey] ??
+        _itemNameLocal[lang]?[name.toLowerCase()] ??
+        VoiceBillingDisplay.productName(name, lang) ??
         name;
   }
 
@@ -3751,7 +3805,9 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: _isListening
-              ? const Color(0xFF10B981).withValues(alpha: 0.6) // Brand Emerald active listening border
+              ? const Color(0xFF10B981).withValues(
+                  alpha: 0.6,
+                ) // Brand Emerald active listening border
               : const Color(0xFFE2E8F0),
           width: 1.2,
         ),
@@ -3789,10 +3845,10 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: AppSpacing.paddingXs,
             decoration: BoxDecoration(
               color: const Color(0xFFF1F5F9),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadii.input),
             ),
             child: const Icon(
               Icons.auto_awesome_rounded,
@@ -3963,7 +4019,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
         padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadii.button),
           border: Border.all(color: const Color(0xFFE2E8F0)),
         ),
         child: Column(
@@ -4060,7 +4116,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
             if (_isListening ||
                 _isProcessing ||
                 _liveSpokenPreview.isNotEmpty) ...[
-              const SizedBox(height: 8),
+              SizedBox(height: AppSpacing.xs),
               SpokenLanguageTypewriter(
                 text: _liveSpokenPreview.isNotEmpty
                     ? '${_voiceBillingLabel('Translating into your language')}: $_liveSpokenPreview'
@@ -4124,7 +4180,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: const Color(0xFFFFF7ED),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadii.input),
               border: Border.all(
                 color: const Color(0xFFF59E0B).withValues(alpha: 0.35),
               ),
@@ -4139,7 +4195,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
                       size: 18,
                       color: Color(0xFFD97706),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: AppSpacing.xs),
                     LiveTranslatedText(
                       _voiceBillingLabel('Please verify'),
                       locale: _selectedDisplayLocale,
@@ -4189,7 +4245,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
             padding: const EdgeInsets.all(11),
             decoration: BoxDecoration(
               color: const Color(0xFFEEF2FF),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadii.input),
               border: Border.all(
                 color: const Color(0xFF6366F1).withValues(alpha: 0.24),
               ),
@@ -4202,7 +4258,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
                   size: 17,
                   color: Color(0xFF4F46E5),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -4412,237 +4468,463 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
               style: customProduct ? BorderStyle.solid : BorderStyle.solid,
             ),
           ),
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 8,
-            ),
-            leading: GestureDetector(
-              onTap: () => setState(() => item.isConfirmed = !item.isConfirmed),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: item.isConfirmed
-                      ? const Color(0xFF10B981)
-                      : const Color(0xFFF1F5F9),
-                  border: Border.all(
-                    color: item.isConfirmed
-                        ? const Color(0xFF10B981)
-                        : const Color(0xFFCBD5E1),
-                    width: 1.5,
-                  ),
-                ),
-                child: item.isConfirmed
-                    ? const Icon(Icons.check, color: Colors.white, size: 22)
-                    : const Icon(
-                        Icons.priority_high,
-                        color: Color(0xFF94A3B8),
-                        size: 20,
-                      ),
-              ),
-            ),
-            title: Row(
-              children: [
-                if (item.quantityPriceAmbiguous)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: LiveTranslatedText(
-                      'Qty or price?',
-                      style: GoogleFonts.inter(
-                        color: const Color(0xFFB45309),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                if (customProduct)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: LiveTranslatedText(
-                      'No stock',
-                      style: GoogleFonts.inter(
-                        color: const Color(0xFF64748B),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                Expanded(
-                  // DISPLAY ONLY: the stored/English name (item.name and the
-                  // edit controller) is what the bill and stock deduction use.
-                  child: OfflineFirstText(
-                    _editControllers[idx]!['name']!.text.trim().isEmpty
-                        ? item.name
-                        : _editControllers[idx]!['name']!.text.trim(),
-                    kind: DisplayKind.productName,
-                    locale: _selectedDisplayLocale,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.inter(
-                      color: const Color(0xFF111827),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  tooltip: _voiceBillingLabel('Edit original product name'),
-                  visualDensity: VisualDensity.compact,
-                  constraints: const BoxConstraints(
-                    minWidth: 30,
-                    minHeight: 30,
-                  ),
-                  padding: EdgeInsets.zero,
-                  icon: const Icon(
-                    Icons.edit_outlined,
-                    color: Color(0xFF6366F1),
-                    size: 16,
-                  ),
-                  onPressed: () => _editDetectedItemName(idx),
-                ),
-              ],
-            ),
-            subtitle: Column(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (_selectedDisplayLocale.languageCode != 'en')
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2, bottom: 4),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                // Header row with delete button
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // Confirmation circle and status
+                    Row(
                       children: [
-                        LiveTranslatedText(
-                          _voiceBillingLabel('Original item name'),
-                          locale: _selectedDisplayLocale,
-                          style: GoogleFonts.inter(
-                            color: const Color(0xFF64748B),
-                            fontSize: 9.5,
+                        GestureDetector(
+                          onTap: () => setState(
+                            () => item.isConfirmed = !item.isConfirmed,
+                          ),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: item.isConfirmed
+                                  ? const Color(0xFF10B981)
+                                  : const Color(0xFFF1F5F9),
+                              border: Border.all(
+                                color: item.isConfirmed
+                                    ? const Color(0xFF10B981)
+                                    : const Color(0xFFCBD5E1),
+                                width: 1.5,
+                              ),
+                            ),
+                            child: item.isConfirmed
+                                ? const Icon(
+                                    Icons.check,
+                                    color: Colors.white,
+                                    size: 18,
+                                  )
+                                : const Icon(
+                                    Icons.priority_high,
+                                    color: Color(0xFF94A3B8),
+                                    size: 16,
+                                  ),
                           ),
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: 10),
+                        // Confidence label
+                        Text(
+                          confLabel,
+                          style: GoogleFonts.inter(
+                            color: confLabelColor,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    // Delete button
+                    IconButton(
+                      icon: const Icon(
+                        Icons.delete_outline_rounded,
+                        color: Color(0xFF546E7A),
+                        size: 20,
+                      ),
+                      onPressed: () => _removeDetectedItem(idx),
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 36,
+                        minHeight: 36,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                // Tags row
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    if (item.quantityPriceAmbiguous)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFEE2E2),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: const Color(0xFFB45309)),
+                        ),
+                        child: LiveTranslatedText(
+                          'Qty or price?',
+                          style: GoogleFonts.inter(
+                            color: const Color(0xFFB45309),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    if (customProduct)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF3F4F6),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: const Color(0xFF64748B)),
+                        ),
+                        child: LiveTranslatedText(
+                          'No stock',
+                          style: GoogleFonts.inter(
+                            color: const Color(0xFF64748B),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    if (item.nameNeedsConfirmation)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFCE7F3),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: const Color(0xFFEC4899)),
+                        ),
+                        child: LiveTranslatedText(
+                          'Name needs review',
+                          style: GoogleFonts.inter(
+                            color: const Color(0xFFEC4899),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                // Item Name field
+                Text(
+                  'ITEM NAME',
+                  style: GoogleFonts.inter(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF64748B),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: _editControllers[idx]!['name'],
+                  style: GoogleFonts.inter(
+                    fontSize: 14,
+                    color: const Color(0xFF111827),
+                    fontWeight: FontWeight.w600,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'Enter item name',
+                    hintStyle: GoogleFonts.inter(
+                      color: const Color(0xFF9CA3AF),
+                      fontSize: 14,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppRadii.small),
+                      borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppRadii.small),
+                      borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppRadii.small),
+                      borderSide: const BorderSide(color: Color(0xFF4F46E5)),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                  ),
+                ),
+                if (_selectedDisplayLocale.languageCode != 'en')
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      'Original: ${item.name}',
+                      style: GoogleFonts.inter(
+                        color: const Color(0xFF64748B),
+                        fontSize: 10,
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 12),
+
+                // Quantity and Price fields in a row
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'QUANTITY',
+                            style: GoogleFonts.inter(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF64748B),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          TextField(
+                            controller: _editControllers[idx]!['qty'],
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            style: GoogleFonts.inter(
+                              fontSize: 14,
+                              color: const Color(0xFF111827),
+                            ),
+                            decoration: InputDecoration(
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.small,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFFE5E7EB),
+                                ),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.small,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFFE5E7EB),
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.small,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFF4F46E5),
+                                ),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 12,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'PRICE',
+                            style: GoogleFonts.inter(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF64748B),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          TextField(
+                            controller: _editControllers[idx]!['price'],
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            style: GoogleFonts.inter(
+                              fontSize: 14,
+                              color: const Color(0xFF111827),
+                            ),
+                            decoration: InputDecoration(
+                              prefixText: '₹',
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.small,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFFE5E7EB),
+                                ),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.small,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFFE5E7EB),
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.small,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFF4F46E5),
+                                ),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 12,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                // Live total calculation
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF3F4F6),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Line Total',
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF64748B),
+                        ),
+                      ),
+                      Text(
+                        '₹${(double.tryParse(_editControllers[idx]!['qty']!.text) ?? 0) * (double.tryParse(_editControllers[idx]!['price']!.text) ?? 0)}',
+                        style: GoogleFonts.inter(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF111827),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: AppSpacing.xs),
+
+                // Warning messages
+                if (lowConf)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.warning_amber_rounded,
+                          color: const Color(0xFFFF6D00),
+                          size: 14,
+                        ),
+                        const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            item.name,
+                            _voiceBillingLabel(
+                              'Low confidence — please verify',
+                            ),
                             style: GoogleFonts.inter(
-                              color: const Color(0xFF64748B),
-                              fontSize: 9.5,
+                              color: const Color(0xFFB45309),
+                              fontSize: 11,
                             ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                Row(
-                  children: [
-                    _miniField(
-                      _voiceBillingLabel('Qty'),
-                      _editControllers[idx]!['qty']!,
-                    ),
-                    Text(
-                      ' ${VoiceBillingDisplay.unit(item.unit, _selectedDisplayLocale.languageCode)}  ·  ₹',
-                      style: GoogleFonts.rajdhani(
-                        color: const Color(0xFF546E7A),
-                        fontSize: 12,
-                      ),
-                    ),
-                    _miniField(
-                      _voiceBillingLabel('Price'),
-                      _editControllers[idx]!['price']!,
-                    ),
-                    if (lowConf) ...[
-                      const SizedBox(width: 6),
-                      Tooltip(
-                        message: _voiceBillingLabel(
-                          'Low confidence — please verify',
-                        ),
-                        child: Icon(
-                          Icons.warning_amber_rounded,
-                          color: const Color(0xFFFF6D00),
-                          size: 14,
-                        ),
-                      ),
-                    ],
-                    if (item.price <= 0) ...[
-                      const SizedBox(width: 6),
-                      Tooltip(
-                        message: _voiceBillingLabel(
-                          'Price not found. Enter it in the bill before saving.',
-                        ),
-                        child: const Icon(
+                if (item.price <= 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      children: [
+                        const Icon(
                           Icons.price_check_rounded,
                           color: Color(0xFFF59E0B),
                           size: 14,
                         ),
-                      ),
-                    ],
-                    if (!item.catalogMatched) ...[
-                      const SizedBox(width: 6),
-                      Tooltip(
-                        message: _voiceBillingLabel(
-                          'Custom item — not in inventory; no stock deduction.',
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            _voiceBillingLabel(
+                              'Price not found. Enter it in the bill before saving.',
+                            ),
+                            style: GoogleFonts.inter(
+                              color: const Color(0xFFB45309),
+                              fontSize: 11,
+                            ),
+                          ),
                         ),
-                        child: const Icon(
-                          Icons.inventory_2_outlined,
-                          color: Color(0xFFF59E0B),
-                          size: 14,
-                        ),
-                      ),
-                    ],
-                    if (item.priceWarning != null) ...[
-                      const SizedBox(width: 6),
-                      Tooltip(
-                        message: item.priceWarning!,
-                        child: const Icon(
-                          Icons.report_problem_outlined,
-                          color: Color(0xFFEF4444),
-                          size: 14,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+                      ],
+                    ),
+                  ),
                 if (!item.catalogMatched)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: LiveTranslatedText(
-                      _voiceBillingLabel(
-                        'Custom item — not in inventory; no stock deduction.',
-                      ),
-                      locale: _selectedDisplayLocale,
-                      style: GoogleFonts.inter(
-                        color: const Color(0xFF92400E),
-                        fontSize: 10.5,
-                        height: 1.3,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.inventory_2_outlined,
+                          color: Color(0xFF8B5CF6),
+                          size: 14,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: LiveTranslatedText(
+                            _voiceBillingLabel(
+                              'Custom item — not in inventory; no stock deduction.',
+                            ),
+                            locale: _selectedDisplayLocale,
+                            style: GoogleFonts.inter(
+                              color: const Color(0xFF92400E),
+                              fontSize: 11,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 if (item.priceWarning != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: OfflineFirstText(
-                      item.priceWarning!,
-                      kind: DisplayKind.warning,
-                      locale: _selectedDisplayLocale,
-                      style: GoogleFonts.inter(
-                        color: const Color(0xFFB45309),
-                        fontSize: 10.5,
-                        height: 1.3,
-                      ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.report_problem_outlined,
+                          color: Color(0xFFEF4444),
+                          size: 14,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: OfflineFirstText(
+                            item.priceWarning!,
+                            kind: DisplayKind.warning,
+                            locale: _selectedDisplayLocale,
+                            style: GoogleFonts.inter(
+                              color: const Color(0xFFB45309),
+                              fontSize: 11,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
               ],
-            ),
-            trailing: IconButton(
-              icon: const Icon(
-                Icons.delete_outline_rounded,
-                color: Color(0xFF546E7A),
-                size: 18,
-              ),
-              onPressed: () => _removeDetectedItem(idx),
             ),
           ),
         ),
@@ -4726,7 +5008,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: AppSpacing.xs),
           ElevatedButton(
             onPressed:
                 ParsedItems.any(
@@ -4738,7 +5020,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
               backgroundColor: const Color(0xFF10B981),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadii.input),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
             ),

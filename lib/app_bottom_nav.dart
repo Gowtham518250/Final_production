@@ -44,10 +44,18 @@ class _AppBottomNavState extends State<AppBottomNav> {
     if (!_isOwner && (index == 2 || index == 3)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: LiveTranslatedText(
-            'Access Denied: Owner Privileges Required',
+          backgroundColor: AppColors.danger,
+          content: Row(
+            children: [
+              Icon(Icons.lock, color: Colors.white),
+              SizedBox(width: 8),
+              Expanded(
+                child: LiveTranslatedText(
+                  'Access Denied: Owner Privileges Required',
+                ),
+              ),
+            ],
           ),
-          backgroundColor: Colors.redAccent,
         ),
       );
       return;
@@ -61,10 +69,10 @@ class _AppBottomNavState extends State<AppBottomNav> {
     final isDark = theme.brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF111827) : Colors.white,
+        color: isDark ? AppColors.primaryNavyDark : Colors.white,
         border: Border(
           top: BorderSide(
-            color: isDark ? const Color(0xFF1F2937) : AppColors.border,
+            color: isDark ? AppColors.primaryNavyDark : AppColors.border,
             width: 1,
           ),
         ),
@@ -79,7 +87,7 @@ class _AppBottomNavState extends State<AppBottomNav> {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          padding: AppSpacing.paddingXs,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -89,7 +97,8 @@ class _AppBottomNavState extends State<AppBottomNav> {
                 icon: Icons.home_rounded,
                 label: 'Home',
                 isActive: widget.currentIndex == 0,
-                activeColor: const Color(0xFF2563EB), // Blue
+                activeColor: AppColors.upiBlue, // Blue
+                semanticLabel: 'Navigate to Home Dashboard',
                 onTap: () => _handleRestrictedTap(0),
               ),
 
@@ -102,6 +111,7 @@ class _AppBottomNavState extends State<AppBottomNav> {
                 label: 'Store',
                 isActive: widget.currentIndex == 2,
                 activeColor: AppColors.kiranaAmber, // Amber
+                semanticLabel: 'Navigate to Store and Modules',
                 onTap: () => _handleRestrictedTap(2),
               ),
 
@@ -111,6 +121,7 @@ class _AppBottomNavState extends State<AppBottomNav> {
                 label: 'AI',
                 isActive: widget.currentIndex == 3,
                 activeColor: const Color(0xFF9333EA), // Purple
+                semanticLabel: 'Navigate to AI Chatbot',
                 onTap: () => _handleRestrictedTap(3),
               ),
             ],
@@ -128,6 +139,7 @@ class _ModernNavItem extends StatelessWidget {
   final bool isActive;
   final Color activeColor;
   final VoidCallback onTap;
+  final String? semanticLabel;
 
   const _ModernNavItem({
     required this.icon,
@@ -135,6 +147,7 @@ class _ModernNavItem extends StatelessWidget {
     required this.isActive,
     required this.activeColor,
     required this.onTap,
+    this.semanticLabel,
   });
 
   @override
@@ -144,7 +157,7 @@ class _ModernNavItem extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadii.input),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(
@@ -158,12 +171,13 @@ class _ModernNavItem extends StatelessWidget {
                     color: isActive
                         ? activeColor.withValues(alpha: 0.12)
                         : Colors.transparent,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppRadii.input),
                   ),
                   child: Icon(
                     icon,
                     color: isActive ? activeColor : AppColors.textSecondary,
                     size: 19,
+                    semanticLabel: semanticLabel ?? 'Navigate to $label',
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -199,7 +213,7 @@ class _CenterActionButton extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadii.input),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 2),
             child: Column(
@@ -209,7 +223,7 @@ class _CenterActionButton extends StatelessWidget {
                   width: 38,
                   height: 38,
                   padding: const EdgeInsets.all(8),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
@@ -218,7 +232,7 @@ class _CenterActionButton extends StatelessWidget {
                         AppColors.brandEmeraldLight,
                       ],
                     ),
-                    borderRadius: BorderRadius.all(Radius.circular(12)),
+                    borderRadius: BorderRadius.circular(AppRadii.input),
                     boxShadow: [
                       BoxShadow(
                         color: Color(0x33059669),
@@ -231,6 +245,7 @@ class _CenterActionButton extends StatelessWidget {
                     Icons.add_rounded,
                     color: Colors.white,
                     size: 18,
+                    semanticLabel: 'Add new sale',
                   ),
                 ),
                 const SizedBox(height: 3),
