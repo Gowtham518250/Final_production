@@ -278,6 +278,7 @@ class SyncService {
         'invoice.deleted',
         'payment.updated',
         'order.status_changed',
+        'khata.changed',
       };
 
       // Bound network work per pulse on low-memory / mobile connections. If
@@ -1350,6 +1351,1989 @@ class SyncService {
           e,
           StackTrace.current,
           context: 'SyncService.downloadSales',
+        );
+      }
+
+      // 4. Download the canonical legacy Khata ledger snapshot.
+      // Agent-confirmed credits update khata_balances rather than invoices;
+      // keep the offline-first Khata cache in sync with that server ledger.
+      try {
+        final token = await SecureTokenStorage.getToken() ?? '';
+        if (token.isNotEmpty) {
+          final response = await ApiClient.getJson(
+            '/api/khata/customers',
+            headers: {'Authorization': 'Bearer $token'},
+          ).timeout(const Duration(seconds: 8));
+
+          if (response.statusCode == 200) {
+            final decoded = jsonDecode(response.body);
+            final rawCustomers = decoded is Map ? decoded['customers'] : null;
+            if (rawCustomers is List) {
+              final balances = await LocalStorageService.loadKhataBalances();
+              final localCustomers = await LocalStorageService.loadLocalCustomers();
+              var balancesChanged = false;
+              var customersChanged = false;
+
+              String normalizePhone(dynamic value) {
+                var digits = (value?.toString() ?? '')
+                    .replaceAll(RegExp(r'[^0-9]'), '');
+                if (digits.length == 12 && digits.startsWith('91')) {
+                  digits = digits.substring(2);
+                } else if (digits.length == 11 && digits.startsWith('0')) {
+                  digits = digits.substring(1);
+                }
+                return digits.length == 10 &&
+                        RegExp(r'^[6-9][0-9]{9}      if (cleanup.removed > 0) {
+        _refreshNotifier.add(null);
+      }
+    } catch (e) {
+      await ErrorLogHelper.logException(
+        e,
+        StackTrace.current,
+        context: 'SyncService._downloadUserDataImpl',
+      );
+    }
+  }
+
+  /// High-reliability sale sync (Queued by default for offline-first)
+  static Future<void> syncSale(Map<String, dynamic> sale) async {
+    try {
+      await SyncQueueManager.enqueue('sync_sale', sale);
+      _syncStatusController.add(await SyncQueueManager.getQueueSize());
+      await processQueueSafe();
+    } catch (e) {
+      await ErrorLogHelper.logException(
+        e,
+        StackTrace.current,
+        context: 'SyncService.syncSale',
+      );
+    }
+  }
+
+  /// Update payment status - queued for offline safety
+  static Future<void> updateSalePayment(
+    String saleId,
+    String status,
+    double amount, {
+    String? idempotencyKey,
+    String? referenceId,
+    String? payerName,
+  }) async {
+    try {
+      await SyncQueueManager.enqueue('update_payment', {
+        'invoice_number': saleId,
+        'payment_status': status,
+        'paid_amount': amount,
+        'payment_method': 'ONLINE',
+        'source': 'PAYMENT_DETECTION',
+        if (idempotencyKey != null && idempotencyKey.isNotEmpty)
+          'idempotency_key': idempotencyKey,
+        if (referenceId != null && referenceId.isNotEmpty)
+          'reference_id': referenceId,
+        if (payerName != null && payerName.isNotEmpty) 'payer_name': payerName,
+      });
+      _syncStatusController.add(await SyncQueueManager.getQueueSize());
+      await processQueueSafe();
+    } catch (e) {
+      await ErrorLogHelper.logException(
+        e,
+        StackTrace.current,
+        context: 'SyncService.updateSalePayment',
+      );
+    }
+  }
+
+  /// Persist payment notification/SMS evidence through the durable offline outbox.
+  /// This is an observation only; it never writes the canonical payments ledger.
+  static Future<void> recordPaymentDetectionEvidence(
+    Map<String, dynamic> evidence,
+  ) async {
+    try {
+      final eventKey = (evidence['event_key'] ?? '').toString().trim();
+      if (eventKey.length < 8) {
+        throw ArgumentError('Payment detection evidence requires a stable event_key.');
+      }
+
+      // A false enqueue result means the observation was not durably saved.
+      // Never report success merely because the local history UI displayed it.
+      final queued = await SyncQueueManager.enqueue(
+        'payment_detection_evidence',
+        Map<String, dynamic>.from(evidence),
+      );
+      if (!queued) {
+        throw StateError('Payment detection evidence was not accepted by the durable outbox.');
+      }
+
+      _syncStatusController.add(await SyncQueueManager.getQueueSize());
+      // If another queue pass is active, wait briefly and then try to flush
+      // this newly-added item instead of silently skipping this sync request.
+      await processQueueSafe(waitForActiveSync: true);
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('❌ Payment detection evidence could not be queued/synced: $e');
+      }
+      await ErrorLogHelper.logException(
+        e,
+        StackTrace.current,
+        context: 'SyncService.recordPaymentDetectionEvidence',
+      );
+    }
+  }
+
+  /// Process sync queue - Thread-safe with Lock.
+  ///
+  /// UI-critical attendance actions may request a short wait for an already
+  /// running background sync so a tap is not silently ignored.
+  static Future<void> processQueueSafe({bool waitForActiveSync = false}) async {
+    if (SyncQueueManager.isSyncing) {
+      if (!waitForActiveSync) {
+        if (kDebugMode) {
+          debugPrint('⚠️ Sync already in progress, skipping overlap');
+        }
+        return;
+      }
+
+      final deadline = DateTime.now().add(const Duration(seconds: 8));
+      while (SyncQueueManager.isSyncing && DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 120));
+      }
+
+      if (SyncQueueManager.isSyncing) {
+        if (kDebugMode) {
+          debugPrint(
+            '⚠️ Attendance sync wait timed out; background sync remains active',
+          );
+        }
+        return;
+      }
+    }
+
+    SyncQueueManager.isSyncing = true;
+    try {
+      await _syncLock.synchronized(() async {
+        try {
+          await _processQueueImpl();
+        } catch (e) {
+          await ErrorLogHelper.logException(
+            e,
+            StackTrace.current,
+            context: 'SyncService.processQueue',
+          );
+        }
+      });
+    } finally {
+      SyncQueueManager.isSyncing = false;
+    }
+  }
+
+  /// Internal queue processing implementation
+  static Future<void> _processQueueImpl() async {
+    try {
+      // Self-healing: recover any quarantined or stuck items from previous sessions
+      await SyncQueueManager.recoverQuarantinedForCurrentUser();
+      await SyncQueueManager.recoverStuckItems();
+
+      final dynamic connection = await Connectivity().checkConnectivity();
+      final bool isOffline = connection is List
+          ? (connection.isEmpty ||
+                (connection.length == 1 &&
+                    connection.first == ConnectivityResult.none))
+          : connection == ConnectivityResult.none;
+
+      if (isOffline) {
+        _syncStatusController.add(await SyncQueueManager.getQueueSize());
+        return;
+      }
+
+      final List<Map<String, dynamic>> pending =
+          await SyncQueueManager.getAll();
+      if (kDebugMode)
+        debugPrint('🔄 Processing sync queue: ${pending.length} items');
+
+      int successCount = 0;
+      int failureCount = 0;
+      int consecutiveNetworkFailures = 0;
+
+      for (var item in pending) {
+        final actionId = item['action_id'];
+        final action = item['action'];
+        final status = item['status'];
+
+        if (status == 'PARKED') continue; // Skip permanently failed items
+
+        final nextAttemptRaw = item['next_attempt_at']?.toString();
+        if (nextAttemptRaw != null && nextAttemptRaw.isNotEmpty) {
+          final nextAttemptAt = DateTime.tryParse(nextAttemptRaw);
+          if (nextAttemptAt != null && DateTime.now().isBefore(nextAttemptAt)) {
+            continue;
+          }
+        }
+
+        // Retry timing is controlled by next_attempt_at written below after failures.
+
+        final data = Map<String, dynamic>.from(item['data'] ?? {});
+        item['status'] = 'SYNCING';
+        item['updated_at'] = DateTime.now().toIso8601String();
+        await SyncQueueManager.update(actionId, item);
+        bool success = false;
+
+        try {
+          switch (action) {
+            case 'sync_sale':
+              success = await _syncSaleItem(data);
+              break;
+
+            case 'save_sale':
+            case 'create_sale':
+              success = await _syncSaleBatchItem(data);
+              break;
+
+            case 'sync_invoice_batch':
+              success = await _syncInvoiceBatchItem(data);
+              break;
+
+            case 'record_payment':
+              success = await _recordPaymentItem(data);
+              break;
+
+            case 'payment_detection_evidence':
+              success = await _syncPaymentDetectionEvidenceItem(data);
+              break;
+
+            case 'update_payment':
+            case 'update_invoice_payment':
+              success = await _updatePaymentItem(data);
+              break;
+
+            case 'update_invoice_paid':
+            case 'update_invoice_unpaid':
+              success = await _updateInvoiceItem(data, action);
+              break;
+
+            case 'send_daily_email':
+              success = await _sendEmailItem(data);
+              break;
+
+            case 'worker_profile':
+              success = await syncWorkerProfile(data);
+              break;
+
+            case 'attendance_check_in':
+              success = await _syncAttendanceCheckInItem(data);
+              break;
+
+            case 'attendance_check_out':
+              success = await _syncAttendanceCheckOutItem(data);
+              break;
+
+            case 'decrease_stock':
+              success = await _decreaseStockItem(data);
+              break;
+
+            case 'update_local_product':
+              success = await _updateLocalProductItem(data);
+              break;
+
+            case 'create_local_product':
+              success = await _createLocalProductItem(data);
+              break;
+
+            case 'delete_product':
+              success = await _deleteProductItem(data);
+              break;
+
+            case 'create_purchase_order':
+              success = await _createPurchaseOrderItem(data);
+              break;
+
+            case 'customer_place_order':
+              success = await _customerPlaceOrderItem(data);
+              break;
+
+            case 'update_purchase_order_status':
+              success = await _updatePurchaseOrderStatusItem(data);
+              break;
+
+            case 'record_khata_payment':
+              success = await _recordKhataPaymentItem(data);
+              break;
+
+            case 'update_khata_deadline':
+              success = await _updateKhataDeadlineItem(data);
+              break;
+
+            case 'save_customer':
+            case 'create_customer':
+              success = await _saveCustomerItem(data);
+              break;
+
+            default:
+              if (kDebugMode) debugPrint('⚠️ Unknown action: $action');
+              success = false;
+          }
+
+          // A recovery path may have rebuilt a legacy queued sale from the
+          // local history. Persist that payload into the durable outbox before
+          // ACK/removal, so a crash during this attempt cannot lose the repair.
+          final storedQueueData = item['data'];
+          if (data['payload'] is Map &&
+              (storedQueueData is! Map || storedQueueData['payload'] is! Map)) {
+            item['data'] = data;
+            await SyncQueueManager.update(actionId, item);
+          }
+
+          if (success) {
+            // ACK protocol: persist local SYNCED state first. Only then can the
+            // durable outbox item be removed. If local marking fails, the queue
+            // stays intact and the operation is retried safely.
+            if (action == 'save_sale' || action == 'sync_sale') {
+              final saleId =
+                  data['sale_id']?.toString() ??
+                  data['invoice_number']?.toString() ??
+                  '';
+              if (saleId.isNotEmpty) {
+                final marked = await SaleService.markSaleAsSynced(saleId);
+                if (!marked) {
+                  success = false;
+                  throw StateError('LOCAL_SYNC_ACK_FAILED:$saleId');
+                }
+                SyncService.triggerDashboardRefresh();
+              }
+            }
+
+            if (success &&
+                (action == 'create_local_product' ||
+                    action == 'update_local_product' ||
+                    action == 'delete_product')) {
+              await _ackInventoryCacheMutation(action, data);
+            }
+
+            if (success) {
+              await SyncQueueManager.remove(actionId);
+              successCount++;
+              consecutiveNetworkFailures = 0;
+              if (action == 'create_purchase_order' ||
+                  action == 'update_purchase_order_status' ||
+                  action == 'update_payment' ||
+                  action == 'update_invoice_payment' ||
+                  action == 'update_invoice_paid' ||
+                  action == 'update_invoice_unpaid' ||
+                  action == 'record_payment') {
+                SyncService.triggerDashboardRefresh();
+              }
+            }
+          }
+          if (!success) {
+            final retryCount = ((item['retries'] as num?)?.toInt() ?? 0) + 1;
+            item['retries'] = retryCount;
+            item['last_attempt'] = DateTime.now().toUtc().toIso8601String();
+            item['last_error'] = 'SYNC_FAILED';
+
+            const criticalActions = <String>{
+              'save_sale',
+              'create_sale',
+              'sync_sale',
+              'sync_invoice_batch',
+              'update_payment',
+              'update_invoice_payment',
+              'update_invoice_paid',
+              'update_invoice_unpaid',
+              'record_khata_payment',
+              'update_khata_deadline',
+              'record_payment',
+              'payment_detection_evidence',
+              'decrease_stock',
+              'create_purchase_order',
+              'update_purchase_order_status',
+              'customer_place_order',
+              'attendance_check_in',
+              'attendance_check_out',
+            };
+
+            final isCritical = criticalActions.contains(action);
+
+            final retryDelaySeconds = switch (retryCount) {
+              1 => 2,
+              2 => 5,
+              3 => 15,
+              4 => 30,
+              5 => 60,
+              6 => 120,
+              7 => 300,
+              8 => 600,
+              9 => 1800,
+              _ => 3600,
+            };
+
+            item['next_attempt_at'] = DateTime.now()
+                .toUtc()
+                .add(Duration(seconds: retryDelaySeconds))
+                .toIso8601String();
+
+            if (isCritical) {
+              // Critical operations NEVER become permanently dead.
+              item['status'] = 'RETRY_WAIT';
+              item['needs_attention'] = retryCount >= 8;
+              if (kDebugMode)
+                debugPrint(
+                  '⚠️ CRITICAL: Action $actionId (retry $retryCount) will retry in ${retryDelaySeconds}s.',
+                );
+            } else {
+              // Non-critical operations may be parked after repeated failure,
+              // but the record remains durable for manual recovery.
+              item['status'] = retryCount >= 12 ? 'PARKED' : 'RETRY_WAIT';
+              item['needs_attention'] = retryCount >= 12;
+              if (kDebugMode)
+                debugPrint(
+                  '⚠️ Action $actionId (retry $retryCount) will retry in ${retryDelaySeconds}s.',
+                );
+            }
+
+            await SyncQueueManager.update(actionId, item);
+            failureCount++;
+            consecutiveNetworkFailures++;
+          }
+        } catch (e, stack) {
+          final storedQueueData = item['data'];
+          if (data['payload'] is Map &&
+              (storedQueueData is! Map || storedQueueData['payload'] is! Map)) {
+            item['data'] = data;
+          }
+          await ErrorLogHelper.logException(
+            e,
+            stack,
+            context: 'SyncService._processQueueImpl - action: $action',
+            attributes: {'action_id': actionId, 'action': action},
+          );
+          failureCount++;
+          consecutiveNetworkFailures++;
+
+          final retryCount = ((item['retries'] as num?)?.toInt() ?? 0) + 1;
+          item['retries'] = retryCount;
+          item['last_attempt'] = DateTime.now().toUtc().toIso8601String();
+          item['last_error'] = e.toString();
+
+          const criticalActions = <String>{
+            'save_sale',
+            'create_sale',
+            'sync_sale',
+            'sync_invoice_batch',
+            'update_payment',
+            'update_invoice_payment',
+            'update_invoice_paid',
+            'update_invoice_unpaid',
+            'record_khata_payment',
+            'update_khata_deadline',
+            'record_payment',
+            'decrease_stock',
+            'create_purchase_order',
+            'update_purchase_order_status',
+            'customer_place_order',
+            'attendance_check_in',
+            'attendance_check_out',
+          };
+
+          final isCritical = criticalActions.contains(action);
+
+          final retryDelaySeconds = switch (retryCount) {
+            1 => 2,
+            2 => 5,
+            3 => 15,
+            4 => 30,
+            5 => 60,
+            6 => 120,
+            7 => 300,
+            8 => 600,
+            9 => 1800,
+            _ => 3600,
+          };
+
+          item['next_attempt_at'] = DateTime.now()
+              .toUtc()
+              .add(Duration(seconds: retryDelaySeconds))
+              .toIso8601String();
+
+          if (isCritical) {
+            // Critical operations NEVER become permanently dead.
+            item['status'] = 'RETRY_WAIT';
+            item['needs_attention'] = retryCount >= 8;
+            if (kDebugMode)
+              debugPrint(
+                '🚨 CRITICAL EXCEPTION: Action $actionId (retry $retryCount) will retry in ${retryDelaySeconds}s. Error: $e',
+              );
+          } else {
+            // Non-critical operations may be parked after repeated failure,
+            // but the record remains durable for manual recovery.
+            item['status'] = retryCount >= 12 ? 'PARKED' : 'RETRY_WAIT';
+            item['needs_attention'] = retryCount >= 12;
+            if (kDebugMode)
+              debugPrint(
+                '⚠️ Action $actionId (retry $retryCount) will retry in ${retryDelaySeconds}s.',
+              );
+          }
+
+          await SyncQueueManager.update(actionId, item);
+        }
+      }
+
+      _syncStatusController.add(await SyncQueueManager.getQueueSize());
+
+      if (kDebugMode) {
+        debugPrint(
+          '✅ Sync complete: $successCount succeeded, $failureCount failed',
+        );
+      }
+    } catch (e) {
+      await ErrorLogHelper.logException(
+        e,
+        StackTrace.current,
+        context: 'SyncService._processQueueImpl',
+      );
+    }
+  }
+
+  /// Explicitly retry queued sale/payment writes now, without waiting for backoff.
+  /// Returns the number of durable queue items that were made immediately retryable.
+  static Future<Map<String, dynamic>>
+  retryPendingBusinessOperationsNow() async {
+    if (SyncQueueManager.isSyncing) {
+      return <String, dynamic>{
+        'started': false,
+        'reason': 'sync_already_running',
+        'awakened': 0,
+      };
+    }
+
+    const actions = <String>{
+      'save_sale',
+      'create_sale',
+      'sync_sale',
+      'sync_invoice_batch',
+      'record_payment',
+      'update_payment',
+      'update_invoice_payment',
+      'update_invoice_paid',
+      'update_invoice_unpaid',
+      'record_khata_payment',
+    };
+
+    // Claim the sync flag before the first await. Otherwise the 30-second
+    // background pulse could begin processing while we clear the retry delay.
+    SyncQueueManager.isSyncing = true;
+    try {
+      return await _syncLock.synchronized(() async {
+        final awakened = await SyncQueueManager.makeActionsRetryableNow(
+          actions,
+        );
+        if (awakened <= 0) {
+          return <String, dynamic>{
+            'started': false,
+            'reason': 'no_retryable_business_operations',
+            'awakened': 0,
+          };
+        }
+
+        await _processQueueImpl();
+        return <String, dynamic>{
+          'started': true,
+          'reason': 'retry_requested',
+          'awakened': awakened,
+        };
+      });
+    } finally {
+      SyncQueueManager.isSyncing = false;
+    }
+  }
+
+  /// Sync one or many line items for a single bill (idempotent).
+  static Future<bool> _syncSaleBatchItem(Map<String, dynamic> data) async {
+    // ONE sale sync path: /api/invoices/sync. It is the authoritative atomic
+    // transaction for invoice + lines + backend inventory deduction.
+    Map<String, dynamic>? payload;
+    String endpoint = ApiClient.invoicesSync;
+
+    if (data['payload'] is Map) {
+      payload = Map<String, dynamic>.from(data['payload'] as Map);
+      endpoint = data['endpoint']?.toString() ?? ApiClient.invoicesSync;
+    } else if (data['invoice_payload'] is Map) {
+      payload = Map<String, dynamic>.from(data['invoice_payload'] as Map);
+    }
+
+    if (payload == null || payload.isEmpty) {
+      try {
+        final localSales = await LocalStorageService.loadSales();
+        final recovered = buildInvoicePayloadFromLocalSale(data, localSales);
+        if (recovered != null) {
+          payload = recovered;
+          data['payload'] = recovered;
+          data['invoice_payload'] = recovered;
+          data['endpoint'] = ApiClient.invoicesSync;
+          data['invoice_number'] ??= recovered['invoice_number'];
+          data['sale_id'] ??= recovered['offline_id'];
+          if (kDebugMode) {
+            debugPrint(
+              '🔁 Rebuilt a legacy queued invoice payload from local history '
+              'for ${recovered['invoice_number']}.',
+            );
+          }
+        }
+      } catch (e) {
+        if (kDebugMode)
+          debugPrint('⚠️ Legacy invoice payload recovery failed: $e');
+      }
+
+      if (payload == null || payload.isEmpty) {
+        // Fail closed: keep the original queue entry, but report a specific
+        // error rather than retrying an unusable payload without explanation.
+        throw StateError(
+          'SALE_SYNC_INVALID_PAYLOAD: no matching local invoice history was found to rebuild this queued sale.',
+        );
+      }
+    }
+
+    try {
+      final token = await SecureTokenStorage.getToken() ?? '';
+      final res = await ApiClient.postJson(
+        endpoint,
+        payload,
+        headers: {if (token.isNotEmpty) 'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+
+      // 201 = created; 200 = already exists/idempotent duplicate.
+      if (res.statusCode == 200 || res.statusCode == 201) {
+        return true;
+      }
+
+      // Preserve the real backend rejection in the queue's last_error field.
+      // Connectivity can be live while the backend rejects malformed/stale data.
+      var responseDetail = res.body.replaceAll(RegExp(r'\s+'), ' ').trim();
+      if (responseDetail.length > 240) {
+        responseDetail = responseDetail.substring(0, 240);
+      }
+      final diagnostic = responseDetail.isEmpty
+          ? 'HTTP ${res.statusCode}'
+          : 'HTTP ${res.statusCode}: $responseDetail';
+      throw StateError('SALE_SYNC_REJECTED: $diagnostic');
+    } catch (e) {
+      if (kDebugMode) debugPrint('⚠️ Offline Sale/Invoice Sync failed: $e');
+      // Let the durable queue processor persist the actual failure and retry time.
+      rethrow;
+    }
+  }
+
+  static Future<bool> _syncSaleItem(Map<String, dynamic> data) async {
+    // Legacy sync_sale entries are converted into the same JSON invoice-sync
+    // contract used by save_sale/create_sale. Mutate the in-memory queue record
+    // so the normalized payload can be persisted back into the durable outbox.
+    try {
+      if (data['payload'] is Map || data['invoice_payload'] is Map) {
+        return _syncSaleBatchItem(data);
+      }
+
+      final rawItems = data['line_items'] ?? data['items'];
+      final lineItems = rawItems is List
+          ? rawItems
+                .whereType<Map>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList()
+          : <Map<String, dynamic>>[];
+
+      final invoiceNumber =
+          (data['invoice_number'] ?? data['sale_id'] ?? data['id'] ?? '')
+              .toString()
+              .trim();
+      final rawDate =
+          (data['invoice_date'] ??
+                  data['business_date'] ??
+                  data['sale_date'] ??
+                  data['date'] ??
+                  data['created_at'] ??
+                  data['sale_timestamp'] ??
+                  '')
+              .toString()
+              .trim();
+
+      // Old queue rows can be missing line items or the business date. Recover
+      // only from an exact stable-ID match in local history; never guess today's
+      // date or substitute another sale based on amount/product similarity.
+      if (invoiceNumber.isEmpty || lineItems.isEmpty || rawDate.isEmpty) {
+        final localSales = await LocalStorageService.loadSales();
+        final recovered = buildInvoicePayloadFromLocalSale(data, localSales);
+        if (recovered == null) {
+          throw StateError(
+            'SALE_SYNC_INVALID_PAYLOAD: missing invoice ID, business date, or line items, and no matching local sale was available for recovery.',
+          );
+        }
+        data['endpoint'] = ApiClient.invoicesSync;
+        data['payload'] = recovered;
+        data['invoice_payload'] = recovered;
+        data['invoice_number'] ??= recovered['invoice_number'];
+        data['sale_id'] ??= recovered['offline_id'];
+        return _syncSaleBatchItem(data);
+      }
+
+      final payload = <String, dynamic>{
+        'invoice_number': invoiceNumber,
+        'offline_id': data['offline_id'] ?? data['sale_id'] ?? invoiceNumber,
+        'customer_name': data['customer_name'] ?? 'Cash Customer',
+        if (data['customer_phone'] != null)
+          'customer_phone': data['customer_phone'],
+        'total_amount': data['total_amount'] ?? data['total'] ?? 0,
+        'paid_amount': data['paid_amount'] ?? data['amount_paid'] ?? 0,
+        'payment_status': data['payment_status'] ?? 'PAID',
+        'invoice_date': rawDate.length >= 10
+            ? rawDate.substring(0, 10)
+            : rawDate,
+        if (data['payment_method'] != null)
+          'payment_method': data['payment_method'],
+        if (data['tax'] != null) 'tax': data['tax'],
+        if (data['sale_timestamp'] != null)
+          'sale_timestamp': data['sale_timestamp'],
+        if (data['created_at'] != null) 'created_at': data['created_at'],
+        if (data['notes'] != null) 'notes': data['notes'],
+        'line_items': lineItems,
+      };
+
+      data
+        ..['endpoint'] = ApiClient.invoicesSync
+        ..['payload'] = payload
+        ..['invoice_payload'] = payload
+        ..['invoice_number'] = invoiceNumber
+        ..['sale_id'] ??= data['offline_id'] ?? invoiceNumber;
+      return _syncSaleBatchItem(data);
+    } catch (e) {
+      if (kDebugMode) debugPrint('❌ Error syncing legacy sale queue item: $e');
+      rethrow;
+    }
+  }
+
+  static Future<bool> _recordPaymentItem(Map<String, dynamic> data) async {
+    try {
+      final token = await SecureTokenStorage.getToken() ?? '';
+      if (token.isEmpty) return false;
+
+      final payload = Map<String, dynamic>.from(data);
+      final invoiceNumber = payload['invoice_number']?.toString().trim() ?? '';
+      if (invoiceNumber.isEmpty) return false;
+
+      final res = await ApiClient.postJson(
+        ApiClient.invoicesPayments,
+        payload,
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+
+      // 200/201 = recorded; 409 is acceptable for idempotent replay.
+      return res.statusCode == 200 ||
+          res.statusCode == 201 ||
+          res.statusCode == 409;
+    } catch (e) {
+      if (kDebugMode) debugPrint('❌ Error recording payment: $e');
+      return false;
+    }
+  }
+
+  static Future<bool> _syncPaymentDetectionEvidenceItem(
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      final token = await SecureTokenStorage.getToken() ?? '';
+      if (token.isEmpty) return false;
+      final response = await ApiClient.postJson(
+        '${ApiClient.invoicesPrefix}/payment-detections',
+        data,
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return true;
+      }
+      if (kDebugMode) {
+        final body = response.body.length > 600
+            ? response.body.substring(0, 600)
+            : response.body;
+        debugPrint(
+          '❌ Payment detection evidence API rejected event '
+          '${data['event_key']}: HTTP ${response.statusCode} $body',
+        );
+      }
+      return false;
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('Payment detection evidence sync deferred: $e');
+      }
+      return false;
+    }
+  }
+
+  static Future<bool> _updatePaymentItem(Map<String, dynamic> data) async {
+    try {
+      final token = await SecureTokenStorage.getToken() ?? '';
+      if (token.isEmpty) return false;
+
+      final res = await ApiClient.putJson(
+        '${ApiClient.invoicesPrefix}/update_payment',
+        data,
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      return res.statusCode == 200;
+    } catch (e) {
+      if (kDebugMode) debugPrint('❌ Error updating payment: $e');
+      return false;
+    }
+  }
+
+  static Future<bool> _updateInvoiceItem(
+    Map<String, dynamic> data,
+    String action,
+  ) async {
+    try {
+      final token = await SecureTokenStorage.getToken() ?? '';
+      if (token.isEmpty) return false;
+
+      final invoiceNumber = data['invoice_number'];
+      final paymentStatus = data['payment_status'];
+
+      final res = await ApiClient.putJson(
+        '${ApiClient.invoicesPrefix}/number/$invoiceNumber',
+        {
+          'payment_status': paymentStatus,
+          'paid_amount': data['paid_amount'] ?? data['amount'],
+          'updated_at': DateTime.now().toIso8601String(),
+        },
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      if (res.statusCode == 200) {
+        if (kDebugMode)
+          debugPrint('✅ Invoice $invoiceNumber marked as $paymentStatus');
+        return true;
+      } else {
+        if (kDebugMode)
+          debugPrint('❌ Failed to update invoice: ${res.statusCode}');
+        return false;
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('❌ Error updating invoice: $e');
+      return false;
+    }
+  }
+
+  static Future<bool> _sendEmailItem(Map<String, dynamic> data) async {
+    try {
+      final token = await SecureTokenStorage.getToken() ?? '';
+      if (token.isEmpty) return false;
+
+      final res = await ApiClient.postJson(
+        '/api/email/send-summary',
+        data,
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      if (res.statusCode == 200 || res.statusCode == 201) {
+        if (kDebugMode) debugPrint('📧 Daily email sent: ${data['email']}');
+        return true;
+      }
+      return false;
+    } catch (e) {
+      if (kDebugMode) debugPrint('❌ Error sending email: $e');
+      return false;
+    }
+  }
+
+  static Future<bool> _decreaseStockItem(Map<String, dynamic> data) async {
+    try {
+      final token = await SecureTokenStorage.getToken() ?? '';
+      if (token.isEmpty) return false;
+
+      final productId = data['product_id'];
+
+      final res = await ApiClient.putJson(
+        '${ApiClient.inventoryPrefix}/products/$productId/decrease-stock',
+        {
+          'quantity': data['quantity'],
+          'reason': 'SALE',
+          'reference_id':
+              data['reference_id'] ??
+              'SALE_${DateTime.now().millisecondsSinceEpoch}',
+        },
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      return res.statusCode == 200;
+    } catch (e) {
+      if (kDebugMode) debugPrint('❌ Error syncing stock decrease: $e');
+      return false;
+    }
+  }
+
+  static Future<bool> _updateLocalProductItem(Map<String, dynamic> data) async {
+    try {
+      final token = await SecureTokenStorage.getToken() ?? '';
+      if (token.isEmpty) return false;
+
+      final id = data['id'];
+      final userId = data['user_id'];
+      final payload = data['payload'];
+
+      final res = await ApiClient.putJson(
+        '${ApiClient.inventoryPrefix}/products/$id?user_id=$userId',
+        payload,
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      return res.statusCode == 200 || res.statusCode == 201;
+    } catch (e) {
+      if (kDebugMode) debugPrint('❌ Error syncing local product update: $e');
+      return false;
+    }
+  }
+
+  static Future<bool> _createLocalProductItem(Map<String, dynamic> data) async {
+    try {
+      final token = await SecureTokenStorage.getToken() ?? '';
+      if (token.isEmpty) return false;
+
+      final userId = data['user_id'];
+      final payload = data['payload'];
+      if (payload is! Map) return false;
+
+      final raw = Map<String, dynamic>.from(payload);
+      try {
+        final sku = (raw['sku'] ?? raw['barcode'] ?? '').toString();
+        if (sku.isNotEmpty) {
+          final latestLocal = await LocalStorageService.loadLocalProducts();
+          final latest = latestLocal[sku];
+          if (latest is Map) {
+            raw.addAll(Map<String, dynamic>.from(latest));
+          }
+        }
+      } catch (_) {
+        // Keep the durable outbox payload if local-cache reconciliation is unavailable.
+      }
+      final apiPayload = <String, dynamic>{
+        'product_name': raw['product_name'] ?? raw['name'] ?? '',
+        'sku': raw['sku'] ?? raw['barcode'] ?? '',
+        'client_operation_id': data['operation_id']?.toString(),
+        'unit_price': raw['unit_price'] ?? raw['price'] ?? 0,
+        'purchase_price': raw['purchase_price'] ?? raw['cost_price'] ?? 0,
+        'mrp': raw['mrp'] ?? 0,
+        // Keep the stock number as a number (including fractions) and carry
+        // its matching unit through the durable offline queue.
+        'current_stock':
+            raw['current_stock'] ?? raw['stock'] ?? raw['quantity'] ?? 0,
+        'min_stock': raw['min_stock'] ?? 10,
+        'unit': raw['unit'] ?? raw['unit_name'] ?? 'pcs',
+        'category': raw['category'] ?? 'General',
+        'image_url': raw['image_url'],
+      };
+
+      final res = await ApiClient.postJson(
+        '${ApiClient.inventoryPrefix}/products?user_id=$userId',
+        apiPayload,
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+
+      if (res.statusCode == 200 || res.statusCode == 201) {
+        // Mirror into the backend-products cache so it shows as synced
+        // without waiting for the next full inventory fetch.
+        try {
+          final savedProducts = InventoryStockHelper.parseProductsResponse(
+            jsonDecode(res.body),
+          );
+          final cached = await LocalStorageService.loadBackendProducts();
+          await LocalStorageService.saveBackendProducts(
+            InventoryStockHelper.deduplicateProductsForDisplay([
+              ...cached,
+              ...savedProducts,
+            ]),
+          );
+        } catch (_) {}
+        return true;
+      }
+      return false;
+    } catch (e) {
+      if (kDebugMode) debugPrint('❌ Error syncing local product create: $e');
+      return false;
+    }
+  }
+
+  static Future<bool> _deleteProductItem(Map<String, dynamic> data) async {
+    try {
+      final token = await SecureTokenStorage.getToken() ?? '';
+      if (token.isEmpty) return false;
+      final id = int.tryParse(data['id']?.toString() ?? '');
+      final userId = data['user_id'];
+      if (id == null || id <= 0) return false;
+      final res = await ApiClient.deleteJson(
+        '${ApiClient.inventoryPrefix}/products/$id?user_id=$userId',
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      return res.statusCode == 200 ||
+          res.statusCode == 204 ||
+          res.statusCode == 404;
+    } catch (e) {
+      if (kDebugMode) debugPrint('❌ Error syncing product deletion: $e');
+      return false;
+    }
+  }
+
+  static Future<bool> _customerPlaceOrderItem(Map<String, dynamic> data) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final role =
+          (prefs.getString('role') ??
+                  prefs.getString('user_role') ??
+                  prefs.getString('user_type') ??
+                  '')
+              .trim()
+              .toLowerCase();
+      if (role != 'customer') {
+        if (kDebugMode) {
+          debugPrint(
+            'Customer order sync deferred: active session is not a customer.',
+          );
+        }
+        return false;
+      }
+
+      // Customer order writes must never use the owner's auth_token_enc.
+      // Only fall back to the legacy plaintext customer token for existing
+      // installations that have not yet stored customer_token_enc.
+      final token =
+          await SecureTokenStorage.getCustomerToken() ??
+          prefs.getString('auth_token') ??
+          '';
+      if (token.trim().isEmpty) return false;
+
+      final payload = {
+        'shop_id': data['shop_id'],
+        'items': data['items'],
+        'delivery_address': data['delivery_address'] ?? 'Store Pickup',
+        'idempotency_key': data['idempotency_key'] ?? data['operation_id'],
+        'payment_method':
+            (data['payment_method']?.toString().toUpperCase() == 'UPI')
+            ? 'UPI'
+            : 'COD',
+      };
+
+      final res = await ApiClient.postJson(
+        '/store/order',
+        payload,
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+
+      if (res.statusCode != 200 && res.statusCode != 201) return false;
+
+      final body = jsonDecode(res.body);
+      final serverOrderId = body is Map ? body['order_id']?.toString() : null;
+      if (serverOrderId == null || serverOrderId.isEmpty) return false;
+
+      await OrderHistoryService.markOrderSynced(
+        localOrderId: data['local_order_id']?.toString() ?? '',
+        serverOrderId: serverOrderId,
+      );
+      return true;
+    } catch (e) {
+      if (kDebugMode) debugPrint('❌ Customer order sync failed: $e');
+      return false;
+    }
+  }
+
+  static Future<bool> _createPurchaseOrderItem(
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      final token = await SecureTokenStorage.getToken() ?? '';
+      if (token.isEmpty) return false;
+      final normalizedItems = <Map<String, dynamic>>[];
+      final rawItems = data['items'];
+      if (rawItems is List) {
+        for (final raw in rawItems) {
+          if (raw is! Map) continue;
+          final item = Map<String, dynamic>.from(raw);
+          final name =
+              (item['product_name'] ??
+                      item['product'] ??
+                      item['name'] ??
+                      item['item'] ??
+                      '')
+                  .toString()
+                  .trim();
+          final qty =
+              double.tryParse(
+                (item['quantity'] ?? item['qty'] ?? 0).toString(),
+              ) ??
+              0.0;
+          final cost =
+              double.tryParse(
+                (item['unit_cost'] ?? item['unit_price'] ?? item['price'] ?? 0)
+                    .toString(),
+              ) ??
+              0.0;
+          if (name.isEmpty || qty <= 0) continue;
+          normalizedItems.add({
+            'product_id': item['product_id'] ?? item['id'],
+            'product_name': name,
+            'quantity': qty,
+            'unit_cost': cost,
+          });
+        }
+      }
+      if (normalizedItems.isEmpty) return false;
+      final payload = {
+        ...data,
+        'supplier_name': (data['supplier_name'] ?? data['supplier'] ?? '')
+            .toString()
+            .trim(),
+        'items': normalizedItems,
+      };
+      final res = await ApiClient.postJson(
+        '/purchase-orders/',
+        payload,
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      final success = res.statusCode == 200 || res.statusCode == 201;
+
+      if (success) {
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          final raw = prefs.getString('purchase_orders_data');
+          if (raw != null && raw.isNotEmpty) {
+            final decoded = jsonDecode(raw);
+            if (decoded is List) {
+              final list = decoded.toList();
+              final localId = data['local_id']?.toString();
+              if (localId != null && localId.isNotEmpty) {
+                final decodedServer = jsonDecode(res.body);
+                final serverMap = decodedServer is Map
+                    ? Map<String, dynamic>.from(decodedServer)
+                    : <String, dynamic>{};
+                for (var i = 0; i < list.length; i++) {
+                  final value = list[i];
+                  if (value is! Map) continue;
+                  if (value['id']?.toString() == localId) {
+                    list[i] = {
+                      ...Map<String, dynamic>.from(value),
+                      ...serverMap,
+                      'sync_status': 'synced',
+                    };
+                    break;
+                  }
+                }
+                await prefs.setString('purchase_orders_data', jsonEncode(list));
+              }
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (!success && kDebugMode) {
+        debugPrint(
+          '❌ Purchase order backend rejected sync: ' +
+              res.statusCode.toString() +
+              ' ' +
+              res.body,
+        );
+      }
+      return success;
+    } catch (e) {
+      if (kDebugMode) debugPrint('❌ Error creating purchase order: $e');
+      return false;
+    }
+  }
+
+  static Future<bool> _updatePurchaseOrderStatusItem(
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      final token = await SecureTokenStorage.getToken() ?? '';
+      if (token.isEmpty) return false;
+
+      final poId = data['po_id'];
+      final action = data['po_action']; // 'mark-delivered' or 'cancel'
+
+      final res = await ApiClient.postJson(
+        '/purchase-orders/$poId/$action',
+        {},
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+
+      final success = res.statusCode == 200 || res.statusCode == 201;
+      if (success) {
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          final raw = prefs.getString('purchase_orders_data');
+          if (raw != null && raw.isNotEmpty) {
+            final decoded = jsonDecode(raw);
+            if (decoded is List) {
+              final list = decoded.toList();
+              final targetStatus = action == 'mark-delivered'
+                  ? 'DELIVERED'
+                  : 'CANCELLED';
+              for (var i = 0; i < list.length; i++) {
+                final value = list[i];
+                if (value is! Map) continue;
+                if (value['id']?.toString() == poId.toString() ||
+                    value['server_id']?.toString() == poId.toString()) {
+                  list[i] = {
+                    ...Map<String, dynamic>.from(value),
+                    'status': targetStatus,
+                    'sync_status': 'synced',
+                  };
+                }
+              }
+              await prefs.setString('purchase_orders_data', jsonEncode(list));
+            }
+          }
+        } catch (_) {}
+      }
+      return success;
+    } catch (e) {
+      if (kDebugMode) debugPrint('❌ Error updating purchase order status: $e');
+      return false;
+    }
+  }
+
+  static Future<bool> _updateKhataDeadlineItem(
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      final token = await SecureTokenStorage.getToken() ?? '';
+      if (token.isEmpty) return false;
+
+      final payload =
+          <String, dynamic>{
+            'customer_phone': data['customer_phone'],
+            'customer_id': data['customer_id'],
+            'due_date': data['due_date'],
+          }..removeWhere(
+            (key, value) => value == null || value.toString().trim().isEmpty,
+          );
+
+      if ((payload['customer_phone']?.toString().trim().isEmpty ?? true) &&
+          (int.tryParse(payload['customer_id']?.toString() ?? '') ?? 0) <= 0) {
+        if (kDebugMode) {
+          debugPrint('❌ Khata deadline sync skipped: customer ID/phone is missing.');
+        }
+        return false;
+      }
+
+      final res = await ApiClient.postJson(
+        '/api/khata/update-deadline',
+        payload,
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+
+      final success = res.statusCode == 200 || res.statusCode == 201;
+      if (!success) {
+        if (kDebugMode) {
+          final body = res.body.length > 600 ? res.body.substring(0, 600) : res.body;
+          debugPrint('❌ Khata deadline API rejected update: HTTP ${res.statusCode} $body');
+        }
+        return false;
+      }
+
+      // Keep the offline invoice mirror in step with the committed backend date.
+      final dueDate = data['due_date']?.toString().trim() ?? '';
+      if (dueDate.isNotEmpty) {
+        try {
+          final rawId = int.tryParse(data['customer_id']?.toString() ?? '');
+          final phone = data['customer_phone']?.toString().trim() ?? '';
+          await LocalStorageService.updateLocalInvoiceDueDates(
+            customerId: rawId,
+            customerPhone: phone,
+            dueDate: dueDate,
+          );
+          final localKeys = <String>{
+            if (rawId != null && rawId > 0) rawId.toString(),
+            if (phone.isNotEmpty) phone,
+          };
+          for (final localKey in localKeys) {
+            await LocalStorageService.saveKhataDeadline(
+              customerIdOrPhone: localKey,
+              dueDate: dueDate,
+            );
+          }
+        } catch (mirrorError) {
+          // The server commit already succeeded. A failed local mirror must
+          // not turn that acknowledgement into a duplicate backend write.
+          if (kDebugMode) {
+            debugPrint('⚠️ Khata deadline committed; local mirror refresh failed: $mirrorError');
+          }
+        }
+      }
+      return true;
+    } catch (e) {
+      if (kDebugMode) debugPrint('❌ Error syncing Khata deadline: $e');
+      return false;
+    }
+  }
+
+  static Future<bool> _recordKhataPaymentItem(Map<String, dynamic> data) async {
+    try {
+      final token = await SecureTokenStorage.getToken() ?? '';
+      if (token.isEmpty) return false;
+
+      // Repair old queued records created by previous builds that could contain
+      // customer_id: "" or a phone number in the integer field.
+      final payload = Map<String, dynamic>.from(data);
+
+      final rawCustomerId = payload['customer_id'];
+      int? customerId;
+
+      if (rawCustomerId is int && rawCustomerId > 0) {
+        customerId = rawCustomerId;
+      } else if (rawCustomerId is num && rawCustomerId.toInt() > 0) {
+        customerId = rawCustomerId.toInt();
+      } else {
+        final parsed = int.tryParse(rawCustomerId?.toString().trim() ?? '');
+        if (parsed != null && parsed > 0) {
+          customerId = parsed;
+        }
+      }
+
+      final customerPhone =
+          (payload['customer_phone'] ?? payload['phone'] ?? '')
+              .toString()
+              .trim();
+
+      // Never send an empty/string customer_id to a FastAPI integer field.
+      if (customerId != null) {
+        payload['customer_id'] = customerId;
+      } else {
+        payload.remove('customer_id');
+      }
+
+      if (customerPhone.isNotEmpty) {
+        payload['customer_phone'] = customerPhone;
+      } else {
+        payload.remove('customer_phone');
+      }
+
+      final rawInvoiceId = payload['invoice_id'];
+      final invoiceId = rawInvoiceId is int
+          ? rawInvoiceId
+          : int.tryParse(rawInvoiceId?.toString().trim() ?? '');
+
+      // Exact invoice settlement is the safest identity and does not require a
+      // customer phone/id. This is important for Mark Paid because the payment
+      // must survive app-data clearing against the same server invoice.
+      if (invoiceId != null && invoiceId > 0) {
+        payload['invoice_id'] = invoiceId;
+      } else if (customerId == null && customerPhone.isEmpty) {
+        if (kDebugMode) {
+          debugPrint(
+            '❌ Khata payment has no valid invoice/customer identity; keeping it queued.',
+          );
+        }
+        return false;
+      }
+
+      final res = await ApiClient.postJson(
+        '/api/khata/record-payment',
+        payload,
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+
+      // 200/201 = created or idempotent success.
+      // 409 is also treated as success when the backend reports a duplicate
+      // idempotency key, because the payment already exists server-side.
+      if (res.statusCode == 200 || res.statusCode == 201) {
+        return true;
+      }
+
+      if (res.statusCode == 409) {
+        return true;
+      }
+
+      if (kDebugMode) {
+        debugPrint(
+          '❌ Khata payment sync rejected: '
+          '${res.statusCode} ${res.body}',
+        );
+      }
+      return false;
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('❌ Error syncing khata payment: $e');
+      }
+      return false;
+    }
+  }
+
+  static Future<bool> _saveCustomerItem(Map<String, dynamic> data) async {
+    try {
+      final token = await SecureTokenStorage.getToken() ?? '';
+      if (token.isEmpty) return false;
+
+      final payload = {
+        'name': data['name'] ?? data['customer_name'] ?? '',
+        'phone': data['phone'] ?? data['phone_number'] ?? '',
+        'address': data['address'] ?? '',
+        'email': data['email'] ?? '',
+      };
+
+      final res = await ApiClient.postJson(
+        ApiClient.customersPrefix,
+        payload,
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+
+      return res.statusCode == 200 || res.statusCode == 201;
+    } catch (e) {
+      if (kDebugMode) debugPrint('❌ Error syncing customer: $e');
+      return false;
+    }
+  }
+
+  static Future<void> _ackInventoryCacheMutation(
+    String action,
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      final local = await LocalStorageService.loadLocalProducts();
+      if (action == 'create_local_product') {
+        final payload = data['payload'];
+        if (payload is Map) {
+          final remaining = InventoryStockHelper.removeLocalProductAfterCreate(
+            local,
+            Map<dynamic, dynamic>.from(payload),
+          );
+          if (remaining.length != local.length) {
+            await LocalStorageService.saveLocalProducts(remaining);
+          }
+        }
+      } else if (action == 'update_local_product') {
+        final id = data['id']?.toString() ?? '';
+        final payload = data['payload'];
+        final key = local.keys.firstWhere((k) {
+          if (k.toString() == id) return true;
+          final raw = local[k];
+          if (raw is! Map) return false;
+          return <dynamic>[
+            raw['id'],
+            raw['product_id'],
+            raw['backend_id'],
+            raw['server_id'],
+          ].any((candidate) => candidate?.toString() == id);
+        }, orElse: () => '');
+        if (key.isNotEmpty && local[key] is Map) {
+          final record = Map<String, dynamic>.from(local[key] as Map);
+          record['sync_status'] = 'synced';
+          record['last_ack_at'] = DateTime.now().toUtc().toIso8601String();
+          if (payload is Map) {
+            record['local_updated_at'] =
+                payload['local_updated_at'] ?? record['local_updated_at'];
+          }
+          local[key] = record;
+          await LocalStorageService.saveLocalProducts(local);
+        }
+      } else if (action == 'delete_product') {
+        final id = data['id']?.toString() ?? '';
+        local.removeWhere(
+          (key, value) =>
+              key.toString() == id ||
+              (value is Map && value['id']?.toString() == id),
+        );
+        await LocalStorageService.saveLocalProducts(local);
+      }
+
+      // Reconcile the backend-product cache only after the server confirms the
+      // update. Sparse updates (such as image_url-only edits) must be applied
+      // to the cached row and then marked synced; otherwise a later refresh can
+      // replace the photo with a stale server snapshot.
+      if (action == 'update_local_product') {
+        final id = data['id']?.toString() ?? '';
+        final payload = data['payload'];
+        final backendProducts = await LocalStorageService.loadBackendProducts();
+        final backendIndex = backendProducts.indexWhere(
+          (item) => <dynamic>[
+            item['id'],
+            item['product_id'],
+            item['backend_id'],
+            item['server_id'],
+          ].any((candidate) => candidate?.toString() == id),
+        );
+        if (backendIndex >= 0) {
+          final cachedProduct = Map<String, dynamic>.from(
+            backendProducts[backendIndex],
+          );
+          if (payload is Map) {
+            for (final entry in payload.entries) {
+              if (entry.key.toString() == 'sync_status' ||
+                  entry.key.toString() == 'last_ack_at') {
+                continue;
+              }
+              cachedProduct[entry.key.toString()] = entry.value;
+            }
+          }
+          cachedProduct['sync_status'] = 'synced';
+          cachedProduct['last_ack_at'] = DateTime.now()
+              .toUtc()
+              .toIso8601String();
+          backendProducts[backendIndex] = cachedProduct;
+          await LocalStorageService.saveBackendProducts(backendProducts);
+        }
+      }
+
+      await CacheConsistencyService.markLocalMutationAcknowledged(
+        'inventory',
+        operationId: data['operation_id']?.toString(),
+      );
+    } catch (e) {
+      if (kDebugMode)
+        debugPrint('⚠️ Inventory local ACK reconciliation failed: $e');
+    }
+  }
+
+  /// Pull the authoritative sales snapshot for read-side freshness.
+  /// Local pending transactions are preserved; acknowledged/server-newer
+  /// records reconcile by updated_at rather than blindly replacing the cache.
+  static Future<bool> refreshSalesCacheFromBackend() async {
+    try {
+      // Analytics must not be the first screen that happens to hydrate a
+      // cleared/partial local cache. Use the same complete, idempotent restore
+      // used by Dashboard and Khata before falling back to the legacy feed.
+      if (!await SalesRestoreService.isFullHistoryRestored()) {
+        final restored = await SalesRestoreService.ensureFullHistoryRestored();
+        if (restored) return true;
+      }
+
+      final token = await SecureTokenStorage.getToken() ?? '';
+      if (token.isEmpty) return false;
+
+      final response = await ApiClient.getJson(
+        ApiClient.salesListEndpoint,
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 12));
+
+      if (response.statusCode != 200) return false;
+
+      final decoded = jsonDecode(response.body);
+      final List<dynamic> rawRemote;
+      if (decoded is List) {
+        rawRemote = List<dynamic>.from(decoded);
+      } else if (decoded is Map && decoded['sales'] is List) {
+        rawRemote = List<dynamic>.from(decoded['sales'] as List);
+      } else if (decoded is Map && decoded['results'] is List) {
+        rawRemote = List<dynamic>.from(decoded['results'] as List);
+      } else {
+        // An unknown payload is not an authoritative empty snapshot.
+        return false;
+      }
+
+      final local = await LocalStorageService.loadSales();
+      final reconciledLocal =
+          CacheConsistencyService.reconcileOnlineOrderSales(local, rawRemote);
+      final merged = CacheConsistencyService.mergeLists(
+        reconciledLocal,
+        rawRemote,
+        dataset: 'sales',
+      );
+      await LocalStorageService.replaceSalesCanonical(merged);
+      await CacheConsistencyService.markRemoteRefresh(
+        'sales',
+        recordCount: merged.length,
+      );
+      SyncService.triggerDashboardRefresh();
+
+      if (kDebugMode) {
+        debugPrint(
+          '✅ Sales read reconciliation complete: local=${local.length}, '
+          'pruned=${local.length - reconciledLocal.length}, '
+          'remote=${rawRemote.length}, merged=${merged.length}',
+        );
+      }
+      return true;
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('⚠️ Sales read reconciliation skipped: $e');
+      }
+      return false;
+    }
+  }
+
+  static Future<DateTime> getAuthoritativeTime() async {
+    try {
+      // Try to get server time from backend
+      // Format: GET /api/time -> {"timestamp": "2026-04-09T15:30:00Z"}
+      final response = await http
+          .get(
+            Uri.parse('${ApiClient.baseUrl}/api/time'),
+            headers: {'Accept': 'application/json'},
+          )
+          .timeout(const Duration(seconds: 5));
+
+      if (response.statusCode == 200) {
+        try {
+          final json = jsonDecode(response.body) as Map<String, dynamic>;
+          final serverTime = DateTime.parse(
+            json['timestamp'] as String? ?? DateTime.now().toIso8601String(),
+          );
+          _lastServerTime = serverTime;
+          _serverTimeOffset = serverTime.difference(DateTime.now());
+          if (kDebugMode)
+            debugPrint('✅ Server time synced: ${serverTime.toIso8601String()}');
+          return serverTime;
+        } catch (e) {
+          if (kDebugMode) debugPrint('⚠️ Failed to parse server time: $e');
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('⚠️ Server time fetch failed: $e');
+    }
+
+    // Fallback: use device time + last known offset (if any)
+    if (_serverTimeOffset != null) {
+      return DateTime.now().add(_serverTimeOffset!);
+    }
+
+    // Ultimate fallback: device time (less secure)
+    return DateTime.now();
+  }
+
+  static Future<DateTime> getDateBoundaryTime() => getAuthoritativeTime();
+
+  static Future<bool> isDeviceTimeValid() async {
+    try {
+      final serverTime = await getAuthoritativeTime();
+      final deviceTime = DateTime.now();
+      final drift = serverTime.difference(deviceTime).abs();
+
+      if (drift.inMinutes > 5) {
+        if (kDebugMode)
+          debugPrint(
+            '🚨 Device time drift detected: ${drift.inMinutes} minutes',
+          );
+        return false; // Device time is too far off
+      }
+      return true;
+    } catch (e) {
+      return true; // Can't validate, assume OK
+    }
+  }
+
+  /// Verify synchronization state: backend + pending = local
+  /// Sync one or many line items for a single bill (idempotent).
+  static Future<bool> _syncInvoiceBatchItem(Map<String, dynamic> data) async {
+    try {
+      final token = await SecureTokenStorage.getToken() ?? '';
+
+      final response = await ApiClient.postJson(
+        ApiClient.invoicesSync,
+        data,
+        headers: {if (token.isNotEmpty) 'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+
+      return response.statusCode == 200 || response.statusCode == 201;
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('⚠️ Offline Invoice Batch Sync failed: $e');
+      }
+      return false;
+    }
+  }
+
+  /// Verify synchronization state.
+  ///
+  /// Diagnostic only. This method must NOT decide whether
+  /// a sale is saved, synced, or retried.
+  static Future<Map<String, dynamic>> verifySyncState() async {
+    try {
+      // -------------------------------------------------------
+      // 1. Local sales
+      // -------------------------------------------------------
+      final localSales = await LocalStorageService.loadSales();
+
+      final localCount = localSales.length;
+
+      // -------------------------------------------------------
+      // 2. Pending durable queue
+      // -------------------------------------------------------
+      final pendingQueue = await SyncQueueManager.getAll();
+
+      final pendingCount = pendingQueue.length;
+
+      // -------------------------------------------------------
+      // 3. Connectivity
+      // -------------------------------------------------------
+      bool online = false;
+
+      try {
+        final connection = await Connectivity().checkConnectivity();
+
+        online = connection != ConnectivityResult.none;
+      } catch (_) {
+        online = false;
+      }
+
+      // -------------------------------------------------------
+      // 4. Backend counts
+      // -------------------------------------------------------
+      int backendSalesCount = 0;
+      int backendInvoiceCount = 0;
+
+      final token = await SecureTokenStorage.getToken() ?? '';
+
+      if (online && token.isNotEmpty) {
+        // -----------------------------
+        // Backend sales
+        // -----------------------------
+        try {
+          final salesResponse = await ApiClient.getJson(
+            ApiClient.salesListEndpoint,
+            headers: {'Authorization': 'Bearer $token'},
+          );
+
+          if (salesResponse.statusCode == 200) {
+            final decoded = jsonDecode(salesResponse.body);
+
+            if (decoded is List) {
+              backendSalesCount = decoded.length;
+            } else if (decoded is Map) {
+              final count = decoded['count'];
+
+              if (count is num) {
+                backendSalesCount = count.toInt();
+              } else if (decoded['sales'] is List) {
+                backendSalesCount = (decoded['sales'] as List).length;
+              } else if (decoded['results'] is List) {
+                backendSalesCount = (decoded['results'] as List).length;
+              }
+            }
+          }
+        } catch (e) {
+          if (kDebugMode) {
+            debugPrint('⚠️ Could not fetch backend sales count: $e');
+          }
+        }
+
+        // -----------------------------
+        // Backend invoices
+        // -----------------------------
+        try {
+          final invoiceResponse = await ApiClient.getJson(
+            ApiClient.invoicesList,
+            headers: {'Authorization': 'Bearer $token'},
+          );
+
+          if (invoiceResponse.statusCode == 200) {
+            final decoded = jsonDecode(invoiceResponse.body);
+
+            if (decoded is List) {
+              backendInvoiceCount = decoded.length;
+            } else if (decoded is Map) {
+              if (decoded['invoices'] is List) {
+                backendInvoiceCount = (decoded['invoices'] as List).length;
+              } else if (decoded['results'] is List) {
+                backendInvoiceCount = (decoded['results'] as List).length;
+              } else if (decoded['count'] is num) {
+                backendInvoiceCount = (decoded['count'] as num).toInt();
+              }
+            }
+          }
+        } catch (e) {
+          if (kDebugMode) {
+            debugPrint('⚠️ Could not fetch backend invoice count: $e');
+          }
+        }
+      }
+
+      // -------------------------------------------------------
+      // IMPORTANT:
+      // Do NOT simply add backend sales + invoices.
+      //
+      // A sale may already exist as an invoice, which would
+      // double-count the same business transaction.
+      //
+      // Therefore this verification is intentionally
+      // conservative.
+      // -------------------------------------------------------
+
+      final backendCount = backendInvoiceCount > 0
+          ? backendInvoiceCount
+          : backendSalesCount;
+
+      bool verified = true;
+      String verificationMessage;
+
+      if (!online) {
+        verificationMessage =
+            '⚠️ Offline: local=$localCount, '
+            'pending=$pendingCount; cloud confirmation is unavailable.';
+
+        verified = false;
+      } else if (token.isEmpty) {
+        verificationMessage =
+            '⚠️ Online but authentication token unavailable: '
+            'local=$localCount, pending=$pendingCount; cloud confirmation is unavailable.';
+
+        verified = false;
+      } else if (backendCount == 0) {
+        verificationMessage =
+            '⚠️ Backend returned no countable records: '
+            'local=$localCount, pending=$pendingCount; sync is not verified.';
+
+        verified = false;
+      } else {
+        // Approximate consistency check only.
+        //
+        // Pending items are expected to already exist locally,
+        // so we compare local against backend + a reasonable
+        // pending range rather than requiring exact equality.
+        final lowerBound = backendCount;
+
+        final upperBound = backendCount + pendingCount + 10;
+
+        if (localCount >= lowerBound && localCount <= upperBound) {
+          verificationMessage =
+              '✅ Sync approximately verified: '
+              'backend=$backendCount, '
+              'pending=$pendingCount, '
+              'local=$localCount';
+        } else {
+          verified = false;
+
+          verificationMessage =
+              '❌ Possible sync mismatch: '
+              'backend=$backendCount, '
+              'pending=$pendingCount, '
+              'local=$localCount';
+        }
+      }
+
+      if (kDebugMode) {
+        debugPrint(verificationMessage);
+      }
+
+      return {
+        'verified': verified,
+        'message': verificationMessage,
+        'local_count': localCount,
+        'pending_count': pendingCount,
+        'backend_count': backendCount,
+        'backend_sales_count': backendSalesCount,
+        'backend_invoice_count': backendInvoiceCount,
+        'online': online,
+      };
+    } catch (e, stackTrace) {
+      if (kDebugMode) {
+        debugPrint('❌ Sync verification failed: $e');
+        debugPrint(stackTrace.toString());
+      }
+
+      return {
+        'verified': false,
+        'message': 'Verification failed: $e',
+        'local_count': 0,
+        'pending_count': 0,
+        'backend_count': 0,
+        'backend_sales_count': 0,
+        'backend_invoice_count': 0,
+        'online': false,
+      };
+    }
+  }
+}
+).hasMatch(digits)
+                    ? digits
+                    : '';
+              }
+
+              const genericNames = {
+                '',
+                'customer',
+                'new khata customer',
+                'unknown',
+                'unknown customer',
+                'cash customer',
+                'walk-in customer',
+              };
+
+              for (final raw in rawCustomers) {
+                if (raw is! Map) continue;
+                final row = Map<String, dynamic>.from(raw);
+                final phone = normalizePhone(
+                  row['customer_phone'] ?? row['phone'],
+                );
+                if (phone.isEmpty) continue;
+
+                final rawBalance = row['khata_balance'] ?? row['balance'] ?? 0;
+                final balance = rawBalance is num
+                    ? rawBalance.toDouble()
+                    : double.tryParse(rawBalance.toString()) ?? 0.0;
+                if (!balance.isFinite) continue;
+                if (balances[phone] != balance) {
+                  balances[phone] = balance;
+                  balancesChanged = true;
+                }
+
+                final name = (row['customer_name'] ?? row['name'] ?? '')
+                    .toString()
+                    .trim();
+                if (name.isEmpty) continue;
+
+                final localIndex = localCustomers.indexWhere((candidate) {
+                  if (candidate is! Map) return false;
+                  return normalizePhone(
+                        candidate['phone'] ?? candidate['customer_phone'],
+                      ) ==
+                      phone;
+                });
+
+                if (localIndex < 0) {
+                  localCustomers.add({
+                    'id': row['customer_id'] ?? row['id'],
+                    'customer_id': row['customer_id'] ?? row['id'],
+                    'name': name,
+                    'customer_name': name,
+                    'phone': phone,
+                    'customer_phone': phone,
+                  });
+                  customersChanged = true;
+                } else {
+                  final existing = Map<String, dynamic>.from(
+                    localCustomers[localIndex] as Map,
+                  );
+                  final existingName =
+                      (existing['name'] ?? existing['customer_name'] ?? '')
+                          .toString()
+                          .trim()
+                          .toLowerCase();
+                  if (genericNames.contains(existingName)) {
+                    existing
+                      ..['name'] = name
+                      ..['customer_name'] = name
+                      ..['phone'] = phone
+                      ..['customer_phone'] = phone;
+                    localCustomers[localIndex] = existing;
+                    customersChanged = true;
+                  }
+                }
+              }
+
+              if (balancesChanged) {
+                await LocalStorageService.saveKhataBalances(balances);
+              }
+              if (customersChanged) {
+                await LocalStorageService.saveLocalCustomers(localCustomers);
+              }
+              if (balancesChanged || customersChanged) {
+                _refreshNotifier.add(null);
+              }
+            }
+          } else if (kDebugMode) {
+            debugPrint(
+              '⚠️ Khata snapshot fetch returned ${response.statusCode}',
+            );
+          }
+        }
+      } catch (e) {
+        await ErrorLogHelper.logException(
+          e,
+          StackTrace.current,
+          context: 'SyncService.downloadKhataLedger',
         );
       }
 
