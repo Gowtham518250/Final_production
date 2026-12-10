@@ -112,6 +112,8 @@ flutter:
     - assets/bag_bottom_right.png
     - assets/videos/retail_mind_promo.mp4
     - assets/videos/retail_mind_promo_poster.jpg
+    - assets/guidance_independent.png
+    - assets/guidance_guided.png
 
 flutter_launcher_icons:
   android: true

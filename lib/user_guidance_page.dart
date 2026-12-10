@@ -694,15 +694,20 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                   ),
                   child: ClipOval(
                     child: Image.asset(
-                      'assets/shop_keeper.png',
+                      'assets/guidance_independent.png',
                       fit: BoxFit.cover,
-                      alignment: Alignment.bottomCenter,
+                      alignment: Alignment.center,
                       cacheWidth: 320,
                       filterQuality: FilterQuality.medium,
                       excludeFromSemantics: true,
-                      // Vector fallback if the PNG is missing.
-                      errorBuilder: (_, __, ___) => CustomPaint(
-                        painter: _IllustrationPainter(_Illustration.solo),
+                      // Fallback to shop_keeper.png if the new image is missing.
+                      errorBuilder: (_, __, ___) => Image.asset(
+                        'assets/shop_keeper.png',
+                        fit: BoxFit.cover,
+                        alignment: Alignment.bottomCenter,
+                        errorBuilder: (_, __, ___) => CustomPaint(
+                          painter: _IllustrationPainter(_Illustration.solo),
+                        ),
                       ),
                     ),
                   ),
@@ -916,8 +921,14 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                           ],
                         ),
                         child: ClipOval(
-                          child: CustomPaint(
-                            painter: _IllustrationPainter(illustration),
+                          child: Image.asset(
+                            illustration == _Illustration.solo
+                                ? 'assets/guidance_independent.png'
+                                : 'assets/guidance_guided.png',
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => CustomPaint(
+                              painter: _IllustrationPainter(illustration),
+                            ),
                           ),
                         ),
                       ),
