@@ -158,7 +158,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
       final result = await showDialog<String>(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: const Color(0xFF1E293B),
+          backgroundColor: AppColors.darkCard,
           title: LiveTranslatedText(
             'Staff Login',
             style: GoogleFonts.poppins(
@@ -199,9 +199,10 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: AppColors.darkBorder),
                   ),
                   filled: true,
-                  fillColor: Colors.black26,
+                  fillColor: AppColors.darkSurface,
                 ),
               ),
             ],
@@ -299,7 +300,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: AppColors.darkCard,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: LiveTranslatedText(
           'Owner Authentication',
@@ -795,8 +796,8 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
                     controller: _otpController,
                     focusNode: _otpFocusNode,
                     textColor: Colors.white,
-                    fillColor: Colors.black26,
-                    borderColor: Colors.white24,
+                    fillColor: AppColors.darkSurface,
+                    borderColor: AppColors.darkBorder,
                     focusedBorderColor: Colors.indigoAccent,
                     onChanged: (_) {
                       if (_error != null) setState(() => _error = null);
