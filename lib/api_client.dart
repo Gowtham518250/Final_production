@@ -46,6 +46,11 @@ class ApiClient {
     _httpClient = client;
   }
 
+  @visibleForTesting
+  static void resetHttpClientForTesting() {
+    _httpClient = http.Client();
+  }
+
   /// Isolates rate-limit state between deterministic tests.
   @visibleForTesting
   static void resetRateLimitersForTesting() {
