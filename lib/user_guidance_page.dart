@@ -647,10 +647,10 @@ class _UserGuidancePageState extends State<UserGuidancePage>
               key: ValueKey('t$_selectedLanguage'),
               style: const TextStyle(
                 color: _ink,
-                fontSize: 25,
+                fontSize: 20,
                 fontWeight: FontWeight.w900,
-                height: 1.28,
-                letterSpacing: -0.3,
+                height: 1.25,
+                letterSpacing: -0.2,
               ),
             ),
           ),
@@ -667,8 +667,8 @@ class _UserGuidancePageState extends State<UserGuidancePage>
       builder: (context, _) {
         final p = _loop.value * 2 * math.pi;
         return SizedBox(
-          width: 158,
-          height: 158,
+          width: 120,
+          height: 120,
           child: Stack(
             clipBehavior: Clip.none,
             alignment: Alignment.center,
@@ -676,8 +676,8 @@ class _UserGuidancePageState extends State<UserGuidancePage>
               Transform.translate(
                 offset: Offset(0, 4 * math.sin(p)),
                 child: Container(
-                  width: 140,
-                  height: 140,
+                  width: 105,
+                  height: 105,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: const RadialGradient(
@@ -863,8 +863,8 @@ class _UserGuidancePageState extends State<UserGuidancePage>
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeOutCubic,
-          constraints: const BoxConstraints(minHeight: 122),
-          padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
+          constraints: const BoxConstraints(minHeight: 104),
+          padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(26),
             gradient: LinearGradient(
@@ -896,14 +896,14 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                 duration: const Duration(milliseconds: 340),
                 curve: Curves.easeOutBack,
                 child: SizedBox(
-                  width: 92,
-                  height: 92,
+                  width: 72,
+                  height: 72,
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [
                       Container(
-                        width: 92,
-                        height: 92,
+                        width: 72,
+                        height: 72,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           gradient: LinearGradient(
@@ -936,14 +936,14 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                         right: -2,
                         bottom: -2,
                         child: Container(
-                          width: 30,
-                          height: 30,
+                          width: 24,
+                          height: 24,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: accent,
-                            border: Border.all(color: Colors.white, width: 2.5),
+                            border: Border.all(color: Colors.white, width: 2),
                           ),
-                          child: Icon(badgeIcon, size: 16, color: Colors.white),
+                          child: Icon(badgeIcon, size: 14, color: Colors.white),
                         ),
                       ),
                     ],
@@ -960,9 +960,9 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                       duration: const Duration(milliseconds: 260),
                       style: TextStyle(
                         color: selected ? accent : _ink,
-                        fontSize: 17,
+                        fontSize: 15,
                         fontWeight: FontWeight.w800,
-                        height: 1.28,
+                        height: 1.25,
                       ),
                       child: Text(title),
                     ),
@@ -971,8 +971,8 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                       subtitle,
                       style: const TextStyle(
                         color: _muted,
-                        fontSize: 14,
-                        height: 1.38,
+                        fontSize: 13,
+                        height: 1.35,
                       ),
                     ),
                   ],
@@ -990,13 +990,13 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                         Icons.check_circle_rounded,
                         key: const ValueKey('on'),
                         color: accent,
-                        size: 36,
+                        size: 28,
                       )
                     : Icon(
                         Icons.radio_button_unchecked_rounded,
                         key: const ValueKey('off'),
                         color: accentLine,
-                        size: 36,
+                        size: 28,
                       ),
               ),
             ],
@@ -1009,7 +1009,7 @@ class _UserGuidancePageState extends State<UserGuidancePage>
   Widget _continueBar() {
     final enabled = !_saving;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1020,7 +1020,7 @@ class _UserGuidancePageState extends State<UserGuidancePage>
             child: _Pressable(
               onTap: enabled ? _continue : null,
               child: Container(
-                height: 64,
+                height: 56,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(22),
                   gradient: LinearGradient(
@@ -1092,7 +1092,7 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                                         _labels['continue']!,
                                         style: const TextStyle(
                                           color: Colors.white,
-                                          fontSize: 19,
+                                          fontSize: 17,
                                           fontWeight: FontWeight.w800,
                                         ),
                                       ),
@@ -1171,9 +1171,9 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                                 child: Padding(
                                   padding: const EdgeInsets.fromLTRB(
                                     20,
-                                    8,
+                                    4,
                                     20,
-                                    12,
+                                    8,
                                   ),
                                   child: Column(
                                     crossAxisAlignment:
@@ -1184,7 +1184,7 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                                         begin: 0.24,
                                         child: _hero(),
                                       ),
-                                      const SizedBox(height: 4),
+                                      const SizedBox(height: 2),
                                       _Reveal(
                                         controller: _entrance,
                                         begin: 0.30,
@@ -1192,19 +1192,19 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                                           _labels['subtitle']!,
                                           style: const TextStyle(
                                             color: _muted,
-                                            fontSize: 15,
-                                            height: 1.4,
+                                            fontSize: 13,
+                                            height: 1.35,
                                           ),
                                         ),
                                       ),
                                       const Spacer(),
-                                      const SizedBox(height: 14),
+                                      const SizedBox(height: 8),
                                       _Reveal(
                                         controller: _entrance,
                                         begin: 0.38,
                                         child: _listenButton(),
                                       ),
-                                      const SizedBox(height: 16),
+                                      const SizedBox(height: 12),
                                       _Reveal(
                                         controller: _entrance,
                                         begin: 0.46,
@@ -1223,7 +1223,7 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                                           badgeIcon: Icons.touch_app_rounded,
                                         ),
                                       ),
-                                      const SizedBox(height: 14),
+                                      const SizedBox(height: 10),
                                       _Reveal(
                                         controller: _entrance,
                                         begin: 0.54,
