@@ -66,6 +66,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
   final List<AgentDraft> _activeDrafts = [];
   final Set<String> _busyActionIds = {};
   final Set<String> _busyDraftIds = {};
+  final Map<String, TextEditingController> _attendancePinControllers = {};
 
   @override
   void initState() {
@@ -435,10 +436,25 @@ class _ChatbotPageState extends State<ChatbotPage> {
     }
   }
 
-  Future<void> _confirmPendingAction(Map<String, dynamic> action) async {
+  Future<void> _confirmPendingAction(
+    Map<String, dynamic> action, {
+    String? workerPin,
+  }) async {
     if (!_actionsEnabled) return;
     final actionId = action['action_id']?.toString() ?? '';
     final previewHash = action['preview_hash']?.toString() ?? '';
+    final preview = action['preview'] is Map
+        ? Map<String, dynamic>.from(action['preview'] as Map)
+        : <String, dynamic>{};
+    final operation = (preview['operation'] ?? action['action_type'] ?? '')
+        .toString()
+        .toUpperCase();
+    final requiresWorkerPin =
+        operation == 'UPDATE_ATTENDANCE' || operation == 'ATTENDANCE_RECORD';
+    final cleanPin = (workerPin ?? '').trim();
+    if (requiresWorkerPin && !RegExp(r'^[0-9]{4}$').hasMatch(cleanPin)) {
+      return;
+    }
     if (actionId.isEmpty || previewHash.isEmpty ||
         _busyActionIds.contains(actionId)) {
       return;
@@ -449,10 +465,14 @@ class _ChatbotPageState extends State<ChatbotPage> {
       final result = await AgentAssistantService.confirmAction(
         actionId: actionId,
         previewHash: previewHash,
+        workerPin: requiresWorkerPin ? cleanPin : null,
       );
       if (!mounted) return;
       setState(() {
         _pendingActions.removeWhere((item) => item['action_id'] == actionId);
+        final pinController = _attendancePinControllers.remove(actionId);
+        pinController?.clear();
+        pinController?.dispose();
         final message = (result['message'] ?? '').toString().trim();
         _messages.add({
           'msg': message.isNotEmpty
@@ -464,6 +484,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
+        // Do not retain a PIN after a failed verification attempt.
+        _attendancePinControllers[actionId]?.clear();
         _messages.add({'msg': error.toString(), 'isMe': false});
       });
     } finally {
@@ -484,6 +506,9 @@ class _ChatbotPageState extends State<ChatbotPage> {
       if (!mounted) return;
       setState(() {
         _pendingActions.removeWhere((item) => item['action_id'] == actionId);
+        final pinController = _attendancePinControllers.remove(actionId);
+        pinController?.clear();
+        pinController?.dispose();
         _messages.add({
           'msg': 'The pending action was cancelled. No business data was changed.',
           'isMe': false,
@@ -735,6 +760,18 @@ class _ChatbotPageState extends State<ChatbotPage> {
         .toString()
         .replaceAll('_', ' ');
     final isBusy = _busyActionIds.contains(actionId);
+    final requiresWorkerPin =
+        (preview['operation'] ?? action['action_type'] ?? '')
+                .toString()
+                .toUpperCase() ==
+            'UPDATE_ATTENDANCE' ||
+        action['action_type']?.toString().toUpperCase() == 'ATTENDANCE_RECORD';
+    final attendancePinController = requiresWorkerPin
+        ? _attendancePinControllers.putIfAbsent(
+            actionId,
+            TextEditingController.new,
+          )
+        : null;
     const visibleFields = [
       'invoice_number',
       'customer_name',
@@ -946,6 +983,70 @@ class _ChatbotPageState extends State<ChatbotPage> {
               ),
             ),
           ],
+          if (requiresWorkerPin) ...[
+            const SizedBox(height: 10),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(11),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFC7D2FE)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'WORKER PIN REQUIRED',
+                    style: GoogleFonts.poppins(
+                      color: _ink,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Ask ${preview['employee_name'] ?? 'the worker'} to enter their 4-digit attendance PIN. The PIN is sent only for verification and is not saved in chat or the attendance preview.',
+                    style: GoogleFonts.poppins(
+                      color: _muted,
+                      fontSize: 10,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 9),
+                  TextField(
+                    controller: attendancePinController,
+                    keyboardType: TextInputType.number,
+                    obscureText: true,
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    maxLength: 4,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(4),
+                    ],
+                    onChanged: (_) {
+                      if (mounted) setState(() {});
+                    },
+                    decoration: InputDecoration(
+                      hintText: 'Enter 4-digit attendance PIN',
+                      counterText: '',
+                      prefixIcon: const Icon(Icons.lock_outline_rounded),
+                      filled: true,
+                      fillColor: Colors.white,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 11,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           Row(
             children: [
@@ -958,9 +1059,15 @@ class _ChatbotPageState extends State<ChatbotPage> {
               const SizedBox(width: 9),
               Expanded(
                 child: FilledButton(
-                  onPressed: isBusy || !_actionsEnabled
+                  onPressed: isBusy ||
+                          !_actionsEnabled ||
+                          (requiresWorkerPin &&
+                              attendancePinController?.text.trim().length != 4)
                       ? null
-                      : () => _confirmPendingAction(action),
+                      : () => _confirmPendingAction(
+                            action,
+                            workerPin: attendancePinController?.text,
+                          ),
                   style: FilledButton.styleFrom(
                     backgroundColor: _primary,
                     foregroundColor: Colors.white,
@@ -1000,6 +1107,10 @@ class _ChatbotPageState extends State<ChatbotPage> {
     _audioRecorder.dispose();
     _msgController.dispose();
     _scrollController.dispose();
+    for (final controller in _attendancePinControllers.values) {
+      controller.dispose();
+    }
+    _attendancePinControllers.clear();
     super.dispose();
   }
 
