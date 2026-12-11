@@ -15,6 +15,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
+import android.speech.tts.Voice;
 import android.util.Log;
 
 import java.math.BigDecimal;
@@ -105,8 +106,14 @@ final class NativePaymentAnnouncementFallback {
             "com.truecaller"
     ));
 
+    private static final Pattern BALANCE_STRIP_PATTERN = Pattern.compile(
+            "(?:avl\\.?|avbl\\.?|avail(?:able)?\\s*(?:bal(?:ance)?\\.?|)|bal(?:ance)?\\.?|closing|opening|total)\\s*(?:is|:|-)?\\s*(?:₹|rs\\.?|inr\\.?)?\\s*[0-9][0-9,]*(?:\\.[0-9]{1,2})?",
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern PROMO_AMOUNT_STRIP_PATTERN = Pattern.compile(
+            "(?:\\b(?:save|earn|get|win|offer|bonus|reward|cashback|upto|up\\s+to)\\s*(?:₹|rs\\.?|inr\\.?)?\\s*[0-9][0-9,]*(?:\\.[0-9]{1,2})?|(?:₹|rs\\.?|inr\\.?)\\s*[0-9][0-9,]*(?:\\.[0-9]{1,2})?\\s*(?:off|back|bonus|reward|cashback)\\b)",
+            Pattern.CASE_INSENSITIVE);
     private static final Pattern AMOUNT_PATTERN = Pattern.compile(
-            "(?:₹\\s*|\\bINR\\s*|\\bRs\\.?\\s*)([0-9][0-9,]*(?:\\.[0-9]{1,2})?)",
+            "(?:₹\\s*|\\bINR\\.?\\s*|\\bRs\\.?\\s*)([0-9][0-9,]*(?:\\.[0-9]{1,2})?)",
             Pattern.CASE_INSENSITIVE);
     // Only cross-source suppress when the notification exposes a transaction reference.
     // Never deduplicate native announcements by amount alone: two customers can pay
@@ -116,7 +123,10 @@ final class NativePaymentAnnouncementFallback {
             Pattern.CASE_INSENSITIVE);
 
     private static final Pattern CREDIT_PATTERN = Pattern.compile(
-            "\\b(?:credited|received|deposited|cashback received|money received|credit to your account|paid you|payment successful)\\b",
+            "\\b(?:credited|received|recd|deposited|money received|credit to your account|paid you|paid to your|paid to you|sent you|sent to your|sent to you|transferred to your|has sent|you got|payment successful)\\b",
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern PROMO_OR_WALLET_PATTERN = Pattern.compile(
+            "\\b(?:cashback|reward\\s+point|loyalty\\s+point|refer\\s+(?:and|&)\\s+earn|pre.?approved|wallet\\s+(?:loaded|topped|added|recharged)|added\\s+to\\s+(?:your\\s+)?wallet|minimum\\s+balance|balance\\s+alert)\\b",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern DEBIT_PATTERN = Pattern.compile(
             "\\b(?:debited|withdrawn|withdrawal|spent|you sent|sent to|paid to|purchase at|deducted|transferred to)\\b",
@@ -241,8 +251,13 @@ final class NativePaymentAnnouncementFallback {
                 + value(event.get("bigText")) + " " + value(event.get("subText")) + " "
                 + value(event.get("summaryText")) + " " + value(event.get("textLines"))).trim();
         if (raw.isEmpty() || NOT_FINAL_PATTERN.matcher(raw).find()) return null;
+        if (PROMO_OR_WALLET_PATTERN.matcher(raw).find() && !OWN_CREDIT_PATTERN.matcher(raw).find()) {
+            return null;
+        }
 
-        Matcher matcher = AMOUNT_PATTERN.matcher(raw);
+        String sanitizedForAmount = PROMO_AMOUNT_STRIP_PATTERN.matcher(
+                BALANCE_STRIP_PATTERN.matcher(raw).replaceAll(" ")).replaceAll(" ");
+        Matcher matcher = AMOUNT_PATTERN.matcher(sanitizedForAmount);
         if (!matcher.find()) return null;
         String amount;
         double numericAmount;
@@ -362,7 +377,8 @@ final class NativePaymentAnnouncementFallback {
                 drainWaiting();
             } else if (!ttsInitializing) {
                 ttsInitializing = true;
-                tts = new TextToSpeech(context.getApplicationContext(), status -> {
+                final Context appContext = context.getApplicationContext();
+                TextToSpeech.OnInitListener initListener = status -> {
                     synchronized (LOCK) {
                         ttsInitializing = false;
                         ttsReady = status == TextToSpeech.SUCCESS && tts != null;
@@ -375,6 +391,8 @@ final class NativePaymentAnnouncementFallback {
                                     .build());
                         }
                         if (ttsReady) {
+                            tts.setSpeechRate(0.92f);
+                            tts.setPitch(1.00f);
                             installProgressListener();
                         }
                         if (!ttsReady) {
@@ -385,7 +403,12 @@ final class NativePaymentAnnouncementFallback {
                         }
                         drainWaiting();
                     }
-                });
+                };
+                try {
+                    tts = new TextToSpeech(appContext, initListener, "com.google.android.tts");
+                } catch (RuntimeException ignored) {
+                    tts = new TextToSpeech(appContext, initListener);
+                }
             }
         }
     }
@@ -679,6 +702,9 @@ final class NativePaymentAnnouncementFallback {
                 if (languageResult == TextToSpeech.ERROR) {
                     throw new IllegalStateException("Android TTS rejected the selected language.");
                 }
+                applySmoothNativeVoice(request.context, locale);
+                tts.setSpeechRate(0.92f);
+                tts.setPitch(1.00f);
 
                 utteranceId = "retailmind_" +
                         Integer.toHexString(request.eventKey.hashCode()) + "_" +
@@ -715,6 +741,56 @@ final class NativePaymentAnnouncementFallback {
             }
         }
         releaseWakeLockIfIdle();
+    }
+
+    private static void applySmoothNativeVoice(Context context, Locale targetLocale) {
+        if (tts == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return;
+        try {
+            SharedPreferences prefs = context.getSharedPreferences(
+                    "FlutterSharedPreferences", Context.MODE_PRIVATE);
+            String savedName = prefs.getString("flutter.selected_tts_voice", null);
+            String savedLocale = prefs.getString("flutter.selected_tts_locale", null);
+            Set<Voice> voices = tts.getVoices();
+            if (voices == null || voices.isEmpty()) return;
+
+            String targetLang = targetLocale.getLanguage().toLowerCase(Locale.ROOT);
+            if (savedName != null && !savedName.trim().isEmpty()
+                    && savedLocale != null
+                    && savedLocale.toLowerCase(Locale.ROOT).startsWith(targetLang)) {
+                for (Voice v : voices) {
+                    if (v != null && savedName.equals(v.getName())) {
+                        tts.setVoice(v);
+                        return;
+                    }
+                }
+            }
+
+            Voice best = null;
+            int bestScore = Integer.MIN_VALUE;
+            for (Voice v : voices) {
+                if (v == null || v.getLocale() == null) continue;
+                String vLang = v.getLocale().getLanguage().toLowerCase(Locale.ROOT);
+                if (!vLang.equals(targetLang)) continue;
+                int score = 0;
+                if (v.getLocale().equals(targetLocale)) score += 25;
+                String name = v.getName() == null ? "" : v.getName().toLowerCase(Locale.ROOT);
+                if (name.contains("neural") || name.contains("wavenet") || name.contains("natural")) score += 60;
+                if (name.contains("studio") || name.contains("journey") || name.contains("chirp")) score += 45;
+                if (name.contains("network") || name.contains("enhanced") || name.contains("premium")) score += 30;
+                if (name.contains("google")) score += 20;
+                if (v.getQuality() >= Voice.QUALITY_HIGH) score += 20;
+                if (name.contains("espeak") || name.contains("compact")) score -= 40;
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = v;
+                }
+            }
+            if (best != null) {
+                tts.setVoice(best);
+            }
+        } catch (RuntimeException error) {
+            Log.w(TAG, "Could not select smooth native TTS voice", error);
+        }
     }
 
     private static String stableIdentity(String eventKey) {

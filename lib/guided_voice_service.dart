@@ -602,7 +602,7 @@ class GuidedVoiceService extends ChangeNotifier {
         // Default platform engine remains active if getEngines is unsupported.
       }
     }
-    await _tts.setSpeechRate(0.49);
+    await _tts.setSpeechRate(0.46);
     await _tts.setPitch(1.0);
     await _tts.setVolume(1.0);
   }
@@ -610,10 +610,10 @@ class GuidedVoiceService extends ChangeNotifier {
   Future<void> _applyConversationalProsody(String languageCode) async {
     // Re-apply after setLanguage/setVoice so OEM engines don't reset cadence.
     final (rate, pitch) = switch (languageCode) {
-      'en' => (0.50, 1.00),
-      'hi' || 'mr' => (0.48, 1.02),
-      'te' || 'ta' || 'kn' || 'ml' || 'gu' || 'pa' || 'bn' => (0.47, 1.02),
-      _ => (0.49, 1.00),
+      'en' => (0.46, 1.00),
+      'hi' || 'mr' => (0.45, 1.01),
+      'te' || 'ta' || 'kn' || 'ml' || 'gu' || 'pa' || 'bn' => (0.44, 1.01),
+      _ => (0.46, 1.00),
     };
     await _tts.setSpeechRate(rate);
     await _tts.setPitch(pitch);

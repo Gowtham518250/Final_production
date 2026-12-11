@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:home_widget/home_widget.dart';
 import 'payment_detection_service.dart';
+import 'voice_tone_profile.dart';
 
 /// Home Screen Widget Data
 class HomeScreenWidgetData {
@@ -50,7 +51,7 @@ class HomeScreenWidgetService {
 
   void _initTts() {
     _tts = FlutterTts();
-    _tts.setLanguage('en-US');
+    VoiceToneProfile.applySmoothDefaults(_tts, locale: 'en-IN');
   }
 
   /// Update widget data
@@ -134,24 +135,15 @@ class HomeScreenWidgetService {
         language,
       );
 
-      // Set language for TTS
-      switch (language) {
-        case VoiceLanguage.hindi:
-          await _tts.setLanguage('hi-IN');
-          break;
-        case VoiceLanguage.tamil:
-          await _tts.setLanguage('ta-IN');
-          break;
-        case VoiceLanguage.telugu:
-          await _tts.setLanguage('te-IN');
-          break;
-        case VoiceLanguage.kannada:
-          await _tts.setLanguage('kn-IN');
-          break;
-        default:
-          await _tts.setLanguage('en-US');
-      }
-
+      final targetLocale = switch (language) {
+        VoiceLanguage.hindi => 'hi-IN',
+        VoiceLanguage.tamil => 'ta-IN',
+        VoiceLanguage.telugu => 'te-IN',
+        VoiceLanguage.kannada => 'kn-IN',
+        _ => 'en-IN',
+      };
+      await _tts.setLanguage(targetLocale);
+      await VoiceToneProfile.applySmoothDefaults(_tts, locale: targetLocale);
       await _tts.speak(text);
       debugPrint('$_tag Voice summary spoken');
     } catch (e) {

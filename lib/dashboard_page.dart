@@ -33,6 +33,8 @@ import 'local_storage_service.dart';
 import 'invoice_payment_status.dart';
 import 'invoice_dedup_helper.dart';
 import 'google_drive_service.dart';
+import 'payment_announcement_service.dart';
+import 'voice_tone_profile.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'dart:math' as math;
 import 'package:google_fonts/google_fonts.dart';
@@ -17121,13 +17123,26 @@ class _DashboardPageState extends State<DashboardPage>
                                   (v) => v['name'] == selectedName,
                                 );
                                 final tts = FlutterTts();
+                                await VoiceToneProfile.configureEngine(tts);
                                 await tts.setVoice({
                                   'name': selectedVoice['name']!,
                                   'locale': selectedVoice['locale']!,
                                 });
+                                final prosody =
+                                    VoiceToneProfile.prosodyForLanguage(
+                                      selectedVoice['locale']!,
+                                    );
+                                await tts.setSpeechRate(prosody.rate);
+                                await tts.setPitch(prosody.pitch);
+                                await tts.setVolume(1.0);
                                 await tts.speak(
                                   'Payment received. Voice set successfully.',
                                 );
+                                await PaymentAnnouncementService()
+                                    .updateVoiceSelection(
+                                      selectedName,
+                                      selectedVoice['locale']!,
+                                    );
                                 // Save selected voice name to prefs
                                 final prefs =
                                     await SharedPreferences.getInstance();

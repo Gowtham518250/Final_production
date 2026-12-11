@@ -28,6 +28,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:logger/logger.dart';
 import 'language_engine.dart';
 import 'humanizer.dart';
+import 'voice_tone_profile.dart';
 
 // ─── Logging ──────────────────────────────────────────────────────────────────
 
@@ -75,15 +76,15 @@ class _LocaleProfile {
 
 const _localeProfiles = <String, _LocaleProfile>{
   'en-IN': _LocaleProfile(1.00, 0.00),
-  'hi-IN': _LocaleProfile(0.95, 0.02),
-  'ta-IN': _LocaleProfile(0.92, 0.03),
-  'te-IN': _LocaleProfile(0.92, 0.03),
-  'kn-IN': _LocaleProfile(0.93, 0.02),
-  'ml-IN': _LocaleProfile(0.90, 0.04),
-  'mr-IN': _LocaleProfile(0.95, 0.01),
-  'bn-IN': _LocaleProfile(0.93, 0.02),
-  'gu-IN': _LocaleProfile(0.94, 0.03),
-  'pa-IN': _LocaleProfile(0.94, 0.04),
+  'hi-IN': _LocaleProfile(0.98, 0.01),
+  'ta-IN': _LocaleProfile(0.96, 0.01),
+  'te-IN': _LocaleProfile(0.96, 0.01),
+  'kn-IN': _LocaleProfile(0.96, 0.01),
+  'ml-IN': _LocaleProfile(0.95, 0.01),
+  'mr-IN': _LocaleProfile(0.98, 0.01),
+  'bn-IN': _LocaleProfile(0.96, 0.01),
+  'gu-IN': _LocaleProfile(0.96, 0.01),
+  'pa-IN': _LocaleProfile(0.96, 0.01),
 };
 
 // ─── VoiceEngine ──────────────────────────────────────────────────────────────
@@ -148,6 +149,7 @@ class VoiceEngine {
       await _tts.awaitSpeakCompletion(true);
 
       if (!kIsWeb && Platform.isAndroid) {
+        await VoiceToneProfile.configureEngine(_tts);
         // Speak as guidance, not media, so a payment is audible over music and
         // on a locked screen; queue (don't flush) back-to-back payments.
         try {
@@ -266,30 +268,14 @@ class VoiceEngine {
 
   Future<void> autoSelectVoice(String locale) async {
     try {
-      final dynamic voices = await _tts.getVoices;
-      if (voices == null || voices is! List) return;
-
-      final target = locale.replaceAll('_', '-').toLowerCase();
-      final candidates = voices.where((v) {
-        final vl = (v['locale'] ?? '')
-            .toString()
-            .replaceAll('_', '-')
-            .toLowerCase();
-        return vl == target;
-      }).toList();
-
-      if (candidates.isEmpty) {
+      final chosen = await VoiceToneProfile.selectBestVoice(_tts, locale);
+      if (chosen == null) {
         _log.w('No voices found for $locale');
         return;
       }
-
-      final best =
-          _pickByPreference(candidates, ['google', 'neural', 'network']) ??
-          _pickByPreference(candidates, ['female', 'male']) ??
-          candidates.first;
-
-      await _applyVoice(best['name'].toString(), best['locale'].toString());
-      _log.d('Auto-selected voice: ${best['name']} for $locale');
+      _cachedVoiceName = chosen['name'];
+      _cachedVoiceLocale = chosen['locale'];
+      _log.d('Auto-selected voice: ${chosen['name']} for $locale');
     } catch (e, st) {
       _log.e('autoSelectVoice failed for $locale', error: e, stackTrace: st);
     }
@@ -528,8 +514,22 @@ class VoiceEngine {
           continue;
         }
 
-        if (_cachedVoiceName != null && _cachedVoiceLocale == locale) {
+        final cachedLang = _cachedVoiceLocale
+            ?.toLowerCase()
+            .replaceAll('_', '-')
+            .split('-')
+            .first;
+        final targetLang = locale
+            .toLowerCase()
+            .replaceAll('_', '-')
+            .split('-')
+            .first;
+        if (_cachedVoiceName != null &&
+            _cachedVoiceLocale != null &&
+            cachedLang == targetLang) {
           await _applyVoice(_cachedVoiceName!, _cachedVoiceLocale!);
+        } else {
+          await autoSelectVoice(locale);
         }
         _currentLocale = locale;
         return true;

@@ -23,6 +23,7 @@ import '../widgets/suggestion_chip.dart';
 import 'ai_query_history_screen.dart';
 import 'voice_language_option.dart';
 import '../../../language_provider.dart';
+import '../../../voice_tone_profile.dart';
 import '../../../app_localizations.dart';
 import '../../billing/retailmind_billing_service.dart';
 
@@ -424,6 +425,11 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
     });
 
     try {
+      await VoiceToneProfile.configureEngine(_answerTts);
+      await VoiceToneProfile.selectBestVoice(
+        _answerTts,
+        _selectedLanguage.ttsLocale,
+      );
       await _applySpeechStyle(_speechStyle);
       await _answerTts.awaitSpeakCompletion(true);
     } catch (error) {
@@ -434,10 +440,10 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
   Future<void> _applySpeechStyle(String style) async {
     // flutter_tts rate/pitch are device-engine controls, not generated voice cloning.
     final settings = switch (style) {
-      'Calm' => (rate: 0.38, pitch: 0.92),
-      'Energetic' => (rate: 0.53, pitch: 1.08),
-      'Professional' => (rate: 0.44, pitch: 1.0),
-      _ => (rate: 0.46, pitch: 1.0),
+      'Calm' => (rate: 0.40, pitch: 0.96),
+      'Energetic' => (rate: 0.49, pitch: 1.04),
+      'Professional' => (rate: 0.45, pitch: 1.00),
+      _ => (rate: 0.46, pitch: 1.00),
     };
     _speechStyle = style;
     try {

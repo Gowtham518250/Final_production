@@ -70,6 +70,23 @@ class SmsNotificationReaderService {
       'canara',
       'pnb',
       'union',
+      'kotak',
+      'indus',
+      'idfc',
+      'yes',
+      'federal',
+      'bob',
+      'rbl',
+      'bandhan',
+      'paytm',
+      'airtel',
+      'jio',
+      'aubank',
+      'sib',
+      'kvb',
+      'cub',
+      'apgb',
+      'upi',
       '5555', // Common bank short code
       '9999',
       '9898',
@@ -145,8 +162,11 @@ class SmsNotificationReaderService {
       if (kDebugMode)
         debugPrint('$_tag Parsing WhatsApp: "$message" from $senderName');
 
-      // Pattern: "sent ₹500" or "paid ₹1000"
-      final amountRegex = RegExp(r'₹\s*([\d,]+\.?\d*)');
+      // Pattern: "sent ₹500" or "paid Rs.1000"
+      final amountRegex = RegExp(
+        r'(?:₹|rs\.?|inr\.?)\s*([\d,]+(?:\.\d{1,2})?)',
+        caseSensitive: false,
+      );
       final amountMatch = amountRegex.firstMatch(message);
 
       if (amountMatch == null) return null;

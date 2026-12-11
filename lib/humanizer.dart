@@ -28,15 +28,15 @@ class VoiceTiming {
 }
 
 const Map<VoiceStyle, VoiceTiming> styleTimings = {
-  VoiceStyle.formal: VoiceTiming(pitch: 1.0, rate: 0.50),
-  VoiceStyle.friendly: VoiceTiming(pitch: 1.05, rate: 0.48),
-  VoiceStyle.fastShop: VoiceTiming(pitch: 1.0, rate: 0.70),
-  VoiceStyle.alert: VoiceTiming(pitch: 1.15, rate: 0.58),
-  VoiceStyle.normal: VoiceTiming(pitch: 1.0, rate: 0.50),
+  VoiceStyle.formal: VoiceTiming(pitch: 1.00, rate: 0.46),
+  VoiceStyle.friendly: VoiceTiming(pitch: 1.02, rate: 0.45),
+  VoiceStyle.fastShop: VoiceTiming(pitch: 1.00, rate: 0.52),
+  VoiceStyle.alert: VoiceTiming(pitch: 1.03, rate: 0.48),
+  VoiceStyle.normal: VoiceTiming(pitch: 1.00, rate: 0.46),
 };
 
-const VoiceTiming warningTiming = VoiceTiming(pitch: 1.10, rate: 0.55);
-const VoiceTiming criticalTiming = VoiceTiming(pitch: 0.95, rate: 0.52);
+const VoiceTiming warningTiming = VoiceTiming(pitch: 1.02, rate: 0.46);
+const VoiceTiming criticalTiming = VoiceTiming(pitch: 0.98, rate: 0.45);
 
 // -----------------------------------------------------------------------------
 // HumanizerResult — returned to VoiceEngine

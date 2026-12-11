@@ -59,7 +59,7 @@ class AnnouncementConfig {
 
   const AnnouncementConfig({
     this.volume = 1.0,
-    this.speechRate = 0.55,
+    this.speechRate = 0.46,
     this.repeatOnPartial = true,
     this.repeatCount = 2,
     this.repeatDelay = const Duration(milliseconds: 900),

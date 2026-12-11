@@ -7421,6 +7421,9 @@ abstract class _Classifier {
       return _ClassifyResult.otp;
     }
     if (_debit.hasMatch(t)) {
+      final ownDir = ownAccountDirection(t);
+      if (ownDir == 'debit') return _ClassifyResult.debit;
+      if (ownDir == 'credit') return _ClassifyResult.passed;
       if (hasIncomingCredit) return _ClassifyResult.junk;
       return _ClassifyResult.debit;
     }
@@ -7564,8 +7567,8 @@ abstract class _Extractor {
   static const _digits = r'(?:\d{1,3}(?:,\d{2,3})+|\d+)(?:\.\d{1,2})?';
 
   static final _balanceStrip = RegExp(
-    r'(?:balance|avail(?:able)?|bal\.?|closing|opening|total)\s*:?\s*'
-            r'(?:₹|rs\.?|inr)?\s*' +
+    r'(?:avl\.?|avbl\.?|avail(?:able)?\s*(?:bal(?:ance)?\.?|)|bal(?:ance)?\.?|closing|opening|total)\s*(?:is|:|-)?\s*'
+            r'(?:₹|rs\.?|inr\.?)?\s*' +
         _digits,
     caseSensitive: false,
   );

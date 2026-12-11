@@ -5,6 +5,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'local_storage_service.dart';
 import 'payment_detection_service.dart';
+import 'voice_tone_profile.dart';
 
 class DailySummaryWidget {
   static const String groupId = 'daily_summary_group';
@@ -122,6 +123,14 @@ class WidgetVoiceSummary {
         await _tts.setLanguage('en-IN');
     }
 
+    final targetLocale = switch (language) {
+      VoiceLanguage.hindi => 'hi-IN',
+      VoiceLanguage.tamil => 'ta-IN',
+      VoiceLanguage.telugu => 'te-IN',
+      VoiceLanguage.kannada => 'kn-IN',
+      _ => 'en-IN',
+    };
+    await VoiceToneProfile.applySmoothDefaults(_tts, locale: targetLocale);
     await _tts.speak(message);
   }
 
