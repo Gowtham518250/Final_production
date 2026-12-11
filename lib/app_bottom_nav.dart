@@ -40,7 +40,7 @@ class _AppBottomNavState extends State<AppBottomNav> {
   }
 
   void _handleRestrictedTap(int index) {
-    if (!_isOwner && (index == 1 || index == 3 || index == 4)) {
+    if (!_isOwner && (index == 2 || index == 3)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: LiveTranslatedText(
