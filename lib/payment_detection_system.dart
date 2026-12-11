@@ -13,6 +13,9 @@ class PaymentDetectionSystem {
 
   static Timer? _debounceTimer;
   static final List<Transaction> _pendingPayments = [];
+  static bool _isProcessing = false;
+  static bool _processRequested = false;
+  static final Map<String, DateTime> _recentlyPromptedKeys = {};
   static Function(Transaction, PaymentConfidence)? _onPaymentDetected;
   static Function(String)? _onError;
 
@@ -21,8 +24,57 @@ class PaymentDetectionSystem {
     _debounceTimer?.cancel();
     _debounceTimer = null;
     _pendingPayments.clear();
+    _recentlyPromptedKeys.clear();
+    _isProcessing = false;
+    _processRequested = false;
     _onPaymentDetected = null;
     _onError = null;
+  }
+
+  static const Duration _referenceDedupWindow = Duration(minutes: 5);
+  static const Duration _sameSourceReplayWindow = Duration(seconds: 30);
+
+  static String? _dedupKeyFor(Transaction payment) {
+    final ref = payment.reference?.trim().toUpperCase() ?? '';
+    final identity = '${payment.amount.toStringAsFixed(2)}:${payment.type.toUpperCase()}';
+    if (ref.isNotEmpty) return 'ref:$ref:$identity';
+
+    // Without a UTR, only an exact raw-message replay from the same source is
+    // a safe local key. Amount/name alone can describe separate real payments.
+    final raw = (payment.rawMessage ?? '')
+        .toLowerCase()
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    if (raw.isEmpty) return null;
+    return 'text:${payment.source.trim().toLowerCase()}:$identity:$raw';
+  }
+
+  static bool _isDuplicatePendingOrPrompted(Transaction payment) {
+    final now = DateTime.now();
+    _recentlyPromptedKeys.removeWhere(
+      (_, ts) => now.difference(ts) > _referenceDedupWindow,
+    );
+    final key = _dedupKeyFor(payment);
+    if (key == null) return false;
+    final promptedAt = _recentlyPromptedKeys[key];
+    if (promptedAt != null) {
+      final window = key.startsWith('ref:')
+          ? _referenceDedupWindow
+          : _sameSourceReplayWindow;
+      if (now.difference(promptedAt) <= window) return true;
+    }
+    return _pendingPayments.any(
+      (pending) => pending.id != payment.id && _dedupKeyFor(pending) == key,
+    );
+  }
+
+  static void _rememberPrompted(Transaction payment) {
+    final key = _dedupKeyFor(payment);
+    if (key == null) return;
+    _recentlyPromptedKeys[key] = DateTime.now();
+    while (_recentlyPromptedKeys.length > 500) {
+      _recentlyPromptedKeys.remove(_recentlyPromptedKeys.keys.first);
+    }
   }
 
   /// Initialize payment detection system
@@ -53,7 +105,7 @@ class PaymentDetectionSystem {
         senderName,
       );
 
-      if (transaction != null) {
+      if (transaction != null && !_isDuplicatePendingOrPrompted(transaction)) {
         _pendingPayments.add(transaction);
         _debouncedProcess();
       }
@@ -78,7 +130,7 @@ class PaymentDetectionSystem {
         title,
       );
 
-      if (transaction != null) {
+      if (transaction != null && !_isDuplicatePendingOrPrompted(transaction)) {
         _pendingPayments.add(transaction);
         _debouncedProcess();
       }
@@ -96,30 +148,46 @@ class PaymentDetectionSystem {
 
   /// Process all pending payments with sales matching
   static Future<void> _processPayments() async {
+    if (_isProcessing) {
+      _processRequested = true;
+      return;
+    }
     if (_pendingPayments.isEmpty) return;
 
-    if (kDebugMode)
-      debugPrint('$_tag Processing ${_pendingPayments.length} pending payments');
-
+    _isProcessing = true;
     try {
-      // Get today's sales from local storage (real sales data)
+      if (kDebugMode) {
+        debugPrint('$_tag Processing ${_pendingPayments.length} pending payments');
+      }
       final todaySales = await _getTodaySalesData();
+      final snapshot = List<Transaction>.from(_pendingPayments);
 
-      for (final payment in _pendingPayments) {
-        // Run smart matching
+      for (final payment in snapshot) {
+        final key = _dedupKeyFor(payment);
+        if (key != null && _recentlyPromptedKeys.containsKey(key)) {
+          _pendingPayments.removeWhere((pending) => pending.id == payment.id);
+          continue;
+        }
+        // Mark complete only after matching and the UI callback both succeed.
         final confidence = await SmartPaymentMatcherService.matchPaymentToSale(
           payment,
           todaySales,
         );
-
-        // Trigger callback for UI popup
-        _onPaymentDetected?.call(payment, confidence);
+        final callback = _onPaymentDetected;
+        if (callback == null) break;
+        callback(payment, confidence);
+        _rememberPrompted(payment);
+        _pendingPayments.removeWhere((pending) => pending.id == payment.id);
       }
-
-      _pendingPayments.clear();
     } catch (e) {
       _onError?.call('Processing Error: $e');
       if (kDebugMode) debugPrint('$_tag Error: $e');
+    } finally {
+      _isProcessing = false;
+      if (_processRequested) {
+        _processRequested = false;
+        _debouncedProcess();
+      }
     }
   }
 

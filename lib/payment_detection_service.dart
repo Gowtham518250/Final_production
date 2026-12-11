@@ -314,7 +314,7 @@ abstract class VoiceBuilder {
     // Keep native-script matches free of \b because regex word boundaries can
     // be ASCII-oriented in Dart.
     final englishCredit = RegExp(
-      r'\b(credited|credit|received|payment received|money received|deposited|added to|sent to your|sent to you|sent you|paid to your|paid to you|paid you|transferred to your|made to your|has sent|you got)\b|\b(?:sent|paid)\s+(?:(?:₹|rs\.?|inr\.?)\s*[\d,]+(?:\.\d{1,2})?\s+)?to\s+(?:your|you)\b',
+      r'\b(credited|credit(?!\s+(?:card|limit|score|report|line|bill|statement|note)\b)|received|payment received|money received|deposited|added to|sent to your|sent to you|sent you|paid to your|paid to you|paid you|transferred to your|made to your|has sent|you got)\b|\b(?:sent|paid)\s+(?:(?:₹|rs\.?|inr\.?)\s*[\d,]+(?:\.\d{1,2})?\s+)?to\s+(?:your|you)\b',
     ).hasMatch(t);
     final romanizedCredit = RegExp(
       r'\b(jama(?:\s+hua|\s+ho gaya)?|prapt|paise\s+aaye|paisa\s+aaya|mil\s+gaya|credit\s+hua)\b',
@@ -1287,23 +1287,57 @@ class _ConfirmEntry {
 
 class ConfirmationManager {
   final _pending = <String, _ConfirmEntry>{};
+  final _resolvedKeys = <String>{};
+
+  static List<String> _identityKeys(PaymentEvent event) {
+    final suffix = '${event.amount.toStringAsFixed(2)}:${event.direction.name}';
+    final keys = <String>['id:${event.id}'];
+    final ref = event.normalizedReferenceId;
+    if (ref != null && ref.isNotEmpty) keys.add('ref:$ref:$suffix');
+    final fp = event.sourceEventFingerprint;
+    if (fp != null && fp.isNotEmpty) keys.add('src:$fp:$suffix');
+    return keys;
+  }
+
+  void _markResolved(PaymentEvent event) {
+    _resolvedKeys.addAll(_identityKeys(event));
+    while (_resolvedKeys.length > 500) {
+      _resolvedKeys.remove(_resolvedKeys.first);
+    }
+  }
 
   void add(PaymentEvent event, PaymentUiState ui) {
+    final keys = _identityKeys(event);
+    if (keys.any(_resolvedKeys.contains)) {
+      PdsLogger.d('CONFIRM', 'Skipping already-resolved confirmation id=${event.id}');
+      return;
+    }
+    for (final pendingEntry in _pending.entries.toList(growable: false)) {
+      final existing = pendingEntry.value;
+      if (keys.any(_identityKeys(existing.event).contains)) {
+        final merged = SoundboxAnnouncementCoordinator.enrich(existing.event, event);
+        _pending[pendingEntry.key] = _ConfirmEntry(merged, existing.ui);
+        PdsLogger.d('CONFIRM', 'Merged duplicate pending confirmation id=${pendingEntry.key}');
+        return;
+      }
+    }
     _pending[event.id] = _ConfirmEntry(event, ui);
     PdsLogger.i('CONFIRM', 'Awaiting confirm: ₹${event.amount} id=${event.id}');
   }
 
   PaymentEvent? confirm(String id) {
     final entry = _pending.remove(id);
-    if (entry == null || entry.isExpired) {
+    if (entry == null) {
+      PdsLogger.w('CONFIRM', 'confirm id=$id not found or expired');
+      return null;
+    }
+    _markResolved(entry.event);
+    if (entry.isExpired) {
       PdsLogger.w('CONFIRM', 'confirm id=$id not found or expired');
       return null;
     }
     if (!PaymentDetectionService.isSafeIncomingCredit(entry.event)) {
-      PdsLogger.w(
-        'CONFIRM',
-        'Refusing to confirm non-incoming or unsafe event id=$id',
-      );
+      PdsLogger.w('CONFIRM', 'Refusing to confirm non-incoming or unsafe event id=$id');
       return null;
     }
     PdsLogger.i('CONFIRM', '✅ Confirmed ₹${entry.event.amount}');
@@ -1315,18 +1349,32 @@ class ConfirmationManager {
   }
 
   void remove(String id) {
-    _pending.remove(id);
+    final entry = _pending.remove(id);
+    if (entry != null) _markResolved(entry.event);
   }
 
   void reject(String id) {
     final entry = _pending.remove(id);
     if (entry != null) {
+      _markResolved(entry.event);
       PdsLogger.i('CONFIRM', '❌ Rejected ₹${entry.event.amount}');
     }
   }
 
-  void cleanup() => _pending.removeWhere((_, e) => e.isExpired);
-  void dispose() => _pending.clear();
+  void cleanup() {
+    final expired = _pending.entries
+        .where((entry) => entry.value.isExpired)
+        .toList(growable: false);
+    for (final entry in expired) {
+      _pending.remove(entry.key);
+      _markResolved(entry.value.event);
+    }
+  }
+
+  void dispose() {
+    _pending.clear();
+    _resolvedKeys.clear();
+  }
 }
 
 // =============================================================================
@@ -2322,6 +2370,20 @@ class PriorityVoiceQueue {
         continue;
       }
 
+      final curOrigin = PaymentDetectionService._eventOrigin(
+        event.detectionSource,
+      );
+      final oldOrigin = PaymentDetectionService._eventOrigin(
+        old.detectionSource,
+      );
+      if (age <= PaymentIdentityMatcher.truecallerWindow &&
+          ((curOrigin == 'truecaller_notification' &&
+                  oldOrigin != 'truecaller_notification') ||
+              (oldOrigin == 'truecaller_notification' &&
+                  curOrigin != 'truecaller_notification'))) {
+        return true;
+      }
+
       final claimedChannels = _echoClaims[old.id];
       if (claimedChannels != null && claimedChannels.contains(currentChannel)) {
         continue;
@@ -2346,6 +2408,10 @@ class PriorityVoiceQueue {
       PaymentDetectionService()._markPossibleRepeat(event.id);
     }
     return false;
+  }
+
+  void recordExternalAnnouncement(PaymentEvent event) {
+    _rememberPayment(event);
   }
 
   void _rememberPayment(PaymentEvent event) {
@@ -6757,6 +6823,8 @@ class PaymentDetectionService {
 
     // Voice Rule: Bill settlement message PREVENTS standard amount voice
     if (isSettled && !forceMute && !finalEvent.nativeAnnouncementHandled) {
+      _soundbox.recordExternalAnnouncement(finalEvent);
+      _voice.recordExternalAnnouncement(finalEvent);
       final t = VoiceBuilder.received(finalEvent.amount, null, _voiceLanguage);
       _voice.enqueueRaw(
         'Payment Confirmed. $t',
@@ -6772,7 +6840,8 @@ class PaymentDetectionService {
 
     // ANTI-03: queue LIKELY for merchant confirmation (FIX-D: fully wired)
     if (finalEvent.decision == PaymentDecision.likely &&
-        isSafeIncomingCredit(finalEvent)) {
+        isSafeIncomingCredit(finalEvent) &&
+        !_resolvedPaymentConfirmationIds.contains(finalEvent.id)) {
       _confirmMgr.add(finalEvent, finalUi);
       // No automatic second voice alert; the first alert states
       // credited/debited when the source text makes the direction clear.
@@ -7395,7 +7464,7 @@ abstract class _Classifier {
     caseSensitive: false,
   );
   static final _creditContext = RegExp(
-    r'\b(credited|received|deposited|credit\b|\bCR\b|mila|prapt|jama|successful|done)\b',
+    r'\b(credited|received|deposited|credit(?!\s+(?:card|limit|score|report|line|bill|statement|note)\b)|\bCR\b|mila|prapt|jama|successful|done)\b',
     caseSensitive: false,
   );
   static final _otp = RegExp(
@@ -7521,9 +7590,18 @@ abstract class _Classifier {
     caseSensitive: false,
   );
 
+  static final _selfOrMandateNonSale = RegExp(
+    r'\b(?:self[\s-]+transfer|transfer(?:red)?\s+to\s+self'
+    r'|to\s+your\s+own\s+(?:a\/c|account)'
+    r'|(?:upi\s+)?(?:autopay|auto[\s-]?pay)\s+mandate'
+    r'|mandate\b[^.!?\n]{0,80}\b(?:created|approved|registered|paused|revoked|cancelled|canceled))\b',
+    caseSensitive: false,
+  );
+
   /// A credit verb alone is not sufficient when the same message describes
-  /// a refund, reversal, collect request, or non-final transaction state.
+  /// a refund, reversal, collect request, self-transfer, mandate, or non-final state.
   static bool isNonSaleIncomingPaymentText(String text) {
+    if (_selfOrMandateNonSale.hasMatch(text)) return true;
     if (!_nonSaleIncomingStatus.hasMatch(text)) return false;
     return VoiceBuilder.detectDirection(text) == PaymentDirection.credited ||
         _incomingCredit.hasMatch(text) ||

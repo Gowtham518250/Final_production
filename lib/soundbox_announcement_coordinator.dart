@@ -29,7 +29,7 @@ class SoundboxAnnouncementCoordinator<TUi> {
   // Track recently spoken payments to catch late-arriving SMS echoes
   final Map<String, DateTime> _recentlySpoken = {};
   final List<PaymentEvent> _recentlySpokenEvents = [];
-  static const Duration _lateEchoWindow = Duration(seconds: 12);
+  static const Duration _lateEchoWindow = Duration(seconds: 60);
 
   /// Returns true when voice is deferred or suppressed so duplicate alerts are avoided.
   bool notePrimary(PaymentEvent event, TUi ui) {
@@ -56,6 +56,34 @@ class SoundboxAnnouncementCoordinator<TUi> {
     // the app notification is still held) must enrich the held receipt,
     // not flush it: checking this BEFORE _shouldHold ensures SMS with UTR
     // properly enriches and speaks once, instead of flushing and speaking twice.
+    if (_held != null && _held!.event.id == event.id) {
+      final previous = _held!;
+      final mergedEvent = enrich(previous.event, event);
+      previous.cancel();
+      _held = null;
+      if (!_shouldHold(mergedEvent)) {
+        _recentlySpoken[mergedEvent.id] = now;
+        _recentlySpoken[previous.event.id] = now;
+        _recentlySpokenEvents.add(mergedEvent);
+        _speak(mergedEvent, previous.ui);
+        return true;
+      }
+      late _HeldSoundboxReceipt<TUi> reheld;
+      reheld = _HeldSoundboxReceipt<TUi>(
+        event: mergedEvent,
+        ui: ui,
+        cancel: _schedule(_holdWindow(), () {
+          if (!identical(_held, reheld)) return;
+          _held = null;
+          _recentlySpoken[reheld.event.id] = DateTime.now();
+          _recentlySpokenEvents.add(reheld.event);
+          _speak(reheld.event, reheld.ui);
+        }),
+      );
+      _held = reheld;
+      return true;
+    }
+
     if (_held != null && _held!.event.id != event.id) {
       if (_isEchoOfHeld(event)) {
         final previous = _held!;
@@ -157,6 +185,29 @@ class SoundboxAnnouncementCoordinator<TUi> {
       return false;
     }
 
+    final sameReference = aRef != null && aRef == bRef;
+    final aFingerprint = a.sourceEventFingerprint;
+    final bFingerprint = b.sourceEventFingerprint;
+    final sameSourceEvent =
+        aFingerprint != null && aFingerprint.isNotEmpty &&
+        aFingerprint == bFingerprint;
+    final sameAccount = aAccount != null && aAccount == bAccount;
+    final samePayer = aPayer != null &&
+        bPayer != null &&
+        (aPayer == bPayer ||
+            aPayer.contains(bPayer) ||
+            bPayer.contains(aPayer));
+    final truecallerMirror =
+        _originOf(a.detectionSource) == 'truecaller' ||
+        _originOf(b.detectionSource) == 'truecaller';
+
+    if (!sameReference &&
+        !sameSourceEvent &&
+        !sameAccount &&
+        !samePayer &&
+        !truecallerMirror) {
+      return false;
+    }
     return true;
   }
 
@@ -187,6 +238,23 @@ class SoundboxAnnouncementCoordinator<TUi> {
   /// Allow manual flush of held payment when SMS arrives late
   void flushAndSpeakHeld() {
     _flushHeld();
+  }
+
+  /// Record an announcement spoken outside [notePrimary] (e.g. bill-settled
+  /// confirmation) so late SMS/notification echoes do not speak a second time.
+  void recordExternalAnnouncement(PaymentEvent event) {
+    final now = DateTime.now();
+    if (_held != null &&
+        (_held!.event.id == event.id || _isEchoOfHeld(event))) {
+      _held!.cancel();
+      _held = null;
+    }
+    _recentlySpoken[event.id] = now;
+    _recentlySpokenEvents.removeWhere((e) => e.id == event.id);
+    _recentlySpokenEvents.add(event);
+    while (_recentlySpokenEvents.length > 50) {
+      _recentlySpokenEvents.removeAt(0);
+    }
   }
 
   /// Clear all transient announcement state, including recent echo memory.

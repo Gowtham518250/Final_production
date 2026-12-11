@@ -3871,6 +3871,43 @@ class _SalesEntryPageState extends State<SalesEntryPage>
   }
 
   void _queueSalePaymentConfirmation(PaymentEvent event, String billSessionId) {
+    final normalizedRef = event.normalizedReferenceId;
+    if (normalizedRef != null &&
+        (_processedReferenceEvents.containsKey(normalizedRef) ||
+            _confirmationInDialog?.normalizedReferenceId == normalizedRef ||
+            _pendingPaymentConfirmations.any(
+              (pending) => pending.normalizedReferenceId == normalizedRef,
+            ))) {
+      return;
+    }
+    final sourceFp = event.sourceEventFingerprint;
+    if (sourceFp != null &&
+        (_confirmationInDialog?.sourceEventFingerprint == sourceFp ||
+            _pendingPaymentConfirmations.any(
+              (pending) => pending.sourceEventFingerprint == sourceFp,
+            ))) {
+      return;
+    }
+    final activeAndPending = <PaymentEvent>[
+      if (_confirmationInDialog != null) _confirmationInDialog!,
+      ..._pendingPaymentConfirmations,
+    ];
+    if (activeAndPending.isNotEmpty) {
+      final echo = SalePaymentEchoPolicy.classify(
+        _echoCandidateOf(event),
+        activeAndPending.map(_echoCandidateOf),
+      );
+      if (echo.verdict == SaleEchoVerdict.hardEcho) return;
+      if (echo.verdict == SaleEchoVerdict.possibleRepeat) {
+        final currentTotal = calculateTotal()['total'] ?? 0.0;
+        final covered = SalePaymentEchoPolicy.billAlreadyCovered(
+          remainingDue: math.max(0.0, currentTotal - _paidAmount).toDouble(),
+          pendingAmounts: activeAndPending.map((p) => p.amount),
+          amount: event.amount,
+        );
+        if (covered) return;
+      }
+    }
     if (!_queuedPaymentConfirmationIds.add(event.id)) return;
     if (_queuedPaymentConfirmationIds.length > 500) {
       _queuedPaymentConfirmationIds.remove(_queuedPaymentConfirmationIds.first);

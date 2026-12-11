@@ -223,6 +223,9 @@ class SmartPaymentMatcherService {
       confidenceScore,
       status,
       scoreDetails,
+      paymentReference: payment.reference,
+      paymentSource: payment.source,
+      amount: payment.amount,
     );
 
     if (kDebugMode) {
@@ -328,17 +331,21 @@ class SmartPaymentMatcherService {
     return verifiedSources.contains(source);
   }
 
-  /// Check for duplicate SMS within 10 seconds
+  /// Check for duplicate payment reference or recent identical alert
   static Future<int> _checkRecentDuplicates(Transaction payment) async {
     try {
+      final ref = payment.reference?.trim().toUpperCase() ?? '';
+      if (ref.isEmpty) return 0;
       final prefs = await SharedPreferences.getInstance();
       final matchesraw = prefs.getString(_matchKey) ?? '[]';
       final matches = jsonDecode(matchesraw) as List;
 
       int duplicates = 0;
       for (var match in matches) {
-        if (match['payment_reference'] == payment.reference &&
-            match['payment_source'] == payment.source) {
+        if (match is! Map) continue;
+        final storedRef =
+            match['payment_reference']?.toString().trim().toUpperCase() ?? '';
+        if (storedRef.isNotEmpty && storedRef == ref) {
           duplicates++;
         }
       }
@@ -375,8 +382,11 @@ class SmartPaymentMatcherService {
     String saleId,
     double confidence,
     String status,
-    Map<String, dynamic> details,
-  ) async {
+    Map<String, dynamic> details, {
+    String? paymentReference,
+    String? paymentSource,
+    double? amount,
+  }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final matchesRaw = prefs.getString(_matchKey) ?? '[]';
@@ -386,6 +396,9 @@ class SmartPaymentMatcherService {
       matches.add({
         'payment_id': paymentId,
         'sale_id': saleId.isEmpty ? null : saleId,
+        'payment_reference': paymentReference?.trim(),
+        'payment_source': paymentSource?.trim(),
+        'amount': amount,
         'confidence': confidence,
         'status': status,
         'details': details,
