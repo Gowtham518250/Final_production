@@ -10,6 +10,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart' as audio;
 
 import 'agent_assistant_service.dart';
+import 'models/agent_draft.dart';
+import 'widgets/agent_draft_card.dart';
 import 'ai_features_service.dart';
 import 'language_provider.dart';
 import 'live_translated_text.dart';
@@ -58,7 +60,9 @@ class _ChatbotPageState extends State<ChatbotPage> {
   String? _agentStatusMessage;
   bool _hasRestoredConversation = false;
   final List<Map<String, dynamic>> _pendingActions = [];
+  final List<AgentDraft> _activeDrafts = [];
   final Set<String> _busyActionIds = {};
+  final Set<String> _busyDraftIds = {};
 
   @override
   void initState() {
@@ -110,6 +114,12 @@ class _ChatbotPageState extends State<ChatbotPage> {
             // The chat remains usable if the pending-action list is temporarily unavailable.
           }
         }
+        var restoredDrafts = <AgentDraft>[];
+        try {
+          restoredDrafts = await AgentAssistantService.listDrafts();
+        } catch (_) {
+          restoredDrafts = await AgentAssistantService.loadOfflineDrafts();
+        }
         try {
           latestConversation = await AgentAssistantService.getLatestConversation();
         } catch (_) {
@@ -121,6 +131,11 @@ class _ChatbotPageState extends State<ChatbotPage> {
         _pendingActions
           ..clear()
           ..addAll(pending);
+        if (enabled) {
+          _activeDrafts
+            ..clear()
+            ..addAll(restoredDrafts);
+        }
         if (latestConversation != null) {
           _conversationId =
               latestConversation['conversation_id']?.toString();
@@ -288,6 +303,9 @@ class _ChatbotPageState extends State<ChatbotPage> {
             _pendingActions.add(action);
           }
         }
+        if (response.draft != null) {
+          _upsertDraft(AgentDraft.fromJson(response.draft!));
+        }
       });
 
       // Voice conversations should feel like a spoken back-and-forth:
@@ -348,6 +366,9 @@ class _ChatbotPageState extends State<ChatbotPage> {
               !_pendingActions.any((item) => item['action_id'] == actionId)) {
             _pendingActions.add(action);
           }
+        }
+        if (response.draft != null) {
+          _upsertDraft(AgentDraft.fromJson(response.draft!));
         }
         _isSending = false;
       });
@@ -458,6 +479,176 @@ class _ChatbotPageState extends State<ChatbotPage> {
       if (mounted) {
         setState(() => _busyActionIds.remove(actionId));
       }
+      _scrollToLatest();
+    }
+  }
+
+  void _upsertDraft(AgentDraft updated) {
+    if (updated.draftId.trim().isEmpty) return;
+    _activeDrafts.removeWhere((d) => d.draftId == updated.draftId);
+    if (updated.status != 'executed' &&
+        updated.status != 'cancelled' &&
+        updated.status != 'expired') {
+      _activeDrafts.add(updated);
+    }
+    unawaited(AgentAssistantService.cacheOfflineDrafts(_activeDrafts));
+  }
+
+  Future<void> _saveDraft(
+    AgentDraft draft,
+    Map<String, dynamic> values,
+    List<Map<String, dynamic>>? items,
+  ) async {
+    if (draft.isOfflineOnly || draft.draftId.trim().isEmpty ||
+        _busyDraftIds.contains(draft.draftId)) return;
+    setState(() => _busyDraftIds.add(draft.draftId));
+    try {
+      final updated = await AgentAssistantService.updateDraft(
+        draftId: draft.draftId,
+        values: values,
+        items: items,
+      );
+      if (!mounted) return;
+      setState(() => _upsertDraft(updated));
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _messages.add({'msg': error.toString(), 'isMe': false}));
+    } finally {
+      if (mounted) setState(() => _busyDraftIds.remove(draft.draftId));
+      _scrollToLatest();
+    }
+  }
+
+  Future<void> _validateDraft(
+    AgentDraft draft,
+    Map<String, dynamic> values,
+    List<Map<String, dynamic>>? items,
+  ) async {
+    if (draft.isOfflineOnly || draft.draftId.trim().isEmpty ||
+        _busyDraftIds.contains(draft.draftId)) return;
+    setState(() => _busyDraftIds.add(draft.draftId));
+    try {
+      await AgentAssistantService.updateDraft(
+        draftId: draft.draftId,
+        values: values,
+        items: items,
+      );
+      final validated = await AgentAssistantService.validateDraft(draft.draftId);
+      if (!mounted) return;
+      setState(() => _upsertDraft(validated));
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _messages.add({'msg': error.toString(), 'isMe': false}));
+    } finally {
+      if (mounted) setState(() => _busyDraftIds.remove(draft.draftId));
+      _scrollToLatest();
+    }
+  }
+
+  Future<void> _approveAndExecuteDraft(
+    AgentDraft draft,
+    Map<String, dynamic> values,
+    List<Map<String, dynamic>>? items,
+  ) async {
+    if (!_actionsEnabled || draft.isOfflineOnly || draft.draftId.trim().isEmpty ||
+        _busyDraftIds.contains(draft.draftId)) return;
+    setState(() => _busyDraftIds.add(draft.draftId));
+    try {
+      // Refresh persisted state before retrying; never execute a completed
+      // operation again after an ambiguous network response.
+      AgentDraft? remoteDraft;
+      try {
+        final latest = await AgentAssistantService.listDrafts(includeClosed: true);
+        for (final candidate in latest) {
+          if (candidate.draftId == draft.draftId) {
+            remoteDraft = candidate;
+            break;
+          }
+        }
+      } catch (_) {}
+      final current = remoteDraft ?? draft;
+      if (current.status == 'executed') {
+        if (!mounted) return;
+        setState(() {
+          _activeDrafts.removeWhere((d) => d.draftId == draft.draftId);
+          unawaited(AgentAssistantService.cacheOfflineDrafts(_activeDrafts));
+          _messages.add({'msg': 'This draft was already executed. No duplicate action was created.', 'isMe': false});
+        });
+        return;
+      }
+      if (current.status == 'cancelled' || current.status == 'expired') {
+        if (!mounted) return;
+        setState(() {
+          _activeDrafts.removeWhere((d) => d.draftId == draft.draftId);
+          unawaited(AgentAssistantService.cacheOfflineDrafts(_activeDrafts));
+          _messages.add({'msg': 'This draft is no longer active. Create a new draft to continue.', 'isMe': false});
+        });
+        return;
+      }
+      if (current.status == 'executing') {
+        if (!mounted) return;
+        setState(() => _messages.add({'msg': 'This draft is already being processed. Refresh the conversation before retrying.', 'isMe': false}));
+        return;
+      }
+      if (current.status != 'approved') {
+        await AgentAssistantService.updateDraft(draftId: draft.draftId, values: values, items: items);
+        final validated = await AgentAssistantService.validateDraft(draft.draftId);
+        if (validated.status != 'ready' && validated.status != 'approved') {
+          if (!mounted) return;
+          setState(() {
+            _upsertDraft(validated);
+            _messages.add({'msg': 'Please resolve the draft validation issues before confirming it.', 'isMe': false});
+          });
+          return;
+        }
+        await AgentAssistantService.approveDraft(draft.draftId);
+      }
+      final execRes = await AgentAssistantService.executeDraft(
+        draft.draftId,
+        idempotencyKey: 'flutter-agent-draft-${draft.draftId}',
+      );
+      if (!mounted) return;
+      final resultMap = execRes['result'] is Map
+          ? Map<String, dynamic>.from(execRes['result'] as Map)
+          : <String, dynamic>{};
+      final message = (resultMap['message'] ?? execRes['message'] ?? '').toString().trim();
+      setState(() {
+        _activeDrafts.removeWhere((d) => d.draftId == draft.draftId);
+        unawaited(AgentAssistantService.cacheOfflineDrafts(_activeDrafts));
+        _messages.add({
+          'msg': message.isNotEmpty ? message : 'Draft confirmed and executed successfully.',
+          'isMe': false,
+        });
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _messages.add({'msg': error.toString(), 'isMe': false}));
+    } finally {
+      if (mounted) setState(() => _busyDraftIds.remove(draft.draftId));
+      _scrollToLatest();
+    }
+  }
+
+  Future<void> _cancelDraft(AgentDraft draft) async {
+    if (draft.isOfflineOnly || draft.draftId.trim().isEmpty ||
+        _busyDraftIds.contains(draft.draftId)) return;
+    setState(() => _busyDraftIds.add(draft.draftId));
+    try {
+      await AgentAssistantService.cancelDraft(draft.draftId);
+      if (!mounted) return;
+      setState(() {
+        _activeDrafts.removeWhere((d) => d.draftId == draft.draftId);
+        unawaited(AgentAssistantService.cacheOfflineDrafts(_activeDrafts));
+        _messages.add({
+          'msg': 'Draft cancelled. No business data was changed.',
+          'isMe': false,
+        });
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _messages.add({'msg': error.toString(), 'isMe': false}));
+    } finally {
+      if (mounted) setState(() => _busyDraftIds.remove(draft.draftId));
       _scrollToLatest();
     }
   }
@@ -845,6 +1036,15 @@ class _ChatbotPageState extends State<ChatbotPage> {
                 _buildPromoCard(context),
                 if (!_agentEnabled) _buildAgentStatusBanner(),
                 for (final message in _messages) _buildMessageBubble(message),
+                for (final draft in _activeDrafts)
+                  AgentDraftCard(
+                    draft: draft,
+                    isBusy: _busyDraftIds.contains(draft.draftId),
+                    onSave: _saveDraft,
+                    onValidate: _validateDraft,
+                    onApproveAndExecute: _approveAndExecuteDraft,
+                    onCancel: _cancelDraft,
+                  ),
                 for (final action in _pendingActions)
                   _buildPendingActionCard(action),
                 if (_showSuggestions) _buildSuggestions(),
