@@ -146,32 +146,67 @@ class ComprehensiveLogger {
     return buffer.toString();
   }
 
-  /// Sanitize sensitive data from logs
-  static Map<String, dynamic> _sanitizeData(Map<String, dynamic> data) {
-    final sanitized = Map<String, dynamic>.from(data);
-    final sensitiveKeys = [
-      'password',
-      'token',
-      'secret',
-      'key',
-      'auth',
-      'credential',
-      'Authorization',
-      'Bearer',
-      'access_token',
-      'refresh_token',
-    ];
+  static const List<String> _sensitiveKeyFragments = [
+    'password',
+    'token',
+    'secret',
+    'key',
+    'auth',
+    'credential',
+    'authorization',
+    'bearer',
+    'access_token',
+    'refresh_token',
+    'cookie',
+    'set-cookie',
+    'phone',
+    'mobile',
+    'email',
+    'otp',
+    'pin',
+    'gstin',
+    'pan',
+    'aadhaar',
+    'upi',
+    'cvv',
+    'card',
+    'account_number',
+    'bank_account',
+  ];
 
-    for (final key in sanitized.keys) {
-      for (final sensitive in sensitiveKeys) {
-        if (key.toLowerCase().contains(sensitive.toLowerCase())) {
-          sanitized[key] = '***REDACTED***';
-          break;
-        }
+  static bool _isSensitiveKey(String key) {
+    final lower = key.toLowerCase();
+    for (final fragment in _sensitiveKeyFragments) {
+      if (lower.contains(fragment)) {
+        return true;
       }
     }
+    return false;
+  }
 
-    return sanitized;
+  static dynamic _sanitizeValue(dynamic value) {
+    if (value is Map) {
+      final result = <String, dynamic>{};
+      value.forEach((k, v) {
+        final keyStr = k.toString();
+        result[keyStr] = _isSensitiveKey(keyStr)
+            ? '***REDACTED***'
+            : _sanitizeValue(v);
+      });
+      return result;
+    }
+    if (value is List) {
+      return value.map(_sanitizeValue).toList();
+    }
+    return value;
+  }
+
+  /// Sanitize sensitive data recursively from logs
+  static Map<String, dynamic> _sanitizeData(Map<String, dynamic> data) {
+    final sanitized = _sanitizeValue(data);
+    return sanitized is Map<String, dynamic>
+        ? sanitized
+        : Map<String, dynamic>.from(data);
   }
 
   /// Core logging method
@@ -216,23 +251,14 @@ class ComprehensiveLogger {
     }
   }
 
-  /// Save log entry to local storage and file storage.
+  /// Save log entry to file storage without bloating SharedPreferences on every log.
   static Future<void> _saveToLocalStorage(String logEntry) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final logs = prefs.getStringList('app_logs') ?? [];
-
-      logs.add(logEntry);
-
-      // Maintain size limit
-      if (logs.length > _maxLocalLogs) {
-        logs.removeRange(0, logs.length - _maxLocalLogs);
-      }
-
-      await prefs.setStringList('app_logs', logs);
       await LogFileStorage.appendLogEntry(logEntry);
     } catch (e) {
-      debugPrint('⚠️ Failed to save log to local storage: $e');
+      if (kDebugMode) {
+        debugPrint('⚠️ Failed to save log to local storage: $e');
+      }
     }
   }
 
@@ -433,6 +459,7 @@ class ComprehensiveLogger {
     Map<String, String>? headers,
     dynamic body,
   }) {
+    if (!kDebugMode) return;
     _log(
       level: DEBUG,
       location: 'API_REQUEST',
@@ -460,6 +487,7 @@ class ComprehensiveLogger {
     required Duration duration,
   }) {
     final level = statusCode >= 400 ? WARNING : DEBUG;
+    if (!kDebugMode && level == DEBUG) return;
     _log(
       level: level,
       location: 'API_RESPONSE',
@@ -469,8 +497,8 @@ class ComprehensiveLogger {
         'url': url,
         'status_code': statusCode,
         'duration_ms': duration.inMilliseconds,
-        'headers': _sanitizeData(headers ?? {}),
-        if (body != null)
+        if (kDebugMode) 'headers': _sanitizeData(headers ?? {}),
+        if (kDebugMode && body != null)
           'body': _sanitizeData(
             body is Map
                 ? Map<String, dynamic>.from(body)

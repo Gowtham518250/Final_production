@@ -5,6 +5,9 @@ import 'package:path_provider/path_provider.dart';
 class LogFileStorage {
   static const String _fileName = 'app_logs.txt';
   static const int _maxLogLines = 1000;
+  static const int _trimInterval = 100;
+  static const int _maxFileBytes = 256 * 1024;
+  static int _writesSinceTrim = 0;
 
   static Future<File> _logFile() async {
     final directory = await getApplicationDocumentsDirectory();
@@ -21,13 +24,18 @@ class LogFileStorage {
       await file.writeAsString(
         '$logEntry\n',
         mode: FileMode.append,
-        flush: true,
+        flush: false,
       );
 
-      final lines = await file.readAsLines();
-      if (lines.length > _maxLogLines) {
-        final trimmedLines = lines.sublist(lines.length - _maxLogLines);
-        await file.writeAsString('${trimmedLines.join('\n')}\n', flush: true);
+      _writesSinceTrim++;
+      final fileSize = await file.length();
+      if (_writesSinceTrim >= _trimInterval || fileSize > _maxFileBytes) {
+        _writesSinceTrim = 0;
+        final lines = await file.readAsLines();
+        if (lines.length > _maxLogLines) {
+          final trimmedLines = lines.sublist(lines.length - _maxLogLines);
+          await file.writeAsString('${trimmedLines.join('\n')}\n', flush: false);
+        }
       }
     } catch (_) {
       // Swallow file logging errors to avoid breaking the app.
