@@ -475,7 +475,7 @@ class _AgentDraftCardState extends State<AgentDraftCard> {
                           (cand['label'] ?? cand['product_name'] ?? '').toString(),
                           style: GoogleFonts.inter(fontSize: 11),
                         ),
-                        onPressed: widget.isBusy
+                        onPressed: !canEditItems
                             ? null
                             : () {
                                 setState(() {
