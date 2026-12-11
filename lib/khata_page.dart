@@ -110,7 +110,10 @@ class _KhataPageState extends State<KhataPage>
           !events.any(
             (event) =>
                 event['type']?.toString() == 'order.status_changed' ||
-                event['type']?.toString() == 'khata.changed',
+                event['type']?.toString() == 'khata.changed' ||
+                event['type']?.toString() == 'invoice.created' ||
+                event['type']?.toString() == 'invoice.updated' ||
+                event['type']?.toString() == 'payment.updated',
           )) {
         return;
       }

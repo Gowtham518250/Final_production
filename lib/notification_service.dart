@@ -225,7 +225,7 @@ class NotificationService {
       }
 
       final whatsappOnly =
-          prefs?.getBool('whatsapp_only_notifications') ?? true;
+          prefs?.getBool('whatsapp_only_notifications') ?? false;
 
       // Try WhatsApp-only notification if enabled
       if (whatsappOnly && prefs != null) {
