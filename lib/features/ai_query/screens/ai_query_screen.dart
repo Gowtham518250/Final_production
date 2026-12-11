@@ -428,7 +428,7 @@ class _AiQueryScreenState extends State<AiQueryScreen> {
       await VoiceToneProfile.configureEngine(_answerTts);
       await VoiceToneProfile.selectBestVoice(
         _answerTts,
-        _selectedLanguage.ttsLocale,
+        ttsLocaleForLanguageCode(_selectedLanguage.code),
       );
       await _applySpeechStyle(_speechStyle);
       await _answerTts.awaitSpeakCompletion(true);
