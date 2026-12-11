@@ -38,6 +38,14 @@ class ApiClient {
   static DateTime? _refreshStartTime; // Track refresh start time for timeout
   static const Duration _refreshTimeout = Duration(seconds: 70);
 
+  // Persistent HTTP client for TCP/TLS connection reuse (keep-alive).
+  static http.Client _httpClient = http.Client();
+
+  @visibleForTesting
+  static void setHttpClientForTesting(http.Client client) {
+    _httpClient = client;
+  }
+
   /// Isolates rate-limit state between deterministic tests.
   @visibleForTesting
   static void resetRateLimitersForTesting() {
@@ -1135,7 +1143,7 @@ class ApiClient {
 
     final deviceId = await SessionManagementService.getDeviceId();
 
-    return http.post(
+    return _httpClient.post(
       uri,
       headers: {
         'Content-Type': 'application/json',
@@ -1454,7 +1462,7 @@ class ApiClient {
 
     final deviceId = await SessionManagementService.getDeviceId();
 
-    return http.post(
+    return _httpClient.post(
       uri,
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
@@ -1585,7 +1593,7 @@ class ApiClient {
 
     req.fields.addAll(fields);
     if (files != null) req.files.addAll(files);
-    return req.send();
+    return _httpClient.send(req);
   }
 
   // Try PUT with JSON body
@@ -1678,7 +1686,7 @@ class ApiClient {
   ) async {
     final token = await SecureTokenStorage.getToken();
     final deviceId = await SessionManagementService.getDeviceId();
-    return http.put(
+    return _httpClient.put(
       Uri.parse('$base$path'),
       headers: {
         'Content-Type': 'application/json',
@@ -1715,7 +1723,7 @@ class ApiClient {
 
     if (_lastSuccessfulBase != null && hasRecentConnection()) {
       try {
-        final resp = await http
+        final resp = await _httpClient
             .delete(
               Uri.parse('$_lastSuccessfulBase$path'),
               headers: authHeaders,
@@ -1740,7 +1748,7 @@ class ApiClient {
 
     for (final base in _bases) {
       try {
-        final resp = await http
+        final resp = await _httpClient
             .delete(Uri.parse('$base$path'), headers: authHeaders)
             .timeout(_timeoutWithRefresh(path));
 
@@ -1796,7 +1804,7 @@ class ApiClient {
           );
         final Future<http.Response> Function() req = () async {
           final token = await SecureTokenStorage.getToken();
-          return http.get(
+          return _httpClient.get(
             Uri.parse('$_lastSuccessfulBase$path'),
             headers: {
               'X-Device-ID': deviceId,
@@ -1851,7 +1859,7 @@ class ApiClient {
         if (kDebugMode) debugPrint('🟢 Trying base: $base$path');
         final Future<http.Response> Function() req = () async {
           final token = await SecureTokenStorage.getToken();
-          return http.get(
+          return _httpClient.get(
             Uri.parse('$base$path'),
             headers: {
               'X-Device-ID': deviceId,
