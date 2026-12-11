@@ -154,7 +154,15 @@ class _OtpCodeInputState extends State<OtpCodeInput> {
                     showCursor: false,
                     decoration: const InputDecoration(
                       counterText: '',
+                      filled: true,
+                      fillColor: Colors.transparent,
                       border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
+                      isDense: true,
                       contentPadding: EdgeInsets.zero,
                     ),
                     onTap: () {
