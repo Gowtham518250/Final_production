@@ -1033,6 +1033,15 @@ class _AttendancePageState extends State<AttendancePage>
               ],
             ),
             const SizedBox(height: 16),
+            LiveTranslatedText(
+              'Each worker can appear in both shift sections. The check-in status is tracked separately for Morning and Afternoon.',
+              style: GoogleFonts.poppins(
+                fontSize: 11,
+                color: Colors.grey.shade600,
+                height: 1.35,
+              ),
+            ),
+            const SizedBox(height: 10),
             Builder(
               builder: (context) {
                 // The active shift shows the full roster for check-in. A finished
@@ -1128,10 +1137,19 @@ class _AttendancePageState extends State<AttendancePage>
           const SizedBox(height: 24),
 
           LiveTranslatedText(
-            'My shift attendance today',
+            'My owner shift attendance today',
             style: GoogleFonts.poppins(
               fontWeight: FontWeight.w700,
               fontSize: 16,
+            ),
+          ),
+          const SizedBox(height: 5),
+          LiveTranslatedText(
+            'This section shows your own shift attendance as the shop owner. Staff attendance is shown separately in the Morning and Afternoon sections above.',
+            style: GoogleFonts.poppins(
+              fontSize: 11,
+              color: Colors.grey.shade600,
+              height: 1.35,
             ),
           ),
           const SizedBox(height: 12),
@@ -1180,7 +1198,7 @@ class _AttendancePageState extends State<AttendancePage>
                             ? 'Both shifts are attended and checked out.'
                             : dailyStatus['attendance_status'] == 'HALF_DAY'
                             ? 'One of the two shifts is attended.'
-                            : 'No shift attendance has been recorded yet.',
+                            : 'No owner shift attendance has been recorded yet. Staff attendance is shown separately above.',
                         style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: Colors.grey.shade600,

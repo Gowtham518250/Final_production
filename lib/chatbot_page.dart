@@ -740,6 +740,11 @@ class _ChatbotPageState extends State<ChatbotPage> {
       'customer_name',
       'employee_name',
       'worker_id',
+      'worker_name',
+      'salary_monthly',
+      'position',
+      'assigned_work',
+      'phone_last4',
       'product_name',
       'sku',
       'movement_type',
@@ -770,10 +775,12 @@ class _ChatbotPageState extends State<ChatbotPage> {
     String displayValue(String key, dynamic value) {
       if (value is num &&
           (key.contains('amount') || key.startsWith('balance_') ||
-              key.startsWith('outstanding_'))) {
+              key.startsWith('outstanding_') || key == 'salary_monthly')) {
         return '₹' + value.toStringAsFixed(2);
       }
-      if (key == 'customer_phone_last4') return '•••• ' + value.toString();
+      if (key == 'customer_phone_last4' || key == 'phone_last4') {
+        return '•••• ' + value.toString();
+      }
       return value.toString();
     }
 
