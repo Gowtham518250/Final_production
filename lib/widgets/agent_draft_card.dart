@@ -389,7 +389,7 @@ class _AgentDraftCardState extends State<AgentDraftCard> {
                   children: [
                     Expanded(
                       child: TextFormField(
-                        key: ObjectKey(items[idx]),
+                        key: ObjectKey(_itemNameControllers[items[idx]]!),
                         controller: _itemNameControllers[items[idx]],
                         enabled: canEditItems,
                         decoration: InputDecoration(
@@ -419,7 +419,7 @@ class _AgentDraftCardState extends State<AgentDraftCard> {
                   children: [
                     Expanded(
                       child: TextFormField(
-                        key: ObjectKey(items[idx]),
+                        key: ObjectKey(_itemQuantityControllers[items[idx]]!),
                         controller: _itemQuantityControllers[items[idx]],
                         enabled: canEditItems,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -438,7 +438,9 @@ class _AgentDraftCardState extends State<AgentDraftCard> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: TextFormField(
-                        key: ObjectKey(items[idx]),
+                        key: ObjectKey(isPo
+                            ? _itemCostControllers[items[idx]]!
+                            : _itemPriceControllers[items[idx]]!),
                         controller: isPo
                             ? _itemCostControllers[items[idx]]
                             : _itemPriceControllers[items[idx]],
