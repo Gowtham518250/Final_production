@@ -922,7 +922,9 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                         ),
                         child: ClipOval(
                           child: Image.asset(
-                            'assets/guidance_guided.png',
+                            illustration == _Illustration.solo
+                                ? 'assets/guidance_independent.png'
+                                : 'assets/guidance_guided.png',
                             fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) => CustomPaint(
                               painter: _IllustrationPainter(illustration),
