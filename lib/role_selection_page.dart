@@ -737,7 +737,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
         _RoleCard(
           title: localizations.translate('ownerRoleCardTitle'),
           subtitle: localizations.translate('ownerRoleCardSubtitle'),
-          icon: Icons.admin_panel_settings_rounded,
+          imagePath: 'assets/owner.png',
           color: Colors.indigoAccent,
           onTap: _sendingOTP || _ownerEmailLoading
               ? null
@@ -748,7 +748,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
         _RoleCard(
           title: localizations.translate('staffRoleCardTitle'),
           subtitle: localizations.translate('staffRoleCardSubtitle'),
-          icon: Icons.badge_rounded,
+          imagePath: 'assets/worker.png',
           color: Colors.teal,
           onTap: _sendingOTP ? null : _selectStaff,
           isLoading: false,
@@ -856,7 +856,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
 class _RoleCard extends StatelessWidget {
   final String title;
   final String subtitle;
-  final IconData icon;
+  final String? imagePath;
   final Color color;
   final VoidCallback? onTap;
   final bool isLoading;
@@ -864,7 +864,7 @@ class _RoleCard extends StatelessWidget {
   const _RoleCard({
     required this.title,
     required this.subtitle,
-    required this.icon,
+    this.imagePath,
     required this.color,
     this.onTap,
     this.isLoading = false,
@@ -899,7 +899,24 @@ class _RoleCard extends StatelessWidget {
                         color: color,
                       ),
                     )
-                  : Icon(icon, color: color, size: 24),
+                  : imagePath != null
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.asset(
+                        imagePath!,
+                        width: 40,
+                        height: 40,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Icon(
+                            Icons.person_rounded,
+                            color: color,
+                            size: 24,
+                          );
+                        },
+                      ),
+                    )
+                  : Icon(Icons.person_rounded, color: color, size: 24),
             ),
             const SizedBox(width: 16),
             Expanded(
