@@ -88,11 +88,8 @@ import 'payment_notification_parser.dart';
 // RETAINED FROM V17 (FIX-17 through FIX-30, all V16, V15 fixes)
 // =============================================================================
 
-import 'dart:async';
 import 'dart:collection';
-import 'dart:convert';
 import 'dart:math' as math;
-import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'package:notification_listener_service/notification_listener_service.dart';
 import 'package:notification_listener_service/notification_event.dart';
