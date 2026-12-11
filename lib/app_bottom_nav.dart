@@ -69,10 +69,10 @@ class _AppBottomNavState extends State<AppBottomNav> {
     final isDark = theme.brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? AppColors.primaryNavyDark : Colors.white,
+        color: isDark ? AppColors.darkSurface : AppColors.surface,
         border: Border(
           top: BorderSide(
-            color: isDark ? AppColors.primaryNavyDark : AppColors.border,
+            color: isDark ? AppColors.darkBorder : AppColors.border,
             width: 1,
           ),
         ),
@@ -120,7 +120,7 @@ class _AppBottomNavState extends State<AppBottomNav> {
                 icon: Icons.smart_toy_rounded,
                 label: 'AI',
                 isActive: widget.currentIndex == 3,
-                activeColor: const Color(0xFF9333EA), // Purple
+                activeColor: AppColors.primary,
                 semanticLabel: 'Navigate to AI Chatbot',
                 onTap: () => _handleRestrictedTap(3),
               ),
@@ -175,7 +175,9 @@ class _ModernNavItem extends StatelessWidget {
                   ),
                   child: Icon(
                     icon,
-                    color: isActive ? activeColor : AppColors.textSecondary,
+                    color: isActive
+                        ? activeColor
+                        : AppColors.adaptiveTextSecondary(context),
                     size: 19,
                     semanticLabel: semanticLabel ?? 'Navigate to $label',
                   ),
@@ -183,10 +185,12 @@ class _ModernNavItem extends StatelessWidget {
                 const SizedBox(height: 3),
                 LiveTranslatedText(
                   label,
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.inter(
                     fontSize: 11,
                     fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-                    color: isActive ? activeColor : AppColors.textSecondary,
+                    color: isActive
+                        ? activeColor
+                        : AppColors.adaptiveTextSecondary(context),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

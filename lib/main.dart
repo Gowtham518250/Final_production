@@ -1739,16 +1739,29 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                     theme: ThemeData(
                       useMaterial3: true,
                       colorScheme: ColorScheme.fromSeed(
-                        seedColor: AppColors.primaryNavy,
-                        primary: AppColors.primaryNavy,
+                        seedColor: AppColors.primary,
+                        primary: AppColors.primary,
                         secondary: AppColors.brandEmerald,
                         tertiary: AppColors.upiBlue,
+                        error: AppColors.danger,
+                        surface: AppColors.surface,
                         brightness: Brightness.light,
+                      ),
+                      textTheme: GoogleFonts.interTextTheme(
+                        ThemeData.light().textTheme,
+                      ).apply(
+                        bodyColor: AppColors.textPrimary,
+                        displayColor: AppColors.textPrimary,
                       ),
                       pageTransitionsTheme: kSmoothPageTransitionsTheme,
                       scaffoldBackgroundColor: AppColors.surfaceOffWhite,
+                      dividerTheme: const DividerThemeData(
+                        color: AppColors.cardBorder,
+                        thickness: 1,
+                        space: 1,
+                      ),
                       cardTheme: CardThemeData(
-                        color: Colors.white,
+                        color: AppColors.surface,
                         surfaceTintColor: Colors.transparent,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
@@ -1761,10 +1774,65 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         margin: EdgeInsets.zero,
                       ),
                       appBarTheme: const AppBarTheme(
-                        backgroundColor: AppColors.primaryNavy,
+                        backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
+                        surfaceTintColor: Colors.transparent,
                         elevation: 0,
+                        scrolledUnderElevation: 0.5,
                       ),
+                      inputDecorationTheme: InputDecorationTheme(
+                        filled: true,
+                        fillColor: AppColors.surface,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                            color: AppColors.cardBorder,
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                            color: AppColors.cardBorder,
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                            color: AppColors.primary,
+                            width: 2,
+                          ),
+                        ),
+                        errorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: AppColors.danger),
+                        ),
+                      ),
+                      chipTheme: ChipThemeData(
+                        backgroundColor: AppColors.surfaceAlt,
+                        selectedColor: AppColors.primaryTint,
+                        side: const BorderSide(color: AppColors.cardBorder),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        labelStyle: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      listTileTheme: const ListTileThemeData(
+                        iconColor: AppColors.textSecondary,
+                        textColor: AppColors.textPrimary,
+                      ),
+                      floatingActionButtonTheme:
+                          const FloatingActionButtonThemeData(
+                            backgroundColor: AppColors.brandEmerald,
+                            foregroundColor: Colors.white,
+                            elevation: 2,
+                          ),
                       elevatedButtonTheme: ElevatedButtonThemeData(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.brandEmerald,
@@ -1778,9 +1846,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                             vertical: 14,
                           ),
                           textStyle: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            letterSpacing: 0.5,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                            letterSpacing: 0.2,
                           ),
                         ),
                       ),
@@ -1799,7 +1867,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                             vertical: 14,
                           ),
                           textStyle: const TextStyle(
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -1808,13 +1876,13 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                           foregroundColor: AppColors.upiBlue,
                           textStyle: const TextStyle(
                             fontWeight: FontWeight.w600,
-                            letterSpacing: 0.5,
+                            letterSpacing: 0.2,
                           ),
                         ),
                       ),
                       filledButtonTheme: FilledButtonThemeData(
                         style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.primaryNavy,
+                          backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
@@ -1827,14 +1895,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         ),
                       ),
                       dialogTheme: DialogThemeData(
-                        backgroundColor: Colors.white,
+                        backgroundColor: AppColors.surface,
                         surfaceTintColor: Colors.transparent,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
                         ),
                       ),
                       bottomSheetTheme: const BottomSheetThemeData(
-                        backgroundColor: Colors.white,
+                        backgroundColor: AppColors.surface,
                         surfaceTintColor: Colors.transparent,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.vertical(
@@ -1855,85 +1923,152 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                     darkTheme: ThemeData(
                       useMaterial3: true,
                       colorScheme: ColorScheme.fromSeed(
-                        seedColor: AppColors.primary,
+                        seedColor: AppColors.primaryIndigoLight,
+                        primary: AppColors.primaryIndigoLight,
+                        secondary: AppColors.brandEmeraldLight,
+                        tertiary: AppColors.upiBlue,
+                        error: AppColors.danger,
                         brightness: Brightness.dark,
-                        surface: const Color(0xFF111827),
+                        surface: AppColors.darkSurface,
+                      ),
+                      textTheme: GoogleFonts.interTextTheme(
+                        ThemeData.dark().textTheme,
+                      ).apply(
+                        bodyColor: AppColors.darkTextPrimary,
+                        displayColor: AppColors.darkTextPrimary,
                       ),
                       pageTransitionsTheme: kSmoothPageTransitionsTheme,
-                      scaffoldBackgroundColor: const Color(0xFF0B1020),
+                      scaffoldBackgroundColor: AppColors.darkBackground,
+                      dividerTheme: const DividerThemeData(
+                        color: AppColors.darkBorder,
+                        thickness: 1,
+                        space: 1,
+                      ),
                       cardTheme: CardThemeData(
-                        color: const Color(0xFF121A2B),
+                        color: AppColors.darkCard,
                         surfaceTintColor: Colors.transparent,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                           side: const BorderSide(
-                            color: Color(0xFF23304A),
+                            color: AppColors.darkBorder,
                             width: 1,
                           ),
                         ),
                         margin: EdgeInsets.zero,
                       ),
                       appBarTheme: const AppBarTheme(
-                        backgroundColor: Color(0xFF0B1020),
-                        foregroundColor: Color(0xFFF8FAFC),
+                        backgroundColor: AppColors.darkBackground,
+                        foregroundColor: AppColors.darkTextPrimary,
+                        surfaceTintColor: Colors.transparent,
                         elevation: 0,
+                        scrolledUnderElevation: 0.5,
                       ),
+                      inputDecorationTheme: InputDecorationTheme(
+                        filled: true,
+                        fillColor: AppColors.darkCard,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                            color: AppColors.darkBorder,
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                            color: AppColors.darkBorder,
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                            color: AppColors.primaryIndigoLight,
+                            width: 2,
+                          ),
+                        ),
+                        errorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: AppColors.danger),
+                        ),
+                      ),
+                      chipTheme: ChipThemeData(
+                        backgroundColor: AppColors.darkSurfaceAlt,
+                        selectedColor: AppColors.primary.withValues(alpha: 0.28),
+                        side: const BorderSide(color: AppColors.darkBorder),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        labelStyle: const TextStyle(
+                          color: AppColors.darkTextPrimary,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      listTileTheme: const ListTileThemeData(
+                        iconColor: AppColors.darkTextSecondary,
+                        textColor: AppColors.darkTextPrimary,
+                      ),
+                      floatingActionButtonTheme:
+                          const FloatingActionButtonThemeData(
+                            backgroundColor: AppColors.brandEmeraldLight,
+                            foregroundColor: Colors.white,
+                            elevation: 2,
+                          ),
                       elevatedButtonTheme: ElevatedButtonThemeData(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
-                          elevation: 10,
-                          shadowColor: AppColors.primary.withValues(alpha: 0.6),
+                          elevation: 0,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            side: BorderSide(
-                              color: Colors.white.withValues(alpha: 0.1),
-                              width: 1,
-                            ),
+                            borderRadius: BorderRadius.circular(14),
                           ),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 24,
                             vertical: 14,
                           ),
                           textStyle: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            letterSpacing: 1.1,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                            letterSpacing: 0.2,
                           ),
                         ),
                       ),
                       outlinedButtonTheme: OutlinedButtonThemeData(
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.success,
+                          foregroundColor: AppColors.brandEmeraldLight,
                           side: BorderSide(
-                            color: AppColors.success.withValues(alpha: 0.8),
-                            width: 2,
+                            color: AppColors.brandEmeraldLight.withValues(
+                              alpha: 0.85,
+                            ),
+                            width: 1.5,
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(14),
                           ),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 24,
                             vertical: 14,
                           ),
                           textStyle: const TextStyle(
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
                       textButtonTheme: TextButtonThemeData(
                         style: TextButton.styleFrom(
-                          foregroundColor: AppColors.primary,
+                          foregroundColor: AppColors.primaryIndigoLight,
                           textStyle: const TextStyle(
                             fontWeight: FontWeight.w600,
-                            letterSpacing: 0.5,
+                            letterSpacing: 0.2,
                           ),
                         ),
                       ),
                       filledButtonTheme: FilledButtonThemeData(
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF6366F1),
+                          backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
@@ -1946,15 +2081,15 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         ),
                       ),
                       dialogTheme: DialogThemeData(
-                        backgroundColor: const Color(0xFF121A2B),
+                        backgroundColor: AppColors.darkCard,
                         surfaceTintColor: Colors.transparent,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
-                          side: const BorderSide(color: Color(0xFF23304A)),
+                          side: const BorderSide(color: AppColors.darkBorder),
                         ),
                       ),
                       bottomSheetTheme: const BottomSheetThemeData(
-                        backgroundColor: Color(0xFF121A2B),
+                        backgroundColor: AppColors.darkCard,
                         surfaceTintColor: Colors.transparent,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.vertical(
@@ -1964,11 +2099,13 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                       ),
                       snackBarTheme: SnackBarThemeData(
                         behavior: SnackBarBehavior.floating,
-                        backgroundColor: const Color(0xFF1E293B),
-                        contentTextStyle: const TextStyle(color: Colors.white),
+                        backgroundColor: AppColors.darkSurfaceAlt,
+                        contentTextStyle: const TextStyle(
+                          color: AppColors.darkTextPrimary,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
-                          side: const BorderSide(color: Color(0xFF334155)),
+                          side: const BorderSide(color: AppColors.darkBorder),
                         ),
                       ),
                       visualDensity: VisualDensity.adaptivePlatformDensity,

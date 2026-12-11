@@ -1,128 +1,158 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../visual_widgets.dart';
 
-/// 🌙 Dark Mode Theme for RETAIL MIND
-/// Provides complete dark theme support with premium design
+/// Unified Theme for RETAIL MIND (synced with AppColors design system)
 class AppTheme {
-  // Light Theme (already used)
   static ThemeData get lightTheme {
+    final colorScheme = ColorScheme.fromSeed(
+      seedColor: AppColors.primary,
+      primary: AppColors.primary,
+      secondary: AppColors.brandEmerald,
+      tertiary: AppColors.upiBlue,
+      error: AppColors.danger,
+      surface: AppColors.surface,
+      brightness: Brightness.light,
+    );
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFF6366F1),
-        brightness: Brightness.light,
+      colorScheme: colorScheme,
+      textTheme: GoogleFonts.interTextTheme(ThemeData.light().textTheme).apply(
+        bodyColor: AppColors.textPrimary,
+        displayColor: AppColors.textPrimary,
       ),
-      scaffoldBackgroundColor: const Color(0xFFF8FAFC),
-      cardColor: Colors.white,
+      scaffoldBackgroundColor: AppColors.surfaceOffWhite,
+      cardColor: AppColors.surface,
+      dividerColor: AppColors.cardBorder,
       appBarTheme: const AppBarTheme(
         elevation: 0,
-        backgroundColor: Colors.white,
-        foregroundColor: Color(0xFF1E293B),
-        centerTitle: true,
+        scrolledUnderElevation: 0.5,
+        surfaceTintColor: Colors.transparent,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        centerTitle: false,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.brandEmerald,
+          foregroundColor: Colors.white,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: AppColors.surface,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
-          vertical: 16,
+          vertical: 14,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
+          borderSide: const BorderSide(color: AppColors.cardBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
+          borderSide: const BorderSide(color: AppColors.cardBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: const Color(0xFF6366F1), width: 2),
+          borderSide: const BorderSide(color: AppColors.primary, width: 2),
         ),
       ),
     );
   }
 
-  // Dark Theme
   static ThemeData get darkTheme {
+    final colorScheme = ColorScheme.fromSeed(
+      seedColor: AppColors.primaryIndigoLight,
+      primary: AppColors.primaryIndigoLight,
+      secondary: AppColors.brandEmeraldLight,
+      tertiary: AppColors.upiBlue,
+      error: AppColors.danger,
+      surface: AppColors.darkSurface,
+      brightness: Brightness.dark,
+    );
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFF6366F1),
-        brightness: Brightness.dark,
+      colorScheme: colorScheme,
+      textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme).apply(
+        bodyColor: AppColors.darkTextPrimary,
+        displayColor: AppColors.darkTextPrimary,
       ),
-      scaffoldBackgroundColor: const Color(0xFF0F172A),
-      cardColor: const Color(0xFF1E293B),
+      scaffoldBackgroundColor: AppColors.darkBackground,
+      cardColor: AppColors.darkCard,
+      dividerColor: AppColors.darkBorder,
       appBarTheme: const AppBarTheme(
         elevation: 0,
-        backgroundColor: Color(0xFF1E293B),
-        foregroundColor: Colors.white,
-        centerTitle: true,
+        scrolledUnderElevation: 0.5,
+        surfaceTintColor: Colors.transparent,
+        backgroundColor: AppColors.darkBackground,
+        foregroundColor: AppColors.darkTextPrimary,
+        centerTitle: false,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFF1E293B),
+        fillColor: AppColors.darkCard,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
-          vertical: 16,
+          vertical: 14,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
+          borderSide: const BorderSide(color: AppColors.darkBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
+          borderSide: const BorderSide(color: AppColors.darkBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: const Color(0xFF818CF8), width: 2),
+          borderSide: const BorderSide(
+            color: AppColors.primaryIndigoLight,
+            width: 2,
+          ),
         ),
       ),
     );
   }
 
-  // Custom color scheme for premium feel
-  static const brandNavy = Color(0xFF0F2447);
-  static const primaryColor = Color(0xFF6366F1);
-  static const secondaryColor = Color(0xFF10B981);
-  static const accentColor = Color(0xFFF59E0B);
-  static const errorColor = Color(0xFFEF4444);
-  static const warningColor = Color(0xFFF59E0B);
-  static const successColor = Color(0xFF10B981);
+  // Unified semantic constants
+  static const brandNavy = AppColors.primaryNavy;
+  static const primaryColor = AppColors.primary;
+  static const secondaryColor = AppColors.brandEmerald;
+  static const accentColor = AppColors.kiranaAmber;
+  static const errorColor = AppColors.danger;
+  static const warningColor = AppColors.kiranaAmber;
+  static const successColor = AppColors.brandEmerald;
 
-  // Light colors
-  static const lightBackground = Color(0xFFF8FAFC);
-  static const lightCard = Color(0xFFFFFFFF);
-  static const lightTextPrimary = Color(0xFF1E293B);
-  static const lightTextSecondary = Color(0xFF64748B);
-  static const lightBorder = Color(0xFFE2E8F0);
+  static const lightBackground = AppColors.surfaceOffWhite;
+  static const lightCard = AppColors.surface;
+  static const lightTextPrimary = AppColors.textPrimary;
+  static const lightTextSecondary = AppColors.textSecondary;
+  static const lightBorder = AppColors.cardBorder;
 
-  // Dark colors
-  static const darkBackground = Color(0xFF0F172A);
-  static const darkCard = Color(0xFF1E293B);
-  static const darkTextPrimary = Color(0xFFE2E8F0);
-  static const darkTextSecondary = Color(0xFF94A3B8);
-  static const darkBorder = Color(0xFF334155);
+  static const darkBackground = AppColors.darkBackground;
+  static const darkCard = AppColors.darkCard;
+  static const darkTextPrimary = AppColors.darkTextPrimary;
+  static const darkTextSecondary = AppColors.darkTextSecondary;
+  static const darkBorder = AppColors.darkBorder;
 }
 
 /// Theme switcher widget
@@ -146,7 +176,7 @@ class ThemeSwitcher extends StatelessWidget {
         Switch(
           value: isDarkMode,
           onChanged: onThemeChanged,
-          activeColor: AppTheme.primaryColor,
+          activeThumbColor: AppTheme.primaryColor,
         ),
         const SizedBox(width: 8),
         Icon(Icons.dark_mode, color: AppTheme.darkTextSecondary),

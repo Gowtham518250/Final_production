@@ -1,5 +1,4 @@
 import 'live_translated_text.dart';
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -10,91 +9,129 @@ import 'package:google_fonts/google_fonts.dart';
 // Premium, clean, professional - inspired by Stripe, Shopify, Linear, Notion
 // ═══════════════════════════════════════════════════════════════════════════
 
-// ── PRIMARY COLOR PALETTE ─────────────────────────────────────────────────
+// ── PRIMARY COLOR PALETTE (Unified Fintech Indigo-Slate + Emerald) ────────
 class AppColors {
-  // ── Purple Theme Design System Tokens ─────────────────────────
-  static const primaryPurple = Color(0xFF7C3AED); // #7C3AED - Purple primary
-  static const primaryPurpleDark = Color(0xFF6D28D9); // #6D28D9 - Darker Purple
-  static const primaryPurpleLight = Color(0xFFA78BFA); // #A78BFA - Light Purple
+  // ── Core Brand Tokens ───────────────────────────────────────────────────
+  static const primaryIndigo = Color(0xFF4F46E5); // #4F46E5 - Trustworthy SaaS Indigo
+  static const primaryIndigoDark = Color(0xFF4338CA); // #4338CA - Pressed / Dark Indigo
+  static const primaryIndigoLight = Color(0xFF818CF8); // #818CF8 - Soft Indigo Accent
+  static const primaryTint = Color(0xFFEEF2FF); // #EEF2FF - Subtle Indigo Surface Tint
+
+  // Backwards-compatible aliases
+  static const primaryPurple = primaryIndigo;
+  static const primaryPurpleDark = primaryIndigoDark;
+  static const primaryPurpleLight = primaryIndigoLight;
+
   static const brandEmerald = Color(
-    0xFF10B981,
-  ); // #10B981 - Payment success, primary actions
+    0xFF059669,
+  ); // #059669 - High-contrast payment success, primary CTAs
   static const brandEmeraldLight = Color(
-    0xFF34D399,
-  ); // #34D399 - Voice active, confirmed badge
+    0xFF10B981,
+  ); // #10B981 - Voice active, confirmed badge
   static const upiBlue = Color(
-    0xFF3B82F6,
-  ); // #3B82F6 - Digital UPI payments, banking sync
+    0xFF2563EB,
+  ); // #2563EB - Digital UPI payments, banking sync
   static const kiranaAmber = Color(
-    0xFFF59E0B,
-  ); // #F59E0B - Low stock alerts, credit/udhaar
+    0xFFD97706,
+  ); // #D97706 - Low stock alerts, credit/udhaar (WCAG AA compliant)
   static const kiranaAmberLight = Color(
-    0xFFFBBF24,
-  ); // #FBBF24 - Caution / unconfirmed items
+    0xFFF59E0B,
+  ); // #F59E0B - Caution / unconfirmed items
   static const surfaceOffWhite = Color(
     0xFFF8FAFC,
-  ); // #F8FAFC - Anti-glare background
+  ); // #F8FAFC - Anti-glare cool slate background
   static const cardBorder = Color(
     0xFFE2E8F0,
   ); // #E2E8F0 - Crisp subtle card border
 
-  // Semantic tokens for SalesEntryPage
-  static const brand = primaryPurple; // Changed to Purple
-  static const brandLight = Color(0xFFF5F3FF); // Purple tint
-  static const brandHover = primaryPurpleDark; // Darker Purple
-  static const brandSubtle = primaryPurpleLight; // Light Purple
+  // Semantic tokens for SalesEntryPage & ledgers
+  static const brand = primaryIndigo;
+  static const brandLight = primaryTint;
+  static const brandHover = primaryIndigoDark;
+  static const brandSubtle = primaryIndigoLight;
   static const positive = brandEmerald;
   static const listening = brandEmeraldLight;
   static const caution = kiranaAmber;
-  static const critical = Color(0xFFEF4444);
+  static const critical = Color(0xFFDC2626);
   static const rowSurface = surfaceOffWhite;
   static const rowBorder = cardBorder;
-  static const subtotalSurface = Color(0xFFF5F3FF); // Purple tint
-  static const subtotalText = primaryPurple;
+  static const subtotalSurface = primaryTint;
+  static const subtotalText = primaryIndigoDark;
 
-  // Brand Colors (Purple Theme)
-  static const primary = primaryPurple; // #7C3AED - Main Brand Purple
-  static const primaryHover = primaryPurpleDark; // #6D28D9 - Darker Purple
-  static const primaryLight = Color(0xFFF5F3FF); // Purple Tint
+  // Brand Colors
+  static const primary = primaryIndigo;
+  static const primaryHover = primaryIndigoDark;
+  static const primaryLight = primaryTint;
 
   // Status Colors
-  static const success = brandEmerald; // #10B981 - Green
-  static const warning = kiranaAmber; // #F59E0B - Amber
-  static const danger = Color(0xFFEF4444); // Red
-  static const info = upiBlue; // #3B82F6 - Blue
+  static const success = brandEmerald;
+  static const warning = kiranaAmber;
+  static const danger = Color(0xFFDC2626); // Red 600
+  static const info = upiBlue;
 
-  // Background & Surface
-  static const background = surfaceOffWhite; // #F8FAFC - Light Slate Gray
+  // Light Background & Surface
+  static const background = surfaceOffWhite; // #F8FAFC
   static const surface = Color(0xFFFFFFFF); // Pure White
-  static const surfaceAlt = Color(0xFFF5F3FF); // Purple tint
-  static const surfaceHover = cardBorder; // #E2E8F0 - Slate 200
+  static const surfaceAlt = Color(0xFFF1F5F9); // Slate 100
+  static const surfaceHover = cardBorder; // Slate 200
 
-  // Text Colors
-  static const textPrimary = Color(0xFF1E1B4B); // #1E1B4B - Dark Purple-Black
-  static const textSecondary = Color(0xFF4B5563); // Slate 600
-  static const textTertiary = Color(0xFF9CA3AF); // Slate 400
+  // Light Text Colors (Slate Scale for crisp legibility)
+  static const textPrimary = Color(0xFF0F172A); // Slate 900
+  static const textSecondary = Color(0xFF475569); // Slate 600
+  static const textTertiary = Color(0xFF94A3B8); // Slate 400
   static const textMuted = textTertiary;
-  static const textInverse = Color(0xFFFFFFFF); // White Text
+  static const textInverse = Color(0xFFFFFFFF);
+
+  // Dark Mode Surface & Text Tokens (True Obsidian-Slate, never bright purple)
+  static const darkBackground = Color(0xFF0B1120);
+  static const darkSurface = Color(0xFF111827);
+  static const darkCard = Color(0xFF162032);
+  static const darkSurfaceAlt = Color(0xFF1E293B);
+  static const darkBorder = Color(0xFF24324A);
+  static const darkTextPrimary = Color(0xFFF8FAFC);
+  static const darkTextSecondary = Color(0xFF94A3B8);
 
   // Borders & Dividers
-  static const border = cardBorder; // #E2E8F0 - Light Border
-  static const borderDark = Color(0xFFCBD5E1); // Darker Border
-  static const divider = cardBorder; // Divider Color
+  static const border = cardBorder;
+  static const borderDark = Color(0xFFCBD5E1);
+  static const divider = cardBorder;
 
-  // Legacy Aliases (for compatibility)
-  static const primaryNavy = primaryPurple; // Mapped to Purple
-  static const primaryNavyDark = primaryPurpleDark; // Mapped to Dark Purple
+  // Legacy Aliases (mapped cleanly to dark-slate / indigo)
+  static const primaryNavy = Color(0xFF1E293B);
+  static const primaryNavyDark = darkSurface;
   static const secondary = upiBlue;
   static const accent = brandEmerald;
   static const electric = primary;
   static const coral = danger;
-  static const cardDark = primaryPurpleDark; // Dark Purple
-  static const surfaceDark = primaryPurple; // Purple
-  static const surfaceDark2 = primaryPurpleDark; // Dark Purple
-  static const borderDark2 = Color(0xFF8B5CF6); // Purple border
+  static const cardDark = darkCard;
+  static const surfaceDark = darkSurface;
+  static const surfaceDark2 = darkSurfaceAlt;
+  static const borderDark2 = darkBorder;
   static const text1 = textPrimary;
   static const text2 = textSecondary;
   static const error = danger;
+
+  // Adaptive Theme Helpers
+  static bool isDark(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  static Color adaptiveBackground(BuildContext context) =>
+      isDark(context) ? darkBackground : background;
+
+  static Color adaptiveSurface(BuildContext context) =>
+      isDark(context) ? darkSurface : surface;
+
+  static Color adaptiveCard(BuildContext context) =>
+      isDark(context) ? darkCard : surface;
+
+  static Color adaptiveBorder(BuildContext context) =>
+      isDark(context) ? darkBorder : cardBorder;
+
+  static Color adaptiveTextPrimary(BuildContext context) =>
+      isDark(context) ? darkTextPrimary : textPrimary;
+
+  static Color adaptiveTextSecondary(BuildContext context) =>
+      isDark(context) ? darkTextSecondary : textSecondary;
 }
 
 // ── SPACING SYSTEM (ONLY 8, 16, 24, 32) ──────────────────────────────────

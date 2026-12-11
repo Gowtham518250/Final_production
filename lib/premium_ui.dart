@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'visual_widgets.dart';
 
 /// A premium button wrapper that provides a subtle, bouncy scale-down animation
 /// when the user taps or holds the widget. Used for 100/100 UI tactile feedback.
@@ -98,7 +99,7 @@ class PremiumGlassDialog extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.icon,
-    this.iconColor = const Color(0xFF4F46E5),
+    this.iconColor = AppColors.primary,
     required this.content,
     required this.actions,
   }) : super(key: key);
@@ -108,7 +109,7 @@ class PremiumGlassDialog extends StatelessWidget {
     required String title,
     required String subtitle,
     IconData? icon,
-    Color iconColor = const Color(0xFF4F46E5),
+    Color iconColor = AppColors.primary,
     required Widget content,
     required List<Widget> actions,
   }) {
@@ -128,6 +129,7 @@ class PremiumGlassDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
     return BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
       child: Dialog(
@@ -136,9 +138,15 @@ class PremiumGlassDialog extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.95),
+            color: (isDark ? AppColors.darkCard : Colors.white).withValues(
+              alpha: 0.96,
+            ),
             borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+            border: Border.all(
+              color: isDark
+                  ? AppColors.darkBorder
+                  : Colors.white.withValues(alpha: 0.3),
+            ),
             boxShadow: [
               BoxShadow(
                 color: iconColor.withValues(alpha: 0.2),
@@ -165,10 +173,10 @@ class PremiumGlassDialog extends StatelessWidget {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.inter(
                   fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF1F2937),
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.adaptiveTextPrimary(context),
                 ),
               ),
               if (subtitle.isNotEmpty) ...[
@@ -176,9 +184,9 @@ class PremiumGlassDialog extends StatelessWidget {
                 Text(
                   subtitle,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.inter(
                     fontSize: 14,
-                    color: const Color(0xFF6B7280),
+                    color: AppColors.adaptiveTextSecondary(context),
                   ),
                 ),
               ],
