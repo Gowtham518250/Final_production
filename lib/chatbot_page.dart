@@ -1014,6 +1014,20 @@ class _ChatbotPageState extends State<ChatbotPage> {
                   ),
                 ),
                 IconButton(
+                  tooltip: 'Watch Retail Mind Tour',
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const RetailMindPromoPlayerPage(),
+                    ),
+                  ),
+                  icon: const Icon(Icons.play_circle_outline_rounded, color: Colors.white, size: 22),
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.white.withValues(alpha: 0.16),
+                    shape: const CircleBorder(),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                IconButton(
                   tooltip: 'Agent Control Center',
                   onPressed: () async {
                     await Navigator.of(context).pushNamed('/agent-control-center');
@@ -1033,7 +1047,6 @@ class _ChatbotPageState extends State<ChatbotPage> {
               controller: _scrollController,
               padding: const EdgeInsets.fromLTRB(14, 8, 14, 16),
               children: [
-                _buildPromoCard(context),
                 if (!_agentEnabled) _buildAgentStatusBanner(),
                 for (final message in _messages) _buildMessageBubble(message),
                 for (final draft in _activeDrafts)
