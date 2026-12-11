@@ -10,6 +10,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart' as audio;
 
 import 'agent_assistant_service.dart';
+import 'agent_draft_form_card.dart';
+import 'editable_bill_draft_card.dart';
 import 'ai_features_service.dart';
 import 'language_provider.dart';
 import 'live_translated_text.dart';
@@ -59,6 +61,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
   String? _agentStatusMessage;
   bool _hasRestoredConversation = false;
   final List<Map<String, dynamic>> _pendingActions = [];
+  Map<String, dynamic>? _billDraft;
+  Map<String, dynamic>? _formDraft;
   final Set<String> _busyActionIds = {};
 
   @override
@@ -275,7 +279,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
             : response.conversationId;
         final transcript = response.transcript?.trim() ?? '';
         if (transcript.isNotEmpty) {
-          _messages.add({'msg': '🎙️ ' + transcript, 'isMe': true});
+          _messages.add({'msg': '🎙️ $transcript', 'isMe': true});
         }
         _messages.add({
           'msg': assistantReply,
@@ -289,6 +293,12 @@ class _ChatbotPageState extends State<ChatbotPage> {
             _pendingActions.add(action);
           }
         }
+        // Show an editable form for a partly understood bill instead of
+        // asking for each missing field in chat.
+        _billDraft = response.pendingActions.isEmpty ? response.billDraft : null;
+        _formDraft = response.pendingActions.isEmpty && response.billDraft == null
+            ? response.draft
+            : null;
       });
 
       // Voice conversations should feel like a spoken back-and-forth:
@@ -346,6 +356,12 @@ class _ChatbotPageState extends State<ChatbotPage> {
             _pendingActions.add(action);
           }
         }
+        // Show an editable form for a partly understood bill instead of
+        // asking for each missing field in chat.
+        _billDraft = response.pendingActions.isEmpty ? response.billDraft : null;
+        _formDraft = response.pendingActions.isEmpty && response.billDraft == null
+            ? response.draft
+            : null;
         _isSending = false;
       });
     } catch (error) {
@@ -386,6 +402,52 @@ class _ChatbotPageState extends State<ChatbotPage> {
         SnackBar(content: Text('Speech playback is unavailable: $error')),
       );
     }
+  }
+
+  Future<void> _submitBillDraft(Map<String, dynamic> fields) async {
+    final action = await AgentAssistantService.submitBillDraft(
+      conversationId: _conversationId ?? '',
+      fields: fields,
+    );
+    if (!mounted) return;
+    final actionId = action['action_id']?.toString() ?? '';
+    setState(() {
+      _billDraft = null;
+      if (actionId.isNotEmpty &&
+          !_pendingActions.any((item) => item['action_id'] == actionId)) {
+        _pendingActions.add(action);
+      }
+      _messages.add({
+        'msg': 'Bill preview is ready. Review it and tap confirm to save.',
+        'isMe': false,
+      });
+    });
+    _scrollToLatest();
+  }
+
+  Future<void> _submitFormDraft(
+    String draftType,
+    Map<String, dynamic> values,
+  ) async {
+    final action = await AgentAssistantService.submitDraft(
+      conversationId: _conversationId ?? '',
+      draftType: draftType,
+      values: values,
+    );
+    if (!mounted) return;
+    final actionId = action['action_id']?.toString() ?? '';
+    setState(() {
+      _formDraft = null;
+      if (actionId.isNotEmpty &&
+          !_pendingActions.any((item) => item['action_id'] == actionId)) {
+        _pendingActions.add(action);
+      }
+      _messages.add({
+        'msg': 'Preview is ready. Review it and tap confirm to save.',
+        'isMe': false,
+      });
+    });
+    _scrollToLatest();
   }
 
   Future<void> _confirmPendingAction(Map<String, dynamic> action) async {
@@ -1057,6 +1119,20 @@ class _ChatbotPageState extends State<ChatbotPage> {
                 for (final message in _messages) _buildMessageBubble(message),
                 for (final action in _pendingActions)
                   _buildPendingActionCard(action),
+                if (_formDraft != null && _actionsEnabled)
+                  AgentDraftFormCard(
+                    key: ObjectKey(_formDraft),
+                    draft: _formDraft!,
+                    onSave: _submitFormDraft,
+                    onDismiss: () => setState(() => _formDraft = null),
+                  ),
+                if (_billDraft != null && _actionsEnabled)
+                  EditableBillDraftCard(
+                    key: ObjectKey(_billDraft),
+                    draft: _billDraft!,
+                    onSave: _submitBillDraft,
+                    onDismiss: () => setState(() => _billDraft = null),
+                  ),
                 if (_showSuggestions) _buildSuggestions(),
                 if (_isSending) _buildTypingIndicator(),
               ],

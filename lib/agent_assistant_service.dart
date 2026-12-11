@@ -24,11 +24,21 @@ class AgentChatResponse {
   final List<Map<String, dynamic>> pendingActions;
   final String? transcript;
 
+  /// Partly understood bill (customer/items with the fields still missing).
+  /// The chat page renders it as an editable form instead of asking again.
+  final Map<String, dynamic>? billDraft;
+
+  /// Editable form for any other unfinished action (Khata, stock, attendance,
+  /// online order, invoice payment). Described by the server as typed fields.
+  final Map<String, dynamic>? draft;
+
   const AgentChatResponse({
     required this.conversationId,
     required this.answer,
     required this.pendingActions,
     this.transcript,
+    this.billDraft,
+    this.draft,
   });
 }
 
@@ -91,9 +101,7 @@ class AgentAssistantService {
     throw AgentAssistantException(
       detail?.isNotEmpty == true
           ? detail!
-          : 'The AI assistant request failed (HTTP ' +
-              response.statusCode.toString() +
-              ').',
+          : 'The AI assistant request failed (HTTP ${response.statusCode}).',
       statusCode: response.statusCode,
     );
   }
@@ -154,6 +162,8 @@ class AgentAssistantService {
       conversationId: (payload['conversation_id'] ?? conversationId ?? '')
           .toString(),
       answer: (payload['answer'] ?? '').toString(),
+      billDraft: _parseBillDraft(payload),
+      draft: _parseFormDraft(payload),
       pendingActions: actions is List
           ? actions
               .whereType<Map>()
@@ -232,6 +242,8 @@ class AgentAssistantService {
           .toString(),
       answer: (payload['answer'] ?? '').toString(),
       transcript: transcript,
+      billDraft: _parseBillDraft(payload),
+      draft: _parseFormDraft(payload),
       pendingActions: actions is List
           ? actions
               .whereType<Map>()
@@ -315,6 +327,83 @@ class AgentAssistantService {
       _throwResponseError(response);
     }
     return _decodeMap(response);
+  }
+
+  static Map<String, dynamic>? _parseBillDraft(Map<String, dynamic> payload) {
+    final draft = payload['bill_draft'];
+    if (draft is! Map) return null;
+    final items = draft['items'];
+    if (items is! List || items.isEmpty) return null;
+    return Map<String, dynamic>.from(draft);
+  }
+
+  static Map<String, dynamic>? _parseFormDraft(Map<String, dynamic> payload) {
+    final draft = payload['draft'];
+    if (draft is! Map) return null;
+    final fields = draft['fields'];
+    if (fields is! List || fields.isEmpty) return null;
+    return Map<String, dynamic>.from(draft);
+  }
+
+  /// Sends an owner-completed form for any non-bill action. The server
+  /// re-validates it and returns the normal pending action to confirm.
+  static Future<Map<String, dynamic>> submitDraft({
+    required String conversationId,
+    required String draftType,
+    required Map<String, dynamic> values,
+  }) async {
+    if (conversationId.isEmpty) {
+      throw const AgentAssistantException(
+        'Start the conversation again before saving this form.',
+      );
+    }
+    final response = await ApiClient.postJson(
+      '$_base/drafts/submit',
+      {
+        'conversation_id': conversationId,
+        'draft_type': draftType,
+        'values': values,
+      },
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      _throwResponseError(response);
+    }
+    final payload = _decodeMap(response);
+    final action = payload['action'];
+    if (action is! Map) {
+      throw const AgentAssistantException(
+        'The preview could not be prepared. Please try again.',
+      );
+    }
+    return Map<String, dynamic>.from(action);
+  }
+
+  /// Sends the owner's edited bill form. The server re-validates every field
+  /// and returns the normal pending action (still needs owner confirmation).
+  static Future<Map<String, dynamic>> submitBillDraft({
+    required String conversationId,
+    required Map<String, dynamic> fields,
+  }) async {
+    if (conversationId.isEmpty) {
+      throw const AgentAssistantException(
+        'Start the conversation again before saving this bill.',
+      );
+    }
+    final response = await ApiClient.postJson(
+      '$_base/bill-draft/submit',
+      {...fields, 'conversation_id': conversationId},
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      _throwResponseError(response);
+    }
+    final payload = _decodeMap(response);
+    final action = payload['action'];
+    if (action is! Map) {
+      throw const AgentAssistantException(
+        'The bill preview could not be prepared. Please try again.',
+      );
+    }
+    return Map<String, dynamic>.from(action);
   }
 
   static Future<void> cancelAction({required String actionId}) async {
