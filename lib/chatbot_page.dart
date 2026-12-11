@@ -12,6 +12,7 @@ import 'package:record/record.dart' as audio;
 import 'agent_assistant_service.dart';
 import 'models/agent_draft.dart';
 import 'widgets/agent_draft_card.dart';
+import 'widgets/agent_bill_draft_card.dart';
 import 'ai_features_service.dart';
 import 'language_provider.dart';
 import 'live_translated_text.dart';
@@ -60,6 +61,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
   String? _agentStatusMessage;
   bool _hasRestoredConversation = false;
   final List<Map<String, dynamic>> _pendingActions = [];
+  Map<String, dynamic>? _activeBillDraft;
+  bool _billDraftBusy = false;
   final List<AgentDraft> _activeDrafts = [];
   final Set<String> _busyActionIds = {};
   final Set<String> _busyDraftIds = {};
@@ -303,6 +306,14 @@ class _ChatbotPageState extends State<ChatbotPage> {
             _pendingActions.add(action);
           }
         }
+        if (response.billDraft != null) {
+          _activeBillDraft = {
+            ...response.billDraft!,
+            'conversation_id': response.conversationId,
+          };
+        } else if (response.pendingActions.isNotEmpty) {
+          _activeBillDraft = null;
+        }
         if (response.draft != null) {
           _upsertDraft(AgentDraft.fromJson(response.draft!));
         }
@@ -366,6 +377,14 @@ class _ChatbotPageState extends State<ChatbotPage> {
               !_pendingActions.any((item) => item['action_id'] == actionId)) {
             _pendingActions.add(action);
           }
+        }
+        if (response.billDraft != null) {
+          _activeBillDraft = {
+            ...response.billDraft!,
+            'conversation_id': response.conversationId,
+          };
+        } else if (response.pendingActions.isNotEmpty) {
+          _activeBillDraft = null;
         }
         if (response.draft != null) {
           _upsertDraft(AgentDraft.fromJson(response.draft!));
@@ -625,6 +644,57 @@ class _ChatbotPageState extends State<ChatbotPage> {
       setState(() => _messages.add({'msg': error.toString(), 'isMe': false}));
     } finally {
       if (mounted) setState(() => _busyDraftIds.remove(draft.draftId));
+      _scrollToLatest();
+    }
+  }
+
+  Future<void> _submitBillDraft(
+    String customerName,
+    String customerPhone,
+    List<Map<String, dynamic>> items,
+  ) async {
+    final conversationId = (
+      _activeBillDraft?['conversation_id'] ?? _conversationId ?? ''
+    ).toString();
+    if (conversationId.isEmpty || _billDraftBusy) return;
+
+    setState(() => _billDraftBusy = true);
+    try {
+      final response = await AgentAssistantService.submitBillDraft(
+        conversationId: conversationId,
+        customerName: customerName,
+        customerPhone: customerPhone,
+        items: items,
+      );
+      final rawAction = response['action'];
+      if (rawAction is! Map) {
+        throw const AgentAssistantException(
+          'The bill preview could not be prepared. Review the fields and try again.',
+        );
+      }
+      final action = Map<String, dynamic>.from(rawAction);
+      final actionId = action['action_id']?.toString() ?? '';
+      if (actionId.isEmpty) {
+        throw const AgentAssistantException(
+          'The bill preview response was incomplete. Please try again.',
+        );
+      }
+      if (!mounted) return;
+      setState(() {
+        _activeBillDraft = null;
+        if (!_pendingActions.any((item) => item['action_id'] == actionId)) {
+          _pendingActions.add(action);
+        }
+        _messages.add({
+          'msg': 'Bill preview is ready. Review the details and tap Confirm to save.',
+          'isMe': false,
+        });
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _messages.add({'msg': error.toString(), 'isMe': false}));
+    } finally {
+      if (mounted) setState(() => _billDraftBusy = false);
       _scrollToLatest();
     }
   }
@@ -1049,6 +1119,13 @@ class _ChatbotPageState extends State<ChatbotPage> {
               children: [
                 if (!_agentEnabled) _buildAgentStatusBanner(),
                 for (final message in _messages) _buildMessageBubble(message),
+                if (_activeBillDraft != null)
+                  AgentBillDraftCard(
+                    draft: _activeBillDraft!,
+                    isBusy: _billDraftBusy,
+                    onSubmit: _submitBillDraft,
+                    onDismiss: () => setState(() => _activeBillDraft = null),
+                  ),
                 for (final draft in _activeDrafts)
                   AgentDraftCard(
                     draft: draft,

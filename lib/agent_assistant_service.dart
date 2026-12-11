@@ -492,6 +492,27 @@ class AgentAssistantService {
     );
   }
 
+  static Future<Map<String, dynamic>> submitBillDraft({
+    required String conversationId,
+    required String customerName,
+    required String customerPhone,
+    required List<Map<String, dynamic>> items,
+  }) async {
+    final response = await ApiClient.postJson(
+      '$_base/bill-draft/submit',
+      {
+        'conversation_id': conversationId,
+        'customer_name': customerName,
+        'customer_phone': customerPhone,
+        'items': items,
+      },
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      _throwResponseError(response);
+    }
+    return _decodeMap(response);
+  }
+
   static Future<AgentDraft> validateDraft(String draftId) async {
     final response = await ApiClient.postJson(
       '$_base/drafts/$draftId/validate',
