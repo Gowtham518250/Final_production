@@ -541,6 +541,7 @@ class PaymentIdentityMatcher {
       'utr_enrichment',
       'same_notification_update',
       'same_notification_enrichment',
+      'truecaller_mirror',
     };
     if (!ambiguous &&
         candidateId != null &&
