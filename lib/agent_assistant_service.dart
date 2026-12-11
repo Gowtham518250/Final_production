@@ -6,7 +6,10 @@ import 'package:path/path.dart' as p;
 
 import 'package:http/http.dart' as http;
 
+
 import 'api_client.dart';
+import 'models/agent_draft.dart';
+import 'secure_token_storage.dart';
 
 class AgentAssistantException implements Exception {
   final String message;
@@ -28,12 +31,16 @@ class AgentChatResponse {
   final String answer;
   final List<Map<String, dynamic>> pendingActions;
   final String? transcript;
+  final Map<String, dynamic>? draft;
+  final Map<String, dynamic>? billDraft;
 
   const AgentChatResponse({
     required this.conversationId,
     required this.answer,
     required this.pendingActions,
     this.transcript,
+    this.draft,
+    this.billDraft,
   });
 }
 
@@ -177,6 +184,12 @@ class AgentAssistantService {
               .map((item) => Map<String, dynamic>.from(item))
               .toList(growable: false)
           : const [],
+      draft: payload['draft'] is Map
+          ? Map<String, dynamic>.from(payload['draft'] as Map)
+          : null,
+      billDraft: payload['bill_draft'] is Map
+          ? Map<String, dynamic>.from(payload['bill_draft'] as Map)
+          : null,
     );
   }
 
@@ -255,6 +268,12 @@ class AgentAssistantService {
               .map((item) => Map<String, dynamic>.from(item))
               .toList(growable: false)
           : const [],
+      draft: payload['draft'] is Map
+          ? Map<String, dynamic>.from(payload['draft'] as Map)
+          : null,
+      billDraft: payload['bill_draft'] is Map
+          ? Map<String, dynamic>.from(payload['bill_draft'] as Map)
+          : null,
     );
   }
 
@@ -364,5 +383,168 @@ class AgentAssistantService {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       _throwResponseError(response);
     }
+  }
+
+  static Future<void> cacheOfflineDrafts(List<AgentDraft> drafts) async {
+    try {
+      final encoded = jsonEncode(
+        drafts
+            .map((d) => <String, dynamic>{
+                  'draft_id': d.draftId,
+                  'conversation_id': d.conversationId,
+                  'workflow': d.workflow,
+                  'draft_type': d.draftType,
+                  'title': d.title,
+                  'note': d.note,
+                  'status': d.status,
+                  'fields': d.fields
+                      .map((f) => <String, dynamic>{
+                            'key': f.key,
+                            'label': f.label,
+                            'type': f.type,
+                            'required': f.requiredField,
+                            'value': f.value,
+                            'state': f.state,
+                            if (f.options.isNotEmpty) 'options': f.options,
+                            if (f.candidates.isNotEmpty) 'candidates': f.candidates,
+                            if (f.hint != null) 'hint': f.hint,
+                            if (f.error != null) 'error': f.error,
+                          })
+                      .toList(),
+                  if (d.items != null) 'items': d.items!.map((i) => i.toJson()).toList(),
+                  if (d.steps != null) 'steps': d.steps,
+                  'missing_fields': d.missingFields,
+                  'ambiguous_fields': d.ambiguousFields,
+                  'validation_errors': d.validationErrors,
+                  'requires_confirmation': d.requiresConfirmation,
+                  'source_channel': d.sourceChannel,
+                  'pending_action_id': d.pendingActionId,
+                  'expires_at': d.expiresAt,
+                  'is_offline_only': true,
+                })
+            .toList(),
+      );
+      await SecureTokenStorage.saveAgentDraftCache(encoded);
+    } catch (_) {}
+  }
+
+  static Future<void> clearOfflineDraftsCache() async {
+    try {
+      await SecureTokenStorage.deleteAgentDraftCache();
+    } catch (_) {}
+  }
+
+  static Future<List<AgentDraft>> loadOfflineDrafts() async {
+    try {
+      final raw = await SecureTokenStorage.readAgentDraftCache();
+      if (raw == null || raw.isEmpty) return const [];
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const [];
+      return decoded
+          .whereType<Map>()
+          .map((e) => AgentDraft.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  static Future<List<AgentDraft>> listDrafts({bool includeClosed = false}) async {
+    final response = await ApiClient.getJson(
+      '$_base/drafts?include_closed=${includeClosed ? 'true' : 'false'}',
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      _throwResponseError(response);
+    }
+    final payload = _decodeMap(response);
+    final drafts = payload['drafts'];
+    if (drafts is! List) return const [];
+    final parsed = drafts
+        .whereType<Map>()
+        .map((e) => AgentDraft.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+    final openDrafts = parsed.where((draft) =>
+        draft.status != 'executed' && draft.status != 'cancelled' && draft.status != 'expired').toList();
+    await cacheOfflineDrafts(openDrafts);
+    return parsed;
+  }
+
+  static Future<AgentDraft> updateDraft({
+    required String draftId,
+    required Map<String, dynamic> values,
+    List<Map<String, dynamic>>? items,
+    List<Map<String, dynamic>>? steps,
+  }) async {
+    final response = await ApiClient.putJson(
+      '$_base/drafts/$draftId',
+      {
+        'values': values,
+        if (items != null) 'items': items,
+        if (steps != null) 'steps': steps,
+      },
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      _throwResponseError(response);
+    }
+    final payload = _decodeMap(response);
+    return AgentDraft.fromJson(
+      Map<String, dynamic>.from(payload['draft'] as Map),
+    );
+  }
+
+  static Future<AgentDraft> validateDraft(String draftId) async {
+    final response = await ApiClient.postJson(
+      '$_base/drafts/$draftId/validate',
+      const <String, dynamic>{},
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      _throwResponseError(response);
+    }
+    final payload = _decodeMap(response);
+    return AgentDraft.fromJson(
+      Map<String, dynamic>.from(payload['draft'] as Map),
+    );
+  }
+
+  static Future<Map<String, dynamic>> approveDraft(String draftId) async {
+    final response = await ApiClient.postJson(
+      '$_base/drafts/$draftId/approve',
+      const <String, dynamic>{},
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      _throwResponseError(response);
+    }
+    return _decodeMap(response);
+  }
+
+  static Future<Map<String, dynamic>> executeDraft(
+    String draftId, {
+    String? idempotencyKey,
+  }) async {
+    final response = await ApiClient.postJson(
+      '$_base/drafts/$draftId/execute',
+      {
+        if (idempotencyKey != null && idempotencyKey.isNotEmpty)
+          'idempotency_key': idempotencyKey,
+      },
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      _throwResponseError(response);
+    }
+    return _decodeMap(response);
+  }
+
+  static Future<AgentDraft> cancelDraft(String draftId) async {
+    final response = await ApiClient.postJson(
+      '$_base/drafts/$draftId/cancel',
+      const <String, dynamic>{},
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      _throwResponseError(response);
+    }
+    final payload = _decodeMap(response);
+    return AgentDraft.fromJson(
+      Map<String, dynamic>.from(payload['draft'] as Map),
+    );
   }
 }
