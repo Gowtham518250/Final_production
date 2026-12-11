@@ -63,6 +63,7 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
       bodyText: 'To complete your verification, please use the OTP below:',
     );
 
+    if (!mounted) return;
     setState(() {
       _isLoading = false;
       final msg = result['message']?.toString() ?? 'OTP sent';
@@ -90,6 +91,7 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
         title: '🔐 Account Verification',
         bodyText: 'To complete your verification, please use the OTP below:',
       );
+      if (!mounted) return;
       setState(() {
         _message = retry['message']?.toString() ?? _message;
         _messageType = retry['success'] ? 'success' : 'error';

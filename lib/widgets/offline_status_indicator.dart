@@ -41,6 +41,7 @@ class _OfflineStatusIndicatorState extends State<OfflineStatusIndicator> {
   }
 
   void _updateConnectivity(ConnectivityResult result) {
+    if (!mounted) return;
     final wasOnline = _isOnline;
     _isOnline = result != ConnectivityResult.none;
 

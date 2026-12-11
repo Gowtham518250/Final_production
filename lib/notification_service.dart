@@ -165,17 +165,22 @@ class NotificationService {
           if (kDebugMode)
             debugPrint('📱 Notification permission status: $status');
 
-          // Send a test notification to ensure the app appears in system notification settings
-          // This is required for Android to list the app in "Device & app notifications"
-          // Send it regardless of permission status to register the channels
+          // Prime the notification channel once so Android registers the app in
+          // system notification settings without spamming on every cold start.
           try {
-            await _sendTestNotification();
-            if (kDebugMode)
-              debugPrint(
-                '✅ Test notification sent to register app in settings',
-              );
+            final prefs = await SharedPreferences.getInstance();
+            final alreadyPrimed =
+                prefs.getBool('notification_channel_primed') ?? false;
+            if (!alreadyPrimed && status.isGranted) {
+              await _sendTestNotification();
+              await prefs.setBool('notification_channel_primed', true);
+              if (kDebugMode)
+                debugPrint(
+                  '✅ Initial notification sent to register app in settings',
+                );
+            }
           } catch (e) {
-            if (kDebugMode) debugPrint('⚠️ Test notification failed: $e');
+            if (kDebugMode) debugPrint('⚠️ Initial notification failed: $e');
           }
         } catch (e) {
           if (kDebugMode)

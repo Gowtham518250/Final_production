@@ -1,0 +1,188 @@
+diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
+index 5cf16c3..f06fa7b 100644
+--- a/android/app/src/main/AndroidManifest.xml
++++ b/android/app/src/main/AndroidManifest.xml
+@@ -67,6 +67,10 @@
+             android:name="flutterEmbedding"
+             android:value="2" />
+ 
++        <meta-data
++            android:name="com.google.firebase.messaging.default_notification_channel_id"
++            android:value="high_importance_channel" />
++
+         <provider
+             android:name="androidx.startup.InitializationProvider"
+             android:authorities="${applicationId}.androidx-startup"
+diff --git a/lib/low_memory_performance.dart b/lib/low_memory_performance.dart
+index f5d221d..c0ea530 100644
+--- a/lib/low_memory_performance.dart
++++ b/lib/low_memory_performance.dart
+@@ -2,7 +2,6 @@ import 'dart:typed_data';
+ 
+ import 'package:flutter/foundation.dart';
+ import 'package:flutter/material.dart';
+-import 'package:google_fonts/google_fonts.dart';
+ 
+ import 'device_capability_service.dart';
+ 
+@@ -61,9 +60,8 @@ class LowMemoryPerformance {
+     if (_configured) return;
+     _configured = true;
+ 
+-    // Poppins stays in Theme/GoogleFonts calls, but 2GB phones must not
+-    // download extra font files on first launch.
+-    GoogleFonts.config.allowRuntimeFetching = false;
++    // Respect the app-wide GoogleFonts.config.allowRuntimeFetching setting
++    // configured in main.dart.
+     applyDeviceProfile();
+     WidgetsBinding.instance.addObserver(_memoryPressureObserver);
+   }
+diff --git a/lib/main.dart b/lib/main.dart
+index 86cd4d4..a0d0cac 100644
+--- a/lib/main.dart
++++ b/lib/main.dart
+@@ -1698,11 +1698,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
+                       routeSnapshot.connectionState == ConnectionState.waiting
+                       ? '/_boot'
+                       : (routeSnapshot.data ?? initialRoute);
+-                  // Show user guidance selection with language choice as the initial screen
+-                  // TEMPORARY: Always show guidance selection for testing (remove hasCompletedInitialSelection check)
+                   final resolvedRoute = !languageProvider.isInitialized
+                       ? '/_boot'
+-                      : '/user-guidance';
++                      : (!languageProvider.hasCompletedInitialSelection
++                            ? '/user-guidance'
++                            : startupRoute);
+                   return MaterialApp(
+                     navigatorKey: globalNavigatorKey,
+                     navigatorObservers: [GuidedVoiceRouteObserver()],
+diff --git a/lib/notification_service.dart b/lib/notification_service.dart
+index 58fe48b..9e8bedb 100644
+--- a/lib/notification_service.dart
++++ b/lib/notification_service.dart
+@@ -165,17 +165,22 @@ class NotificationService {
+           if (kDebugMode)
+             debugPrint('📱 Notification permission status: $status');
+
+-          // Send a test notification to ensure the app appears in system notification settings
+-          // This is required for Android to list the app in "Device & app notifications"
+-          // Send it regardless of permission status to register the channels
++          // Prime the notification channel once so Android registers the app in
++          // system notification settings without spamming on every cold start.
+           try {
+-            await _sendTestNotification();
+-            if (kDebugMode)
+-              debugPrint(
+-                '✅ Test notification sent to register app in settings',
+-              );
++            final prefs = await SharedPreferences.getInstance();
++            final alreadyPrimed =
++                prefs.getBool('notification_channel_primed') ?? false;
++            if (!alreadyPrimed && status.isGranted) {
++              await _sendTestNotification();
++              await prefs.setBool('notification_channel_primed', true);
++              if (kDebugMode)
++                debugPrint(
++                  '✅ Initial notification sent to register app in settings',
++                );
++            }
+           } catch (e) {
+-            if (kDebugMode) debugPrint('⚠️ Test notification failed: $e');
++            if (kDebugMode) debugPrint('⚠️ Initial notification failed: $e');
+           }
+         } catch (e) {
+           if (kDebugMode)
+diff --git a/lib/otp_verification_page.dart b/lib/otp_verification_page.dart
+index 2a5ce7a..ce48d01 100644
+--- a/lib/otp_verification_page.dart
++++ b/lib/otp_verification_page.dart
+@@ -63,6 +63,7 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
+       bodyText: 'To complete your verification, please use the OTP below:',
+     );
+
++    if (!mounted) return;
+     setState(() {
+       _isLoading = false;
+       final msg = result['message']?.toString() ?? 'OTP sent';
+@@ -90,6 +91,7 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
+         title: '🔐 Account Verification',
+         bodyText: 'To complete your verification, please use the OTP below:',
+       );
++      if (!mounted) return;
+       setState(() {
+         _message = retry['message']?.toString() ?? _message;
+         _messageType = retry['success'] ? 'success' : 'error';
+diff --git a/lib/push_notification_service.dart b/lib/push_notification_service.dart
+index a61ec15..ee6b378 100644
+--- a/lib/push_notification_service.dart
++++ b/lib/push_notification_service.dart
+@@ -35,9 +35,9 @@ class PushNotificationService {
+     if (kDebugMode)
+       debugPrint('User granted permission: ${settings.authorizationStatus}');
+
+-    if (settings.authorizationStatus != AuthorizationStatus.authorized) {
+-      return;
+-    }
++    final isAuthorized =
++        settings.authorizationStatus == AuthorizationStatus.authorized ||
++        settings.authorizationStatus == AuthorizationStatus.provisional;
+
+     // 2. Set up background handler
+     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+@@ -65,6 +65,25 @@ class PushNotificationService {
+       },
+     );
+
++    // Pre-create the high-importance channel so background FCM notifications
++    // route to an existing channel on Android 8.0+ before any foreground push.
++    const AndroidNotificationChannel channel = AndroidNotificationChannel(
++      'high_importance_channel',
++      'High Importance Notifications',
++      description: 'This channel is used for important notifications.',
++      importance: Importance.max,
++      playSound: true,
++    );
++    await _localNotificationsPlugin
++        .resolvePlatformSpecificImplementation<
++          AndroidFlutterLocalNotificationsPlugin
++        >()
++        ?.createNotificationChannel(channel);
++
++    if (!isAuthorized) {
++      return;
++    }
++
+     // 4. Listen for foreground messages
+     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+       if (kDebugMode) debugPrint('Got a message whilst in the foreground!');
+diff --git a/lib/widgets/offline_status_indicator.dart b/lib/widgets/offline_status_indicator.dart
+index e07253a..de59b3c 100644
+--- a/lib/widgets/offline_status_indicator.dart
++++ b/lib/widgets/offline_status_indicator.dart
+@@ -41,6 +41,7 @@ class _OfflineStatusIndicatorState extends State<OfflineStatusIndicator> {
+   }
+
+   void _updateConnectivity(ConnectivityResult result) {
++    if (!mounted) return;
+     final wasOnline = _isOnline;
+     _isOnline = result != ConnectivityResult.none;
+
+diff --git a/packages/notification_listener_service/android/src/main/AndroidManifest.xml b/packages/notification_listener_service/android/src/main/AndroidManifest.xml
+index b192dce..401bdd3 100644
+--- a/packages/notification_listener_service/android/src/main/AndroidManifest.xml
++++ b/packages/notification_listener_service/android/src/main/AndroidManifest.xml
+@@ -1,3 +1,14 @@
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+   package="notification.listener.service">
++  <application>
++    <service
++        android:name="notification.listener.service.NotificationListener"
++        android:label="@string/app_name"
++        android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
++        android:exported="true">
++      <intent-filter>
++        <action android:name="android.service.notification.NotificationListenerService" />
++      </intent-filter>
++    </service>
++  </application>
+ </manifest>

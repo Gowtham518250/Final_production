@@ -35,9 +35,9 @@ class PushNotificationService {
     if (kDebugMode)
       debugPrint('User granted permission: ${settings.authorizationStatus}');
 
-    if (settings.authorizationStatus != AuthorizationStatus.authorized) {
-      return;
-    }
+    final isAuthorized =
+        settings.authorizationStatus == AuthorizationStatus.authorized ||
+        settings.authorizationStatus == AuthorizationStatus.provisional;
 
     // 2. Set up background handler
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
@@ -64,6 +64,25 @@ class PushNotificationService {
         // Here you could navigate to the orders page
       },
     );
+
+    // Pre-create the high-importance channel so background FCM notifications
+    // route to an existing channel on Android 8.0+ before any foreground push.
+    const AndroidNotificationChannel channel = AndroidNotificationChannel(
+      'high_importance_channel',
+      'High Importance Notifications',
+      description: 'This channel is used for important notifications.',
+      importance: Importance.max,
+      playSound: true,
+    );
+    await _localNotificationsPlugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.createNotificationChannel(channel);
+
+    if (!isAuthorized) {
+      return;
+    }
 
     // 4. Listen for foreground messages
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {

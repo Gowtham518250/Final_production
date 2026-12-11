@@ -2,7 +2,6 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'device_capability_service.dart';
 
@@ -61,9 +60,8 @@ class LowMemoryPerformance {
     if (_configured) return;
     _configured = true;
 
-    // Poppins stays in Theme/GoogleFonts calls, but 2GB phones must not
-    // download extra font files on first launch.
-    GoogleFonts.config.allowRuntimeFetching = false;
+    // Respect the app-wide GoogleFonts.config.allowRuntimeFetching setting
+    // configured in main.dart.
     applyDeviceProfile();
     WidgetsBinding.instance.addObserver(_memoryPressureObserver);
   }
