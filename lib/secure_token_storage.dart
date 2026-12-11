@@ -54,6 +54,7 @@ class SecureTokenStorage {
   static const String _kCustomerTokenTime = 'customer_time_enc';
   static const String _kRefreshToken = 'auth_refresh_enc';
   static const String _kUser = 'auth_user_enc';
+  static const String _kAgentDrafts = 'agent_drafts_enc';
 
   static const List<String> _recordBases = <String>[
     _kToken,
@@ -62,6 +63,7 @@ class SecureTokenStorage {
     _kCustomerTokenTime,
     _kRefreshToken,
     _kUser,
+    _kAgentDrafts,
   ];
 
   // Plain (unencrypted) session metadata, still in secure storage.
@@ -353,6 +355,24 @@ class SecureTokenStorage {
   static Future<String?> getUserEmail() async {
     final email = (await getUser())?['email']?.toString().trim();
     return (email == null || email.isEmpty) ? null : email;
+  }
+
+  /// Sensitive agent drafts are sealed and scoped to the active owner ID.
+  static Future<void> saveAgentDraftCache(String value) async {
+    if (await getRole() != SessionRole.owner) {
+      throw StateError('Agent draft cache is only available to owner sessions.');
+    }
+    await _writeSecret(_kAgentDrafts, value);
+  }
+
+  static Future<String?> readAgentDraftCache() async {
+    if (await getRole() != SessionRole.owner) return null;
+    return _readSecret(_kAgentDrafts);
+  }
+
+  static Future<void> deleteAgentDraftCache() async {
+    if (await getRole() != SessionRole.owner) return;
+    await _deleteSecret(_kAgentDrafts);
   }
 
   // -------------------------------------------------------------- logout --
