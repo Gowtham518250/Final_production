@@ -208,8 +208,8 @@ class SaleService {
       };
     }
 
-    InventoryManagementService.suppressInventoryCallback = true;
-
+    // Do not suppress inventory refresh while pre-validating. Catalogue or
+    // preferences reads can fail before the transaction's try/finally begins.
     final isSynced = await _isSaleSynced(saleId);
     if (isSynced) {
       if (kDebugMode)
@@ -308,6 +308,8 @@ class SaleService {
       };
     }
 
+    // Suppress refresh only once validated work is ready to mutate local stock.
+    InventoryManagementService.suppressInventoryCallback = true;
     _pendingSales.add(saleId);
 
     // Only clear the crash-recovery marker after both the queue write and local stock
