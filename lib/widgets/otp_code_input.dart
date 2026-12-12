@@ -135,34 +135,60 @@ class _OtpCodeInputState extends State<OtpCodeInput> {
                   ),
                 ),
                 Positioned.fill(
-                  child: TextField(
-                    controller: widget.controller,
-                    focusNode: _focusNode,
-                    enabled: widget.enabled,
-                    keyboardType: TextInputType.number,
-                    textInputAction: TextInputAction.done,
-                    textAlign: TextAlign.center,
-                    textAlignVertical: TextAlignVertical.center,
-                    autofillHints: const [AutofillHints.oneTimeCode],
-                    maxLength: widget.length,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                      LengthLimitingTextInputFormatter(widget.length),
-                    ],
-                    style: const TextStyle(color: Colors.transparent),
-                    cursorColor: Colors.transparent,
-                    showCursor: false,
-                    decoration: const InputDecoration(
-                      counterText: '',
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.zero,
+                  child: Theme(
+                    data: Theme.of(context).copyWith(
+                      inputDecorationTheme: const InputDecorationTheme(
+                        filled: false,
+                        fillColor: Colors.transparent,
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        focusedErrorBorder: InputBorder.none,
+                        isDense: true,
+                        contentPadding: EdgeInsets.zero,
+                      ),
                     ),
-                    onTap: () {
-                      widget.controller.selection = TextSelection.collapsed(
-                        offset: widget.controller.text.length,
-                      );
-                    },
-                    onChanged: widget.onChanged,
+                    child: TextField(
+                      controller: widget.controller,
+                      focusNode: _focusNode,
+                      enabled: widget.enabled,
+                      keyboardType: TextInputType.number,
+                      textInputAction: TextInputAction.done,
+                      textAlign: TextAlign.center,
+                      textAlignVertical: TextAlignVertical.center,
+                      autofillHints: const [AutofillHints.oneTimeCode],
+                      maxLength: widget.length,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(widget.length),
+                      ],
+                      style: const TextStyle(color: Colors.transparent),
+                      cursorColor: Colors.transparent,
+                      showCursor: false,
+                      decoration: const InputDecoration(
+                        counterText: '',
+                        filled: false,
+                        fillColor: Colors.transparent,
+                        hoverColor: Colors.transparent,
+                        focusColor: Colors.transparent,
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        focusedErrorBorder: InputBorder.none,
+                        isDense: true,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                      onTap: () {
+                        widget.controller.selection = TextSelection.collapsed(
+                          offset: widget.controller.text.length,
+                        );
+                      },
+                      onChanged: widget.onChanged,
+                    ),
                   ),
                 ),
               ],

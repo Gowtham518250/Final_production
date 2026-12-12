@@ -568,27 +568,9 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: Colors.white,
       body: Stack(
         children: [
-          // Background decorations (borrowed from login)
-          Positioned(
-            top: -100,
-            right: -50,
-            child: _Circle(
-              size: 300,
-              color: Colors.indigo.withValues(alpha: 0.15),
-            ),
-          ),
-          Positioned(
-            bottom: -50,
-            left: -50,
-            child: _Circle(
-              size: 250,
-              color: Colors.purple.withValues(alpha: 0.15),
-            ),
-          ),
-
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -626,7 +608,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
                           LiveTranslatedText(
                             'Identity Verification',
                             style: GoogleFonts.poppins(
-                              color: Colors.white,
+                              color: const Color(0xFF0F172A),
                               fontSize: 26,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 0.5,
@@ -637,7 +619,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
                             'Are you the Owner or a Staff Member?',
                             textAlign: TextAlign.center,
                             style: GoogleFonts.poppins(
-                              color: Colors.white70,
+                              color: const Color(0xFF475569),
                               fontSize: 14,
                             ),
                           ),
@@ -659,11 +641,11 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
                             },
                             icon: const Icon(
                               Icons.volume_up_rounded,
-                              color: Colors.white,
+                              color: Color(0xFF4F46E5),
                             ),
                             label: const LiveTranslatedText(
                               'Listen to this page',
-                              style: TextStyle(color: Colors.white),
+                              style: TextStyle(color: Color(0xFF4F46E5)),
                             ),
                           ),
                           const SizedBox(height: 48),
@@ -710,17 +692,17 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
             left: 8,
             child: SafeArea(
               child: Material(
-                color: Colors.white.withValues(alpha: 0.10),
+                color: const Color(0xFFF8FAFC),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
+                  side: const BorderSide(color: Color(0xFFE2E8F0)),
                 ),
                 child: IconButton(
                   tooltip: 'Back to Login',
                   onPressed: _returnToLogin,
                   icon: const Icon(
                     Icons.arrow_back_rounded,
-                    color: Colors.white,
+                    color: Color(0xFF0F172A),
                   ),
                 ),
               ),
@@ -762,9 +744,16 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.darkCard,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.darkBorder),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Column(
         children: [
@@ -777,7 +766,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
           LiveTranslatedText(
             'Check your Email',
             style: GoogleFonts.poppins(
-              color: Colors.white,
+              color: const Color(0xFF0F172A),
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -785,7 +774,10 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
           LiveTranslatedText(
             'We sent a 6-digit PIN to $_ownerEmail',
             textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(color: Colors.white60, fontSize: 12),
+            style: GoogleFonts.poppins(
+              color: const Color(0xFF64748B),
+              fontSize: 12,
+            ),
           ),
           const SizedBox(height: 24),
           Row(
@@ -795,10 +787,10 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
                   child: OtpCodeInput(
                     controller: _otpController,
                     focusNode: _otpFocusNode,
-                    textColor: Colors.white,
-                    fillColor: AppColors.darkSurface,
-                    borderColor: AppColors.darkBorder,
-                    focusedBorderColor: Colors.indigoAccent,
+                    textColor: const Color(0xFF0F172A),
+                    fillColor: const Color(0xFFF8FAFC),
+                    borderColor: const Color(0xFFCBD5E1),
+                    focusedBorderColor: const Color(0xFF4F46E5),
                     onChanged: (_) {
                       if (_error != null) setState(() => _error = null);
                     },
@@ -813,7 +805,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
                     .read<LanguageProvider>()
                     .locale
                     .languageCode,
-                color: Colors.white70,
+                color: const Color(0xFF475569),
               ),
             ],
           ),
@@ -845,7 +837,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
             onPressed: () => setState(() => _isVerifying = false),
             child: const LiveTranslatedText(
               'Go Back',
-              style: TextStyle(color: Colors.white54),
+              style: TextStyle(color: Color(0xFF64748B)),
             ),
           ),
         ],
@@ -879,9 +871,16 @@ class _RoleCard extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: AppColors.darkCard,
+          color: Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.darkBorder),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+              blurRadius: 14,
+              offset: const Offset(0, 6),
+            ),
+          ],
         ),
         child: Row(
           children: [
@@ -927,7 +926,7 @@ class _RoleCard extends StatelessWidget {
                   LiveTranslatedText(
                     title,
                     style: GoogleFonts.poppins(
-                      color: Colors.white,
+                      color: const Color(0xFF0F172A),
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
                     ),
@@ -936,7 +935,7 @@ class _RoleCard extends StatelessWidget {
                   LiveTranslatedText(
                     subtitle,
                     style: GoogleFonts.poppins(
-                      color: Colors.white54,
+                      color: const Color(0xFF64748B),
                       fontSize: 11,
                     ),
                   ),
@@ -945,7 +944,7 @@ class _RoleCard extends StatelessWidget {
             ),
             const Icon(
               Icons.arrow_forward_ios_rounded,
-              color: Colors.white24,
+              color: Color(0xFF94A3B8),
               size: 14,
             ),
           ],
@@ -955,17 +954,3 @@ class _RoleCard extends StatelessWidget {
   }
 }
 
-class _Circle extends StatelessWidget {
-  final double size;
-  final Color color;
-  const _Circle({required this.size, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-    );
-  }
-}
