@@ -990,6 +990,39 @@ class LocalStorageService {
     });
   }
 
+  /// Removes a local sale record by saleId (used for atomic rollback if
+  /// durable outbox queueing or stock deduction fails during submission).
+  static Future<void> removeSaleRecord(String saleId) async {
+    final trimmed = saleId.trim();
+    if (trimmed.isEmpty) return;
+    await _salesWriteLock.synchronized(() async {
+      if (!await _hasValidUserId()) return;
+      final userId = await _getUserId();
+      if (userId == null || userId <= 0) return;
+      final box = await _getBox(
+        _salesBoxBase,
+        encrypted: true,
+        authenticatedUserId: userId,
+      );
+      final storedRows = box.get('all_sales', defaultValue: const <dynamic>[]);
+      if (storedRows is! Iterable) return;
+      final updatedRows = List<dynamic>.of(storedRows)
+        ..removeWhere((raw) {
+          if (raw is! Map) return false;
+          final existingId =
+              (raw['sale_id'] ?? raw['offline_id'] ?? raw['id'] ?? '')
+                  .toString()
+                  .trim();
+          return existingId == trimmed;
+        });
+      await box.put('all_sales', updatedRows);
+      await _updateFullHistoryRestoreCounts(
+        userId,
+        salesCount: updatedRows.length,
+      );
+    });
+  }
+
   /// Replace the canonical sales snapshot without content-based collapsing.
   /// Use this only when the caller has already reconciled stable identities.
   static Future<void> replaceSalesCanonical(List<dynamic> salesHistory) async {

@@ -13,6 +13,7 @@ import 'sync_service.dart';
 import 'crash_recovery_service.dart';
 import 'smart_reorder_ai.dart';
 import 'gst_calculator.dart';
+import 'product_sale_validator.dart';
 
 /// PRODUCTION-READY SALE SERVICE: Integrated Idempotency, Encryption, and Error Handling
 class SaleService {
@@ -146,9 +147,21 @@ class SaleService {
             0);
     final productId = custom ? null : (rawId > 0 ? rawId : null);
 
+    final barcode = ProductSaleValidator.normalizeBarcode(
+      item['barcode'] ?? item['sku'],
+    );
+    final catalogPrice = number(item['catalog_price'], 0);
+    final overrideAuthorized = item['price_override_authorized'] == true;
+    final overrideReason =
+        (item['price_override_reason'] ?? '').toString().trim();
+
     return <String, dynamic>{
       'product_id': productId,
       'product_name': name,
+      if (barcode.isNotEmpty) 'barcode': barcode,
+      if (catalogPrice > 0) 'catalog_price': money(catalogPrice),
+      if (overrideAuthorized) 'price_override_authorized': true,
+      if (overrideReason.isNotEmpty) 'price_override_reason': overrideReason,
       'stock_tracked': !custom,
       'is_custom_item': custom,
       'quantity': quantity,
@@ -195,8 +208,8 @@ class SaleService {
       };
     }
 
-    InventoryManagementService.suppressInventoryCallback = true;
-
+    // Do not suppress inventory refresh while pre-validating. Catalogue or
+    // preferences reads can fail before the transaction's try/finally begins.
     final isSynced = await _isSaleSynced(saleId);
     if (isSynced) {
       if (kDebugMode)
@@ -211,22 +224,99 @@ class SaleService {
       };
     }
 
-    final stockValidation = await _validateStockAvailabilityLocally(items);
-    if (!stockValidation['valid']) {
+    final prefs = await SharedPreferences.getInstance();
+    final Object? activeShopId =
+        prefs.getInt('active_shop_id') ??
+        prefs.getInt('shop_id') ??
+        prefs.getString('shop_id');
+    final Object? activeUserId =
+        prefs.getInt('user_id') ?? prefs.getInt('userId');
+    final bool allowNegativeStock =
+        prefs.getBool('allow_negative_stock') ?? false;
+
+    final catalogProducts = await _loadCanonicalCatalog();
+
+    double parseInputNum(dynamic value, [double fallback = 0.0]) {
+      if (value is num) return value.toDouble();
+      return double.tryParse(value?.toString() ?? '') ?? fallback;
+    }
+
+    final validationInputs = items.map((item) {
+      final isCustom =
+          item['stock_tracked'] == false || item['is_custom_item'] == true;
+      final rawId =
+          int.tryParse((item['product_id'] ?? item['id'] ?? '').toString());
+      final itemName =
+          (item['product_name'] ??
+                  item['itemName'] ??
+                  item['name'] ??
+                  item['title'] ??
+                  item['product'] ??
+                  '')
+              .toString()
+              .trim();
+      final barcode = (item['barcode'] ?? item['sku'] ?? '').toString().trim();
+      final sellingPrice = parseInputNum(
+        item['unit_price'] ?? item['price'],
+        0.0,
+      );
+      final quantity = parseInputNum(item['quantity'] ?? item['qty'], 0.0);
+      final discountAmount = parseInputNum(
+        item['discount_amount'] ?? item['discount'],
+        0.0,
+      );
+      final authorizedOverridePrice = item['authorized_override_price'] != null
+          ? parseInputNum(item['authorized_override_price'])
+          : null;
+
+      return ProductSaleValidationInput(
+        productId: rawId,
+        productName: itemName,
+        scannedBarcode: barcode.isEmpty ? null : barcode,
+        sellingPrice: sellingPrice,
+        quantity: quantity,
+        discountAmount: discountAmount,
+        activeShopId: activeShopId,
+        activeUserId: activeUserId,
+        allowNegativeStock: allowNegativeStock,
+        isCustomItem: isCustom,
+        priceOverrideAuthorized: item['price_override_authorized'] == true,
+        priceOverrideReason: item['price_override_reason']?.toString(),
+        authorizedOverridePrice: authorizedOverridePrice,
+      );
+    }).toList();
+
+    final cartValidation = ProductSaleValidator.validateCart(
+      validationInputs,
+      catalogProducts,
+      activeShopId: activeShopId,
+      activeUserId: activeUserId,
+      allowNegativeStock: allowNegativeStock,
+    );
+
+    if (!cartValidation.isValid) {
       InventoryManagementService.suppressInventoryCallback = false;
+      final firstErr = cartValidation.firstError!;
       return {
         'success': false,
-        'error': 'INSUFFICIENT_STOCK',
-        'message': stockValidation['message'],
-        'insufficient_items': stockValidation['insufficient_items'],
+        'error': firstErr.code,
+        'message': firstErr.message,
+        'validation_errors': cartValidation.itemResults
+            .where((r) => !r.isValid)
+            .map((r) => {'code': r.code, 'message': r.message})
+            .toList(),
       };
     }
 
+    // Suppress refresh only once validated work is ready to mutate local stock.
+    InventoryManagementService.suppressInventoryCallback = true;
     _pendingSales.add(saleId);
 
     // Only clear the crash-recovery marker after both the queue write and local stock
     // update succeeded. Otherwise startup recovery still has the original sale payload.
     bool recoveryCanBeCleared = false;
+    bool localHistoryPersisted = false;
+    bool outboxEnqueued = false;
 
     try {
       if (kDebugMode) {
@@ -242,60 +332,36 @@ class SaleService {
           ? invoiceNumber!.trim()
           : saleId;
 
-      final localProducts = await LocalStorageService.loadLocalProducts();
-
-      final lineItems = items.map((item) {
+      final lineItems = <Map<String, dynamic>>[];
+      for (var i = 0; i < items.length; i++) {
+        final item = items[i];
+        final validation = cartValidation.itemResults[i];
         final custom =
             item['stock_tracked'] == false || item['is_custom_item'] == true;
-        final rawId =
-            int.tryParse(
-              (item['product_id'] ?? item['id'] ?? '0').toString(),
-            ) ??
-            0;
-        int productId = custom ? 0 : (rawId > 0 ? rawId : 0);
+        final resolvedId = custom ? 0 : (validation.resolvedProductId ?? 0);
 
-        if (!custom && productId == 0) {
-          final itemName =
-              (item['product_name'] ?? item['itemName'] ?? item['name'] ?? '')
-                  .toString()
-                  .trim();
-          final barcode = (item['barcode'] ?? '').toString();
-          final productsList = localProducts is List
-              ? localProducts as List
-              : localProducts.values.toList();
-          for (final product in productsList) {
-            final candidateId = (product['id'] ?? product['product_id'] ?? '')
-                .toString();
-            if (int.tryParse(candidateId) == null) continue;
-            final candidateName =
-                (product['product_name'] ?? product['name'] ?? '')
-                    .toString()
-                    .trim();
-            final candidateSku = (product['sku'] ?? product['barcode'] ?? '')
-                .toString();
-            if ((barcode.isNotEmpty && candidateSku == barcode) ||
-                candidateName.toLowerCase() == itemName.toLowerCase()) {
-              productId = int.parse(candidateId);
-              break;
-            }
-          }
-        }
-
-        return normalizeSaleLineItem(
-          <String, dynamic>{
-            ...item,
-            'product_name':
-                item['product_name'] ??
-                item['itemName'] ??
-                item['name'] ??
-                item['title'] ??
-                item['product'],
-            'product_id': productId > 0 ? productId : null,
-          },
-          resolvedProductId: productId,
-          withTax: withTax,
+        lineItems.add(
+          normalizeSaleLineItem(
+            <String, dynamic>{
+              ...item,
+              'product_name':
+                  validation.resolvedProductName ??
+                  item['product_name'] ??
+                  item['itemName'] ??
+                  item['name'] ??
+                  item['title'] ??
+                  item['product'],
+              'product_id': resolvedId > 0 ? resolvedId : null,
+              if (validation.resolvedBarcode != null)
+                'barcode': validation.resolvedBarcode,
+              if (validation.catalogPrice != null)
+                'catalog_price': validation.catalogPrice,
+            },
+            resolvedProductId: resolvedId,
+            withTax: withTax,
+          ),
         );
-      }).toList();
+      }
 
       final invalidItem = lineItems.firstWhere(
         (line) =>
@@ -391,7 +457,7 @@ class SaleService {
         'line_items': lineItems,
       };
 
-      final prefs = await SharedPreferences.getInstance();
+      localHistoryPersisted = true;
       await _persistToLocalHistory(
         prefs: prefs,
         saleId: saleId,
@@ -421,16 +487,15 @@ class SaleService {
         'retry_priority': 'high',
       });
       if (!queueEnqueued) {
-        // Do not fall back to a second, competing network writer. The sale is
-        // already in local history; make the outbox failure explicit for recovery.
         throw StateError(
-          'SALE_OUTBOX_PERSIST_FAILED: sale is locally saved but was not queued',
+          'SALE_OUTBOX_PERSIST_FAILED: sale could not be queued for sync',
         );
       }
+      outboxEnqueued = true;
 
       // Local inventory is updated once. Backend inventory is updated only by /invoices/sync.
       await InventoryManagementService.deductStockLocally(
-        items,
+        lineItems,
         saleId: saleId,
       );
       unawaited(
@@ -446,7 +511,13 @@ class SaleService {
       InventoryManagementService.suppressInventoryCallback = false;
 
       unawaited(SyncService.processQueueSafe());
-      await RetailGrowthKit.recordBillCompleted();
+      try {
+        await RetailGrowthKit.recordBillCompleted();
+      } catch (growthError) {
+        if (kDebugMode) {
+          debugPrint('Bill-completed telemetry failed after sale $saleId: $growthError');
+        }
+      }
 
       return {
         'success': true,
@@ -461,6 +532,33 @@ class SaleService {
             'Sale saved on this device. Cloud sync is queued and will retry automatically.',
       };
     } catch (e, st) {
+      // Roll back partial local writes so local history, outbox, and stock stay atomic.
+      var rollbackComplete = true;
+      if (outboxEnqueued) {
+        try {
+          final removed = await SyncQueueManager.removeByBusinessIdentifier(
+            'save_sale',
+            {'sale_id': saleId},
+          );
+          if (removed == 0) rollbackComplete = false;
+        } catch (rollbackErr) {
+          rollbackComplete = false;
+          if (kDebugMode) {
+            debugPrint('⚠️ Failed to roll back outbox for $saleId: $rollbackErr');
+          }
+        }
+      }
+      if (localHistoryPersisted) {
+        try {
+          await LocalStorageService.removeSaleRecord(saleId);
+        } catch (rollbackErr) {
+          rollbackComplete = false;
+          if (kDebugMode) {
+            debugPrint('⚠️ Failed to roll back local sale $saleId: $rollbackErr');
+          }
+        }
+      }
+      recoveryCanBeCleared = rollbackComplete;
       _pendingSales.remove(saleId);
       InventoryManagementService.suppressInventoryCallback = false;
       if (kDebugMode)
@@ -469,6 +567,7 @@ class SaleService {
       return {
         'success': false,
         'error': e.toString(),
+        'message': 'Sale could not be saved locally. No partial changes were kept.',
         'recovery_action': 'RETRY_SYNC',
       };
     } finally {
@@ -669,6 +768,29 @@ class SaleService {
       }
     }
     return grouped.values.toList();
+  }
+
+  static Future<List<Map<String, dynamic>>> _loadCanonicalCatalog() async {
+    final backendProducts = await LocalStorageService.loadBackendProducts();
+    final localProducts = await LocalStorageService.loadLocalProducts();
+
+    final merged = <Map<String, dynamic>>[];
+    final seenIds = <int>{};
+    for (final p in backendProducts) {
+      final id = ProductSaleValidator.readProductId(p);
+      if (id != null) seenIds.add(id);
+      merged.add(p);
+    }
+
+    for (final raw in localProducts.values) {
+      if (raw is! Map) continue;
+      final map = Map<String, dynamic>.from(raw);
+      final id = ProductSaleValidator.readProductId(map);
+      if (id != null && seenIds.contains(id)) continue;
+      if (id != null) seenIds.add(id);
+      merged.add(map);
+    }
+    return merged;
   }
 
   /// Local-only stock check. Missing stock fields default to 0 (not 9999).

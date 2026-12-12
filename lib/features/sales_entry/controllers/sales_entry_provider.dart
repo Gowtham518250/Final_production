@@ -13,6 +13,7 @@ import '../../../sale_service.dart';
 import '../../../sale_payment_policy.dart';
 import '../../../api_client.dart';
 import '../services/voice_billing_response_policy.dart';
+import '../../../product_sale_validator.dart';
 
 class SalesEntryProvider extends ChangeNotifier {
   List<SalesItem> entries = [];
@@ -43,6 +44,8 @@ class SalesEntryProvider extends ChangeNotifier {
   String shopPhone = '';
   String shopEmail = '';
   String? _draftBillNumber;
+  String? _draftSaleId;
+  String? lastValidationError;
   String? lastCompletedBillNumber;
   String? lastCreditError;
 
@@ -225,7 +228,7 @@ class SalesEntryProvider extends ChangeNotifier {
       if (decoded is! Map) {
         throw const FormatException('Invalid voice billing response');
       }
-      _applyVoiceBillingPayload(Map<String, dynamic>.from(decoded));
+      await _applyVoiceBillingPayload(Map<String, dynamic>.from(decoded));
       return;
     } catch (error) {
       if (kDebugMode) {
@@ -368,7 +371,7 @@ class SalesEntryProvider extends ChangeNotifier {
           'Groq returned an invalid voice billing response.',
         );
       }
-      _applyVoiceBillingPayload(Map<String, dynamic>.from(decoded));
+      await _applyVoiceBillingPayload(Map<String, dynamic>.from(decoded));
     } catch (error) {
       if (kDebugMode) debugPrint('Groq audio voice billing failed: $error');
       lastVoiceMessage = error
@@ -387,7 +390,7 @@ class SalesEntryProvider extends ChangeNotifier {
     }
   }
 
-  void _applyVoiceBillingPayload(Map<String, dynamic> decoded) {
+  Future<void> _applyVoiceBillingPayload(Map<String, dynamic> decoded) async {
     final decodedTranscript = (decoded['transcript'] ?? '').toString().trim();
     if (decodedTranscript.isNotEmpty) {
       lastVoiceTranscript = decodedTranscript;
@@ -412,6 +415,20 @@ class SalesEntryProvider extends ChangeNotifier {
     final stockWarningProducts = <String>[];
     final untrackedProducts = <String>[];
     final missingPriceProducts = <String>[];
+    final identityMismatchProducts = <String>[];
+
+    List<Map<String, dynamic>> localCatalog = const <Map<String, dynamic>>[];
+    Object? activeShopId;
+    Object? activeUserId;
+    try {
+      localCatalog = await LocalStorageService.loadBackendProducts();
+      final prefs = await SharedPreferences.getInstance();
+      activeShopId =
+          prefs.getInt('active_shop_id') ??
+          prefs.getInt('shop_id') ??
+          prefs.getString('shop_id');
+      activeUserId = prefs.getInt('user_id') ?? prefs.getInt('userId');
+    } catch (_) {}
 
     if (rawItems is List) {
       for (final raw in rawItems) {
@@ -444,21 +461,60 @@ class SalesEntryProvider extends ChangeNotifier {
 
         final price = parsedPrice ?? 0.0;
         final rawProductId = int.tryParse((raw['product_id'] ?? '').toString());
+        final rawBarcode =
+            (raw['barcode'] ?? raw['sku'] ?? '').toString().trim();
         // A name or product_id alone is not catalogue authorization.
         // Require the backend's explicit positive match and a valid ID.
-        final isCatalogMatched =
+        var isCatalogMatched =
             raw['catalog_matched'] == true &&
             rawProductId != null &&
             rawProductId > 0;
-        final productId = isCatalogMatched ? rawProductId : null;
+        int? productId = isCatalogMatched ? rawProductId : null;
+        double? catalogPrice;
+        String? validatedBarcode = rawBarcode.isEmpty ? null : rawBarcode;
 
-        if ((raw['price_warning'] ?? '').toString().trim().isNotEmpty) {
+        if (isCatalogMatched && localCatalog.isNotEmpty) {
+          final check = ProductSaleValidator.validateItem(
+            ProductSaleValidationInput(
+              productId: productId,
+              productName: name,
+              scannedBarcode: validatedBarcode,
+              sellingPrice: price > 0 ? price : 1.0,
+              quantity: quantity,
+              activeShopId: activeShopId,
+              activeUserId: activeUserId,
+              allowNegativeStock: true,
+            ),
+            localCatalog,
+          );
+          if (check.status == ProductValidationStatus.productNotFound ||
+              check.status == ProductValidationStatus.productNameMismatch ||
+              check.status == ProductValidationStatus.barcodeMismatch ||
+              check.status == ProductValidationStatus.barcodeNotFound ||
+              check.status == ProductValidationStatus.shopMismatch ||
+              check.status == ProductValidationStatus.productInactive) {
+            isCatalogMatched = false;
+            productId = null;
+            identityMismatchProducts.add(name);
+          } else {
+            catalogPrice = check.catalogPrice;
+            validatedBarcode = check.resolvedBarcode ?? validatedBarcode;
+            if (check.status == ProductValidationStatus.priceMismatch) {
+              priceWarningProducts.add(name);
+            }
+          }
+        }
+
+        if ((raw['price_warning'] ?? '').toString().trim().isNotEmpty &&
+            !priceWarningProducts.contains(name)) {
           priceWarningProducts.add(name);
         }
         if (raw['stock_warning'] == true && productId != null) {
           stockWarningProducts.add(name);
         }
-        if (productId == null) untrackedProducts.add(name);
+        if (productId == null && !identityMismatchProducts.contains(name)) {
+          untrackedProducts.add(name);
+        }
         if (priceMissing || price <= 0) missingPriceProducts.add(name);
 
         parsedItems.add(
@@ -469,6 +525,8 @@ class SalesEntryProvider extends ChangeNotifier {
             catalogMatched: isCatalogMatched,
             quantity: quantity,
             price: price,
+            barcode: validatedBarcode,
+            catalogPrice: catalogPrice,
           ),
         );
       }
@@ -487,6 +545,8 @@ class SalesEntryProvider extends ChangeNotifier {
           'Verify price for: ${priceWarningProducts.take(3).join(', ')}.',
         if (stockWarningProducts.isNotEmpty)
           'Quantity exceeds recorded stock for: ${stockWarningProducts.take(3).join(', ')}.',
+        if (identityMismatchProducts.isNotEmpty)
+          'Catalogue mismatch (unlinked — verify manually): ${identityMismatchProducts.take(4).join(', ')}.',
         if (untrackedProducts.isNotEmpty)
           'Not in inventory (no stock deduction): ${untrackedProducts.take(4).join(', ')}.',
         if (missingPriceProducts.isNotEmpty)
@@ -552,18 +612,33 @@ class SalesEntryProvider extends ChangeNotifier {
     return false;
   }
 
+  String _ensureDraftSaleId() {
+    _draftSaleId ??= 'SALE_${DateTime.now().microsecondsSinceEpoch}';
+    return _draftSaleId!;
+  }
+
   Future<Map<String, dynamic>> _buildSaleLinePayload(SalesItem entry) async {
+    final bool hasBarcode = (entry.barcode ?? '').trim().isNotEmpty;
     final int actualProductId;
+    final bool stockTracked;
     if (!entry.isStockTracked) {
       // An explicitly untracked voice line must remain a custom invoice line.
       actualProductId = 0;
+      stockTracked = false;
     } else if (entry.catalogMatched == true) {
       // Do not fall back to name matching if an authorized ID is invalid.
       actualProductId = entry.catalogAuthorizedProductId ?? 0;
+      stockTracked = actualProductId > 0;
     } else if (entry.productId != null && entry.productId! > 0) {
       actualProductId = entry.productId!;
+      stockTracked = true;
+    } else if (hasBarcode) {
+      actualProductId = 0;
+      stockTracked = true;
     } else {
-      actualProductId = await _lookupProductIdByName(entry.itemName);
+      // Never silently match or deduct stock by product name alone.
+      actualProductId = 0;
+      stockTracked = false;
     }
 
     final tax = withTax ? entry.totalGstAmount : 0.0;
@@ -571,7 +646,14 @@ class SalesEntryProvider extends ChangeNotifier {
       'itemName': entry.itemName.trim(),
       'product_name': entry.itemName.trim(),
       'product_id': actualProductId > 0 ? actualProductId : null,
-      'stock_tracked': entry.isStockTracked,
+      if (hasBarcode) 'barcode': entry.barcode!.trim(),
+      if (entry.catalogPrice != null && entry.catalogPrice! > 0)
+        'catalog_price': entry.catalogPrice,
+      if (entry.priceOverrideAuthorized) 'price_override_authorized': true,
+      if ((entry.priceOverrideReason ?? '').trim().isNotEmpty)
+        'price_override_reason': entry.priceOverrideReason!.trim(),
+      'stock_tracked': stockTracked,
+      'is_custom_item': !stockTracked,
       'quantity': entry.billableQuantity,
       'price': entry.billablePrice,
       'gst': entry.effectiveGstRate,
@@ -622,8 +704,9 @@ class SalesEntryProvider extends ChangeNotifier {
         isCashPayment: selectedPaymentMethod != 'UPI',
         paymentConfirmed: selectedPaymentMethod != 'UPI' || isOnlinePayment,
       );
+      lastValidationError = null;
       final result = await SaleService.submitSale(
-        saleId: DateTime.now().millisecondsSinceEpoch.toString(),
+        saleId: _ensureDraftSaleId(),
         items: itemsPayload,
         grandTotal: totalAmount,
         paidAmount: recordedPaid,
@@ -648,6 +731,12 @@ class SalesEntryProvider extends ChangeNotifier {
                 .toString();
         _clearForm();
         return true;
+      }
+      lastValidationError = (result['message'] ?? result['error'] ?? '')
+          .toString()
+          .trim();
+      if (lastValidationError != null && lastValidationError!.isNotEmpty) {
+        lastVoiceMessage = lastValidationError;
       }
       return false;
     } catch (e) {
@@ -735,8 +824,9 @@ class SalesEntryProvider extends ChangeNotifier {
       }
 
       final billNumber = await ensureDraftBillNumber();
+      lastValidationError = null;
       final result = await SaleService.submitSale(
-        saleId: DateTime.now().millisecondsSinceEpoch.toString(),
+        saleId: _ensureDraftSaleId(),
         items: itemsPayload,
         grandTotal: totalAmount,
         paidAmount: 0.0,
@@ -796,6 +886,8 @@ class SalesEntryProvider extends ChangeNotifier {
     paidAmount = 0.0;
     partialPaymentEnabled = false;
     _draftBillNumber = null;
+    _draftSaleId = null;
+    lastValidationError = null;
     _initializeEmptyRow();
   }
 
