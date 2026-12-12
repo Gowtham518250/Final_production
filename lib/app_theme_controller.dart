@@ -6,12 +6,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Global Retail Mind appearance controller.
 ///
 /// Modes:
-/// - auto: light during the day and dark at night
+/// - auto: keeps the standard light palette
 /// - light: always light
 /// - dark: always dark
 ///
-/// Auto mode is the default so the app naturally changes its palette without
-/// requiring the owner to touch a setting every day.
+/// The default appearance remains light and consistent throughout the day.
 enum RetailThemeMode { auto, light, dark }
 
 class AppThemeController extends ChangeNotifier {
@@ -19,7 +18,7 @@ class AppThemeController extends ChangeNotifier {
   static const _dayStartHour = 7;
   static const _nightStartHour = 19;
 
-  RetailThemeMode _mode = RetailThemeMode.auto;
+  RetailThemeMode _mode = RetailThemeMode.light;
   Timer? _clockTimer;
   late bool _lastEffectiveDark;
 
@@ -39,8 +38,8 @@ class AppThemeController extends ChangeNotifier {
       case RetailThemeMode.light:
         return false;
       case RetailThemeMode.auto:
-        final hour = DateTime.now().hour;
-        return hour >= _nightStartHour || hour < _dayStartHour;
+        // Keep a single consistent light/white background for the entire day.
+        return false;
     }
   }
 
@@ -49,7 +48,7 @@ class AppThemeController extends ChangeNotifier {
   String get modeLabel {
     switch (_mode) {
       case RetailThemeMode.auto:
-        return 'Auto • Day / Night';
+        return 'Auto • Light';
       case RetailThemeMode.light:
         return 'Light';
       case RetailThemeMode.dark:
@@ -83,7 +82,7 @@ class AppThemeController extends ChangeNotifier {
           _mode = RetailThemeMode.dark;
           break;
         default:
-          _mode = RetailThemeMode.auto;
+          _mode = RetailThemeMode.light;
       }
 
       _lastEffectiveDark = isDark;
