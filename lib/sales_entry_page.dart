@@ -11,6 +11,7 @@ import 'dart:collection';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'api_client.dart';
 import 'catalog_working_set.dart';
+import 'product_sale_validator.dart';
 import 'low_memory_performance.dart';
 import 'widgets/live_ai_voice_indicator.dart';
 import 'secure_token_storage.dart';
@@ -2310,6 +2311,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
   );
 
   List<Map<String, dynamic>> _knownProducts = [];
+  String? _draftSaleId;
   List<Map<String, dynamic>> _knownCustomers = [];
   Future<void>? _productCatalogLoadFuture;
 
@@ -2955,6 +2957,32 @@ class _SalesEntryPageState extends State<SalesEntryPage>
           target['barcode'] = TextEditingController(text: scanCode);
         } else {
           target['barcode']!.text = scanCode;
+        }
+      }
+
+      if (target != null) {
+        final source = (product['source'] ?? '').toString();
+        final isCatalogRecord =
+            source != 'Sales History' &&
+            source != 'Verified Online Catalog' &&
+            source != 'Manual Entry';
+        final rawProductId = isCatalogRecord
+            ? (product['id'] ?? product['product_id'] ?? '').toString().trim()
+            : '';
+        if (target['product_id'] == null) {
+          target['product_id'] = TextEditingController(text: rawProductId);
+        } else {
+          target['product_id']!.text = rawProductId;
+        }
+        final catPriceVal =
+            double.tryParse(product['price']?.toString() ?? '0') ?? 0;
+        final catPriceStr = isCatalogRecord && catPriceVal > 0
+            ? catPriceVal.toString()
+            : '';
+        if (target['catalog_price'] == null) {
+          target['catalog_price'] = TextEditingController(text: catPriceStr);
+        } else {
+          target['catalog_price']!.text = catPriceStr;
         }
       }
 
@@ -4318,6 +4346,8 @@ class _SalesEntryPageState extends State<SalesEntryPage>
         'gst': TextEditingController(text: '18'),
         'barcode': TextEditingController(),
         'discount': TextEditingController(text: '0'), // Added per-item discount
+        'product_id': TextEditingController(),
+        'catalog_price': TextEditingController(),
       });
       _hapticLight();
     });
@@ -4333,6 +4363,8 @@ class _SalesEntryPageState extends State<SalesEntryPage>
       entry['gst']?.dispose();
       entry['barcode']?.dispose();
       entry['discount']?.dispose();
+      entry['product_id']?.dispose();
+      entry['catalog_price']?.dispose();
 
       setState(() {
         entries.removeAt(index);
@@ -4942,6 +4974,8 @@ class _SalesEntryPageState extends State<SalesEntryPage>
         entry['gst']?.dispose();
         entry['barcode']?.dispose();
         entry['discount']?.dispose();
+      entry['product_id']?.dispose();
+      entry['catalog_price']?.dispose();
       }
       entries.clear(); // Explicitly clear after disposal
 
@@ -5074,48 +5108,41 @@ class _SalesEntryPageState extends State<SalesEntryPage>
         discountReasons.add('Scheme Discount');
       }
 
-      // Resolve the saved line back to this shop's real catalogue record.
-      // Product names and codes vary between API responses, so normalize known
-      // field aliases while retaining exact matching (not fuzzy guessing).
-      final nameLower = rawName.trim().toLowerCase();
+      // Resolve the saved line back to this shop's real catalogue record using
+      // primary product_id or scanned barcode (never by product name alone).
+      final entryProductId =
+          int.tryParse(e['product_id']?.text.trim() ?? '') ?? 0;
+      final normalizedBarcode = ProductSaleValidator.normalizeBarcode(barcode);
       final match = _knownProducts.firstWhere((p) {
-        // Old sales history seeds autocomplete only. It does not prove
-        // that a currently stock-tracked product exists in inventory.
         if (p['source'] == 'Sales History') return false;
-        final productName =
-            (p['product_name'] ?? p['name'] ?? p['productName'] ?? '')
-                .toString()
-                .trim()
-                .toLowerCase();
-        final productCode =
-            (p['barcode'] ??
-                    p['bar_code'] ??
-                    p['sku'] ??
-                    p['product_code'] ??
-                    p['item_code'] ??
-                    '')
-                .toString()
-                .trim();
-        final productId = (p['id'] ?? p['product_id'] ?? p['productId'] ?? '')
-            .toString()
-            .trim();
-        return (productName.isNotEmpty && productName == nameLower) ||
-            (barcode.isNotEmpty &&
-                (productCode == barcode || productId == barcode));
+        final pid = ProductSaleValidator.readProductId(p) ?? 0;
+        if (entryProductId > 0) {
+          return pid == entryProductId;
+        }
+        if (normalizedBarcode.isNotEmpty) {
+          return ProductSaleValidator.collectProductBarcodes(p)
+              .contains(normalizedBarcode);
+        }
+        return false;
       }, orElse: () => <String, dynamic>{});
-      // A supplied barcode is not proof of a product in this shop. Only
-      // a match in the current inventory catalog receives stock identity.
-      final stockTracked = match.isNotEmpty;
-      final realProductId = match.isNotEmpty
-          ? (match['id'] ?? match['product_id'] ?? match['productId'])
-          : null;
+
+      final bool hasIdentity = entryProductId > 0 || normalizedBarcode.isNotEmpty;
+      final stockTracked = hasIdentity;
+      final realProductId = entryProductId > 0
+          ? entryProductId
+          : (match.isNotEmpty ? ProductSaleValidator.readProductId(match) : null);
+      final catalogPrice =
+          double.tryParse(e['catalog_price']?.text.trim() ?? '') ??
+          (match.isNotEmpty ? ProductSaleValidator.readCatalogPrice(match) : null);
 
       return {
         'product_name': rawName,
         'product_id': realProductId,
         'stock_tracked': stockTracked,
         'is_custom_item': !stockTracked,
-        'barcode': barcode,
+        'barcode': normalizedBarcode.isNotEmpty ? normalizedBarcode : barcode,
+        if (catalogPrice != null && catalogPrice > 0)
+          'catalog_price': catalogPrice,
         'price': price.toString(),
         'qty': qty,
         'quantity': qty,
@@ -5329,7 +5356,8 @@ class _SalesEntryPageState extends State<SalesEntryPage>
         await LocalStorageService.getSalesCount() == 0;
 
     // Internal transaction id is separate from the customer-facing bill number.
-    final saleId = 'SALE_${DateTime.now().microsecondsSinceEpoch}';
+    _draftSaleId ??= 'SALE_${DateTime.now().microsecondsSinceEpoch}';
+    final saleId = _draftSaleId!;
     final billNumber = _draftBillNumber ?? await _allocateNextBillNumber();
     _draftBillNumber = billNumber;
 
@@ -5785,6 +5813,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
         if (userId <= 0) {
           await prefs.setInt('last_bill_number', previousBillNumber + 1);
         }
+        _draftSaleId = null;
 
         return true;
       } else {
@@ -5809,7 +5838,25 @@ class _SalesEntryPageState extends State<SalesEntryPage>
           }
           return false;
         }
-        throw Exception(result['error'] ?? 'Unknown Error');
+        final validationMsg = (result['message'] ?? '').toString().trim();
+        await prefs.setInt(key, previousBillNumber);
+        if (userId <= 0) {
+          await prefs.setInt('last_bill_number', previousBillNumber);
+        }
+        _draftBillNumber = null;
+        if (mounted) {
+          final displayMsg = validationMsg.isNotEmpty
+              ? validationMsg
+              : 'Sale validation failed ($errorCode). Check item identity, barcode, stock, and price.';
+          setState(() {
+            isLoading = false;
+            message = displayMsg;
+          });
+          ScaffoldMessenger.of(context).showSnackBar(
+            _styledSnackBar(displayMsg, isError: true),
+          );
+        }
+        return false;
       }
     } catch (e) {
       // Roll back bill number on failure to prevent gaps in sequence
@@ -9484,6 +9531,18 @@ class _InlineEntryFormState extends State<_InlineEntryForm> {
                   selection['barcode'].toString().isNotEmpty) {
                 entry['barcode']?.text = selection['barcode'].toString();
               }
+              final isCatalogRecord = selection['source'] != 'Sales History';
+              final selectedId = isCatalogRecord
+                  ? (selection['id'] ?? selection['product_id'] ?? '')
+                        .toString()
+                        .trim()
+                  : '';
+              entry['product_id'] ??= TextEditingController();
+              entry['product_id']!.text = selectedId;
+              entry['catalog_price'] ??= TextEditingController();
+              entry['catalog_price']!.text = isCatalogRecord
+                  ? (selection['price'] ?? '').toString()
+                  : '';
               onChanged();
             },
             fieldViewBuilder: (ctx, ctrl, focus, onSub) {

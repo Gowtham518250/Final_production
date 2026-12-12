@@ -8,6 +8,7 @@ import 'app_motion.dart';
 import 'widgets/offline_first_text.dart';
 import 'widgets/live_ai_voice_indicator.dart';
 import 'guided_dictation_overlay.dart';
+import 'product_sale_validator.dart';
 import 'visual_widgets.dart';
 // =============================================================================
 // voice_billing_assistant.dart  —  V3 MULTI-LANGUAGE AI VOICE BILLING
@@ -2246,30 +2247,27 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
         final idMatchedProduct = serverAuthorizedCatalogLink
             ? _findKnownProductById(rawProductId)
             : null;
-        final exactNameProduct = serverAuthorizedCatalogLink
-            ? _findKnownProduct(name)
-            : null;
         final idNameMismatch =
             idMatchedProduct != null &&
             !_isProductNameConsistentWithCatalog(name, idMatchedProduct);
+        final inactiveProduct = idMatchedProduct != null &&
+            !ProductSaleValidator.isProductActive(idMatchedProduct);
         final unknownProductId =
             serverAuthorizedCatalogLink && idMatchedProduct == null;
 
-        // The backend's tenant-scoped catalog decision is authoritative. A
-        // local name match must not upgrade a deliberate product_id=null into
-        // stock-linked billing on this device.
-        final Map<String, dynamic>? knownProduct;
-        if (!serverAuthorizedCatalogLink || idMatchedProduct == null) {
-          knownProduct = null;
-        } else if (idNameMismatch) {
-          knownProduct = exactNameProduct;
-        } else {
-          knownProduct = idMatchedProduct;
-        }
+        // Never silently replace a mismatched product_id with another product
+        // by name, and never link inactive products to stock.
+        final Map<String, dynamic>? knownProduct =
+            (!serverAuthorizedCatalogLink ||
+                    idMatchedProduct == null ||
+                    idNameMismatch ||
+                    inactiveProduct)
+                ? null
+                : idMatchedProduct;
 
-        if (idNameMismatch && knownProduct != null) {
+        if (inactiveProduct) {
           final warning =
-              'AI product name and catalogue ID disagreed. Matched the exact shop-catalogue name "${_catalogProductName(knownProduct)}" instead; verify it before billing.';
+              'Product "$name" is inactive in your shop catalogue and cannot be billed from inventory.';
           if (!warnings.contains(warning)) warnings.add(warning);
         }
 
@@ -2283,7 +2281,9 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
           final unit = (raw['unit'] ?? raw['unit_name'] ?? 'pc')
               .toString()
               .trim();
-          final warning = idNameMismatch
+          final warning = inactiveProduct
+              ? 'Product "$name" is inactive in your shop catalogue and cannot be billed from inventory.'
+              : idNameMismatch
               ? 'The AI product name "$name" conflicts with its catalogue ID. It was not linked to inventory; confirm the exact item manually. No stock will be deducted.'
               : unknownProductId
               ? 'The AI returned an unknown catalogue ID for "$name". Select the correct item manually; no stock will be deducted.'

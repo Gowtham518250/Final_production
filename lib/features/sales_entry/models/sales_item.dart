@@ -11,6 +11,11 @@ class SalesItem {
   final double price;
   final double gst;
   final double discount;
+  final String? barcode;
+  final double? catalogPrice;
+  final bool priceOverrideAuthorized;
+  final String? priceOverrideReason;
+  final int? shopId;
 
   const SalesItem({
     required this.id,
@@ -21,6 +26,11 @@ class SalesItem {
     this.price = 0.0,
     this.gst = 0.0,
     this.discount = 0.0,
+    this.barcode,
+    this.catalogPrice,
+    this.priceOverrideAuthorized = false,
+    this.priceOverrideReason,
+    this.shopId,
   });
 
   SalesItem copyWith({
@@ -31,6 +41,11 @@ class SalesItem {
     double? price,
     double? gst,
     double? discount,
+    String? barcode,
+    double? catalogPrice,
+    bool? priceOverrideAuthorized,
+    String? priceOverrideReason,
+    int? shopId,
   }) {
     final nameChanged = itemName != null && itemName != this.itemName;
     final nextProductId = nameChanged ? productId : (productId ?? this.productId);
@@ -40,6 +55,7 @@ class SalesItem {
             : (nameChanged && this.catalogMatched == true
                 ? false
                 : this.catalogMatched));
+    final clearedAuth = nameChanged && productId == null && this.catalogMatched == true;
 
     return SalesItem(
       id: id,
@@ -52,6 +68,15 @@ class SalesItem {
       price: price ?? this.price,
       gst: gst ?? this.gst,
       discount: discount ?? this.discount,
+      barcode: clearedAuth ? barcode : (barcode ?? this.barcode),
+      catalogPrice: clearedAuth ? catalogPrice : (catalogPrice ?? this.catalogPrice),
+      priceOverrideAuthorized: clearedAuth
+          ? (priceOverrideAuthorized ?? false)
+          : (priceOverrideAuthorized ?? this.priceOverrideAuthorized),
+      priceOverrideReason: clearedAuth
+          ? priceOverrideReason
+          : (priceOverrideReason ?? this.priceOverrideReason),
+      shopId: shopId ?? this.shopId,
     );
   }
 
