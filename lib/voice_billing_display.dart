@@ -638,6 +638,17 @@ class VoiceBillingDisplay {
     r'^(?:\d+(?:\.\d+)?(?:kg|g|gm|gms|l|ml|ltr|pc|pcs)?|kg|g|gm|gms|l|ml|ltr|pc|pcs|pack|of|and|&)$',
   );
 
+  /// Translate a live voice transcript for display while preserving its
+  /// quantities, units, prices and any other supported tokens.
+  ///
+  /// If the transcript contains an unknown English product/word, preserve the
+  /// original line rather than showing a partially translated preview.
+  /// DISPLAY ONLY: this text must never be used as the persisted product name.
+  static String liveTypedPreview(String transcript, String languageCode) {
+    if (transcript.trim().isEmpty) return transcript;
+    return productName(transcript, languageCode) ?? transcript;
+  }
+
   /// Localised display name for a canonical (English) product name, or null
   /// when it cannot be translated completely and reliably. Null means: use the
   /// network translator or show the original.
