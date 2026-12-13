@@ -1,4 +1,5 @@
 import '../../../live_translated_text.dart';
+import '../../../low_memory_performance.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui';
 import 'package:google_fonts/google_fonts.dart';
@@ -17,11 +18,8 @@ class CompactTotalCard extends StatelessWidget {
         final double cgst = provider.withTax ? provider.cgstAmount : 0.0;
         final double sgst = provider.withTax ? provider.sgstAmount : 0.0;
 
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-            child: Container(
+        final useBlur = !LowMemoryPerformance.useReducedMotion;
+        final cardContent = Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.6),
@@ -214,8 +212,15 @@ class CompactTotalCard extends StatelessWidget {
                   ],
                 ],
               ),
-            ),
-          ),
+            );
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: useBlur
+              ? BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+                  child: cardContent,
+                )
+              : cardContent,
         );
       },
     );

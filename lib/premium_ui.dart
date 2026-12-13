@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'low_memory_performance.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'visual_widgets.dart';
@@ -130,9 +131,7 @@ class PremiumGlassDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = AppColors.isDark(context);
-    return BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-      child: Dialog(
+    final dialog = Dialog(
         backgroundColor: Colors.transparent,
         elevation: 0,
         child: Container(
@@ -197,7 +196,13 @@ class PremiumGlassDialog extends StatelessWidget {
             ],
           ),
         ),
-      ),
+      );
+    if (LowMemoryPerformance.useReducedMotion) {
+      return dialog;
+    }
+    return BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+      child: dialog,
     );
   }
 }

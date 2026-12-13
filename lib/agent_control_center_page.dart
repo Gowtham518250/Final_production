@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'agent_assistant_service.dart';
+import 'low_memory_performance.dart';
 
 class AgentControlCenterPage extends StatefulWidget {
   const AgentControlCenterPage({super.key});
@@ -23,14 +24,17 @@ class _AgentControlCenterPageState extends State<AgentControlCenterPage>
   @override
   void initState() {
     super.initState();
-    _motion = AnimationController(vsync: this, duration: const Duration(seconds: 12))..repeat();
+    _motion = AnimationController(vsync: this, duration: const Duration(seconds: 12));
+    if (!LowMemoryPerformance.useReducedMotion) {
+      _motion.repeat();
+    }
     _load();
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.of(context).disableAnimations) {
+    if (MediaQuery.of(context).disableAnimations || LowMemoryPerformance.useReducedMotion) {
       _motion.stop();
     } else if (!_motion.isAnimating) {
       _motion.repeat();
