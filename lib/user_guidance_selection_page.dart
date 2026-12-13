@@ -575,22 +575,24 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage>
               onTap: _saving ? null : () => _selectLanguage(code),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 260),
-                curve: Curves.easeOutBack,
+                // A non-overshooting curve prevents BoxShadow.lerp from
+                // producing a negative blur radius when the selected chip changes.
+                curve: Curves.easeOutCubic,
                 alignment: Alignment.center,
                 padding: EdgeInsets.symmetric(horizontal: selected ? 18 : 16),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(999),
                   color: selected ? _purple : Colors.white,
                   border: Border.all(color: selected ? _purple : _line),
-                  boxShadow: selected
-                      ? [
-                          BoxShadow(
-                            color: _purple.withValues(alpha: 0.30),
-                            blurRadius: 14,
-                            offset: const Offset(0, 5),
-                          ),
-                        ]
-                      : const [],
+                  boxShadow: [
+                    BoxShadow(
+                      color: _purple.withValues(
+                        alpha: selected ? 0.30 : 0.0,
+                      ),
+                      blurRadius: selected ? 14 : 0,
+                      offset: selected ? const Offset(0, 5) : Offset.zero,
+                    ),
+                  ],
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
