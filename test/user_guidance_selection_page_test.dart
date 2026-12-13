@@ -8,13 +8,6 @@ Finder _textIgnoringWordJoiner(String expected) => find.byWidgetPredicate(
   description: 'Text("$expected") ignoring word joiner',
 );
 
-Finder find.byIcon(Icons.language_rounded) => find.byWidgetPredicate(
-  (widget) =>
-      widget is Semantics &&
-      widget.properties.label == 'మీ భాషను ఎంచుకోండి',
-  description: 'Language picker semantics label',
-);
-
 void main() {
   testWidgets('first page starts in Telugu and offers guidance choices', (
     tester,
