@@ -488,7 +488,9 @@ void main() {
     });
   });
 
-  testWidgets('capture all core Retail Mind screens', (tester) async {
+  testWidgets(
+    'capture all core Retail Mind screens',
+    (tester) async {
     await HttpOverrides.runZoned(() async {
       GoogleFonts.config.allowRuntimeFetching = true;
       await _captureScreen(tester, '01_login.png', const DecentLoginPage());
@@ -562,5 +564,7 @@ void main() {
     createHttpClient: (context) =>
         _MockHttpOverrides().createHttpClient(context),
   );
-  });
+    },
+    tags: ['screenshot-capture'],
+  );
 }
