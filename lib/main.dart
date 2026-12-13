@@ -326,9 +326,9 @@ Future<void> _initializeFirebaseForStartup() async {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Keep Google Fonts runtime downloads disabled; app startup must not
-  // wait for external font requests on slower or offline connections.
-  GoogleFonts.config.allowRuntimeFetching = false;
+  // Keep runtime fetching enabled until the Google Fonts used throughout
+  // the app are bundled locally; disabling it without those assets throws.
+  GoogleFonts.config.allowRuntimeFetching = true;
 
   // Read installed RAM before the first frame. An 8GB phone must not wait on
   // plugin detection, and it must not use the 2GB image cache or startup delays.
