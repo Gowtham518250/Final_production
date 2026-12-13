@@ -249,10 +249,44 @@ class _MockHttpHeaders implements HttpHeaders {
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
+String _materialFontsDirectory() {
+  final roots = <String>[];
+  final configuredRoot = Platform.environment['FLUTTER_ROOT']?.trim();
+  if (configuredRoot != null && configuredRoot.isNotEmpty) {
+    roots.add(configuredRoot);
+  }
+
+  // In CI, derive the Flutter SDK root from the Dart executable path:
+  // <flutter>/bin/cache/dart-sdk/bin/dart.
+  var directory = File(Platform.resolvedExecutable).absolute.parent;
+  for (var depth = 0; depth < 8; depth++) {
+    roots.add(directory.path);
+    directory = directory.parent;
+  }
+
+  for (final root in roots) {
+    final candidate = [
+      root,
+      'bin',
+      'cache',
+      'artifacts',
+      'material_fonts',
+    ].join(Platform.pathSeparator);
+    if (Directory(candidate).existsSync()) return candidate;
+  }
+  throw StateError(
+    'Flutter Material font assets not found. Set FLUTTER_ROOT to the Flutter SDK directory.',
+  );
+}
+
 Future<void> _loadFonts() async {
-  const fontRoot = r'D:\flutter\bin\cache\artifacts\material_fonts';
+  final fontRoot = _materialFontsDirectory();
   Future<ByteData> readFont(String name) async {
-    final bytes = await File('$fontRoot\\$name').readAsBytes();
+    final fontPath = [
+      fontRoot,
+      name,
+    ].join(Platform.pathSeparator);
+    final bytes = await File(fontPath).readAsBytes();
     return ByteData.sublistView(Uint8List.fromList(bytes));
   }
 
