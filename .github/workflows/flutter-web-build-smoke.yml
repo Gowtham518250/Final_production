@@ -8,6 +8,7 @@ on:
     branches:
       - clean-retailmind-20261023
       - "chore/**"
+      - "codex/**"
     paths:
       - "**/*.dart"
       - "web/**"
