@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'device_capability_service.dart';
 
@@ -57,11 +58,12 @@ class LowMemoryPerformance {
 
   /// Safe to call more than once; configured once before the first app frame.
   static void configure() {
+    // Runtime font downloads make first-render latency depend on network access.
+    // Keep fonts local/fallback-only and make this invariant idempotent.
+    GoogleFonts.config.allowRuntimeFetching = false;
     if (_configured) return;
     _configured = true;
 
-    // Respect the app-wide GoogleFonts.config.allowRuntimeFetching setting
-    // configured in main.dart.
     applyDeviceProfile();
     WidgetsBinding.instance.addObserver(_memoryPressureObserver);
   }
