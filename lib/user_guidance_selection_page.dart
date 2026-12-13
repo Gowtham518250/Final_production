@@ -248,11 +248,12 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage>
     duration: const Duration(milliseconds: 1500),
   );
 
-  /// Endless ambient loop (floating hero, sparkles, shimmer, pulse).
+  /// One-shot ambient entrance. Avoid a perpetual ticker on the onboarding
+  /// route so low-end devices can settle and preserve battery.
   late final AnimationController _loop = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 3600),
-  )..repeat();
+  )..forward();
 
   Map<String, String> get _labels => _copy[_selectedLanguage] ?? _copy['en']!;
 
@@ -266,7 +267,9 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage>
     _entrance.forward();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        GuidedVoiceService.instance.speakStep(
+        // Do not autoplay speech before the user chooses guided mode.
+        // The page keeps an explicit Listen control for first-time users.
+        GuidedVoiceService.instance.speakStepIfGuided(
           'guidanceChoice',
           _selectedLanguage,
         );
