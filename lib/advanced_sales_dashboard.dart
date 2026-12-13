@@ -510,3 +510,11 @@ class _AdvancedSalesDashboardState extends State<AdvancedSalesDashboard>
     );
   }
 }
+
+Widget _optionalBlur({required double sigma, required Widget child}) {
+  if (LowMemoryPerformance.useReducedMotion) return child;
+  return BackdropFilter(
+    filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+    child: child,
+  );
+}

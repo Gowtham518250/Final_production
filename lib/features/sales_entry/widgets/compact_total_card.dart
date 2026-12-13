@@ -22,7 +22,7 @@ class CompactTotalCard extends StatelessWidget {
         final cardContent = Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.6),
+                color: Colors.white.withValues(alpha: useBlur ? 0.6 : 0.96),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: Colors.white.withValues(alpha: 0.8),
