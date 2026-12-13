@@ -525,6 +525,9 @@ void main() {
       );
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 1));
-    }, createHttpClient: (_) => _MockHttpClient());
+    },
+    createHttpClient: (context) =>
+        _MockHttpOverrides().createHttpClient(context),
+  );
   });
 }
