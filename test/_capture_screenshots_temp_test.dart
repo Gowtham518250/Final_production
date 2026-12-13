@@ -283,13 +283,14 @@ Future<void> _loadFonts() async {
   final fontRoot = _materialFontsDirectory();
   Future<ByteData> readFont(String name) async {
     final requestedName = name.toLowerCase();
-    final matchingFile = Directory(fontRoot)
-        .listSync()
-        .whereType<File>()
-        .where(
-          (file) => file.uri.pathSegments.last.toLowerCase() == requestedName,
-        )
-        .firstOrNull;
+    File? matchingFile;
+    for (final entry in Directory(fontRoot).listSync()) {
+      if (entry is File &&
+          entry.uri.pathSegments.last.toLowerCase() == requestedName) {
+        matchingFile = entry;
+        break;
+      }
+    }
     final fontFile = matchingFile ??
         File([fontRoot, name].join(Platform.pathSeparator));
     if (!fontFile.existsSync()) {
