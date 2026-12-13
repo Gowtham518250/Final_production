@@ -605,7 +605,7 @@ class _EnhancedShoppingCartState extends State<EnhancedShoppingCart> {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: item.images.isNotEmpty
-                  ? Image.network(item.images[0], fit: BoxFit.cover)
+                  ? Image.network(item.images[0], cacheWidth: 200, cacheHeight: 200, fit: BoxFit.cover)
                   : Icon(Icons.image, color: Colors.grey[400]),
             ),
             const SizedBox(width: 12),

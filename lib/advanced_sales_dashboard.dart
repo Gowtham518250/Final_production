@@ -151,10 +151,12 @@ class _AdvancedSalesDashboardState extends State<AdvancedSalesDashboard>
                 shape: BoxShape.circle,
                 color: Colors.blue.withValues(alpha: 0.2),
               ),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
-                child: Container(color: Colors.transparent),
-              ),
+              child: LowMemoryPerformance.useReducedMotion
+                  ? const SizedBox.shrink()
+                  : BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
+                      child: Container(color: Colors.transparent),
+                    ),
             ),
           ),
 
