@@ -3,7 +3,7 @@ name: Flutter CI
 on:
   workflow_dispatch:
   push:
-    branches: [ "clean-retailmind-20261023", "chore/**", "feature/**" ]
+    branches: [ "clean-retailmind-20261023", "chore/**", "feature/**", "fix/**" ]
   pull_request:
     branches: [ "clean-retailmind-20261023", "chore/**", "codex/**" ]
 
