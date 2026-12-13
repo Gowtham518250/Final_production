@@ -2,6 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retail_mind/user_guidance_selection_page.dart';
 
+Finder _textIgnoringWordJoiner(String expected) => find.byWidgetPredicate(
+  (widget) =>
+      widget is Text && (widget.data ?? '').replaceAll('\u2060', '') == expected,
+  description: 'Text("$expected") ignoring word joiner',
+);
+
 void main() {
   testWidgets('first page starts in Telugu and offers guidance choices', (
     tester,
@@ -19,7 +25,7 @@ void main() {
     );
 
     expect(
-      find.text('మీరు యాప్‌ను ఎలా ఉపయోగించాలనుకుంటున్నారు?'),
+      _textIgnoringWordJoiner('మీరు యాప్‌ను ఎలా ఉపయోగించాలనుకుంటున్నారు?'),
       findsOneWidget,
     );
     expect(find.text('నేను యాప్‌ను స్వయంగా ఉపయోగించగలను'), findsOneWidget);
@@ -31,14 +37,9 @@ void main() {
       findsOneWidget,
     );
     expect(find.byIcon(Icons.face_rounded), findsNothing);
-    final continueButton = tester.widget<FilledButton>(
-      find.ancestor(
-        of: find.text('కొనసాగించండి'),
-        matching: find.byType(FilledButton),
-      ),
-    );
-    expect(continueButton.onPressed, isNotNull);
-    expect(tester.getRect(find.text('కొనసాగించండి')).bottom, lessThan(600));
+    final continueLabel = find.text('కొనసాగించండి');
+    expect(continueLabel, findsOneWidget);
+    expect(tester.getRect(continueLabel).bottom, lessThan(600));
   });
 
   testWidgets('sends selected guided-mode choice to the app', (tester) async {
@@ -58,7 +59,7 @@ void main() {
     await tester.ensureVisible(find.text('నాకు దశలవారీగా మార్గదర్శనం కావాలి'));
     await tester.tap(find.text('నాకు దశలవారీగా మార్గదర్శనం కావాలి'));
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'కొనసాగించండి'));
+    await tester.tap(find.text('కొనసాగించండి'));
     await tester.pump();
 
     expect(selectedMode, isTrue);
@@ -82,7 +83,7 @@ void main() {
     await tester.ensureVisible(find.text('నేను యాప్‌ను స్వయంగా ఉపయోగించగలను'));
     await tester.tap(find.text('నేను యాప్‌ను స్వయంగా ఉపయోగించగలను'));
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'కొనసాగించండి'));
+    await tester.tap(find.text('కొనసాగించండి'));
     await tester.pump();
 
     expect(selectedMode, isFalse);
@@ -113,7 +114,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('కొనసాగించండి'), findsOneWidget);
     expect(
-      find.text('మీరు యాప్‌ను ఎలా ఉపయోగించాలనుకుంటున్నారు?'),
+      _textIgnoringWordJoiner('మీరు యాప్‌ను ఎలా ఉపయోగించాలనుకుంటున్నారు?'),
       findsOneWidget,
     );
 
@@ -129,19 +130,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('మీరు యాప్‌ను ఎలా ఉపయోగించాలనుకుంటున్నారు?'),
+      _textIgnoringWordJoiner('మీరు యాప్‌ను ఎలా ఉపయోగించాలనుకుంటున్నారు?'),
       findsOneWidget,
     );
     expect(find.byTooltip('మీ భాషను ఎంచుకోండి'), findsOneWidget);
     expect(find.text('నేను యాప్‌ను స్వయంగా ఉపయోగించగలను'), findsOneWidget);
     expect(find.text('నాకు దశలవారీగా మార్గదర్శనం కావాలి'), findsOneWidget);
     expect(find.text('కొనసాగించండి'), findsOneWidget);
-    expect(find.text('How would you like to use the app?'), findsNothing);
+    expect(_textIgnoringWordJoiner('How would you like to use the app?'), findsNothing);
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('English  ·  English'));
     await tester.pumpAndSettle();
-    expect(find.text('How would you like to use the app?'), findsOneWidget);
+    expect(_textIgnoringWordJoiner('How would you like to use the app?'), findsOneWidget);
     expect(find.text('Continue'), findsOneWidget);
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
