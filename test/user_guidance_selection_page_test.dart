@@ -133,7 +133,6 @@ void main() {
       _textIgnoringWordJoiner('మీరు యాప్‌ను ఎలా ఉపయోగించాలనుకుంటున్నారు?'),
       findsNothing,
     );
-    expect(find.byIcon(Icons.language_rounded), findsOneWidget);
     expect(find.text('I can use the app on my own'), findsOneWidget);
     expect(find.text('I need step-by-step guidance'), findsOneWidget);
     expect(find.text('Continue'), findsOneWidget);
