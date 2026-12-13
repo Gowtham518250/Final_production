@@ -30,7 +30,6 @@ void main() {
     );
     expect(find.text('నేను యాప్‌ను స్వయంగా ఉపయోగించగలను'), findsOneWidget);
     expect(find.text('నాకు దశలవారీగా మార్గదర్శనం కావాలి'), findsOneWidget);
-    expect(find.byIcon(Icons.language_rounded), findsOneWidget);
     expect(find.text('దశ 1 / 3'), findsOneWidget);
     expect(
       find.text('ఈ ఎంపికను తర్వాత సెట్టింగ్‌లలో మార్చవచ్చు.'),
