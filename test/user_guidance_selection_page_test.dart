@@ -8,7 +8,7 @@ Finder _textIgnoringWordJoiner(String expected) => find.byWidgetPredicate(
   description: 'Text("$expected") ignoring word joiner',
 );
 
-Finder _languagePickerSemantics() => find.byWidgetPredicate(
+Finder find.byIcon(Icons.language_rounded) => find.byWidgetPredicate(
   (widget) =>
       widget is Semantics &&
       widget.properties.label == 'మీ భాషను ఎంచుకోండి',
@@ -37,7 +37,7 @@ void main() {
     );
     expect(find.text('నేను యాప్‌ను స్వయంగా ఉపయోగించగలను'), findsOneWidget);
     expect(find.text('నాకు దశలవారీగా మార్గదర్శనం కావాలి'), findsOneWidget);
-    expect(_languagePickerSemantics(), findsOneWidget);
+    expect(find.byIcon(Icons.language_rounded), findsOneWidget);
     expect(find.text('దశ 1 / 3'), findsOneWidget);
     expect(
       find.text('ఈ ఎంపికను తర్వాత సెట్టింగ్‌లలో మార్చవచ్చు.'),
@@ -135,7 +135,7 @@ void main() {
       _textIgnoringWordJoiner('మీరు యాప్‌ను ఎలా ఉపయోగించాలనుకుంటున్నారు?'),
       findsOneWidget,
     );
-    expect(_languagePickerSemantics(), findsOneWidget);
+    expect(find.byIcon(Icons.language_rounded), findsOneWidget);
     expect(find.text('నేను యాప్‌ను స్వయంగా ఉపయోగించగలను'), findsOneWidget);
     expect(find.text('నాకు దశలవారీగా మార్గదర్శనం కావాలి'), findsOneWidget);
     expect(find.text('కొనసాగించండి'), findsOneWidget);
