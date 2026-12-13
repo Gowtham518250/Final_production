@@ -415,7 +415,7 @@ Future<void> _captureScreen(
 }
 
 void main() {
-  GoogleFonts.config.allowRuntimeFetching = true;
+  GoogleFonts.config.allowRuntimeFetching = false;
   HttpOverrides.global = _MockHttpOverrides();
 
   setUpAll(() async {
@@ -438,7 +438,7 @@ void main() {
 
   testWidgets('capture all core Retail Mind screens', (tester) async {
     await HttpOverrides.runZoned(() async {
-      GoogleFonts.config.allowRuntimeFetching = true;
+      GoogleFonts.config.allowRuntimeFetching = false;
       await _captureScreen(tester, '01_login.png', const DecentLoginPage());
       await _captureScreen(tester, '14_register.png', const DecentRegisterPage());
       await _captureScreen(tester, '03_guidance.png', UserGuidanceSelectionPage(onContinue: (_, __, ___) async {}));
