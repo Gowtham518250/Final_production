@@ -37,10 +37,14 @@ const String _outDir =
 
 class _MockHttpOverrides extends HttpOverrides {
   @override
-  HttpClient createHttpClient(SecurityContext? context) => _MockHttpClient();
+  HttpClient createHttpClient(SecurityContext? context) =>
+      _MockHttpClient(super.createHttpClient(context));
 }
 
 class _MockHttpClient implements HttpClient {
+  final HttpClient _fontClient;
+
+  _MockHttpClient(this._fontClient);
   @override
   bool autoUncompress = true;
   @override
@@ -52,21 +56,36 @@ class _MockHttpClient implements HttpClient {
   @override
   String? userAgent;
 
+  bool _isGoogleFontUrl(Uri url) =>
+      url.host.endsWith('gstatic.com') || url.host.endsWith('googleapis.com');
+
   @override
-  Future<HttpClientRequest> getUrl(Uri url) async =>
-      _MockHttpClientRequest(url);
+  Future<HttpClientRequest> getUrl(Uri url) async {
+    if (_isGoogleFontUrl(url)) return _fontClient.getUrl(url);
+    return _MockHttpClientRequest(url);
+  }
+
   @override
-  Future<HttpClientRequest> openUrl(String method, Uri url) async =>
-      _MockHttpClientRequest(url);
+  Future<HttpClientRequest> openUrl(String method, Uri url) async {
+    if (_isGoogleFontUrl(url)) return _fontClient.openUrl(method, url);
+    return _MockHttpClientRequest(url);
+  }
   @override
-  Future<HttpClientRequest> postUrl(Uri url) async =>
-      _MockHttpClientRequest(url);
+  Future<HttpClientRequest> postUrl(Uri url) async {
+    if (_isGoogleFontUrl(url)) return _fontClient.postUrl(url);
+    return _MockHttpClientRequest(url);
+  }
   @override
   Future<HttpClientRequest> putUrl(Uri url) async =>
       _MockHttpClientRequest(url);
   @override
   Future<HttpClientRequest> deleteUrl(Uri url) async =>
       _MockHttpClientRequest(url);
+  @override
+  void close({bool force = false}) {
+    _fontClient.close(force: force);
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
 }
@@ -415,7 +434,7 @@ Future<void> _captureScreen(
 }
 
 void main() {
-  GoogleFonts.config.allowRuntimeFetching = false;
+  GoogleFonts.config.allowRuntimeFetching = true;
   HttpOverrides.global = _MockHttpOverrides();
 
   setUpAll(() async {
@@ -438,7 +457,7 @@ void main() {
 
   testWidgets('capture all core Retail Mind screens', (tester) async {
     await HttpOverrides.runZoned(() async {
-      GoogleFonts.config.allowRuntimeFetching = false;
+      GoogleFonts.config.allowRuntimeFetching = true;
       await _captureScreen(tester, '01_login.png', const DecentLoginPage());
       await _captureScreen(tester, '14_register.png', const DecentRegisterPage());
       await _captureScreen(tester, '03_guidance.png', UserGuidanceSelectionPage(onContinue: (_, __, ___) async {}));
