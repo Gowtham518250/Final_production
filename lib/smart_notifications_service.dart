@@ -18,7 +18,18 @@ class SmartNotificationsService {
   static const String _lastNotificationTime = 'last_notif_time';
 
   static Timer? _dailyTimer;
+  static Timer? _stockAlertTimer;
+  static Timer? _loyaltyMilestoneTimer;
   static bool _initialized = false;
+
+  static void stopTimers() {
+    _dailyTimer?.cancel();
+    _dailyTimer = null;
+    _stockAlertTimer?.cancel();
+    _stockAlertTimer = null;
+    _loyaltyMilestoneTimer?.cancel();
+    _loyaltyMilestoneTimer = null;
+  }
 
   /// Initialize smart notifications
   static Future<void> init() async {
@@ -49,14 +60,16 @@ class SmartNotificationsService {
 
   /// Send stock alerts every 2 hours
   static void _startStockAlertTimer() {
-    Timer.periodic(const Duration(hours: 2), (_) async {
+    _stockAlertTimer?.cancel();
+    _stockAlertTimer = Timer.periodic(const Duration(hours: 2), (_) async {
       await _checkAndSendStockAlertsSafe();
     });
   }
 
   /// Check loyalty milestones every 30 minutes
   static void _startLoyaltyMilestoneTimer() {
-    Timer.periodic(const Duration(minutes: 30), (_) async {
+    _loyaltyMilestoneTimer?.cancel();
+    _loyaltyMilestoneTimer = Timer.periodic(const Duration(minutes: 30), (_) async {
       await _checkLoyaltyMilestonesSafe();
     });
   }

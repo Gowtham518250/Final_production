@@ -1,5 +1,6 @@
 import 'live_translated_text.dart';
 import 'dart:ui';
+import 'low_memory_performance.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -132,10 +133,12 @@ class _AdvancedSalesDashboardState extends State<AdvancedSalesDashboard>
                 shape: BoxShape.circle,
                 color: Colors.purple.withValues(alpha: 0.3),
               ),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
-                child: Container(color: Colors.transparent),
-              ),
+              child: LowMemoryPerformance.useReducedMotion
+                  ? const SizedBox.shrink()
+                  : BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
+                      child: Container(color: Colors.transparent),
+                    ),
             ),
           ),
           Positioned(
@@ -148,10 +151,12 @@ class _AdvancedSalesDashboardState extends State<AdvancedSalesDashboard>
                 shape: BoxShape.circle,
                 color: Colors.blue.withValues(alpha: 0.2),
               ),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
-                child: Container(color: Colors.transparent),
-              ),
+              child: LowMemoryPerformance.useReducedMotion
+                  ? const SizedBox.shrink()
+                  : BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
+                      child: Container(color: Colors.transparent),
+                    ),
             ),
           ),
 
@@ -265,8 +270,8 @@ class _AdvancedSalesDashboardState extends State<AdvancedSalesDashboard>
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: _optionalBlur(
+            sigma: 10,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
@@ -394,8 +399,8 @@ class _AdvancedSalesDashboardState extends State<AdvancedSalesDashboard>
           topLeft: Radius.circular(32),
           topRight: Radius.circular(32),
         ),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+        child: _optionalBlur(
+          sigma: 20,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
             child: Column(
@@ -504,4 +509,12 @@ class _AdvancedSalesDashboardState extends State<AdvancedSalesDashboard>
       ),
     );
   }
+}
+
+Widget _optionalBlur({required double sigma, required Widget child}) {
+  if (LowMemoryPerformance.useReducedMotion) return child;
+  return BackdropFilter(
+    filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+    child: child,
+  );
 }

@@ -116,17 +116,35 @@ class ProductionSecuritySuite {
 
   // ============ SESSION TIMEOUT SAFETY ============
 
+  static Timer? _sessionMonitorTimer;
+
+  static void stopSessionMonitor() {
+    _sessionMonitorTimer?.cancel();
+    _sessionMonitorTimer = null;
+  }
+
   /// Monitor session and warn before timeout
   static Future<void> initSessionMonitor(BuildContext context) async {
+    stopSessionMonitor();
     final token = await SecureTokenStorage.getToken();
     if (token == null) return;
 
     // Check every 30 seconds if session is still valid
-    Timer.periodic(const Duration(seconds: 30), (timer) async {
+    _sessionMonitorTimer = Timer.periodic(const Duration(seconds: 30), (timer) async {
+      if (!context.mounted) {
+        timer.cancel();
+        if (identical(_sessionMonitorTimer, timer)) {
+          _sessionMonitorTimer = null;
+        }
+        return;
+      }
       try {
         final isValid = await SecureTokenStorage.isSessionValid();
         if (!isValid && context.mounted) {
           timer.cancel();
+          if (identical(_sessionMonitorTimer, timer)) {
+            _sessionMonitorTimer = null;
+          }
           _showSessionExpiredDialog(context);
         }
       } catch (e) {

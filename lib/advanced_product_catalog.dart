@@ -516,6 +516,8 @@ class _AdvancedProductCatalogState extends State<AdvancedProductCatalog> {
                     child: product.images.isNotEmpty
                         ? Image.network(
                             product.images[0],
+                            cacheWidth: 320,
+                            cacheHeight: 320,
                             fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) {
                               return Center(
@@ -1508,7 +1510,7 @@ class ProductComparisonSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           product.images.isNotEmpty
-              ? Image.network(product.images[0], height: 100, fit: BoxFit.cover)
+              ? Image.network(product.images[0], height: 100, cacheWidth: 240, cacheHeight: 240, fit: BoxFit.cover)
               : Container(height: 100, color: Colors.grey[200]),
           const SizedBox(height: 8),
           LiveTranslatedText(
@@ -1638,7 +1640,7 @@ class WishlistSheet extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: product.images.isNotEmpty
-                  ? Image.network(product.images[0], fit: BoxFit.cover)
+                  ? Image.network(product.images[0], cacheWidth: 240, cacheHeight: 240, fit: BoxFit.cover)
                   : Icon(Icons.image, color: Colors.grey[400]),
             ),
             const SizedBox(width: 12),

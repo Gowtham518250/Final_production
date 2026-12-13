@@ -944,7 +944,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         }
       }
 
-      if (!kIsWeb && !widget.testMode) {
+      if (!kIsWeb && !widget.testMode && (kDebugMode || !LowMemoryPerformance.useReducedMotion)) {
         try {
           await PerformanceMonitorService.instance.startMonitoring();
         } catch (e) {
@@ -1081,7 +1081,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
     switch (state) {
       case AppLifecycleState.resumed:
-        if (!kIsWeb) {
+        if (!kIsWeb && (kDebugMode || !LowMemoryPerformance.useReducedMotion)) {
           unawaited(PerformanceMonitorService.instance.startMonitoring());
         }
         _handleAppResumed();

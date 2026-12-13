@@ -809,6 +809,8 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
                       borderRadius: BorderRadius.circular(12),
                       child: Image.network(
                         imageUrl,
+                        cacheWidth: 360,
+                        cacheHeight: 360,
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) {
                           return Center(

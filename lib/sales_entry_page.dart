@@ -3410,7 +3410,12 @@ class _SalesEntryPageState extends State<SalesEntryPage>
     _totalPulseController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 2),
-    )..repeat(reverse: true);
+    );
+    if (!LowMemoryPerformance.useReducedMotion) {
+      _totalPulseController.repeat(reverse: true);
+    } else {
+      _totalPulseController.value = 1.0;
+    }
     _totalPulse = Tween<double>(begin: .6, end: 1.0).animate(
       CurvedAnimation(parent: _totalPulseController, curve: Curves.easeInOut),
     );
@@ -3454,13 +3459,15 @@ class _SalesEntryPageState extends State<SalesEntryPage>
       ),
     );
 
-    // Start them with staggered delays
-    for (int i = 0; i < _voicePulseControllers.length; i++) {
-      Future.delayed(Duration(milliseconds: i * 500), () {
-        if (mounted) {
-          _voicePulseControllers[i].repeat();
-        }
-      });
+    // Start them with staggered delays only when reduced motion is off
+    if (!LowMemoryPerformance.useReducedMotion) {
+      for (int i = 0; i < _voicePulseControllers.length; i++) {
+        Future.delayed(Duration(milliseconds: i * 500), () {
+          if (mounted) {
+            _voicePulseControllers[i].repeat();
+          }
+        });
+      }
     }
     _loadPaymentConfig();
     _checkPaymentPermissions();
@@ -10845,6 +10852,8 @@ class _QrDialog extends StatelessWidget {
                 qrImageUrl,
                 width: 240,
                 height: 240,
+                cacheWidth: 480,
+                cacheHeight: 480,
                 errorBuilder: (c, e, s) => LiveTranslatedText(
                   'Unable to load QR image',
                   style: GoogleFonts.poppins(color: Colors.red, fontSize: 12),

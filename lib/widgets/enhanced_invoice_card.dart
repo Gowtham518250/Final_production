@@ -516,6 +516,8 @@ class InvoiceThumbnail extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
               child: Image.network(
                 thumbnailUrl!,
+                cacheWidth: 240,
+                cacheHeight: 240,
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
                   return const Center(
