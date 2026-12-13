@@ -353,6 +353,39 @@ void _setupMethodChannelMocks() {
     if (call.method == 'isLanguageAvailable') return true;
     return 1;
   });
+
+  // Screenshot rendering must not invoke native audio plugins. These handlers
+  // keep recorder/player setup and disposal deterministic in the widget test.
+  messenger.setMockMethodCallHandler(
+    const MethodChannel('com.llfbandit.record/messages'),
+    (call) async {
+      switch (call.method) {
+        case 'hasPermission':
+          return true;
+        case 'isRecording':
+        case 'isPaused':
+          return false;
+        case 'getAmplitude':
+          return <String, double>{'current': -160.0, 'max': -160.0};
+        case 'listInputDevices':
+          return <Map<String, dynamic>>[];
+        default:
+          return null;
+      }
+    },
+  );
+  messenger.setMockMethodCallHandler(
+    const MethodChannel('xyz.luan/audioplayers'),
+    (call) async => null,
+  );
+  messenger.setMockMethodCallHandler(
+    const MethodChannel('plugins.flutter.io/path_provider'),
+    (call) async => Directory.systemTemp.path,
+  );
+  messenger.setMockMethodCallHandler(
+    const MethodChannel('dev.fluttercommunity.plus/connectivity'),
+    (call) async => call.method == 'check' ? <String>['wifi'] : null,
+  );
 }
 
 Future<void> _captureScreen(
