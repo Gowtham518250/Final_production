@@ -122,7 +122,8 @@ void main() {
     // than a popup menu. Verify that language chips switch the page copy.
     await tester.ensureVisible(find.text('English'));
     await tester.tap(find.text('English'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 320));
 
     expect(
       _textIgnoringWordJoiner('మీరు యాప్‌ను ఎలా ఉపయోగించాలనుకుంటున్నారు?'),
@@ -135,7 +136,8 @@ void main() {
     expect(_textIgnoringWordJoiner('How would you like to use the app?'), findsNothing);
     await tester.ensureVisible(find.text('తెలుగు'));
     await tester.tap(find.text('తెలుగు'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 320));
     await tester.ensureVisible(find.text('నాకు దశలవారీగా మార్గదర్శనం కావాలి'));
     await tester.tap(find.text('నాకు దశలవారీగా మార్గదర్శనం కావాలి'));
     await tester.pump();
