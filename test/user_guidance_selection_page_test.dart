@@ -125,19 +125,29 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 320));
 
+    // Selecting English should switch the title and both choice labels.
     expect(
-      _textIgnoringWordJoiner('మీరు యాప్‌ను ఎలా ఉపయోగించాలనుకుంటున్నారు?'),
+      _textIgnoringWordJoiner('How would you like to use the app?'),
       findsOneWidget,
     );
+    expect(
+      _textIgnoringWordJoiner('మీరు యాప్‌ను ఎలా ఉపయోగించాలనుకుంటున్నారు?'),
+      findsNothing,
+    );
     expect(find.byIcon(Icons.language_rounded), findsOneWidget);
-    expect(find.text('నేను యాప్‌ను స్వయంగా ఉపయోగించగలను'), findsOneWidget);
-    expect(find.text('నాకు దశలవారీగా మార్గదర్శనం కావాలి'), findsOneWidget);
-    expect(find.text('కొనసాగించండి'), findsOneWidget);
-    expect(_textIgnoringWordJoiner('How would you like to use the app?'), findsNothing);
+    expect(find.text('I can use the app on my own'), findsOneWidget);
+    expect(find.text('I need step-by-step guidance'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
+
+    // Restore Telugu and complete the guided-mode selection.
     await tester.ensureVisible(find.text('తెలుగు'));
     await tester.tap(find.text('తెలుగు'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 320));
+    expect(
+      _textIgnoringWordJoiner('మీరు యాప్‌ను ఎలా ఉపయోగించాలనుకుంటున్నారు?'),
+      findsOneWidget,
+    );
     await tester.ensureVisible(find.text('నాకు దశలవారీగా మార్గదర్శనం కావాలి'));
     await tester.tap(find.text('నాకు దశలవారీగా మార్గదర్శనం కావాలి'));
     await tester.pump();
