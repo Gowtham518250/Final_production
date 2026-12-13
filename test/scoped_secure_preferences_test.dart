@@ -141,7 +141,10 @@ void main() {
     await SecureTokenStorage.saveToken('owner-token-41');
     final slot = 'auth_token_enc_41';
     final record = _secureValues[slot]!;
-    _secureValues[slot] = '${record.substring(0, record.length - 1)}x';
+    final replacement = record.endsWith('x') ? 'y' : 'x';
+    _secureValues[slot] =
+        '${record.substring(0, record.length - 1)}$replacement';
+    expect(_secureValues[slot], isNot(record));
 
     await expectLater(
       SecureTokenStorage.getToken(),
