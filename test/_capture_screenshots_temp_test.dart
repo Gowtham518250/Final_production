@@ -282,11 +282,23 @@ String _materialFontsDirectory() {
 Future<void> _loadFonts() async {
   final fontRoot = _materialFontsDirectory();
   Future<ByteData> readFont(String name) async {
-    final fontPath = [
-      fontRoot,
-      name,
-    ].join(Platform.pathSeparator);
-    final bytes = await File(fontPath).readAsBytes();
+    final requestedName = name.toLowerCase();
+    final matchingFile = Directory(fontRoot)
+        .listSync()
+        .whereType<File>()
+        .where(
+          (file) => file.uri.pathSegments.last.toLowerCase() == requestedName,
+        )
+        .firstOrNull;
+    final fontFile = matchingFile ??
+        File([fontRoot, name].join(Platform.pathSeparator));
+    if (!fontFile.existsSync()) {
+      throw FileSystemException(
+        'Required screenshot font was not found',
+        fontFile.path,
+      );
+    }
+    final bytes = await fontFile.readAsBytes();
     return ByteData.sublistView(Uint8List.fromList(bytes));
   }
 
