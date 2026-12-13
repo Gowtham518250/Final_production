@@ -2,7 +2,7 @@ class AppEndpoints {
   AppEndpoints._();
 
   static const String _defaultApiBaseUrl =
-      'https://retail-mind-hpx3.onrender.com';
+      'https://retailmind-api-staging.ap-southeast-2.elasticbeanstalk.com';
   static const String _defaultCustomerApiBaseUrl =
       'https://retail-mind-vkbp.onrender.com/api';
   static const String _defaultCustomerWebSocketBaseUrl =
