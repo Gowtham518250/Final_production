@@ -293,7 +293,7 @@ class OTPService {
         response,
         'Unable to request a customer password reset. Please try again.',
       );
-    } catch (error) {
+    } catch (_) {
       if (kDebugMode) debugPrint('Customer OTP request failed: request error');
       return {
         'success': false,
@@ -336,7 +336,7 @@ class OTPService {
         response,
         'Invalid or expired OTP. Request a new code.',
       );
-    } catch (error) {
+    } catch (_) {
       if (kDebugMode) debugPrint('Customer OTP verification failed: request error');
       return {
         'success': false,
@@ -380,7 +380,7 @@ class OTPService {
         response,
         'Unable to reset the password. Request a new OTP and try again.',
       );
-    } catch (error) {
+    } catch (_) {
       if (kDebugMode) debugPrint('Customer password reset failed: request error');
       return {
         'success': false,
