@@ -358,6 +358,7 @@ void main() async {
     unawaited(_initializeFirebaseForStartup());
 
     // 🛡️ SAFE HIVE INITIALIZATION WITH PROPER BACKUP AND ROLLBACK (100/100 STABILITY)
+    try {
       if (kIsWeb) {
         // Web Firebase options - use environment variables or actual config
         final webApiKey = const String.fromEnvironment(
@@ -555,7 +556,6 @@ void main() async {
   } catch (e) {
     debugPrint('🚨 Firebase startup initialization error: $e');
   }
-}
 
     // 🛡️ SAFE HIVE INITIALIZATION WITH PROPER BACKUP AND ROLLBACK (100/100 STABILITY)
     bool hiveRecoveryNeeded = false;
