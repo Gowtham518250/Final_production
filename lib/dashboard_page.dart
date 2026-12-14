@@ -76,6 +76,7 @@ import 'charts/radar_chart.dart';
 import 'charts/product_price_analytics.dart';
 import 'analytics_engine.dart';
 import 'app_bottom_nav.dart';
+import 'first_release_features.dart';
 import 'payment_announcement_service.dart';
 import 'online_store_service.dart';
 import 'online_order_service.dart';
@@ -584,9 +585,10 @@ class _DashboardPageState extends State<DashboardPage>
     // Defer all heavy loads to after the first frame renders
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      // Resolve the cached store state immediately so its switch does not
-      // remain disabled while the other deferred dashboard tasks run.
-      unawaited(_loadOnlineStoreStatus());
+      // Storefront initialization is omitted from the first release.
+      if (FirstReleaseFeatureFlags.onlineShopping) {
+        unawaited(_loadOnlineStoreStatus());
+      }
 
       // Keep the initial wave limited to tasks needed for the first dashboard.
       // Network-heavy maintenance work is started later and one operation at a
@@ -629,6 +631,7 @@ class _DashboardPageState extends State<DashboardPage>
       unawaited(_loadDeferredDashboardData());
     });
 
+    if (FirstReleaseFeatureFlags.paymentDetection) {
     // Listen for payment detections
     _paymentSubscription = PaymentDetectionService().onPaymentDetected.listen((
       event,
@@ -749,6 +752,8 @@ class _DashboardPageState extends State<DashboardPage>
       unawaited(_reconcileDetectedPaymentToInvoice(event));
     });
 
+    }
+
     // 🚀 100/100 Real-Time Sync: React to background pulse updates
     _syncSubscription = SyncService.refreshStream.listen((_) {
       if (mounted) {
@@ -766,7 +771,9 @@ class _DashboardPageState extends State<DashboardPage>
       if (mounted) unawaited(_handleDurableSyncEvents(events));
     });
 
-    RetailGrowthKit.recordAppOpen();
+    if (FirstReleaseFeatureFlags.growMyShop) {
+      RetailGrowthKit.recordAppOpen();
+    }
   }
 
   void _queuePaymentConfirmation(PaymentEvent event) {
@@ -1242,6 +1249,7 @@ class _DashboardPageState extends State<DashboardPage>
   }
 
   Future<void> _checkPermissions({bool showReminderIfMissing = true}) async {
+    if (!FirstReleaseFeatureFlags.paymentDetection) return;
     unawaited(_showServiceOutageNoticeIfAny());
     // IMPORTANT:
     // This method ONLY CHECKS permission state.
@@ -1362,6 +1370,7 @@ class _DashboardPageState extends State<DashboardPage>
   }
 
   Future<void> _schedulePaymentDetectionReminder() async {
+    if (!FirstReleaseFeatureFlags.paymentDetection) return;
     if (!mounted || !_isPermissionsMissing || _paymentReminderShowing) return;
 
     // Let the Dashboard paint before showing the reminder so the user can
@@ -1904,6 +1913,7 @@ class _DashboardPageState extends State<DashboardPage>
   }
 
   Widget _buildPendingOnlineOrdersNotice() {
+    if (!FirstReleaseFeatureFlags.onlineShopping) return const SizedBox.shrink();
     if (!_onlineStatsLoaded) {
       if (_onlineStatsFailed) {
         return _buildDashboardNotice(
@@ -2268,6 +2278,7 @@ class _DashboardPageState extends State<DashboardPage>
   }
 
   Future<void> _replayBackgroundSms() async {
+    if (!FirstReleaseFeatureFlags.paymentDetection) return;
     final smsList = await getPendingBackgroundSms();
     for (final sms in smsList) {
       PaymentDetectionService().handleSms(
@@ -2278,6 +2289,7 @@ class _DashboardPageState extends State<DashboardPage>
   }
 
   Future<void> _checkPaymentsConfig() async {
+    if (!FirstReleaseFeatureFlags.paymentDetection) return;
     // Passive health check only. The Dashboard's persistent payment-detection
     // card is the single reminder; do not show a blocking dialog automatically.
     await Future<void>.delayed(const Duration(milliseconds: 200));
@@ -2314,7 +2326,7 @@ class _DashboardPageState extends State<DashboardPage>
     );
     final hasInventoryChange = types.contains('inventory.changed');
 
-    if (hasOrderChange) {
+    if (hasOrderChange && FirstReleaseFeatureFlags.onlineShopping) {
       await _loadOnlineStoreStats();
     }
 
@@ -2350,6 +2362,7 @@ class _DashboardPageState extends State<DashboardPage>
   }
 
   Future<void> _refreshOnlineBusinessData() async {
+    if (!FirstReleaseFeatureFlags.onlineShopping) return;
     if (!mounted || !_isOnlineStoreActive || _onlineBusinessRefreshInProgress)
       return;
     _onlineBusinessRefreshInProgress = true;
@@ -2409,6 +2422,7 @@ class _DashboardPageState extends State<DashboardPage>
   }
 
   Future<void> _loadOnlineStoreStatus() async {
+    if (!FirstReleaseFeatureFlags.onlineShopping) return;
     try {
       final shopId = await SecureTokenStorage.getUserId();
       if (mounted) {
@@ -2454,6 +2468,7 @@ class _DashboardPageState extends State<DashboardPage>
   }
 
   Future<void> _loadOnlineStoreStats() async {
+    if (!FirstReleaseFeatureFlags.onlineShopping) return;
     if (_onlineStatsLoading) return;
     _onlineStatsLoading = true;
     if (mounted) {
@@ -2501,6 +2516,7 @@ class _DashboardPageState extends State<DashboardPage>
   }
 
   Future<void> _toggleOnlineStore(bool enable) async {
+    if (!FirstReleaseFeatureFlags.onlineShopping) return;
     if (_onlineStoreLoading) return;
     final previous = _isOnlineStoreActive;
     setState(() => _onlineStoreLoading = true);
@@ -2695,12 +2711,14 @@ class _DashboardPageState extends State<DashboardPage>
   }
 
   Widget _buildGrowMyShopCard() {
+    if (!FirstReleaseFeatureFlags.growMyShop) return const SizedBox.shrink();
     return GrowMyShopEntryCard(
       onOpen: () => Navigator.pushNamed(context, '/growth-agent'),
     );
   }
 
   Widget _buildOnlineStoreSwitch({required Color activeColor}) {
+    if (!FirstReleaseFeatureFlags.onlineShopping) return const SizedBox.shrink();
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -2724,6 +2742,7 @@ class _DashboardPageState extends State<DashboardPage>
   }
 
   Widget _buildOnlineStoreStatusCard() {
+    if (!FirstReleaseFeatureFlags.onlineShopping) return const SizedBox.shrink();
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     if (_isOnlineStoreActive) {
@@ -5245,11 +5264,13 @@ class _DashboardPageState extends State<DashboardPage>
   }
 
   Future<void> _refreshGrowthMetrics() async {
+    if (!FirstReleaseFeatureFlags.growMyShop) return;
     final snap = await RetailGrowthKit.loadRetention();
     if (mounted) setState(() => _retentionSnapshot = snap);
   }
 
   Future<void> _afterSalesLoadGrowthHooks() async {
+    if (!FirstReleaseFeatureFlags.growMyShop) return;
     await _refreshGrowthMetrics();
     if (!mounted || _isStaffMode || _growthOnboardingQueued) return;
     if (await RetailGrowthKit.shouldShowFocusOnboarding()) {
@@ -5369,6 +5390,7 @@ class _DashboardPageState extends State<DashboardPage>
   }
 
   Widget _buildGrowYourShopSection() {
+    if (!FirstReleaseFeatureFlags.growMyShop) return const SizedBox.shrink();
     if (_isStaffMode) return const SizedBox.shrink();
     final snap = _retentionSnapshot;
     return FutureBuilder<String>(
@@ -6435,9 +6457,10 @@ class _DashboardPageState extends State<DashboardPage>
               ),
             ),
           ),
-          // Online Store Status Button
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
+          // Storefront shortcut is omitted from the first release.
+          if (FirstReleaseFeatureFlags.onlineShopping)
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
             child: Tooltip(
               message: _isOnlineStoreActive
                   ? 'Online Store is Active - Manage Settings'
@@ -7492,11 +7515,12 @@ class _DashboardPageState extends State<DashboardPage>
           ],
         ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: GestureDetector(
-                onTap: () => Navigator.pushNamed(context, '/retail-growth'),
+        if (FirstReleaseFeatureFlags.growMyShop)
+          Row(
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => Navigator.pushNamed(context, '/retail-growth'),
                 child: Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
@@ -7554,12 +7578,13 @@ class _DashboardPageState extends State<DashboardPage>
           ],
         ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: GestureDetector(
-                onTap: () {
-                  if (_isOnlineStoreActive) {
+        if (FirstReleaseFeatureFlags.onlineShopping)
+          Row(
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    if (_isOnlineStoreActive) {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -11928,6 +11953,7 @@ class _DashboardPageState extends State<DashboardPage>
   }
 
   Widget _buildPermissionWarning() {
+    if (!FirstReleaseFeatureFlags.paymentDetection) return const SizedBox.shrink();
     if (!_paymentPermissionCheckComplete || !_isPermissionsMissing) {
       return const SizedBox.shrink();
     }
@@ -12167,6 +12193,7 @@ class _DashboardPageState extends State<DashboardPage>
   /// killed by the OS, permission silently revoked, etc.) and the merchant
   /// would otherwise have zero indication of that.
   Widget _buildDetectionHealthIndicator() {
+    if (!FirstReleaseFeatureFlags.paymentDetection) return const SizedBox.shrink();
     final pds = PaymentDetectionService();
     final notifStale = pds.isNotificationChannelStale;
     final smsStale = pds.isSmsChannelStale;
@@ -16456,15 +16483,18 @@ class _DashboardPageState extends State<DashboardPage>
                     // reporting content so the most time-sensitive work is visible
                     // near the top of the dashboard.
                     _buildLowStockBanner(),
-                    if (!_isStaffMode) _buildPendingOnlineOrdersNotice(),
+                    if (!_isStaffMode &&
+                        FirstReleaseFeatureFlags.onlineShopping)
+                      _buildPendingOnlineOrdersNotice(),
                     if (_pendingInvoices.isNotEmpty) _buildPendingInvoices(),
                     if (!_isStaffMode) _buildModernPerformanceOverview(),
 
                     // Keep the local payment detection history easy to reach.
-                    Card(
-                      margin: const EdgeInsets.only(bottom: 16),
-                      elevation: 0,
-                      color: const Color(0xFFE8F5E9),
+                    if (FirstReleaseFeatureFlags.paymentDetection)
+                      Card(
+                        margin: const EdgeInsets.only(bottom: 16),
+                        elevation: 0,
+                        color: const Color(0xFFE8F5E9),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                         side: const BorderSide(color: Color(0xFFA5D6A7)),
@@ -16504,16 +16534,21 @@ class _DashboardPageState extends State<DashboardPage>
                     // Keep this immediately below the dashboard summary so owners
                     // can discover and enable marketplace ordering without digging
                     // through Shop Modules.
-                    if (!_isStaffMode) ...[
+                    if (!_isStaffMode &&
+                        FirstReleaseFeatureFlags.onlineShopping) ...[
                       _buildOnlineStoreStatusCard(),
                       const SizedBox(height: 10),
+                    ],
+                    if (!_isStaffMode && FirstReleaseFeatureFlags.growMyShop) ...[
                       _buildGrowMyShopCard(),
                       const SizedBox(height: 16),
                     ],
 
                     // 0.001 PAYMENT DETECTION SETUP — keep this visible and highlighted
                     // until the OS reports that every required permission is enabled.
-                    if (!_isStaffMode && _isPermissionsMissing)
+                    if (FirstReleaseFeatureFlags.paymentDetection &&
+                        !_isStaffMode &&
+                        _isPermissionsMissing)
                       _buildPermissionWarning(),
 
                     // 0.002 PAYMENT DETECTION HEALTH — shown once permissions are
@@ -16523,7 +16558,8 @@ class _DashboardPageState extends State<DashboardPage>
                     // stale, etc.) — it just silently failed forever. This surfaces
                     // the watchdog heartbeat that already existed internally but
                     // was never rendered anywhere.
-                    if (!_isStaffMode &&
+                    if (FirstReleaseFeatureFlags.paymentDetection &&
+                        !_isStaffMode &&
                         !_isPermissionsMissing &&
                         _paymentPermissionCheckComplete)
                       _buildDetectionHealthIndicator(),
