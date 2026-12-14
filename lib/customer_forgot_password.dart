@@ -119,7 +119,7 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
         );
         HapticFeedback.heavyImpact();
       }
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
@@ -169,7 +169,7 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
         setState(() => _error = result['message']?.toString() ?? 'Invalid OTP');
         HapticFeedback.heavyImpact();
       }
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
