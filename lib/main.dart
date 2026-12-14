@@ -2264,7 +2264,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                               args is Map && args['openVoice'] == true;
                           return SalesEntryPage(openVoiceOnStart: openVoice);
                         },
-                        '/data-upload': (context) => const DataUploadPage(),
+                        '/data-upload': (context) => const OwnerModeAccessGate(
+                          child: DataUploadPage(),
+                        ),
                         '/query': (context) => OwnerModeAccessGate(
                           child: RetailMindFeatureGate(
                             featureCode: 'ai_queries',
@@ -2304,8 +2306,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                           )?.settings.arguments;
                           final fromDashboard =
                               args is Map && args['fromDashboard'] == true;
-                          return OwnerBiometricRegisterPage(
-                            openedFromDashboard: fromDashboard,
+                          return OwnerModeAccessGate(
+                            child: OwnerBiometricRegisterPage(
+                              openedFromDashboard: fromDashboard,
+                            ),
                           );
                         },
                         '/shop-details': (context) => const OwnerModeAccessGate(
