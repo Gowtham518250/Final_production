@@ -34,7 +34,7 @@ class MorePage extends StatelessWidget {
     if (!isStaffMode)
       _MoreAction(
         title: 'AI Ask',
-      subtitle: 'Ask about your shop data',
+        subtitle: 'Ask about your shop data',
       icon: Icons.auto_awesome_rounded,
       color: Color(0xFF7C3AED),
       route: '/query',
@@ -42,7 +42,7 @@ class MorePage extends StatelessWidget {
     if (!isStaffMode)
       _MoreAction(
         title: 'Shop profile',
-      subtitle: 'Business details',
+        subtitle: 'Business details',
       icon: Icons.storefront_rounded,
       color: Color(0xFF4F46E5),
       route: '/shop-profile',
@@ -73,7 +73,7 @@ class MorePage extends StatelessWidget {
     if (!isStaffMode)
       _MoreAction(
         title: 'Staff & workers',
-      subtitle: 'Team management',
+        subtitle: 'Team management',
       icon: Icons.badge_rounded,
       color: Color(0xFF2563EB),
       route: '/worker-management',
@@ -109,7 +109,7 @@ class MorePage extends StatelessWidget {
     if (!isStaffMode)
       _MoreAction(
         title: 'Help & support',
-      subtitle: 'Chat with the AI assistant',
+        subtitle: 'Chat with the AI assistant',
       icon: Icons.support_agent_rounded,
       color: Color(0xFFEA580C),
       route: '/chatbot-help',
@@ -136,9 +136,9 @@ class MorePage extends StatelessWidget {
       future: ScopedSharedPreferences.getBool('is_staff_mode'),
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Scaffold(
-            appBar: AppBar(title: Text('More')),
-            body: Center(child: CircularProgressIndicator()),
+          return Scaffold(
+            appBar: AppBar(title: const Text('More')),
+            body: const Center(child: CircularProgressIndicator()),
           );
         }
         // If role state cannot be loaded, fail closed for owner-only actions.
