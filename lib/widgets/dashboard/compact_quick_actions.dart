@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../../commission_dashboard_page.dart';
 import '../../retail_intelligence_page.dart';
 import '../../visual_widgets.dart';
+import '../../owner_mode_access_gate.dart';
 
 /// Compact Quick Actions Widget
 /// Horizontal quick actions section for Biometric, AI Hub, and Commission.
@@ -67,7 +68,9 @@ class CompactQuickActions extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => const RetailIntelligencePage(),
+                        builder: (_) => const OwnerModeAccessGate(
+                          child: RetailIntelligencePage(),
+                        ),
                       ),
                     );
                   },
