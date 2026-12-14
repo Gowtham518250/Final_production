@@ -655,37 +655,19 @@ class ApiClient {
 
   /// 🔒 NETWORK CONNECTIVITY VALIDATION: Check network befre and content
   static bool _validateResponse(http.Response response) {
-    try {
-      // Check for valid status codes
-      if (response.statusCode < 200 || response.statusCode >= 600) {
-        if (kDebugMode)
-          debugPrint('⚠️ Invalid status code: ${response.statusCode}');
-        return false;
+    // Keep transport validation cheap. The caller that consumes a JSON
+    // response decodes it once; decoding it here and again in every page
+    // duplicates CPU and peak memory for inventory, invoice and dashboard
+    // payloads, especially on lower-memory devices.
+    final statusCode = response.statusCode;
+    if (statusCode < 200 || statusCode >= 600) {
+      if (kDebugMode) {
+        debugPrint('⚠️ Invalid status code: $statusCode');
       }
-
-      // Validate response body for JSON endpoints
-      if (response.headers['content-type']?.contains('application/json') ==
-          true) {
-        try {
-          final body = json.decode(response.body);
-          // Ensure response is a Map or List
-          if (body is! Map && body is! List) {
-            if (kDebugMode) debugPrint('⚠️ Invalid JSON response structure');
-            return false;
-          }
-        } catch (e) {
-          if (kDebugMode) debugPrint('⚠️ Invalid JSON response: $e');
-          return false;
-        }
-      }
-
-      return true;
-    } catch (e) {
-      if (kDebugMode) debugPrint('⚠️ Response validation error: $e');
       return false;
     }
+    return true;
   }
-
   /// 🔒 INPUT SANITIZATION: Sanitize user input before API calls
   ///
   /// FIX (Issue 3.1): Removed the regex that stripped `'` and `;` characters.
