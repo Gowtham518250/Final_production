@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 /// Compile-time scope switches for the first public Retail Mind release.
 ///
-/// Keep the feature implementations in the codebase; turning one of these
-/// switches on in a later release restores its UI and startup integration.
+/// Feature implementations stay in the repository. Re-enabling a feature in
+/// a future release may also require restoring its platform-specific Android
+/// manifest integrations and completing the relevant store-policy review.
 class FirstReleaseFeatureFlags {
   FirstReleaseFeatureFlags._();
 
