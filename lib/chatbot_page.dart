@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -109,6 +110,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
       }
 
       var pending = <Map<String, dynamic>>[];
+      var restoredDrafts = <AgentDraft>[];
       Map<String, dynamic>? latestConversation;
       if (enabled) {
         if (actionsEnabled) {
@@ -118,7 +120,6 @@ class _ChatbotPageState extends State<ChatbotPage> {
             // The chat remains usable if the pending-action list is temporarily unavailable.
           }
         }
-        var restoredDrafts = <AgentDraft>[];
         try {
           restoredDrafts = await AgentAssistantService.listDrafts();
         } catch (_) {

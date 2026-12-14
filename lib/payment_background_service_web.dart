@@ -4,6 +4,8 @@ Future<void> initializeBackgroundService() async {
   debugPrint('⚠️ Background service not supported on web');
 }
 
+Future<void> stopBackgroundPaymentDetectionService() async {}
+
 Future<void> syncExpectedPaymentBill(double? amount) async {}
 
 Future<void> syncRecordedBillPayment(

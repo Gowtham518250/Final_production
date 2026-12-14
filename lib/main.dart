@@ -35,6 +35,7 @@ import 'features/ai_query/screens/ai_query_screen.dart';
 import 'features/billing/retailmind_subscription_page.dart';
 import 'features/billing/retailmind_feature_gate.dart';
 import 'visual_widgets.dart';
+import 'first_release_features.dart';
 import 'forgot_password_page.dart';
 import 'decent_login_page.dart';
 import 'screens/owner/online_orders_tab.dart';
@@ -356,206 +357,6 @@ void main() async {
     // A hung Play Services connection previously froze opening for minutes.
     unawaited(_initializeFirebaseForStartup());
 
-    // 🛡️ SAFE HIVE INITIALIZATION WITH PROPER BACKUP AND ROLLBACK (100/100 STABILITY)
-      if (kIsWeb) {
-        // Web Firebase options - use environment variables or actual config
-        final webApiKey = const String.fromEnvironment(
-          'FIREBASE_WEB_API_KEY',
-          defaultValue: '',
-        );
-        final authDomain = const String.fromEnvironment(
-          'FIREBASE_AUTH_DOMAIN',
-          defaultValue: '',
-        );
-        final projectId = const String.fromEnvironment(
-          'FIREBASE_PROJECT_ID',
-          defaultValue: '',
-        );
-        final storageBucket = const String.fromEnvironment(
-          'FIREBASE_STORAGE_BUCKET',
-          defaultValue: '',
-        );
-        final messagingSenderId = const String.fromEnvironment(
-          'FIREBASE_SENDER_ID',
-          defaultValue: '',
-        );
-        final appId = const String.fromEnvironment(
-          'FIREBASE_WEB_APP_ID',
-          defaultValue: '',
-        );
-
-        if (webApiKey.isNotEmpty &&
-            projectId.isNotEmpty &&
-            appId.isNotEmpty &&
-            messagingSenderId.isNotEmpty) {
-          await Firebase.initializeApp(
-            options: FirebaseOptions(
-              apiKey: webApiKey,
-              authDomain: authDomain.isNotEmpty
-                  ? authDomain
-                  : '$projectId.firebaseapp.com',
-              projectId: projectId,
-              storageBucket: storageBucket.isNotEmpty
-                  ? storageBucket
-                  : '$projectId.appspot.com',
-              messagingSenderId: messagingSenderId,
-              appId: appId,
-            ),
-          ).timeout(const Duration(seconds: 4));
-          firebaseInitialized = true;
-          debugPrint('✅ Firebase initialized for web with environment config');
-        } else {
-          debugPrint(
-            '⚠️ Firebase web credentials not provided in environment variables. Firebase features disabled.',
-          );
-          // Disable Firebase-dependent features
-          firebaseInitialized = false;
-        }
-
-        debugPrint('⚠️ Crashlytics not supported on web, skipping.');
-      } else {
-        // Mobile Firebase initialization with proper error handling and retry logic
-        try {
-          await Firebase.initializeApp().timeout(const Duration(seconds: 4));
-          firebaseInitialized = true;
-          debugPrint('✅ Firebase initialized for mobile');
-
-          // Store initialization state immediately after successful init
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.setBool('firebase_initialized', true);
-
-          // Capture all errors in Crashlytics (production only)
-          FlutterError.onError = (FlutterErrorDetails details) {
-            if (firebaseInitialized) {
-              FirebaseCrashlytics.instance.recordFlutterError(details);
-            }
-            if (kDebugMode) {
-              FlutterError.presentError(details);
-            }
-          };
-
-          // Capture async errors
-          PlatformDispatcher.instance.onError =
-              (Object error, StackTrace stack) {
-                if (firebaseInitialized) {
-                  FirebaseCrashlytics.instance.recordError(error, stack);
-                }
-                if (kDebugMode) {
-                  debugPrint('Uncaught async error: $error\n$stack');
-                }
-                return true;
-              };
-
-          if (kDebugMode) {
-            // Disable Crashlytics in debug mode for faster development
-            if (firebaseInitialized) {
-              await FirebaseCrashlytics.instance
-                  .setCrashlyticsCollectionEnabled(false);
-            }
-          } else {
-            // Enable collection in production
-            if (firebaseInitialized) {
-              await FirebaseCrashlytics.instance
-                  .setCrashlyticsCollectionEnabled(true);
-            }
-          }
-
-          // Initialize Push Notifications only if Firebase is initialized.
-          // Deliberately NOT awaited: FCM token/permission work is network-bound
-          // and must not delay the first frame on 2GB devices.
-          Future<void>(() async {
-            try {
-              await PushNotificationService.initialize();
-              debugPrint('✅ Push Notification Service initialized');
-            } catch (e) {
-              debugPrint('⚠️ Push Notification init error: $e');
-              // Don't disable Firebase entirely - push notifications might fail while other features work
-              await prefs.setBool('push_notifications_enabled', false);
-            }
-          });
-
-          debugPrint('✅ Firebase & Crashlytics initialized');
-        } catch (firebaseError) {
-          debugPrint(
-            '🚨 Firebase mobile initialization failed: $firebaseError',
-          );
-          firebaseInitialized = false;
-
-          // Store failure state
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.setBool('firebase_initialized', false);
-          await prefs.setString(
-            'firebase_init_error',
-            firebaseError.toString(),
-          );
-          await prefs.setInt(
-            'firebase_init_error_timestamp',
-            DateTime.now().millisecondsSinceEpoch,
-          );
-
-          // Set up basic error handlers even without Firebase
-          FlutterError.onError = (FlutterErrorDetails details) {
-            if (kDebugMode) {
-              FlutterError.presentError(details);
-            }
-          };
-
-          PlatformDispatcher
-              .instance
-              .onError = (Object error, StackTrace stack) {
-            if (kDebugMode) {
-              debugPrint(
-                'Uncaught async error (Firebase unavailable): $error\n$stack',
-              );
-            }
-            return true;
-          };
-
-          debugPrint(
-            '⚠️ Running without Firebase - crash reporting and push notifications disabled',
-          );
-        }
-      }
-    } catch (e) {
-      debugPrint('🚨 Firebase outer initialization error: $e');
-      firebaseInitialized = false;
-      // Store Firebase initialization state for feature flagging
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('firebase_initialized', false);
-      await prefs.setString('firebase_init_error', e.toString());
-      await prefs.setInt(
-        'firebase_init_error_timestamp',
-        DateTime.now().millisecondsSinceEpoch,
-      );
-
-      // Set up basic error handlers even without Firebase
-      FlutterError.onError = (FlutterErrorDetails details) {
-        if (kDebugMode) {
-          FlutterError.presentError(details);
-        }
-      };
-
-      PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
-        if (kDebugMode) {
-          debugPrint(
-            'Uncaught async error (Firebase unavailable): $error\n$stack',
-          );
-        }
-        return true;
-      };
-    }
-
-    // Store Firebase initialization state for feature flagging (if not already set)
-    final firebasePrefs = await SharedPreferences.getInstance();
-    if (!firebasePrefs.containsKey('firebase_initialized')) {
-      await firebasePrefs.setBool('firebase_initialized', firebaseInitialized);
-    }
-  } catch (e) {
-    debugPrint('🚨 Firebase startup initialization error: $e');
-  }
-}
-
-    // 🛡️ SAFE HIVE INITIALIZATION WITH PROPER BACKUP AND ROLLBACK (100/100 STABILITY)
     bool hiveRecoveryNeeded = false;
     String? hiveBackupPath;
     bool hiveInitSuccess = false;
@@ -848,26 +649,26 @@ void main() async {
           if (kDebugMode) debugPrint('⚠️ Notification service init failed: $e');
         }
 
-        try {
-          // Online orders: owner notifications + UPI payment matching.
-          await OnlineOrdersListener.instance.start();
-        } catch (e) {
-          if (kDebugMode) debugPrint('⚠️ Online orders listener failed: $e');
+        if (FirstReleaseFeatureFlags.onlineShopping) {
+          try {
+            // Online-order notifications are intentionally disabled for the first release.
+            await OnlineOrdersListener.instance.start();
+          } catch (e) {
+            if (kDebugMode) debugPrint('⚠️ Online orders listener failed: $e');
+          }
         }
 
-        try {
-          // Prepare voice before detection, but do not block payment monitoring if
-          // the device's TTS engine is unavailable.
-          await PaymentAnnouncementService().init();
-        } catch (e) {
-          if (kDebugMode)
-            debugPrint(
-              '⚠️ Payment voice initialization failed; detection will continue: $e',
-            );
+        if (FirstReleaseFeatureFlags.paymentDetection) {
+          try {
+            await PaymentAnnouncementService().init();
+          } catch (e) {
+            if (kDebugMode) {
+              debugPrint('⚠️ Payment voice initialization skipped: $e');
+            }
+          }
         }
 
-        // SMS and notification-listener payment detection requires native
-        // Android services and is not available in browser builds.
+        // Payment detection is intentionally not initialized in the first release.
 
         // Initialize Email Service from secure storage
         await EmailSenderService.initialize();
@@ -968,9 +769,13 @@ void main() async {
 
         if (!kIsWeb) {
           try {
-            await initializeBackgroundService();
+            if (FirstReleaseFeatureFlags.paymentDetection) {
+              await initializeBackgroundService();
+            } else {
+              await stopBackgroundPaymentDetectionService();
+            }
           } catch (e) {
-            debugPrint('⚠️ Deferred background service start failed: $e');
+            debugPrint('⚠️ Deferred background service update failed: $e');
           }
         }
 
@@ -1710,7 +1515,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         await SessionLogoutService.performFullLogout(notifyServer: false);
         return false;
       }
-      unawaited(OnlineOrdersListener.instance.restartForCurrentUser());
+      if (FirstReleaseFeatureFlags.onlineShopping) {
+        unawaited(OnlineOrdersListener.instance.restartForCurrentUser());
+      }
     }
 
     return isValid;
@@ -2126,31 +1933,33 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                           },
                         ),
                         '/login': (context) => const DecentLoginPage(),
-                        '/online-store': (context) => RetailMindFeatureGate(
-                          featureCode: 'online_orders',
-                          child: const OnlineStoreHubPage(),
-                        ),
-                        '/retail-growth': (context) =>
-                            const RetailGrowthSuitePage(),
-                        '/growth-agent': (context) => const GrowthAgentPage(),
-                        '/online-store-manager': (context) =>
-                            RetailMindFeatureGate(
-                              featureCode: 'online_orders',
-                              child: const OnlineStoreManagerPage(),
+                        '/online-store': (context) =>
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Online Shopping',
                             ),
-                        '/online-orders': (context) => RetailMindFeatureGate(
-                          featureCode: 'online_orders',
-                          child: const OnlineOrdersTab(),
-                        ),
+                        '/retail-growth': (context) =>
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Grow My Shop',
+                            ),
+                        '/growth-agent': (context) =>
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Grow My Shop',
+                            ),
+                        '/online-store-manager': (context) =>
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Online Shopping',
+                            ),
+                        '/online-orders': (context) =>
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Online Shopping',
+                            ),
                         '/online-payment-history': (context) =>
-                            RetailMindFeatureGate(
-                              featureCode: 'online_orders',
-                              child: const OnlinePaymentHistoryPage(),
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Payment Detection',
                             ),
                         '/online-shopping-config': (context) =>
-                            RetailMindFeatureGate(
-                              featureCode: 'online_orders',
-                              child: const OnlineShoppingConfigPage(),
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Online Shopping',
                             ),
                         '/register': (context) {
                           final arguments = ModalRoute.of(
@@ -2175,10 +1984,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         '/system-mgmt': (context) =>
                             const SystemManagementPage(),
                         // Canonical online-order screen. Keep the legacy route name working for old navigation links.
-                        '/owner-orders': (context) => RetailMindFeatureGate(
-                          featureCode: 'online_orders',
-                          child: const OnlineOrdersTab(),
-                        ),
+                        '/owner-orders': (context) =>
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Online Shopping',
+                            ),
                         '/geometric-registration': (context) =>
                             const GeometricRegistrationPage(),
                         '/sales-entry': (context) {
@@ -2231,13 +2040,26 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         '/customers': (context) => const CustomersPage(),
                         '/customer-login': (context) =>
                             const CustomerLoginPage(),
-                        '/shop-browser': (context) => const ShopBrowserPage(),
+                        '/shop-browser': (context) =>
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Online Shopping',
+                            ),
                         '/customer-marketplace': (context) =>
-                            const CustomerMarketplacePage(),
-                        '/customer-home': (context) => const CustomerHomePage(),
-                        '/nearby-shops': (context) => const NearbyShopsPage(),
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Online Shopping',
+                            ),
+                        '/customer-home': (context) =>
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Online Shopping',
+                            ),
+                        '/nearby-shops': (context) =>
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Online Shopping',
+                            ),
                         '/customer-orders': (context) =>
-                            const OrderHistoryPage(),
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Online Shopping',
+                            ),
                         '/invoices': (context) => const KhataPage(),
                         // NOTE: '/purchase-orders' was previously registered TWICE in
                         // this route map -- this second entry (pointing to the
@@ -2276,7 +2098,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         '/transaction-recorder': (context) =>
                             const TransactionRecorderPage(),
                         '/smart-payment-matcher': (context) =>
-                            const SmartPaymentMatcherPage(),
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Payment Detection',
+                            ),
                         '/bank-statement-parser': (context) =>
                             BankStatementParserPage(),
                         // '/hybrid-payment-pipeline': (context) => HybridPaymentIntegrationPage( // disabled for build

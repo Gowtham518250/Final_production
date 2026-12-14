@@ -8,6 +8,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:flutter_accessibility_service/flutter_accessibility_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'payment_announcement_service.dart';
+import 'first_release_features.dart';
 import 'payment_alert_deduplicator.dart';
 import 'payment_alert_policy.dart';
 import 'payment_detection_service.dart';
@@ -487,6 +488,17 @@ Future<bool> onStart(ServiceInstance service) async {
   DartPluginRegistrant.ensureInitialized();
   WidgetsFlutterBinding.ensureInitialized();
 
+  // This service was historically auto-started on Android boot. Stop it
+  // immediately in the first release so an upgraded install cannot continue
+  // running a feature that is no longer exposed by the app.
+  service.on('stopService').listen((_) {
+    service.stopSelf();
+  });
+  if (!FirstReleaseFeatureFlags.paymentDetection) {
+    service.stopSelf();
+    return true;
+  }
+
   var hasNotificationPermission = true;
   try {
     final status = await Permission.notification.status;
@@ -730,7 +742,21 @@ Future<bool> onStart(ServiceInstance service) async {
 Future<void>? _backgroundInitInFlight;
 bool _fallbackDetectorStarted = false;
 
+Future<void> stopBackgroundPaymentDetectionService() async {
+  try {
+    final service = FlutterBackgroundService();
+    if (await service.isRunning()) {
+      service.invoke('stopService');
+    }
+  } catch (error) {
+    debugPrint('ℹ️ Could not request payment service shutdown: $error');
+  }
+}
+
 Future<void> initializeBackgroundService() {
+  if (!FirstReleaseFeatureFlags.paymentDetection) {
+    return stopBackgroundPaymentDetectionService();
+  }
   return _backgroundInitInFlight ??= _initializeBackgroundServiceOnce()
       .whenComplete(() {
         _backgroundInitInFlight = null;
