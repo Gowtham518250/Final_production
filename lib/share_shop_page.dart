@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'screens/owner/online_store_hub_page.dart';
+import 'first_release_features.dart';
 
 /// Backwards-compatible fallback for older navigation references.
 /// The product no longer uses link-first "Share Shop" ordering.
@@ -11,6 +12,11 @@ class ShareShopPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!FirstReleaseFeatureFlags.onlineShopping) {
+      return const FirstReleaseUnavailablePage(
+        featureName: 'Online Shopping',
+      );
+    }
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
