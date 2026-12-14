@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'live_translated_text.dart';
 import 'scoped_shared_preferences.dart';
@@ -9,6 +10,27 @@ import 'scoped_shared_preferences.dart';
 /// enforce ownership and staff permissions independently.
 class OwnerModeAccessGate extends StatefulWidget {
   final Widget child;
+
+  /// Supports both the in-account Worker Mode toggle and separate worker
+  /// login sessions persisted by SessionManagementService.
+  static Future<bool> isWorkerMode() async {
+    final staffMode =
+        await ScopedSharedPreferences.getBool('is_staff_mode') ?? false;
+    if (staffMode) return true;
+
+    final prefs = await SharedPreferences.getInstance();
+    final role = (prefs.getString('user_role') ??
+            prefs.getString('user_type') ??
+            prefs.getString('role') ??
+            '')
+        .trim()
+        .toUpperCase();
+
+    // The product's authenticated dashboard roles are OWNER and WORKER.
+    // Treat any explicit non-owner role as restricted until owner verification
+    // updates the stored role to OWNER.
+    return role.isNotEmpty && role != 'OWNER';
+  }
 
   const OwnerModeAccessGate({super.key, required this.child});
 
@@ -25,9 +47,7 @@ class _OwnerModeAccessGateState extends State<OwnerModeAccessGate> {
     _staffModeFuture = _loadStaffMode();
   }
 
-  Future<bool> _loadStaffMode() async {
-    return await ScopedSharedPreferences.getBool('is_staff_mode') ?? false;
-  }
+  Future<bool> _loadStaffMode() => OwnerModeAccessGate.isWorkerMode();
 
   @override
   Widget build(BuildContext context) {
