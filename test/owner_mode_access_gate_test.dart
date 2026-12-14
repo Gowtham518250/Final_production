@@ -80,6 +80,7 @@ void main() {
     expect(find.text('Shop profile'), findsNothing);
     expect(find.text('Staff & workers'), findsNothing);
     expect(find.text('Help & support'), findsNothing);
+    expect(find.text('Reports & analytics'), findsNothing);
 
     // Operational tools remain available to workers.
     expect(find.text('Attendance'), findsOneWidget);
