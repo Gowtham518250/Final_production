@@ -5,7 +5,7 @@ on:
   push:
     branches: [ "clean-retailmind-20261023", "chore/**", "feature/**", "fix/**" ]
   pull_request:
-    branches: [ "clean-retailmind-20261023", "chore/**", "codex/**" ]
+    branches: [ "clean-retailmind-20261023", "backup-before-khata-patch", "chore/**", "codex/**" ]
 
 jobs:
   build:

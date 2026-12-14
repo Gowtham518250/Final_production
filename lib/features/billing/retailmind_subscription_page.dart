@@ -11,6 +11,9 @@ import 'package:intl/intl.dart';
 
 import '../../live_translated_text.dart';
 import 'retailmind_billing_service.dart';
+import 'cashfree_web_checkout_stub.dart'
+    if (dart.library.js_interop) 'cashfree_web_checkout_web.dart'
+    as cashfree_web_checkout;
 
 /// Owner-facing subscription management. All prices, tiers and entitlement
 /// limits are loaded from the backend so plans can be added without an app release.
@@ -34,7 +37,13 @@ class _RetailMindSubscriptionPageState
   @override
   void initState() {
     super.initState();
-    _reload();
+    final returnedSubscriptionId = kIsWeb
+        ? Uri.base.queryParameters['cashfree_subscription_id']
+        : null;
+    _reload(
+      subscriptionId: returnedSubscriptionId,
+      retryPendingAuthorization: returnedSubscriptionId != null,
+    );
   }
 
   bool _isVerifyingSubscription = false;
@@ -235,16 +244,6 @@ class _RetailMindSubscriptionPageState
       );
       return;
     }
-    if (kIsWeb) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Cashfree subscription checkout is currently available in the Android/iOS app.',
-          ),
-        ),
-      );
-      return;
-    }
     setState(() => _busyPlan = plan.code);
     try {
       final result = await RetailMindBillingService.createSubscription(
@@ -298,6 +297,14 @@ class _RetailMindSubscriptionPageState
           'Cashfree checkout was not started because billing did not specify production or sandbox.',
         );
       }
+      if (kIsWeb) {
+        await cashfree_web_checkout.launchCashfreeWebSubscriptionCheckout(
+          subscriptionSessionId: sessionId,
+          environment: rawEnvironment,
+        );
+        return;
+      }
+
       final environment = rawEnvironment == 'production'
           ? CFEnvironment.PRODUCTION
           : CFEnvironment.SANDBOX;
@@ -635,7 +642,7 @@ class _RetailMindSubscriptionPageState
       switch (statusCode) {
         case 'PENDING_AUTH':
           statusMessage =
-              'Cashfree has not confirmed this mandate yet. Approve it in the payment app, then tap Refresh. Retail Mind will verify the authorization before activating your plan.';
+              'Your mandate authorisation is being verified. Mandate approval is not a subscription payment; paid features activate only after Cashfree confirms the first subscription charge.';
           break;
         case 'CREATING':
           statusMessage =
