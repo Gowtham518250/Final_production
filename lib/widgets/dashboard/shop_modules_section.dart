@@ -9,6 +9,7 @@ import '../../local_storage_service.dart';
 import '../../premium_ui.dart';
 import '../../visual_widgets.dart';
 import '../../screens/owner/online_store_hub_page.dart';
+import '../../first_release_features.dart';
 
 class ShopModulesSection extends StatefulWidget {
   final VoidCallback onModuleClosed;
@@ -196,36 +197,38 @@ class _ShopModulesSectionState extends State<ShopModulesSection> {
                       Navigator.pushNamed(navContext, '/bank-statement-parser');
                     },
                   ),
-                  _buildSheetItem(
-                    ctx,
-                    color: const Color(0xFF7C3AED),
-                    icon: Icons.auto_awesome_rounded,
-                    label: 'Retail\nGrowth',
-                    subtitle: 'AI & analytics',
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      Navigator.pushNamed(
-                        navContext,
-                        '/retail-growth',
-                      ).then((_) => widget.onModuleClosed());
-                    },
-                  ),
-                  _buildSheetItem(
-                    ctx,
-                    color: AppColors.upiBlue,
-                    icon: Icons.storefront_rounded,
-                    label: 'Online\nStore',
-                    subtitle: 'Marketplace & orders',
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      Navigator.push(
-                        navContext,
-                        MaterialPageRoute(
-                          builder: (_) => const OnlineStoreHubPage(),
-                        ),
-                      ).then((_) => widget.onModuleClosed());
-                    },
-                  ),
+                  if (FirstReleaseFeatureFlags.growMyShop)
+                    _buildSheetItem(
+                      ctx,
+                      color: const Color(0xFF7C3AED),
+                      icon: Icons.auto_awesome_rounded,
+                      label: 'Retail\nGrowth',
+                      subtitle: 'AI & analytics',
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        Navigator.pushNamed(
+                          navContext,
+                          '/retail-growth',
+                        ).then((_) => widget.onModuleClosed());
+                      },
+                    ),
+                  if (FirstReleaseFeatureFlags.onlineShopping)
+                    _buildSheetItem(
+                      ctx,
+                      color: AppColors.upiBlue,
+                      icon: Icons.storefront_rounded,
+                      label: 'Online\nStore',
+                      subtitle: 'Marketplace & orders',
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        Navigator.push(
+                          navContext,
+                          MaterialPageRoute(
+                            builder: (_) => const OnlineStoreHubPage(),
+                          ),
+                        ).then((_) => widget.onModuleClosed());
+                      },
+                    ),
                 ],
               ),
             ],
