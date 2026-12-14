@@ -15,10 +15,14 @@ void main() {
       'WRITE_SMS',
       'RECEIVE_MMS',
       'RECEIVE_WAP_PUSH',
+      'FOREGROUND_SERVICE',
+      'FOREGROUND_SERVICE_SPECIAL_USE',
+      'RECEIVE_BOOT_COMPLETED',
+      'REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
     ];
 
     final permissionElements = RegExp(
-      r'<uses-permission\\b[^>]*/>',
+      r'<uses-permission\b[^>]*/>',
       multiLine: true,
     ).allMatches(manifest).map((match) => match.group(0)!).toList();
 
