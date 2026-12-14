@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'tutorial_service.dart';
 import 'tour/tour_manager.dart';
 import 'visual_widgets.dart';
+import 'first_release_features.dart';
 
 /// A mobile-first hub for less frequently used Retail Mind modules.
 class MorePage extends StatelessWidget {
@@ -14,13 +15,14 @@ class MorePage extends StatelessWidget {
   static const Color _primary = Color(0xFF4F46E5);
 
   static const List<_MoreAction> _actions = [
-    _MoreAction(
-      title: 'Online orders',
-      subtitle: 'Customer website orders',
-      icon: Icons.shopping_bag_rounded,
-      color: Color(0xFFD97706),
-      route: '/online-orders',
-    ),
+    if (FirstReleaseFeatureFlags.onlineShopping)
+      _MoreAction(
+        title: 'Online orders',
+        subtitle: 'Customer website orders',
+        icon: Icons.shopping_bag_rounded,
+        color: Color(0xFFD97706),
+        route: '/online-orders',
+      ),
     _MoreAction(
       title: 'Gift cards',
       subtitle: 'Issue and redeem cards',
@@ -49,20 +51,22 @@ class MorePage extends StatelessWidget {
       color: Color(0xFFF59E0B),
       route: '/purchase-orders',
     ),
-    _MoreAction(
-      title: 'Online store',
-      subtitle: 'Manage your storefront',
-      icon: Icons.storefront_rounded,
-      color: Color(0xFF0D9488),
-      route: '/online-store',
-    ),
-    _MoreAction(
-      title: 'Store settings',
-      subtitle: 'Shopping preferences',
-      icon: Icons.tune_rounded,
-      color: Color(0xFF7C3AED),
-      route: '/online-shopping-config',
-    ),
+    if (FirstReleaseFeatureFlags.onlineShopping)
+      _MoreAction(
+        title: 'Online store',
+        subtitle: 'Manage your storefront',
+        icon: Icons.storefront_rounded,
+        color: Color(0xFF0D9488),
+        route: '/online-store',
+      ),
+    if (FirstReleaseFeatureFlags.onlineShopping)
+      _MoreAction(
+        title: 'Store settings',
+        subtitle: 'Shopping preferences',
+        icon: Icons.tune_rounded,
+        color: Color(0xFF7C3AED),
+        route: '/online-shopping-config',
+      ),
     _MoreAction(
       title: 'Staff & workers',
       subtitle: 'Team management',
