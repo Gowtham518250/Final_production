@@ -5,7 +5,7 @@ import 'tutorial_service.dart';
 import 'tour/tour_manager.dart';
 import 'visual_widgets.dart';
 import 'first_release_features.dart';
-import 'scoped_shared_preferences.dart';
+import 'owner_mode_access_gate.dart';
 
 /// A mobile-first hub for less frequently used Retail Mind modules.
 class MorePage extends StatelessWidget {
@@ -133,7 +133,7 @@ class MorePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<bool>(
-      future: ScopedSharedPreferences.getBool('is_staff_mode'),
+      future: OwnerModeAccessGate.isWorkerMode(),
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return Scaffold(
