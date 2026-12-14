@@ -37,6 +37,7 @@ import 'features/ai_query/screens/ai_query_screen.dart';
 import 'features/billing/retailmind_subscription_page.dart';
 import 'features/billing/retailmind_feature_gate.dart';
 import 'visual_widgets.dart';
+import 'first_release_features.dart';
 import 'forgot_password_page.dart';
 import 'decent_login_page.dart';
 import 'screens/owner/online_orders_tab.dart';
@@ -588,15 +589,19 @@ void main() async {
         ? const Duration(seconds: 4)
         : const Duration(milliseconds: 800);
     if (!kIsWeb) {
-      unawaited(
-        Future<void>.delayed(paymentListenerDelay, () async {
-          try {
-            await initializeBackgroundService();
-          } catch (e) {
-            debugPrint('⚠️ Payment listener start failed: $e');
-          }
-        }),
-      );
+      if (FirstReleaseFeatureFlags.paymentDetection) {
+        unawaited(
+          Future<void>.delayed(paymentListenerDelay, () async {
+            try {
+              await initializeBackgroundService();
+            } catch (e) {
+              debugPrint('⚠️ Payment listener start failed: $e');
+            }
+          }),
+        );
+      } else {
+        unawaited(stopBackgroundPaymentDetectionService());
+      }
     }
     await Future<void>.delayed(const Duration(milliseconds: 400));
 
@@ -662,22 +667,22 @@ void main() async {
           if (kDebugMode) debugPrint('⚠️ Notification service init failed: $e');
         }
 
-        try {
-          // Online orders: owner notifications + UPI payment matching.
-          await OnlineOrdersListener.instance.start();
-        } catch (e) {
-          if (kDebugMode) debugPrint('⚠️ Online orders listener failed: $e');
+        if (FirstReleaseFeatureFlags.onlineShopping) {
+          try {
+            await OnlineOrdersListener.instance.start();
+          } catch (e) {
+            if (kDebugMode) debugPrint('⚠️ Online orders listener failed: $e');
+          }
         }
 
-        try {
-          // Prepare voice before detection, but do not block payment monitoring if
-          // the device's TTS engine is unavailable.
-          await PaymentAnnouncementService().init();
-        } catch (e) {
-          if (kDebugMode)
-            debugPrint(
-              '⚠️ Payment voice initialization failed; detection will continue: $e',
-            );
+        if (FirstReleaseFeatureFlags.paymentDetection) {
+          try {
+            await PaymentAnnouncementService().init();
+          } catch (e) {
+            if (kDebugMode) {
+              debugPrint('⚠️ Payment voice initialization skipped: $e');
+            }
+          }
         }
 
         // SMS and notification-listener payment detection requires native
@@ -784,9 +789,13 @@ void main() async {
         // only a retry if that start failed before the service was running.
         if (!kIsWeb) {
           try {
-            await initializeBackgroundService();
+            if (FirstReleaseFeatureFlags.paymentDetection) {
+              await initializeBackgroundService();
+            } else {
+              await stopBackgroundPaymentDetectionService();
+            }
           } catch (e) {
-            debugPrint('⚠️ Deferred background service start failed: $e');
+            debugPrint('⚠️ Deferred background service update failed: $e');
           }
         }
 
@@ -1546,7 +1555,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         await SessionLogoutService.performFullLogout(notifyServer: false);
         return false;
       }
-      unawaited(OnlineOrdersListener.instance.restartForCurrentUser());
+      if (FirstReleaseFeatureFlags.onlineShopping) {
+        unawaited(OnlineOrdersListener.instance.restartForCurrentUser());
+      }
     }
 
     return isValid;
@@ -2186,31 +2197,33 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                           },
                         ),
                         '/login': (context) => const DecentLoginPage(),
-                        '/online-store': (context) => RetailMindFeatureGate(
-                          featureCode: 'online_orders',
-                          child: const OnlineStoreHubPage(),
-                        ),
-                        '/retail-growth': (context) =>
-                            const RetailGrowthSuitePage(),
-                        '/growth-agent': (context) => const GrowthAgentPage(),
-                        '/online-store-manager': (context) =>
-                            RetailMindFeatureGate(
-                              featureCode: 'online_orders',
-                              child: const OnlineStoreManagerPage(),
+                        '/online-store': (context) =>
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Online Shopping',
                             ),
-                        '/online-orders': (context) => RetailMindFeatureGate(
-                          featureCode: 'online_orders',
-                          child: const OnlineOrdersTab(),
-                        ),
+                        '/retail-growth': (context) =>
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Grow My Shop',
+                            ),
+                        '/growth-agent': (context) =>
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Grow My Shop',
+                            ),
+                        '/online-store-manager': (context) =>
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Online Shopping',
+                            ),
+                        '/online-orders': (context) =>
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Online Shopping',
+                            ),
                         '/online-payment-history': (context) =>
-                            RetailMindFeatureGate(
-                              featureCode: 'online_orders',
-                              child: const OnlinePaymentHistoryPage(),
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Payment Detection',
                             ),
                         '/online-shopping-config': (context) =>
-                            RetailMindFeatureGate(
-                              featureCode: 'online_orders',
-                              child: const OnlineShoppingConfigPage(),
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Online Shopping',
                             ),
                         '/register': (context) {
                           final arguments = ModalRoute.of(
@@ -2235,10 +2248,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         '/system-mgmt': (context) =>
                             const SystemManagementPage(),
                         // Canonical online-order screen. Keep the legacy route name working for old navigation links.
-                        '/owner-orders': (context) => RetailMindFeatureGate(
-                          featureCode: 'online_orders',
-                          child: const OnlineOrdersTab(),
-                        ),
+                        '/owner-orders': (context) =>
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Online Shopping',
+                            ),
                         '/geometric-registration': (context) =>
                             const GeometricRegistrationPage(),
                         '/sales-entry': (context) {
@@ -2290,14 +2303,29 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         '/attendance': (context) => const AttendancePage(),
                         '/customers': (context) => const CustomersPage(),
                         '/customer-login': (context) =>
-                            const CustomerLoginPage(),
-                        '/shop-browser': (context) => const ShopBrowserPage(),
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Online Shopping',
+                            ),
+                        '/shop-browser': (context) =>
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Online Shopping',
+                            ),
                         '/customer-marketplace': (context) =>
-                            const CustomerMarketplacePage(),
-                        '/customer-home': (context) => const CustomerHomePage(),
-                        '/nearby-shops': (context) => const NearbyShopsPage(),
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Online Shopping',
+                            ),
+                        '/customer-home': (context) =>
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Online Shopping',
+                            ),
+                        '/nearby-shops': (context) =>
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Online Shopping',
+                            ),
                         '/customer-orders': (context) =>
-                            const OrderHistoryPage(),
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Online Shopping',
+                            ),
                         '/invoices': (context) => const KhataPage(),
                         // NOTE: '/purchase-orders' was previously registered TWICE in
                         // this route map -- this second entry (pointing to the
@@ -2337,7 +2365,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         '/transaction-recorder': (context) =>
                             const TransactionRecorderPage(),
                         '/smart-payment-matcher': (context) =>
-                            const SmartPaymentMatcherPage(),
+                            const FirstReleaseUnavailablePage(
+                              featureName: 'Payment Detection',
+                            ),
                         '/bank-statement-parser': (context) =>
                             BankStatementParserPage(),
                         // '/hybrid-payment-pipeline': (context) => HybridPaymentIntegrationPage( // disabled for build
