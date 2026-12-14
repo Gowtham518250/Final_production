@@ -229,7 +229,7 @@ class _UserGuidanceSelectionPageState extends State<UserGuidanceSelectionPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        GuidedVoiceService.instance.speakStep(
+        GuidedVoiceService.instance.speakStepIfGuided(
           'guidanceChoice',
           _selectedLanguage,
         );

@@ -230,7 +230,7 @@ class _DecentLoginPageState extends State<DecentLoginPage>
       var response = await ApiClient.postJson(
         ApiClient.loginEndpoint,
         primaryBody,
-      ).timeout(const Duration(seconds: 20));
+      );
 
       if ((response.statusCode == 400 || response.statusCode == 422) &&
           loginIdentifier.contains('@')) {
@@ -240,7 +240,7 @@ class _DecentLoginPageState extends State<DecentLoginPage>
             loginIdentifier,
             loginPassword,
           ),
-        ).timeout(const Duration(seconds: 20));
+        );
       }
 
       if (response.statusCode == 200) {
