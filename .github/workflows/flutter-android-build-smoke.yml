@@ -6,6 +6,7 @@ on:
       - feature/ai-help-support-screen-guidance-20261030
   pull_request:
     branches:
+      - aws-staging
       - clean-retailmind-20261023
       - "chore/**"
     paths:
