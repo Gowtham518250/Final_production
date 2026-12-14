@@ -15,9 +15,7 @@ void main() {
       'WRITE_SMS',
       'RECEIVE_MMS',
       'RECEIVE_WAP_PUSH',
-      'FOREGROUND_SERVICE',
       'FOREGROUND_SERVICE_SPECIAL_USE',
-      'RECEIVE_BOOT_COMPLETED',
       'REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
     ];
 
@@ -49,6 +47,16 @@ void main() {
       contains(
         'android:name="id.flutter.flutter_background_service.BackgroundService"\n            tools:node="remove"',
       ),
+    );
+    expect(
+      manifest,
+      contains('android.permission.FOREGROUND_SERVICE'),
+      reason: 'Keep generic foreground-service support for unrelated app services.',
+    );
+    expect(
+      manifest,
+      contains('android.permission.RECEIVE_BOOT_COMPLETED'),
+      reason: 'Keep boot rescheduling support for unrelated notifications/jobs.',
     );
     expect(
       manifest,
