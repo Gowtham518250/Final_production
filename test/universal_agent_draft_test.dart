@@ -143,11 +143,11 @@ void main() {
       await tester.pump();
       final nameField = tester.widget<TextField>(
         find.byWidgetPredicate((w) =>
-            w is TextField && w.decoration.labelText == 'Customer name *'),
+            w is TextField && w.decoration?.labelText == 'Customer name *'),
       );
       final phoneField = tester.widget<TextField>(
         find.byWidgetPredicate((w) =>
-            w is TextField && w.decoration.labelText == 'Customer phone'),
+            w is TextField && w.decoration?.labelText == 'Customer phone'),
       );
       expect(nameField.controller?.text, 'Gowtham');
       expect(phoneField.controller?.text, '9876543210');
