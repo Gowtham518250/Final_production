@@ -28,7 +28,8 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
   String? _error;
   int _timerSeconds = 30;
   Timer? _timer;
-  bool _useEmail = true; // Added option to use email instead of phone
+  bool _useEmail = true; // Retained for older UI compatibility.
+  String? _customerResetToken;
 
   late AnimationController _animController;
   late Animation<double> _fadeAnim;
@@ -94,11 +95,9 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
     HapticFeedback.lightImpact();
 
     try {
-      final result = await OTPService.sendOTPToEmail(
-        email,
-        title: '🔐 Password Reset',
-        bodyText: 'Use the OTP below to reset your password:',
-      );
+      _customerResetToken = null;
+      final result = await OTPService.requestCustomerPasswordResetOTP(email);
+      if (!mounted) return;
 
       setState(() {
         _isLoading = false;
@@ -107,6 +106,7 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
       if (result['success'] == true) {
         setState(() {
           _step = 1;
+          _error = null;
         });
         _startTimer();
         HapticFeedback.mediumImpact();
@@ -119,10 +119,11 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
         );
         HapticFeedback.heavyImpact();
       }
-    } catch (e) {
+    } catch (_) {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _error = 'Failed to send OTP: $e';
+        _error = 'Unable to send OTP. Please try again.';
       });
       HapticFeedback.heavyImpact();
     }
@@ -145,14 +146,20 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
     HapticFeedback.lightImpact();
 
     try {
-      final result = await OTPService.verifyOTP(email, otp);
+      final result = await OTPService.verifyCustomerPasswordResetOTP(
+        email,
+        otp,
+      );
+      if (!mounted) return;
 
       setState(() {
         _isLoading = false;
       });
 
-      if (result['success'] == true) {
+      final resetToken = (result['reset_token'] ?? '').toString().trim();
+      if (result['success'] == true && resetToken.isNotEmpty) {
         setState(() {
+          _customerResetToken = resetToken;
           _step = 2;
         });
         HapticFeedback.mediumImpact();
@@ -162,36 +169,69 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
         setState(() => _error = result['message']?.toString() ?? 'Invalid OTP');
         HapticFeedback.heavyImpact();
       }
-    } catch (e) {
+    } catch (_) {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _error = 'Failed to verify OTP: $e';
+        _error = 'Unable to verify the OTP. Please try again.';
       });
       HapticFeedback.heavyImpact();
     }
   }
 
   Future<void> _resetPassword() async {
-    if (_newPassController.text.length < 6) {
-      setState(() => _error = 'Password must be at least 6 characters');
+    final newPassword = _newPassController.text;
+    if (newPassword.length < 8) {
+      setState(() => _error = 'Password must be at least 8 characters');
       HapticFeedback.heavyImpact();
       return;
     }
+
+    final resetToken = _customerResetToken;
+    if (resetToken == null || resetToken.isEmpty) {
+      setState(() {
+        _step = 1;
+        _error = 'Password-reset authorization expired. Request a new OTP.';
+      });
+      HapticFeedback.heavyImpact();
+      return;
+    }
+
     setState(() {
       _isLoading = true;
       _error = null;
     });
     HapticFeedback.lightImpact();
-    await Future.delayed(const Duration(milliseconds: 1000)); // Simulate API
-    HapticFeedback.heavyImpact();
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: LiveTranslatedText('Password Reset Successfully!'),
-        backgroundColor: Colors.green,
-      ),
+
+    final result = await OTPService.resetCustomerPassword(
+      resetToken: resetToken,
+      newPassword: newPassword,
     );
-    Navigator.pop(context);
+    if (!mounted) return;
+
+    setState(() => _isLoading = false);
+    if (result['success'] == true) {
+      _customerResetToken = null;
+      _timer?.cancel();
+      HapticFeedback.mediumImpact();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: LiveTranslatedText(
+            result['message']?.toString() ??
+                'Password reset successfully. You can now sign in.',
+          ),
+          backgroundColor: Colors.green,
+        ),
+      );
+      Navigator.pop(context);
+      return;
+    }
+
+    setState(() {
+      _error = result['message']?.toString() ??
+          'Unable to reset the password. Please try again.';
+    });
+    HapticFeedback.heavyImpact();
   }
 
   Widget _buildStep0() {
@@ -336,17 +376,24 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
           TextButton(
             onPressed: _timerSeconds == 0
                 ? () async {
-                    final result = await OTPService.resendOTP(
-                      _emailController.text.trim(),
-                    );
+                    _customerResetToken = null;
+                    for (final controller in _otpControllers) {
+                      controller.clear();
+                    }
+                    final result =
+                        await OTPService.requestCustomerPasswordResetOTP(
+                          _emailController.text.trim(),
+                        );
+                    if (!mounted) return;
                     if (result['success'] == true) {
                       _startTimer();
                       setState(() => _error = null);
+                      _otpFocusNodes[0].requestFocus();
                     } else {
                       setState(
                         () => _error =
                             result['message']?.toString() ??
-                            'Failed to resend OTP',
+                            'Unable to resend OTP. Please try again.',
                       );
                     }
                   }
@@ -372,7 +419,7 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
       child: Column(
         children: [
           LiveTranslatedText(
-            'Enter your new secure password.',
+            'Enter a new password (at least 8 characters).',
             style: GoogleFonts.poppins(color: Colors.white70, fontSize: 14),
           ),
           const SizedBox(height: 24),
