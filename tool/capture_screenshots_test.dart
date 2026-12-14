@@ -1,3 +1,6 @@
+// Manual screenshot capture harness; invoke explicitly with:
+// flutter test tool/capture_screenshots_test.dart
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -32,15 +35,23 @@ import 'package:retail_mind/screens/owner/online_store_hub_page.dart';
 import 'package:retail_mind/user_guidance_selection_page.dart';
 import 'package:retail_mind/widgets/live_ai_voice_indicator.dart';
 
-const String _outDir =
-    r'C:\Users\vanam\.gemini\antigravity\brain\242c397a-633b-46a8-9849-eff63fa2b915\scratch\screenshots';
+/// Set RETAIL_MIND_SCREENSHOT_DIR to override the default output folder.
+String get _outDir {
+  final configured = Platform.environment['RETAIL_MIND_SCREENSHOT_DIR']?.trim();
+  if (configured != null && configured.isNotEmpty) return configured;
+  return [Directory.current.path, 'screenshots'].join(Platform.pathSeparator);
+}
 
 class _MockHttpOverrides extends HttpOverrides {
   @override
-  HttpClient createHttpClient(SecurityContext? context) => _MockHttpClient();
+  HttpClient createHttpClient(SecurityContext? context) =>
+      _MockHttpClient(super.createHttpClient(context));
 }
 
 class _MockHttpClient implements HttpClient {
+  final HttpClient _fontClient;
+
+  _MockHttpClient(this._fontClient);
   @override
   bool autoUncompress = true;
   @override
@@ -52,21 +63,36 @@ class _MockHttpClient implements HttpClient {
   @override
   String? userAgent;
 
+  bool _isGoogleFontUrl(Uri url) =>
+      url.host.endsWith('gstatic.com') || url.host.endsWith('googleapis.com');
+
   @override
-  Future<HttpClientRequest> getUrl(Uri url) async =>
-      _MockHttpClientRequest(url);
+  Future<HttpClientRequest> getUrl(Uri url) async {
+    if (_isGoogleFontUrl(url)) return _fontClient.getUrl(url);
+    return _MockHttpClientRequest(url);
+  }
+
   @override
-  Future<HttpClientRequest> openUrl(String method, Uri url) async =>
-      _MockHttpClientRequest(url);
+  Future<HttpClientRequest> openUrl(String method, Uri url) async {
+    if (_isGoogleFontUrl(url)) return _fontClient.openUrl(method, url);
+    return _MockHttpClientRequest(url);
+  }
   @override
-  Future<HttpClientRequest> postUrl(Uri url) async =>
-      _MockHttpClientRequest(url);
+  Future<HttpClientRequest> postUrl(Uri url) async {
+    if (_isGoogleFontUrl(url)) return _fontClient.postUrl(url);
+    return _MockHttpClientRequest(url);
+  }
   @override
   Future<HttpClientRequest> putUrl(Uri url) async =>
       _MockHttpClientRequest(url);
   @override
   Future<HttpClientRequest> deleteUrl(Uri url) async =>
       _MockHttpClientRequest(url);
+  @override
+  void close({bool force = false}) {
+    _fontClient.close(force: force);
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
 }
@@ -207,9 +233,11 @@ class _MockHttpClientResponse extends Stream<List<int>>
     if (url.host.contains('gstatic.com') ||
         url.path.endsWith('.ttf') ||
         url.path.endsWith('.otf')) {
-      return File(
-        r'D:\flutter\bin\cache\artifacts\material_fonts\roboto-regular.ttf',
-      ).readAsBytesSync();
+      final fontPath = [
+        _materialFontsDirectory(),
+        'roboto-regular.ttf',
+      ].join(Platform.pathSeparator);
+      return File(fontPath).readAsBytesSync();
     }
     return utf8.encode(_payload());
   }
@@ -249,10 +277,57 @@ class _MockHttpHeaders implements HttpHeaders {
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
+String _materialFontsDirectory() {
+  final roots = <String>[];
+  final configuredRoot = Platform.environment['FLUTTER_ROOT']?.trim();
+  if (configuredRoot != null && configuredRoot.isNotEmpty) {
+    roots.add(configuredRoot);
+  }
+
+  // In CI, derive the Flutter SDK root from the Dart executable path:
+  // <flutter>/bin/cache/dart-sdk/bin/dart.
+  var directory = File(Platform.resolvedExecutable).absolute.parent;
+  for (var depth = 0; depth < 8; depth++) {
+    roots.add(directory.path);
+    directory = directory.parent;
+  }
+
+  for (final root in roots) {
+    final candidate = [
+      root,
+      'bin',
+      'cache',
+      'artifacts',
+      'material_fonts',
+    ].join(Platform.pathSeparator);
+    if (Directory(candidate).existsSync()) return candidate;
+  }
+  throw StateError(
+    'Flutter Material font assets not found. Set FLUTTER_ROOT to the Flutter SDK directory.',
+  );
+}
+
 Future<void> _loadFonts() async {
-  const fontRoot = r'D:\flutter\bin\cache\artifacts\material_fonts';
+  final fontRoot = _materialFontsDirectory();
   Future<ByteData> readFont(String name) async {
-    final bytes = await File('$fontRoot\\$name').readAsBytes();
+    final requestedName = name.toLowerCase();
+    File? matchingFile;
+    for (final entry in Directory(fontRoot).listSync()) {
+      if (entry is File &&
+          entry.uri.pathSegments.last.toLowerCase() == requestedName) {
+        matchingFile = entry;
+        break;
+      }
+    }
+    final fontFile = matchingFile ??
+        File([fontRoot, name].join(Platform.pathSeparator));
+    if (!fontFile.existsSync()) {
+      throw FileSystemException(
+        'Required screenshot font was not found',
+        fontFile.path,
+      );
+    }
+    final bytes = await fontFile.readAsBytes();
     return ByteData.sublistView(Uint8List.fromList(bytes));
   }
 
@@ -287,6 +362,39 @@ void _setupMethodChannelMocks() {
     if (call.method == 'isLanguageAvailable') return true;
     return 1;
   });
+
+  // Screenshot rendering must not invoke native audio plugins. These handlers
+  // keep recorder/player setup and disposal deterministic in the widget test.
+  messenger.setMockMethodCallHandler(
+    const MethodChannel('com.llfbandit.record/messages'),
+    (call) async {
+      switch (call.method) {
+        case 'hasPermission':
+          return true;
+        case 'isRecording':
+        case 'isPaused':
+          return false;
+        case 'getAmplitude':
+          return <String, double>{'current': -160.0, 'max': -160.0};
+        case 'listInputDevices':
+          return <Map<String, dynamic>>[];
+        default:
+          return null;
+      }
+    },
+  );
+  messenger.setMockMethodCallHandler(
+    const MethodChannel('xyz.luan/audioplayers'),
+    (call) async => null,
+  );
+  messenger.setMockMethodCallHandler(
+    const MethodChannel('plugins.flutter.io/path_provider'),
+    (call) async => Directory.systemTemp.path,
+  );
+  messenger.setMockMethodCallHandler(
+    const MethodChannel('dev.fluttercommunity.plus/connectivity'),
+    (call) async => call.method == 'check' ? <String>['wifi'] : null,
+  );
 }
 
 Future<void> _captureScreen(
@@ -459,6 +567,9 @@ void main() {
       );
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 1));
-    }, createHttpClient: (_) => _MockHttpClient());
+    },
+    createHttpClient: (context) =>
+        _MockHttpOverrides().createHttpClient(context),
+  );
   });
 }

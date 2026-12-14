@@ -3,9 +3,9 @@ name: Flutter CI
 on:
   workflow_dispatch:
   push:
-    branches: [ "clean-retailmind-20261023", "chore/**", "feature/**" ]
+    branches: [ "clean-retailmind-20261023", "chore/**", "feature/**", "fix/**" ]
   pull_request:
-    branches: [ "clean-retailmind-20261023", "chore/**" ]
+    branches: [ "clean-retailmind-20261023", "chore/**", "codex/**" ]
 
 jobs:
   build:
@@ -32,4 +32,4 @@ jobs:
         run: flutter analyze --no-fatal-warnings --no-fatal-infos
 
       - name: Run Flutter tests
-        run: flutter test
+        run: flutter test --exclude-tags=screenshot-capture

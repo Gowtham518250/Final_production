@@ -112,7 +112,6 @@ flutter:
     - assets/bag_bottom_right.png
     - assets/videos/retail_mind_promo.mp4
     - assets/videos/retail_mind_promo_poster.jpg
-    # Optional guidance/role illustrations use built-in errorBuilder fallbacks until image files are supplied.
 
 flutter_launcher_icons:
   android: true

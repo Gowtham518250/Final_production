@@ -141,7 +141,14 @@ void main() {
     await SecureTokenStorage.saveToken('owner-token-41');
     final slot = 'auth_token_enc_41';
     final record = _secureValues[slot]!;
-    _secureValues[slot] = '${record.substring(0, record.length - 1)}x';
+    final parts = record.split('.');
+    expect(parts.length, 4);
+    final ciphertext = parts[3];
+    final replacement = ciphertext[4] == 'A' ? 'B' : 'A';
+    parts[3] =
+        '${ciphertext.substring(0, 4)}$replacement${ciphertext.substring(5)}';
+    _secureValues[slot] = parts.join('.');
+    expect(_secureValues[slot], isNot(record));
 
     await expectLater(
       SecureTokenStorage.getToken(),

@@ -4,10 +4,12 @@ on:
   push:
     branches:
       - feature/ai-help-support-screen-guidance-20261030
+      - "fix/**"
   pull_request:
     branches:
       - clean-retailmind-20261023
       - "chore/**"
+      - "codex/**"
     paths:
       - "**/*.dart"
       - "web/**"
