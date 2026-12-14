@@ -138,19 +138,24 @@ void main() {
       expect(find.text('• Customer name is required.'), findsOneWidget);
       expect(find.text('₹120.00'), findsOneWidget);
       expect(find.text('Gowtham (9876543210)'), findsOneWidget);
+      final executeBeforeCustomerMatch = tester.widget<ElevatedButton>(
+        find.widgetWithText(ElevatedButton, 'Confirm & Execute'),
+      );
+      expect(executeBeforeCustomerMatch.onPressed, isNull,
+          reason: 'Invoice confirmation must require both customer name and phone.');
 
       await tester.tap(find.text('Gowtham (9876543210)'));
       await tester.pump();
-      final nameField = tester.widget<TextFormField>(
-        find.byWidgetPredicate((w) =>
-            w is TextFormField && w.decoration?.labelText == 'Customer name *'),
+      expect(find.text('Customer name *'), findsOneWidget);
+      expect(find.text('Customer phone *'), findsOneWidget);
+      final invoiceFields =
+          tester.widgetList<TextFormField>(find.byType(TextFormField)).toList();
+      expect(invoiceFields[0].controller?.text, 'Gowtham');
+      expect(invoiceFields[1].controller?.text, '9876543210');
+      final executeAfterCustomerMatch = tester.widget<ElevatedButton>(
+        find.widgetWithText(ElevatedButton, 'Confirm & Execute'),
       );
-      final phoneField = tester.widget<TextFormField>(
-        find.byWidgetPredicate((w) =>
-            w is TextFormField && w.decoration?.labelText == 'Customer phone'),
-      );
-      expect(nameField.controller?.text, 'Gowtham');
-      expect(phoneField.controller?.text, '9876543210');
+      expect(executeAfterCustomerMatch.onPressed, isNotNull);
 
       await tester.tap(find.text('Add item'));
       await tester.pump();

@@ -53,6 +53,23 @@ class _AgentDraftCardState extends State<AgentDraftCard> {
       widget.draft.workflow == 'create_purchase_order' ||
       widget.draft.workflow == 'purchase_order';
 
+  bool get _isInvoiceDraft =>
+      widget.draft.workflow.trim().toLowerCase() == 'create_invoice' ||
+      widget.draft.draftType.trim().toUpperCase() == 'CREATE_INVOICE';
+
+  bool _isRequiredField(AgentDraftField field) =>
+      field.requiredField ||
+      (_isInvoiceDraft &&
+          const {'customer_name', 'customer_phone'}.contains(field.key));
+
+  bool get _hasRequiredInvoiceIdentity {
+    if (!_isInvoiceDraft) return true;
+    for (final key in const ['customer_name', 'customer_phone']) {
+      if ((_values[key] ?? '').toString().trim().isEmpty) return false;
+    }
+    return true;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -458,7 +475,10 @@ class _AgentDraftCardState extends State<AgentDraftCard> {
   }
 
   Widget _buildField(AgentDraftField field) {
-    final isMissing = field.isMissing;
+    final isRequired = _isRequiredField(field);
+    final currentValue = _values[field.key] ?? field.value;
+    final isMissing = field.isMissing ||
+        (isRequired && (currentValue == null || currentValue.toString().trim().isEmpty));
     final isInvalid = field.isInvalid;
     final isAmbiguous = field.isAmbiguous;
     final canEdit = !widget.isBusy && !widget.draft.isOfflineOnly;
@@ -478,7 +498,7 @@ class _AgentDraftCardState extends State<AgentDraftCard> {
         value: validOpt,
         isExpanded: true,
         decoration: InputDecoration(
-          labelText: field.label + (field.requiredField ? ' *' : ''),
+          labelText: field.label + (isRequired ? ' *' : ''),
           helperText: isInvalid ? null : (field.error ?? field.hint),
           errorText: isInvalid ? (field.error ?? 'Invalid value') : null,
           helperStyle: GoogleFonts.inter(
@@ -530,7 +550,7 @@ class _AgentDraftCardState extends State<AgentDraftCard> {
         maxLines: field.type == 'multiline' ? 3 : 1,
         style: GoogleFonts.inter(fontSize: 13.5, color: _ink),
         decoration: InputDecoration(
-          labelText: field.label + (field.requiredField ? ' *' : ''),
+          labelText: field.label + (isRequired ? ' *' : ''),
           prefixText: field.type == 'money' ? '₹ ' : null,
           errorText: isInvalid ? (field.error ?? 'Invalid value') : null,
           helperText: !isInvalid ? (isMissing ? 'Required field' : field.hint) : null,
@@ -979,6 +999,17 @@ class _AgentDraftCardState extends State<AgentDraftCard> {
               ),
             const SizedBox(height: 8),
           ],
+          if (_isInvoiceDraft && !_hasRequiredInvoiceIdentity) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Customer name and a valid phone number are required before you can confirm this invoice.',
+              style: GoogleFonts.inter(
+                fontSize: 11.5,
+                color: _amber,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
           if (!closed) ...[
             Wrap(
               spacing: 8,
@@ -1001,7 +1032,9 @@ class _AgentDraftCardState extends State<AgentDraftCard> {
                     backgroundColor: _emerald,
                     foregroundColor: Colors.white,
                   ),
-                  onPressed: widget.isBusy || widget.draft.isOfflineOnly
+                  onPressed: widget.isBusy ||
+                          widget.draft.isOfflineOnly ||
+                          !_hasRequiredInvoiceIdentity
                       ? null
                       : () => widget.onApproveAndExecute(
                             widget.draft,

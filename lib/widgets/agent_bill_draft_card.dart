@@ -236,7 +236,7 @@ class _AgentBillDraftCardState extends State<AgentBillDraftCard> {
             controller: _customerName,
             enabled: !widget.isBusy,
             textCapitalization: TextCapitalization.words,
-            decoration: _decoration('Customer name *'),
+            decoration: _decoration('Customer name (required)'),
             onChanged: (_) => setState(() {
               _nameEdited = true;
               _error = null;
@@ -247,7 +247,7 @@ class _AgentBillDraftCardState extends State<AgentBillDraftCard> {
             controller: _customerPhone,
             enabled: !widget.isBusy,
             keyboardType: TextInputType.phone,
-            decoration: _decoration('Customer phone *'),
+            decoration: _decoration('Customer phone (required)'),
             onChanged: (_) => setState(() {
               _phoneEdited = true;
               _error = null;
@@ -394,7 +394,7 @@ class _AgentBillDraftCardState extends State<AgentBillDraftCard> {
           ),
           const SizedBox(height: 7),
           Text(
-            'Required: customer name, phone, product, quantity and selling price.',
+            'Customer name and phone are mandatory. A valid 10-digit phone is required before the bill preview can be created.',
             style: GoogleFonts.inter(color: _muted, fontSize: 11),
           ),
         ],
