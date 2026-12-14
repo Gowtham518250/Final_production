@@ -6,9 +6,15 @@ import 'package:retail_mind/low_memory_performance.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('runtime font downloads stay off after configure', () {
-    LowMemoryPerformance.configure();
-    expect(GoogleFonts.config.allowRuntimeFetching, isFalse);
+  test('low-memory tuning does not override app font loading policy', () {
+    final previous = GoogleFonts.config.allowRuntimeFetching;
+    try {
+      GoogleFonts.config.allowRuntimeFetching = true;
+      LowMemoryPerformance.configure();
+      expect(GoogleFonts.config.allowRuntimeFetching, isTrue);
+    } finally {
+      GoogleFonts.config.allowRuntimeFetching = previous;
+    }
   });
 
   test('decoded image cache is bounded for low-memory devices', () {

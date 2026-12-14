@@ -612,7 +612,7 @@ class GuidedVoiceService extends ChangeNotifier {
     final (rate, pitch) = switch (languageCode) {
       'en' => (0.46, 1.00),
       'hi' || 'mr' => (0.45, 1.01),
-      'te' || 'ta' || 'kn' || 'ml' || 'gu' || 'pa' || 'bn' => (0.44, 1.01),
+      'te' || 'ta' || 'kn' || 'ml' || 'gu' || 'pa' || 'bn' => (0.46, 1.01),
       _ => (0.46, 1.00),
     };
     await _tts.setSpeechRate(rate);

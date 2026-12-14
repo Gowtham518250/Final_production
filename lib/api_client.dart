@@ -574,6 +574,12 @@ class ApiClient {
 
   static Duration _timeoutWithRefresh(String path) {
     final requestTimeout = TimeoutConfig.getTimeoutForEndpoint(path);
+
+    // Login, registration and refresh requests deliberately skip token refresh.
+    // Give those requests one bounded attempt instead of reserving time for a
+    // refresh cycle that cannot run for these endpoints.
+    if (_shouldSkipRefresh(path)) return requestTimeout;
+
     return requestTimeout + TimeoutConfig.authTimeout + requestTimeout;
   }
 

@@ -60,8 +60,6 @@ class LowMemoryPerformance {
     if (_configured) return;
     _configured = true;
 
-    // Respect the app-wide GoogleFonts.config.allowRuntimeFetching setting
-    // configured in main.dart.
     applyDeviceProfile();
     WidgetsBinding.instance.addObserver(_memoryPressureObserver);
   }
