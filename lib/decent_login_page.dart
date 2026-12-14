@@ -25,6 +25,7 @@ import 'session_management.dart';
 import 'scoped_shared_preferences.dart';
 import 'google_auth_service.dart';
 import 'online_orders_listener.dart';
+import 'first_release_features.dart';
 import 'inventory_sync_service.dart';
 import 'sales_restore_service.dart';
 import 'shop_profile_persistence_service.dart';
@@ -553,10 +554,12 @@ class _DecentLoginPageState extends State<DecentLoginPage>
         }
       }
 
-      try {
-        await OnlineOrdersListener.instance.restartForCurrentUser();
-      } catch (e) {
-        if (kDebugMode) debugPrint('⚠️ [Background] Listener start error: $e');
+      if (FirstReleaseFeatureFlags.onlineShopping) {
+        try {
+          await OnlineOrdersListener.instance.restartForCurrentUser();
+        } catch (e) {
+          if (kDebugMode) debugPrint('⚠️ [Background] Listener start error: $e');
+        }
       }
 
       if (kDebugMode) debugPrint('✅ [Background] Post-login sync complete');
