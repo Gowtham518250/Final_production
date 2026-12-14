@@ -2,7 +2,7 @@ class AppEndpoints {
   AppEndpoints._();
 
   static const String _defaultApiBaseUrl =
-      'https://ili9uj2kqf.execute-api.ap-southeast-2.amazonaws.com/prod';
+      'https://ili9uj2kqf.execute-api.ap-southeast-2.amazonaws.com/staging';
   static const String _defaultCustomerApiBaseUrl =
       'https://retail-mind-vkbp.onrender.com/api';
   static const String _defaultCustomerWebSocketBaseUrl =
