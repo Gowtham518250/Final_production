@@ -480,10 +480,12 @@ class RetailMindBillingService {
   static Future<Map<String, dynamic>> createSubscription(
     String planCode, {
     String billingInterval = 'MONTHLY',
+    bool termsAccepted = false,
   }) async {
     final response = await ApiClient.postJson(createSubscriptionPath, {
       'plan_code': planCode,
       'billing_interval': billingInterval,
+      'terms_accepted': termsAccepted,
     }).timeout(const Duration(seconds: 30));
     if (response.statusCode != 200 && response.statusCode != 201) {
       throw RetailMindBillingException.fromResponse(
