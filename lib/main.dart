@@ -546,8 +546,9 @@ void main() async {
       };
     }
 
-    // Store Firebase initialization state for feature flagging (if not already set)
-    final firebasePrefs = await SharedPreferences.getInstance();
+    try {
+      // Store Firebase initialization state for feature flagging (if not already set)
+      final firebasePrefs = await SharedPreferences.getInstance();
     if (!firebasePrefs.containsKey('firebase_initialized')) {
       await firebasePrefs.setBool('firebase_initialized', firebaseInitialized);
     }
