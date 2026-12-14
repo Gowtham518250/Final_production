@@ -17,14 +17,14 @@ class MorePage extends StatelessWidget {
 
   static List<_MoreAction> _actionsForRole(bool isStaffMode) => [
     if (FirstReleaseFeatureFlags.onlineShopping)
-      _MoreAction(
+      const _MoreAction(
         title: 'Online orders',
         subtitle: 'Customer website orders',
         icon: Icons.shopping_bag_rounded,
         color: Color(0xFFD97706),
         route: '/online-orders',
       ),
-    _MoreAction(
+    const _MoreAction(
       title: 'Gift cards',
       subtitle: 'Issue and redeem cards',
       icon: Icons.card_giftcard_rounded,
@@ -32,22 +32,22 @@ class MorePage extends StatelessWidget {
       route: '/gift-cards',
     ),
     if (!isStaffMode)
-      _MoreAction(
+      const _MoreAction(
         title: 'AI Ask',
         subtitle: 'Ask about your shop data',
-      icon: Icons.auto_awesome_rounded,
-      color: Color(0xFF7C3AED),
-      route: '/query',
-    ),
+        icon: Icons.auto_awesome_rounded,
+        color: Color(0xFF7C3AED),
+        route: '/query',
+      ),
     if (!isStaffMode)
-      _MoreAction(
+      const _MoreAction(
         title: 'Shop profile',
         subtitle: 'Business details',
-      icon: Icons.storefront_rounded,
-      color: Color(0xFF4F46E5),
-      route: '/shop-profile',
-    ),
-    _MoreAction(
+        icon: Icons.storefront_rounded,
+        color: Color(0xFF4F46E5),
+        route: '/shop-profile',
+      ),
+    const _MoreAction(
       title: 'Purchase orders',
       subtitle: 'Supplier orders and receiving',
       icon: Icons.shopping_cart_checkout_rounded,
@@ -55,7 +55,7 @@ class MorePage extends StatelessWidget {
       route: '/purchase-orders',
     ),
     if (FirstReleaseFeatureFlags.onlineShopping)
-      _MoreAction(
+      const _MoreAction(
         title: 'Online store',
         subtitle: 'Manage your storefront',
         icon: Icons.storefront_rounded,
@@ -63,7 +63,7 @@ class MorePage extends StatelessWidget {
         route: '/online-store',
       ),
     if (FirstReleaseFeatureFlags.onlineShopping)
-      _MoreAction(
+      const _MoreAction(
         title: 'Store settings',
         subtitle: 'Shopping preferences',
         icon: Icons.tune_rounded,
@@ -71,21 +71,21 @@ class MorePage extends StatelessWidget {
         route: '/online-shopping-config',
       ),
     if (!isStaffMode)
-      _MoreAction(
+      const _MoreAction(
         title: 'Staff & workers',
         subtitle: 'Team management',
-      icon: Icons.badge_rounded,
-      color: Color(0xFF2563EB),
-      route: '/worker-management',
-    ),
-    _MoreAction(
+        icon: Icons.badge_rounded,
+        color: Color(0xFF2563EB),
+        route: '/worker-management',
+      ),
+    const _MoreAction(
       title: 'Attendance',
       subtitle: 'Sessions and hours',
       icon: Icons.fact_check_rounded,
       color: Color(0xFF059669),
       route: '/attendance',
     ),
-    _MoreAction(
+    const _MoreAction(
       title: 'Inventory',
       subtitle: 'Products and stock',
       icon: Icons.inventory_2_rounded,
@@ -93,14 +93,14 @@ class MorePage extends StatelessWidget {
       route: '/inventory',
     ),
     if (!isStaffMode)
-      _MoreAction(
+      const _MoreAction(
         title: 'Reports & analytics',
         subtitle: 'Business performance',
         icon: Icons.analytics_rounded,
         color: Color(0xFFDB2777),
         route: '/analytics',
       ),
-    _MoreAction(
+    const _MoreAction(
       title: 'Transactions',
       subtitle: 'Recent activity',
       icon: Icons.history_rounded,
@@ -108,21 +108,21 @@ class MorePage extends StatelessWidget {
       route: '/recent-transactions',
     ),
     if (!isStaffMode)
-      _MoreAction(
+      const _MoreAction(
         title: 'Help & support',
         subtitle: 'Chat with the AI assistant',
-      icon: Icons.support_agent_rounded,
-      color: Color(0xFFEA580C),
-      route: '/chatbot-help',
-    ),
-    _MoreAction(
+        icon: Icons.support_agent_rounded,
+        color: Color(0xFFEA5808),
+        route: '/chatbot-help',
+      ),
+    const _MoreAction(
       title: 'Replay first-sale guide',
       subtitle: 'Pointing hand on New Bill again',
       icon: Icons.touch_app_rounded,
       color: Color(0xFF4F46E5),
       replayFirstSaleCoach: true,
     ),
-    _MoreAction(
+    const _MoreAction(
       title: 'Replay feature tours',
       subtitle: 'See how to use each feature again',
       icon: Icons.help_outline_rounded,
