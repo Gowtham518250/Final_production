@@ -642,7 +642,7 @@ class _RetailMindSubscriptionPageState
       switch (statusCode) {
         case 'PENDING_AUTH':
           statusMessage =
-              'Cashfree has not confirmed this mandate yet. Approve it in the payment app, then tap Refresh. Retail Mind will verify the authorization before activating your plan.';
+              'Your mandate authorisation is being verified. Mandate approval is not a subscription payment; paid features activate only after Cashfree confirms the first subscription charge.';
           break;
         case 'CREATING':
           statusMessage =
