@@ -653,7 +653,7 @@ class ApiClient {
         5; // Consider connection fresh for 5 minutes
   }
 
-  /// 🔒 NETWORK CONNECTIVITY VALIDATION: Check network befre and content
+  /// 🔒 RESPONSE VALIDATION: Check the HTTP status without decoding the body.
   static bool _validateResponse(http.Response response) {
     // Keep transport validation cheap. The caller that consumes a JSON
     // response decodes it once; decoding it here and again in every page
@@ -668,6 +668,7 @@ class ApiClient {
     }
     return true;
   }
+
   /// 🔒 INPUT SANITIZATION: Sanitize user input before API calls
   ///
   /// FIX (Issue 3.1): Removed the regex that stripped `'` and `;` characters.
