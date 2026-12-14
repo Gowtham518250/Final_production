@@ -967,11 +967,15 @@ void main() async {
 
         OnDeviceTranslationPolicy.enableBackgroundModelDownloads();
 
-        if (!kIsWeb && FirstReleaseFeatureFlags.paymentDetection) {
+        if (!kIsWeb) {
           try {
-            await initializeBackgroundService();
+            if (FirstReleaseFeatureFlags.paymentDetection) {
+              await initializeBackgroundService();
+            } else {
+              await stopBackgroundPaymentDetectionService();
+            }
           } catch (e) {
-            debugPrint('⚠️ Deferred background service start failed: $e');
+            debugPrint('⚠️ Deferred background service update failed: $e');
           }
         }
 
