@@ -224,6 +224,84 @@ class _RetailMindSubscriptionPageState
     _refresh(retryPendingAuthorization: true);
   }
 
+  Future<bool> _confirmSubscriptionTerms(
+    RetailMindSubscriptionPlan plan,
+  ) async {
+    final formattedPrice = NumberFormat.currency(
+      locale: 'en_IN',
+      symbol: '₹',
+      decimalDigits: 0,
+    ).format(plan.amountFor(_billingInterval));
+    final period = _billingInterval == 'YEARLY' ? 'year' : 'month';
+    var accepted = false;
+
+    return await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => StatefulBuilder(
+            builder: (context, setDialogState) => AlertDialog(
+              title: const Text('Confirm subscription terms'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${plan.name}: $formattedPrice per $period',
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'This is a recurring subscription. After you approve '
+                      'Cashfree checkout, renewals may be collected at '
+                      '$formattedPrice per $period until you cancel.',
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Your 7-day trial will not charge you automatically '
+                      'when it ends. Payment starts only after you explicitly '
+                      'continue to checkout and authorize the payment with '
+                      'Cashfree.',
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'You can cancel future renewals. If you cancel, your '
+                      'paid access remains available until the current paid '
+                      'period ends.',
+                    ),
+                    const SizedBox(height: 10),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      value: accepted,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      onChanged: (value) =>
+                          setDialogState(() => accepted = value == true),
+                      title: const Text(
+                        'I have read and agree to the recurring price, '
+                        'renewal and cancellation terms.',
+                        style: TextStyle(fontSize: 13),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: accepted
+                      ? () => Navigator.of(dialogContext).pop(true)
+                      : null,
+                  child: const Text('Continue to secure checkout'),
+                ),
+              ],
+            ),
+          ),
+        ) ??
+        false;
+  }
+
   Future<void> _selectPlan(RetailMindSubscriptionPlan plan) async {
     if (plan.code == 'FREE') {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -245,11 +323,65 @@ class _RetailMindSubscriptionPageState
       );
       return;
     }
+
+    // Fail closed: verify the server-side account state before opening recurring
+    // checkout. The backend repeats this check and remains authoritative.
+    try {
+      final current = await _subscriptionFuture;
+      final accountState = (current['account_state'] ??
+              current['status'] ??
+              current['subscription_status'] ??
+              '')
+          .toString()
+          .toUpperCase();
+      if (accountState == 'FREE_TRIAL') {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Your 7-day free trial is active. Subscription checkout '
+                'becomes available after the trial ends.',
+              ),
+            ),
+          );
+        }
+        return;
+      }
+      if (accountState == 'PAYMENT_PENDING') {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Your payment authorization is being verified. Refresh '
+                'subscription status before trying again.',
+              ),
+            ),
+          );
+        }
+        return;
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Unable to verify subscription status. Refresh and try again.',
+            ),
+          ),
+        );
+      }
+      return;
+    }
+
+    final accepted = await _confirmSubscriptionTerms(plan);
+    if (!accepted || !mounted) return;
+
     setState(() => _busyPlan = plan.code);
     try {
       final result = await RetailMindBillingService.createSubscription(
         plan.code,
         billingInterval: _billingInterval,
+        termsAccepted: true,
       );
       if (!mounted) return;
 
@@ -388,25 +520,65 @@ class _RetailMindSubscriptionPageState
               ),
             ),
             const SizedBox(height: 12),
-            FutureBuilder<List<RetailMindSubscriptionPlan>>(
-              future: _plansFuture,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done)
+            FutureBuilder<Map<String, dynamic>>(
+              future: _subscriptionFuture,
+              builder: (context, statusSnapshot) {
+                if (statusSnapshot.connectionState != ConnectionState.done) {
                   return const Padding(
                     padding: EdgeInsets.all(28),
                     child: Center(child: CircularProgressIndicator()),
                   );
-                if (snapshot.hasError)
+                }
+                if (statusSnapshot.hasError) {
                   return _errorCard(
-                    'Unable to load plans. Check your connection and refresh.',
+                    'Unable to verify subscription status. Refresh before checkout.',
                   );
-                final plans =
-                    snapshot.data ?? const <RetailMindSubscriptionPlan>[];
-                if (plans.isEmpty)
-                  return _errorCard(
-                    'No plans are currently available. Please try again later.',
-                  );
-                return Column(children: plans.map(_planCard).toList());
+                }
+                final statusData =
+                    statusSnapshot.data ?? const <String, dynamic>{};
+                final accountState = (statusData['account_state'] ??
+                        statusData['status'] ??
+                        statusData['subscription_status'] ??
+                        '')
+                    .toString()
+                    .toUpperCase();
+                final trialActive = accountState == 'FREE_TRIAL';
+                final paymentPending = accountState == 'PAYMENT_PENDING';
+
+                return FutureBuilder<List<RetailMindSubscriptionPlan>>(
+                  future: _plansFuture,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState != ConnectionState.done) {
+                      return const Padding(
+                        padding: EdgeInsets.all(28),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+                    if (snapshot.hasError) {
+                      return _errorCard(
+                        'Unable to load plans. Check your connection and refresh.',
+                      );
+                    }
+                    final plans = snapshot.data ??
+                        const <RetailMindSubscriptionPlan>[];
+                    if (plans.isEmpty) {
+                      return _errorCard(
+                        'No plans are currently available. Please try again later.',
+                      );
+                    }
+                    return Column(
+                      children: plans
+                          .map(
+                            (plan) => _planCard(
+                              plan,
+                              trialActive: trialActive,
+                              paymentPending: paymentPending,
+                            ),
+                          )
+                          .toList(),
+                    );
+                  },
+                );
               },
             ),
             const SizedBox(height: 14),
@@ -615,7 +787,10 @@ class _RetailMindSubscriptionPageState
 
       final data = snapshot.data ?? const <String, dynamic>{};
       final statusCode =
-          (data['status'] ?? data['subscription_status'] ?? 'FREE')
+          (data['account_state'] ??
+                  data['status'] ??
+                  data['subscription_status'] ??
+                  'EXPIRED')
               .toString()
               .toUpperCase();
       final status = statusCode.replaceAll('_', ' ');
@@ -633,6 +808,31 @@ class _RetailMindSubscriptionPageState
 
       String statusMessage;
       switch (statusCode) {
+        case 'FREE_TRIAL':
+          final day = int.tryParse(data['trial_day']?.toString() ?? '') ?? 1;
+          final remaining = int.tryParse(
+                data['trial_days_remaining']?.toString() ?? '',
+              ) ??
+              7;
+          statusMessage =
+              'You have full access to Retail Mind for 7 days at ₹0. '
+              'You are on Day $day of 7, with $remaining '
+              '${remaining == 1 ? 'day' : 'days'} remaining. '
+              'No payment is collected automatically when the trial ends.';
+          break;
+        case 'EXPIRED':
+          statusMessage =
+              'Your free trial has ended. Your invoices, sales, Khata and '
+              'business history are preserved and remain available to view '
+              'or export. Editing and AI features are paused until you '
+              'choose a subscription.';
+          break;
+        case 'PAYMENT_PENDING':
+          statusMessage =
+              'Payment authorization is being verified. Paid functionality '
+              'will activate only after Cashfree confirms a successful '
+              'subscription charge. Your records remain read-only.';
+          break;
         case 'PENDING_AUTH':
           statusMessage =
               'Cashfree has not confirmed this mandate yet. Approve it in the payment app, then tap Refresh. Retail Mind will verify the authorization before activating your plan.';
@@ -717,6 +917,47 @@ class _RetailMindSubscriptionPageState
                 height: 1.45,
               ),
             ),
+            if (statusCode == 'FREE_TRIAL' &&
+                data['trial_reminder_due'] == true)
+              Container(
+                margin: const EdgeInsets.only(top: 10),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF7E6),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFF2D28B)),
+                ),
+                child: const Text(
+                  'Your trial ends today. Choose a plan to keep editing and '
+                  'using AI. Nothing will be charged unless you explicitly '
+                  'approve a subscription checkout.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF8A5A00),
+                    height: 1.4,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            if (statusCode == 'EXPIRED' || statusCode == 'PAYMENT_PENDING')
+              Container(
+                margin: const EdgeInsets.only(top: 10),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFCBD5E1)),
+                ),
+                child: const Text(
+                  'Your business data is not deleted. You can continue to '
+                  'view historical records and use available export options.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF475569),
+                    height: 1.4,
+                  ),
+                ),
+              ),
             if (renewal != null) ...[
               const SizedBox(height: 6),
               Text(
@@ -752,7 +993,11 @@ class _RetailMindSubscriptionPageState
     },
   );
 
-  Widget _planCard(RetailMindSubscriptionPlan plan) {
+  Widget _planCard(
+    RetailMindSubscriptionPlan plan, {
+    required bool trialActive,
+    required bool paymentPending,
+  }) {
     final intervalLabel = _billingInterval == 'YEARLY' ? '/ year' : '/ month';
     final price = NumberFormat.currency(
       locale: 'en_IN',
@@ -830,7 +1075,12 @@ class _RetailMindSubscriptionPageState
           SizedBox(
             width: double.infinity,
             child: FilledButton(
-              onPressed: _busyPlan == null ? () => _selectPlan(plan) : null,
+              onPressed: _busyPlan == null &&
+                      !trialActive &&
+                      !paymentPending &&
+                      plan.code != 'FREE'
+                  ? () => _selectPlan(plan)
+                  : null,
               child: _busyPlan == plan.code
                   ? const SizedBox(
                       height: 18,
@@ -838,7 +1088,13 @@ class _RetailMindSubscriptionPageState
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : LiveTranslatedText(
-                      plan.code == 'FREE' ? 'Included' : 'Continue to checkout',
+                      plan.code == 'FREE'
+                          ? 'Included'
+                          : trialActive
+                              ? 'Available after trial'
+                              : paymentPending
+                                  ? 'Verification pending'
+                                  : 'Continue to checkout',
                     ),
             ),
           ),
