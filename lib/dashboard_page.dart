@@ -13413,23 +13413,24 @@ class _DashboardPageState extends State<DashboardPage>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(
-                            minWidth: 34,
-                            minHeight: 34,
+                        if (_staffModeLoaded && !_isStaffMode)
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(
+                              minWidth: 34,
+                              minHeight: 34,
+                            ),
+                            tooltip: 'Subscription plans',
+                            onPressed: () =>
+                                Navigator.pushNamed(context, '/subscriptions'),
+                            icon: Icon(
+                              Icons.workspace_premium_rounded,
+                              color: isDark
+                                  ? const Color(0xFFA5B4FC)
+                                  : const Color(0xFF4F46E5),
+                            ),
                           ),
-                          tooltip: 'Subscription plans',
-                          onPressed: () =>
-                              Navigator.pushNamed(context, '/subscriptions'),
-                          icon: Icon(
-                            Icons.workspace_premium_rounded,
-                            color: isDark
-                                ? const Color(0xFFA5B4FC)
-                                : const Color(0xFF4F46E5),
-                          ),
-                        ),
                         if (_staffModeLoaded)
                           Padding(
                             padding: const EdgeInsets.only(right: 4),
@@ -16291,12 +16292,13 @@ class _DashboardPageState extends State<DashboardPage>
         targetKey: _voiceBillCoachKey,
         onTap: () => _openSalesEntryFromCoach(openVoice: true),
       ),
-      DashboardActionItem(
-        icon: Icons.headset_mic_outlined,
-        label: 'Help & Support',
-        color: AppColors.upiBlue,
-        onTap: () => Navigator.pushNamed(context, '/chatbot-help'),
-      ),
+      if (_staffModeLoaded && !_isStaffMode)
+        DashboardActionItem(
+          icon: Icons.headset_mic_outlined,
+          label: 'Help & Support',
+          color: AppColors.upiBlue,
+          onTap: () => Navigator.pushNamed(context, '/chatbot-help'),
+        ),
       if (_staffModeLoaded && !_isStaffMode) ...[
         DashboardActionItem(
           icon: Icons.local_shipping_outlined,
@@ -16485,9 +16487,11 @@ class _DashboardPageState extends State<DashboardPage>
                         _buildDetectionHealthIndicator(),
 
                       // 0.01 FIRST LOGIN PROFILE PROMPT
-                      if (shopName.isEmpty ||
-                          shopName == 'My Shop' ||
-                          shopName == 'AI Shop Pro') ...[
+                      if (_staffModeLoaded &&
+                          !_isStaffMode &&
+                          (shopName.isEmpty ||
+                              shopName == 'My Shop' ||
+                              shopName == 'AI Shop Pro')) ...[
                         Container(
                           margin: const EdgeInsets.only(bottom: 16),
                           padding: AppSpacing.paddingSm,
@@ -16621,7 +16625,9 @@ class _DashboardPageState extends State<DashboardPage>
                       ],
 
                       // 3. SHOP SETUP ALERT (Only if not setup AND has sales - otherwise redundant with getting started)
-                      if (!_isShopSetup && sales.isNotEmpty)
+                      if (!_isStaffMode &&
+                          !_isShopSetup &&
+                          sales.isNotEmpty)
                         GestureDetector(
                           onTap: () => Navigator.pushNamed(
                             context,
