@@ -1340,10 +1340,13 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
       for (final rawValue in rawItems) {
         if (rawValue is! Map) continue;
         final raw = Map<String, dynamic>.from(rawValue);
-        final name = (raw['product_name'] ?? raw['name'] ?? raw['item'] ?? '')
+        final name = (raw['product_name_en'] ?? raw['product_name'] ?? raw['name'] ?? raw['item'] ?? '')
             .toString()
             .trim();
-        final serverLocalName = (raw['product_name_local'] ?? '').toString().trim();
+        // Prefer the backend's selected-language display value; keep the
+        // English canonical item name untouched for catalogue operations.
+        final serverLocalName =
+            (raw['display_name'] ?? raw['product_name_local'] ?? '').toString().trim();
         if (name.isNotEmpty && serverLocalName.isNotEmpty) {
           _serverLocalNames[name.toLowerCase()] = serverLocalName;
         }
@@ -1962,9 +1965,9 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
         ParsedItems = List.from(_committedItems);
       });
       _cloudRecordingLimitTimer?.cancel();
-      _cloudRecordingLimitTimer = Timer(const Duration(seconds: 55), () {
+      _cloudRecordingLimitTimer = Timer(const Duration(seconds: 29), () {
         if (!mounted || !_usingCloudAudioFallback || _isProcessing) return;
-        _showSnack('Recording limit reached. Transcribing your voice billing now.');
+        _showSnack('30-second recording limit reached. Transcribing your voice billing now.');
         unawaited(_stopAndTranscribeCloudRecording());
       });
       _showSnack(
@@ -2046,7 +2049,10 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
       );
       final response = await ApiClient.postMultipart(
         ApiClient.voiceBillingAudioEndpoint,
-        {'language_code': _selectedLang.code},
+        {
+          'language_code': _selectedLang.code,
+          'audio_duration_ms': elapsedMs.toString(),
+        },
         files: [audioFile],
         timeout: const Duration(seconds: 90),
       );

@@ -42,6 +42,7 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
   final Record _audioRecorder = Record();
   bool _isListening = false;
   final ValueNotifier<int> _recordSecondsNotifier = ValueNotifier<int>(0);
+  final Stopwatch _recordStopwatch = Stopwatch();
   Timer? _recordTimer;
   bool _finalizingVoice = false;
   
@@ -70,6 +71,9 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
         return;
       }
 
+      _recordStopwatch
+        ..reset()
+        ..start();
       setState(() {
         _isListening = true;
         _recordSecondsNotifier.value = 0;
@@ -80,7 +84,7 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
           timer.cancel();
           return;
         }
-        if (_recordSecondsNotifier.value >= 59) {
+        if (_recordSecondsNotifier.value >= 29) {
           unawaited(_stopListening(context));
           return;
         }
@@ -101,6 +105,9 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
     _finalizingVoice = true;
     _recordTimer?.cancel();
     _recordTimer = null;
+    _recordStopwatch.stop();
+    final audioDurationMs = _recordStopwatch.elapsedMilliseconds;
+    _recordStopwatch.reset();
     String? audioPath;
 
     try {
@@ -118,7 +125,11 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
       final provider = context.read<SalesEntryProvider>();
       final selectedLanguage = context.read<LanguageProvider>().locale.languageCode;
       final speechLocale = SpeechLocalePolicy.toSpeechLocaleCode(selectedLanguage);
-      await provider.processVoiceRecording(audioPath, languageCode: speechLocale);
+      await provider.processVoiceRecording(
+        audioPath,
+        languageCode: speechLocale,
+        audioDurationMs: audioDurationMs > 0 ? audioDurationMs : null,
+      );
       if (!mounted) return;
 
       final message = provider.lastVoiceMessage;
@@ -266,21 +277,41 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.check_circle_outline_rounded,
-                        color: Color(0xFF10B981), size: 16),
+                    Icon(
+                      item.hasUnreviewedVoiceEvidence
+                          ? Icons.warning_amber_rounded
+                          : Icons.check_circle_outline_rounded,
+                      color: item.hasUnreviewedVoiceEvidence
+                          ? const Color(0xFFD97706)
+                          : const Color(0xFF10B981),
+                      size: 16,
+                    ),
                     const SizedBox(width: 7),
                     Expanded(
-                      // DISPLAY ONLY: itemName stays the English/catalogue name.
-                      child: OfflineFirstText(
-                        item.itemName,
-                        kind: DisplayKind.productName,
-                        locale: selectedLocale,
-                        style: GoogleFonts.poppins(
-                          color: const Color(0xFF1E293B),
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                      // A backend-provided localized label is display-only;
+                      // itemName remains the English name used for saving.
+                      child: item.displayName.trim().isNotEmpty
+                          ? Text(
+                              item.displayName,
+                              locale: item.displayLanguage.isEmpty
+                                  ? selectedLocale
+                                  : Locale(item.displayLanguage.split('-').first),
+                              style: GoogleFonts.poppins(
+                                color: const Color(0xFF1E293B),
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            )
+                          : OfflineFirstText(
+                              item.itemName,
+                              kind: DisplayKind.productName,
+                              locale: selectedLocale,
+                              style: GoogleFonts.poppins(
+                                color: const Color(0xFF1E293B),
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                     ),
                     const SizedBox(width: 8),
                     Text(
@@ -333,6 +364,8 @@ class _SalesEntryViewState extends State<_SalesEntryView> {
   @override
   void dispose() {
     _recordTimer?.cancel();
+    _recordStopwatch.stop();
+    _recordStopwatch.reset();
     _recordSecondsNotifier.dispose();
     unawaited(_audioRecorder.dispose());
     super.dispose();
