@@ -8,6 +8,7 @@ on:
   pull_request:
     branches:
       - clean-retailmind-20261023
+      - backup-before-khata-patch
       - "chore/**"
       - "codex/**"
     paths:
