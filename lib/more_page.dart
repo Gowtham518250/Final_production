@@ -92,13 +92,14 @@ class MorePage extends StatelessWidget {
       color: Color(0xFF0891B2),
       route: '/inventory',
     ),
-    _MoreAction(
-      title: 'Reports & analytics',
-      subtitle: 'Business performance',
-      icon: Icons.analytics_rounded,
-      color: Color(0xFFDB2777),
-      route: '/analytics',
-    ),
+    if (!isStaffMode)
+      _MoreAction(
+        title: 'Reports & analytics',
+        subtitle: 'Business performance',
+        icon: Icons.analytics_rounded,
+        color: Color(0xFFDB2777),
+        route: '/analytics',
+      ),
     _MoreAction(
       title: 'Transactions',
       subtitle: 'Recent activity',
