@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Retail Mind</string>
-    <string name="app_sensitive_access_purpose">Retail Mind is a point-of-sale app. Incoming SMS access is used to detect bank and UPI payment confirmations on this device. Manual billing remains available without SMS access.</string>
 </resources>
