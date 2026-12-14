@@ -2240,11 +2240,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         },
                         '/dashboard': (context) => const DashboardPage(),
                         '/more': (context) => const MorePage(),
-                        '/enterprise-pnl': (context) =>
-                            const EnterprisePnlPage(),
+                        '/enterprise-pnl': (context) => const OwnerModeAccessGate(
+                          child: EnterprisePnlPage(),
+                        ),
                         '/purchase-orders': (context) =>
                             const PurchaseOrdersPage(),
-                        '/bank-recon': (context) => const BankReconPage(),
+                        '/bank-recon': (context) => const OwnerModeAccessGate(
+                          child: BankReconPage(),
+                        ),
                         '/gift-cards': (context) => const GiftCardsPage(),
                         '/system-mgmt': (context) => const OwnerModeAccessGate(
                           child: SystemManagementPage(),
@@ -2352,7 +2355,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         // (PurchaseOrdersPage, properly backend-synced), since Dart
                         // map literals let a later key silently overwrite an earlier
                         // one. Removed here so the synced page is what actually loads.
-                        '/profit-loss': (context) => const ProfitLossPage(),
+                        '/profit-loss': (context) => const OwnerModeAccessGate(
+                          child: ProfitLossPage(),
+                        ),
                         '/chatbot-help': (context) => const OwnerModeAccessGate(
                           child: ChatbotPage(),
                         ),
@@ -2380,7 +2385,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         '/whatsapp-orders': (context) =>
                             const WhatsAppOrderPage(),
                         '/closing': (context) => const DayClosingPage(),
-                        '/analytics': (context) => const AnalyticsDashboard(),
+                        '/analytics': (context) => const OwnerModeAccessGate(
+                          child: AnalyticsDashboard(),
+                        ),
                         '/khata': (context) => const KhataPage(),
                         '/recent-transactions': (context) =>
                             const RecentTransactionsPage(),
