@@ -5,6 +5,7 @@ import 'tutorial_service.dart';
 import 'tour/tour_manager.dart';
 import 'visual_widgets.dart';
 import 'first_release_features.dart';
+import 'scoped_shared_preferences.dart';
 
 /// A mobile-first hub for less frequently used Retail Mind modules.
 class MorePage extends StatelessWidget {
@@ -14,7 +15,7 @@ class MorePage extends StatelessWidget {
   static const Color _muted = Color(0xFF64748B);
   static const Color _primary = Color(0xFF4F46E5);
 
-  static const List<_MoreAction> _actions = [
+  static List<_MoreAction> _actionsForRole(bool isStaffMode) => [
     if (FirstReleaseFeatureFlags.onlineShopping)
       _MoreAction(
         title: 'Online orders',
@@ -30,15 +31,17 @@ class MorePage extends StatelessWidget {
       color: Color(0xFFDB2777),
       route: '/gift-cards',
     ),
-    _MoreAction(
-      title: 'AI Ask',
+    if (!isStaffMode)
+      _MoreAction(
+        title: 'AI Ask',
       subtitle: 'Ask about your shop data',
       icon: Icons.auto_awesome_rounded,
       color: Color(0xFF7C3AED),
       route: '/query',
     ),
-    _MoreAction(
-      title: 'Shop profile',
+    if (!isStaffMode)
+      _MoreAction(
+        title: 'Shop profile',
       subtitle: 'Business details',
       icon: Icons.storefront_rounded,
       color: Color(0xFF4F46E5),
@@ -67,8 +70,9 @@ class MorePage extends StatelessWidget {
         color: Color(0xFF7C3AED),
         route: '/online-shopping-config',
       ),
-    _MoreAction(
-      title: 'Staff & workers',
+    if (!isStaffMode)
+      _MoreAction(
+        title: 'Staff & workers',
       subtitle: 'Team management',
       icon: Icons.badge_rounded,
       color: Color(0xFF2563EB),
@@ -102,8 +106,9 @@ class MorePage extends StatelessWidget {
       color: Color(0xFF475569),
       route: '/recent-transactions',
     ),
-    _MoreAction(
-      title: 'Help & support',
+    if (!isStaffMode)
+      _MoreAction(
+        title: 'Help & support',
       subtitle: 'Chat with the AI assistant',
       icon: Icons.support_agent_rounded,
       color: Color(0xFFEA580C),
@@ -127,6 +132,24 @@ class MorePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return FutureBuilder<bool>(
+      future: ScopedSharedPreferences.getBool('is_staff_mode'),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Scaffold(
+            appBar: AppBar(title: Text('More')),
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        // If role state cannot be loaded, fail closed for owner-only actions.
+        final isStaffMode = snapshot.hasError || snapshot.data == true;
+        final actions = _actionsForRole(isStaffMode);
+        return _buildContent(context, actions);
+      },
+    );
+  }
+
+  Widget _buildContent(BuildContext context, List<_MoreAction> actions) {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FC),
       appBar: AppBar(
@@ -243,7 +266,7 @@ class MorePage extends StatelessWidget {
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: _actions.length,
+                  itemCount: actions.length,
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: columns,
                     crossAxisSpacing: 11,
@@ -251,7 +274,7 @@ class MorePage extends StatelessWidget {
                     childAspectRatio: constraints.maxWidth >= 760 ? 1.7 : 1.35,
                   ),
                   itemBuilder: (context, index) {
-                    final action = _actions[index];
+                    final action = actions[index];
                     return _MoreActionCard(
                       action: action,
                       onTap: () => _onActionTap(context, action),
