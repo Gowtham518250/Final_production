@@ -112,7 +112,7 @@ class MorePage extends StatelessWidget {
         title: 'Help & support',
         subtitle: 'Chat with the AI assistant',
         icon: Icons.support_agent_rounded,
-        color: Color(0xFFEA5808),
+        color: Color(0xFFEA580C),
         route: '/chatbot-help',
       ),
     const _MoreAction(
