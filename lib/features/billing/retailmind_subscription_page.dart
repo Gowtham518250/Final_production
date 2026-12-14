@@ -347,7 +347,8 @@ class _RetailMindSubscriptionPageState
         }
         return;
       }
-      if (accountState == 'PAYMENT_PENDING') {
+      if (accountState == 'PAYMENT_PENDING' ||
+          accountState == 'GRACE_PERIOD') {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -543,7 +544,10 @@ class _RetailMindSubscriptionPageState
                     .toString()
                     .toUpperCase();
                 final trialActive = accountState == 'FREE_TRIAL';
-                final paymentPending = accountState == 'PAYMENT_PENDING';
+                final paymentPending = {
+                  'PAYMENT_PENDING',
+                  'GRACE_PERIOD',
+                }.contains(accountState);
 
                 return FutureBuilder<List<RetailMindSubscriptionPlan>>(
                   future: _plansFuture,
@@ -832,6 +836,12 @@ class _RetailMindSubscriptionPageState
               'Payment authorization is being verified. Paid functionality '
               'will activate only after Cashfree confirms a successful '
               'subscription charge. Your records remain read-only.';
+          break;
+        case 'GRACE_PERIOD':
+          statusMessage =
+              'The latest renewal payment needs attention. Your existing '
+              'paid-through access remains governed by the current billing '
+              'period. Resolve the payment with Cashfree before changing plans.';
           break;
         case 'PENDING_AUTH':
           statusMessage =
