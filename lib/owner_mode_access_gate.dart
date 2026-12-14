@@ -35,9 +35,9 @@ class _OwnerModeAccessGateState extends State<OwnerModeAccessGate> {
       future: _staffModeFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Scaffold(
-            appBar: AppBar(title: Text('Checking access')),
-            body: Center(child: CircularProgressIndicator()),
+          return Scaffold(
+            appBar: AppBar(title: const Text('Checking access')),
+            body: const Center(child: CircularProgressIndicator()),
           );
         }
 
