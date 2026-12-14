@@ -11,7 +11,6 @@ import 'error_log_helper.dart';
 import 'dart:io';
 import 'secure_token_storage.dart';
 import 'timeout_config.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'comprehensive_logger.dart';
 import 'app_endpoints.dart';
 
@@ -654,38 +653,7 @@ class ApiClient {
         5; // Consider connection fresh for 5 minutes
   }
 
-  /// 🔒 NETWORK CONNECTIVITY VALIDATION: Check network before API calls
-  static Future<bool> _checkNetworkConnectivity() async {
-    // 🛡️ FIX: this used to hard-block every single API call (login,
-    // register, everything) if this check reported "no connectivity" --
-    // whether from a thrown plugin error OR a non-throwing but simply
-    // wrong 'none' result, which connectivity_plus is documented to
-    // return on some devices/VPN configurations even with full internet
-    // access (see fluttercommunity/plus_plugins issue #3810, among
-    // others). A client-side heuristic being wrong is not a good enough
-    // reason to prevent the app from ever attempting the real request.
-    // The actual HTTP call below has its own timeout/connection-error
-    // handling, which is a strictly more trustworthy signal of real
-    // reachability. This check is now purely diagnostic (logs a warning)
-    // and never blocks a request on its own.
-    try {
-      final connectivityResult = await Connectivity().checkConnectivity();
-      final isConnected = connectivityResult != ConnectivityResult.none;
-      if (!isConnected && kDebugMode) {
-        debugPrint(
-          '⚠️ Connectivity plugin reports no network (not blocking the request on this alone)',
-        );
-      }
-    } catch (e) {
-      if (kDebugMode)
-        debugPrint(
-          '⚠️ Network check error (not blocking the request on this alone): $e',
-        );
-    }
-    return true;
-  }
-
-  /// 🔒 RESPONSE VALIDATION: Validate API response structure and content
+  /// 🔒 NETWORK CONNECTIVITY VALIDATION: Check network befre and content
   static bool _validateResponse(http.Response response) {
     try {
       // Check for valid status codes
@@ -852,11 +820,6 @@ class ApiClient {
     );
 
     if (kDebugMode) debugPrint('🔵 API: Attempting POST to $path');
-
-    // 🔒 NETWORK CONNECTIVITY VALIDATION: Check network before API calls
-    if (!await _checkNetworkConnectivity()) {
-      throw Exception('No network connectivity available');
-    }
 
     // 🔒 INPUT SANITIZATION: Sanitize input before sending
     final sanitizedBody = _sanitizeInput(Map<String, dynamic>.from(body));
@@ -1377,11 +1340,6 @@ class ApiClient {
     Map<String, String> body, {
     Map<String, String>? headers,
   }) async {
-    // 🔒 NETWORK CONNECTIVITY VALIDATION: Check network before API calls
-    if (!await _checkNetworkConnectivity()) {
-      throw Exception('No network connectivity available');
-    }
-
     // 🔒 INPUT SANITIZATION: Sanitize form input before sending
     final sanitizedBody = _sanitizeFormInput(body);
     if (kDebugMode)
@@ -1494,11 +1452,6 @@ class ApiClient {
     List<http.MultipartFile>? files,
     Duration timeout = const Duration(seconds: 30),
   }) async {
-    // 🔒 NETWORK CONNECTIVITY VALIDATION: Check network before API calls
-    if (!await _checkNetworkConnectivity()) {
-      throw Exception('No network connectivity available');
-    }
-
     // 🔒 INPUT SANITIZATION: Sanitize form fields before sending
     final sanitizedFields = _sanitizeFormInput(fields);
     if (kDebugMode)
@@ -1615,11 +1568,6 @@ class ApiClient {
   }) async {
     if (kDebugMode) debugPrint('🔵 API: Attempting PUT to $path');
 
-    // 🔒 NETWORK CONNECTIVITY VALIDATION: Check network before API calls
-    if (!await _checkNetworkConnectivity()) {
-      throw Exception('No network connectivity available');
-    }
-
     // 🔒 INPUT SANITIZATION: Sanitize input before sending
     // 🔧 CRITICAL FIX: same root cause as postJson above — see that comment.
     final sanitizedBody = _sanitizeInput(Map<String, dynamic>.from(body));
@@ -1716,11 +1664,6 @@ class ApiClient {
   }) async {
     if (kDebugMode) debugPrint('🔵 API: Attempting DELETE to $path');
 
-    // 🔒 NETWORK CONNECTIVITY VALIDATION: Check network before API calls
-    if (!await _checkNetworkConnectivity()) {
-      throw Exception('No network connectivity available');
-    }
-
     if (!_rateLimiter.allowRequest(path))
       await _rateLimiter.waitIfRateLimited(path);
 
@@ -1798,11 +1741,6 @@ class ApiClient {
     );
 
     if (kDebugMode) debugPrint('🔵 API: Attempting GET to $path');
-
-    // 🔒 NETWORK CONNECTIVITY VALIDATION: Check network before API calls
-    if (!await _checkNetworkConnectivity()) {
-      throw Exception('No network connectivity available');
-    }
 
     final deviceId = await SessionManagementService.getDeviceId();
 
