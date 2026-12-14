@@ -3,9 +3,9 @@ name: Flutter CI
 on:
   workflow_dispatch:
   push:
-    branches: [ "clean-retailmind-20261023", "chore/**", "feature/**" ]
+    branches: [ "aws-staging", "clean-retailmind-20261023", "chore/**", "feature/**" ]
   pull_request:
-    branches: [ "clean-retailmind-20261023", "chore/**" ]
+    branches: [ "aws-staging", "clean-retailmind-20261023", "chore/**" ]
 
 jobs:
   build:
