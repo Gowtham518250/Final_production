@@ -132,20 +132,21 @@ class _EditableBillDraftCardState extends State<EditableBillDraftCard> {
 
   String? _phoneError() {
     final text = _customerPhone.text.trim();
-    if (text.isEmpty) return null;
-    return _phonePattern.hasMatch(text) ? null : 'Enter a valid 10-digit number';
+    if (text.isEmpty) return _showErrors ? 'Required' : null;
+    return _phonePattern.hasMatch(text)
+        ? null
+        : 'Enter a valid 10-digit number';
   }
 
   String? _customerNameError() {
     if (!_showErrors) return null;
-    final needsName = _customerPhone.text.trim().isNotEmpty &&
-        _customerName.text.trim().isEmpty &&
-        _flaggedTop.contains('customer_name');
-    return needsName ? 'Required for this phone number' : null;
+    return _customerName.text.trim().isEmpty ? 'Required' : null;
   }
 
   bool get _isValid {
-    if (_phoneError() != null) return false;
+    if (_customerName.text.trim().isEmpty || _phoneError() != null) {
+      return false;
+    }
     for (final item in _items) {
       final q = _num(item.quantity);
       final p = _num(item.price);
@@ -319,7 +320,7 @@ class _EditableBillDraftCardState extends State<EditableBillDraftCard> {
                 textCapitalization: TextCapitalization.words,
                 onChanged: (_) => setState(() {}),
                 decoration: _decoration(
-                  'Customer name (optional)',
+                  'Customer name (required)',
                   error: _customerNameError(),
                 ),
               ),
@@ -330,7 +331,7 @@ class _EditableBillDraftCardState extends State<EditableBillDraftCard> {
                 maxLength: 10,
                 onChanged: (_) => setState(() {}),
                 decoration: _decoration(
-                  'Customer phone (optional)',
+                  'Customer phone (required)',
                   error: _phoneError(),
                 ).copyWith(counterText: ''),
               ),
