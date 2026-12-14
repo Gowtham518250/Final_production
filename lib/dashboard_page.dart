@@ -6707,7 +6707,7 @@ class _DashboardPageState extends State<DashboardPage>
           mainAxisSize: MainAxisSize.min,
           children: [
             // Put language first so it is always visible on small screens
-            if (!_isStaffMode)
+            if (_staffModeLoaded && !_isStaffMode)
               _compactIconButton(
                 Icons.receipt_long_rounded,
                 'CA Export (JSON)',
@@ -6760,7 +6760,7 @@ class _DashboardPageState extends State<DashboardPage>
                 '/sales-entry',
               ).then((_) => _loadSales()),
             ),
-            if (!_isStaffMode)
+            if (_staffModeLoaded && !_isStaffMode)
               _compactIconButton(
                 Icons.upload_rounded,
                 AppLocalizations.of(context).uploadData,
@@ -6782,7 +6782,7 @@ class _DashboardPageState extends State<DashboardPage>
                 '/transactions',
               ).then((_) => _loadSales()),
             ),
-            if (!_isStaffMode)
+            if (_staffModeLoaded && !_isStaffMode)
               _compactIconButton(
                 Icons.settings_rounded,
                 AppLocalizations.of(context).settings,
@@ -13413,23 +13413,24 @@ class _DashboardPageState extends State<DashboardPage>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(
-                            minWidth: 34,
-                            minHeight: 34,
+                        if (_staffModeLoaded && !_isStaffMode)
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(
+                              minWidth: 34,
+                              minHeight: 34,
+                            ),
+                            tooltip: 'Subscription plans',
+                            onPressed: () =>
+                                Navigator.pushNamed(context, '/subscriptions'),
+                            icon: Icon(
+                              Icons.workspace_premium_rounded,
+                              color: isDark
+                                  ? const Color(0xFFA5B4FC)
+                                  : const Color(0xFF4F46E5),
+                            ),
                           ),
-                          tooltip: 'Subscription plans',
-                          onPressed: () =>
-                              Navigator.pushNamed(context, '/subscriptions'),
-                          icon: Icon(
-                            Icons.workspace_premium_rounded,
-                            color: isDark
-                                ? const Color(0xFFA5B4FC)
-                                : const Color(0xFF4F46E5),
-                          ),
-                        ),
                         if (_staffModeLoaded)
                           Padding(
                             padding: const EdgeInsets.only(right: 4),
@@ -16230,7 +16231,7 @@ class _DashboardPageState extends State<DashboardPage>
                     _showLanguageDialog();
                   },
                 ),
-                if (!_isStaffMode)
+                if (_staffModeLoaded && !_isStaffMode)
                   option(Icons.lock_clock_outlined, 'Daily Closing', () {
                     Navigator.pop(sheetContext);
                     _showDailyClosingSheet();
@@ -16291,12 +16292,13 @@ class _DashboardPageState extends State<DashboardPage>
         targetKey: _voiceBillCoachKey,
         onTap: () => _openSalesEntryFromCoach(openVoice: true),
       ),
-      DashboardActionItem(
-        icon: Icons.headset_mic_outlined,
-        label: 'Help & Support',
-        color: AppColors.upiBlue,
-        onTap: () => Navigator.pushNamed(context, '/chatbot-help'),
-      ),
+      if (_staffModeLoaded && !_isStaffMode)
+        DashboardActionItem(
+          icon: Icons.headset_mic_outlined,
+          label: 'Help & Support',
+          color: AppColors.upiBlue,
+          onTap: () => Navigator.pushNamed(context, '/chatbot-help'),
+        ),
       if (_staffModeLoaded && !_isStaffMode) ...[
         DashboardActionItem(
           icon: Icons.local_shipping_outlined,
@@ -16385,10 +16387,10 @@ class _DashboardPageState extends State<DashboardPage>
                       // reporting content so the most time-sensitive work is visible
                       // near the top of the dashboard.
                       _buildLowStockBanner(),
-                      if (!_isStaffMode && FirstReleaseFeatureFlags.onlineShopping)
+                      if (_staffModeLoaded && !_isStaffMode && FirstReleaseFeatureFlags.onlineShopping)
                         _buildPendingOnlineOrdersNotice(),
                       if (_pendingInvoices.isNotEmpty) _buildPendingInvoices(),
-                      if (!_isStaffMode) _buildModernPerformanceOverview(),
+                      if (_staffModeLoaded && !_isStaffMode) _buildModernPerformanceOverview(),
 
                       // Payment detection history is omitted from the first release.
                       if (FirstReleaseFeatureFlags.paymentDetection)
@@ -16485,9 +16487,11 @@ class _DashboardPageState extends State<DashboardPage>
                         _buildDetectionHealthIndicator(),
 
                       // 0.01 FIRST LOGIN PROFILE PROMPT
-                      if (shopName.isEmpty ||
-                          shopName == 'My Shop' ||
-                          shopName == 'AI Shop Pro') ...[
+                      if (_staffModeLoaded &&
+                          !_isStaffMode &&
+                          (shopName.isEmpty ||
+                              shopName == 'My Shop' ||
+                              shopName == 'AI Shop Pro')) ...[
                         Container(
                           margin: const EdgeInsets.only(bottom: 16),
                           padding: AppSpacing.paddingSm,
@@ -16598,13 +16602,13 @@ class _DashboardPageState extends State<DashboardPage>
                       ],
 
                       // 0.0 Daily Health Score (single owner signal)
-                      if (!_isStaffMode) _buildDailyHealthScoreCard(),
+                      if (_staffModeLoaded && !_isStaffMode) _buildDailyHealthScoreCard(),
 
                       // Today's business summary was removed to keep the dashboard lean.
-                      if (!_isStaffMode) _buildMarketingBanner(),
+                      if (_staffModeLoaded && !_isStaffMode) _buildMarketingBanner(),
 
                       // 0.4 ASK RETAIL MIND (AI NATURAL LANGUAGE QUERY)
-                      if (!_isStaffMode) ...[
+                      if (_staffModeLoaded && !_isStaffMode) ...[
                         const SizedBox(height: 12),
                         DashboardAiQueryCard(
                           onTap: () => Navigator.pushNamed(context, '/query'),
@@ -16621,7 +16625,10 @@ class _DashboardPageState extends State<DashboardPage>
                       ],
 
                       // 3. SHOP SETUP ALERT (Only if not setup AND has sales - otherwise redundant with getting started)
-                      if (!_isShopSetup && sales.isNotEmpty)
+                      if (_staffModeLoaded &&
+                          !_isStaffMode &&
+                          !_isShopSetup &&
+                          sales.isNotEmpty)
                         GestureDetector(
                           onTap: () => Navigator.pushNamed(
                             context,
@@ -16779,13 +16786,13 @@ class _DashboardPageState extends State<DashboardPage>
 
                       const SizedBox(height: AppSpacing.xs),
                       // 5. SHOP MODULES
-                      if (!_isStaffMode) ...[
+                      if (_staffModeLoaded && !_isStaffMode) ...[
                         ShopModulesSection(onModuleClosed: _loadSales),
                         const SizedBox(height: AppSpacing.md),
                       ],
 
                       // 6. OPERATIONS & REPORTS
-                      if (!_isStaffMode) ...[
+                      if (_staffModeLoaded && !_isStaffMode) ...[
                         OperationsReportsSection(
                           onShareDailyReport: _shareDailyReport,
                           onWorkerManagementClosed: _loadSales,

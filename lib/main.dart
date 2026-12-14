@@ -38,6 +38,7 @@ import 'features/billing/retailmind_subscription_page.dart';
 import 'features/billing/retailmind_feature_gate.dart';
 import 'visual_widgets.dart';
 import 'first_release_features.dart';
+import 'owner_mode_access_gate.dart';
 import 'forgot_password_page.dart';
 import 'decent_login_page.dart';
 import 'screens/owner/online_orders_tab.dart';
@@ -2239,14 +2240,18 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         },
                         '/dashboard': (context) => const DashboardPage(),
                         '/more': (context) => const MorePage(),
-                        '/enterprise-pnl': (context) =>
-                            const EnterprisePnlPage(),
+                        '/enterprise-pnl': (context) => const OwnerModeAccessGate(
+                          child: EnterprisePnlPage(),
+                        ),
                         '/purchase-orders': (context) =>
                             const PurchaseOrdersPage(),
-                        '/bank-recon': (context) => const BankReconPage(),
+                        '/bank-recon': (context) => const OwnerModeAccessGate(
+                          child: BankReconPage(),
+                        ),
                         '/gift-cards': (context) => const GiftCardsPage(),
-                        '/system-mgmt': (context) =>
-                            const SystemManagementPage(),
+                        '/system-mgmt': (context) => const OwnerModeAccessGate(
+                          child: SystemManagementPage(),
+                        ),
                         // Canonical online-order screen. Keep the legacy route name working for old navigation links.
                         '/owner-orders': (context) =>
                             const FirstReleaseUnavailablePage(
@@ -2262,28 +2267,40 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                               args is Map && args['openVoice'] == true;
                           return SalesEntryPage(openVoiceOnStart: openVoice);
                         },
-                        '/data-upload': (context) => const DataUploadPage(),
-                        '/query': (context) => RetailMindFeatureGate(
-                          featureCode: 'ai_queries',
-                          child: const AiQueryScreen(),
+                        '/data-upload': (context) => const OwnerModeAccessGate(
+                          child: DataUploadPage(),
                         ),
-                        '/ai-query': (context) => RetailMindFeatureGate(
-                          featureCode: 'ai_queries',
-                          child: const AiQueryScreen(),
+                        '/query': (context) => OwnerModeAccessGate(
+                          child: RetailMindFeatureGate(
+                            featureCode: 'ai_queries',
+                            child: const AiQueryScreen(),
+                          ),
                         ),
-                        '/ask-retail-mind': (context) => RetailMindFeatureGate(
-                          featureCode: 'ai_queries',
-                          child: const AiQueryScreen(),
+                        '/ai-query': (context) => OwnerModeAccessGate(
+                          child: RetailMindFeatureGate(
+                            featureCode: 'ai_queries',
+                            child: const AiQueryScreen(),
+                          ),
                         ),
-                        '/subscriptions': (context) =>
-                            const RetailMindSubscriptionPage(),
-                        '/billing': (context) =>
-                            const RetailMindSubscriptionPage(),
+                        '/ask-retail-mind': (context) => OwnerModeAccessGate(
+                          child: RetailMindFeatureGate(
+                            featureCode: 'ai_queries',
+                            child: const AiQueryScreen(),
+                          ),
+                        ),
+                        '/subscriptions': (context) => const OwnerModeAccessGate(
+                          child: RetailMindSubscriptionPage(),
+                        ),
+                        '/billing': (context) => const OwnerModeAccessGate(
+                          child: RetailMindSubscriptionPage(),
+                        ),
                         '/forgot-password': (context) =>
                             const ForgotPasswordPage(),
                         '/reset-password': (context) =>
                             const ResetPasswordPage(),
-                        '/shop-profile': (context) => const ShopProfilePage(),
+                        '/shop-profile': (context) => const OwnerModeAccessGate(
+                          child: ShopProfilePage(),
+                        ),
                         '/identity-verification': (context) =>
                             const _IdentityVerificationGate(),
                         '/owner-biometric-register': (context) {
@@ -2292,11 +2309,15 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                           )?.settings.arguments;
                           final fromDashboard =
                               args is Map && args['fromDashboard'] == true;
-                          return OwnerBiometricRegisterPage(
-                            openedFromDashboard: fromDashboard,
+                          return OwnerModeAccessGate(
+                            child: OwnerBiometricRegisterPage(
+                              openedFromDashboard: fromDashboard,
+                            ),
                           );
                         },
-                        '/shop-details': (context) => const ShopProfilePage(),
+                        '/shop-details': (context) => const OwnerModeAccessGate(
+                          child: ShopProfilePage(),
+                        ),
                         '/inventory': (context) => const InventoryPage(),
                         '/inventory-upload': (context) =>
                             const InventoryUploadPage(),
@@ -2334,10 +2355,15 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         // (PurchaseOrdersPage, properly backend-synced), since Dart
                         // map literals let a later key silently overwrite an earlier
                         // one. Removed here so the synced page is what actually loads.
-                        '/profit-loss': (context) => const ProfitLossPage(),
-                        '/chatbot-help': (context) => const ChatbotPage(),
-                        '/agent-control-center': (context) =>
-                            const AgentControlCenterPage(),
+                        '/profit-loss': (context) => const OwnerModeAccessGate(
+                          child: ProfitLossPage(),
+                        ),
+                        '/chatbot-help': (context) => const OwnerModeAccessGate(
+                          child: ChatbotPage(),
+                        ),
+                        '/agent-control-center': (context) => const OwnerModeAccessGate(
+                          child: AgentControlCenterPage(),
+                        ),
                         '/worker-management': (context) {
                           final args = ModalRoute.of(
                             context,
@@ -2345,18 +2371,23 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                           final openAddWorker =
                               args is Map &&
                               args['openAddWorkerOnLoad'] == true;
-                          return WorkerManagementPage(
-                            openAddWorkerOnLoad: openAddWorker,
+                          return OwnerModeAccessGate(
+                            child: WorkerManagementPage(
+                              openAddWorkerOnLoad: openAddWorker,
+                            ),
                           );
                         },
                         '/expense': (context) => const ExpenseTrackerPage(),
                         '/gift-card': (context) => const GiftCardPage(),
-                        '/retail-intelligence': (context) =>
-                            const RetailIntelligencePage(),
+                        '/retail-intelligence': (context) => const OwnerModeAccessGate(
+                          child: RetailIntelligencePage(),
+                        ),
                         '/whatsapp-orders': (context) =>
                             const WhatsAppOrderPage(),
                         '/closing': (context) => const DayClosingPage(),
-                        '/analytics': (context) => const AnalyticsDashboard(),
+                        '/analytics': (context) => const OwnerModeAccessGate(
+                          child: AnalyticsDashboard(),
+                        ),
                         '/khata': (context) => const KhataPage(),
                         '/recent-transactions': (context) =>
                             const RecentTransactionsPage(),
@@ -2375,16 +2406,22 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         // ),
                         // '/hybrid-accuracy-test': (context) => const HybridAccuracyTestPage(), // disabled for build
                         // '/mass-payment-test': (context) => const MassPaymentTestPage(), // disabled for build
-                        '/enterprise': (context) =>
-                            const EnterpriseControlPanel(),
+                        '/enterprise': (context) => const OwnerModeAccessGate(
+                          child: EnterpriseControlPanel(),
+                        ),
                         '/home-screen-widget': (context) =>
                             const HomeScreenWidgetPage(),
                         '/festival-alerts': (context) =>
                             const FestivalAlertsPage(),
-                        '/my-shops': (context) => const MyShopsPage(),
-                        '/delete-account': (context) =>
-                            const DeleteAccountPage(),
-                        '/email-setup': (context) => const EmailSetupPage(),
+                        '/my-shops': (context) => const OwnerModeAccessGate(
+                          child: MyShopsPage(),
+                        ),
+                        '/delete-account': (context) => const OwnerModeAccessGate(
+                          child: DeleteAccountPage(),
+                        ),
+                        '/email-setup': (context) => const OwnerModeAccessGate(
+                          child: EmailSetupPage(),
+                        ),
                       };
                       if (!kIsWeb) {
                         routes['/qr-scanner'] = (context) =>
