@@ -278,6 +278,7 @@ class SyncService {
         'invoice.deleted',
         'payment.updated',
         'order.status_changed',
+        'khata.changed',
       };
 
       // Bound network work per pulse on low-memory / mobile connections. If
@@ -1350,6 +1351,136 @@ class SyncService {
           e,
           StackTrace.current,
           context: 'SyncService.downloadSales',
+        );
+      }
+
+      // 4. Download the canonical legacy Khata ledger snapshot.
+      // Agent-confirmed credits update khata_balances rather than invoices;
+      // keep the offline-first Khata cache in sync with that server ledger.
+      try {
+        final token = await SecureTokenStorage.getToken() ?? '';
+        if (token.isNotEmpty) {
+          final response = await ApiClient.getJson(
+            '/api/khata/customers',
+            headers: {'Authorization': 'Bearer $token'},
+          ).timeout(const Duration(seconds: 8));
+
+          if (response.statusCode == 200) {
+            final decoded = jsonDecode(response.body);
+            final rawCustomers = decoded is Map ? decoded['customers'] : null;
+            if (rawCustomers is List) {
+              final balances = await LocalStorageService.loadKhataBalances();
+              final localCustomers = await LocalStorageService.loadLocalCustomers();
+              var balancesChanged = false;
+              var customersChanged = false;
+
+              String normalizePhone(dynamic value) {
+                var digits = (value?.toString() ?? '')
+                    .replaceAll(RegExp(r'[^0-9]'), '');
+                if (digits.length == 12 && digits.startsWith('91')) {
+                  digits = digits.substring(2);
+                } else if (digits.length == 11 && digits.startsWith('0')) {
+                  digits = digits.substring(1);
+                }
+                return digits.length == 10 &&
+                        RegExp(r'^[6-9][0-9]{9}$').hasMatch(digits)
+                    ? digits
+                    : '';
+              }
+
+              const genericNames = {
+                '',
+                'customer',
+                'new khata customer',
+                'unknown',
+                'unknown customer',
+                'cash customer',
+                'walk-in customer',
+              };
+
+              for (final raw in rawCustomers) {
+                if (raw is! Map) continue;
+                final row = Map<String, dynamic>.from(raw);
+                final phone = normalizePhone(
+                  row['customer_phone'] ?? row['phone'],
+                );
+                if (phone.isEmpty) continue;
+
+                final rawBalance = row['khata_balance'] ?? row['balance'] ?? 0;
+                final balance = rawBalance is num
+                    ? rawBalance.toDouble()
+                    : double.tryParse(rawBalance.toString()) ?? 0.0;
+                if (!balance.isFinite) continue;
+                if (balances[phone] != balance) {
+                  balances[phone] = balance;
+                  balancesChanged = true;
+                }
+
+                final name = (row['customer_name'] ?? row['name'] ?? '')
+                    .toString()
+                    .trim();
+                if (name.isEmpty) continue;
+
+                final localIndex = localCustomers.indexWhere((candidate) {
+                  if (candidate is! Map) return false;
+                  return normalizePhone(
+                        candidate['phone'] ?? candidate['customer_phone'],
+                      ) ==
+                      phone;
+                });
+
+                if (localIndex < 0) {
+                  localCustomers.add({
+                    'id': row['customer_id'] ?? row['id'],
+                    'customer_id': row['customer_id'] ?? row['id'],
+                    'name': name,
+                    'customer_name': name,
+                    'phone': phone,
+                    'customer_phone': phone,
+                  });
+                  customersChanged = true;
+                } else {
+                  final existing = Map<String, dynamic>.from(
+                    localCustomers[localIndex] as Map,
+                  );
+                  final existingName =
+                      (existing['name'] ?? existing['customer_name'] ?? '')
+                          .toString()
+                          .trim()
+                          .toLowerCase();
+                  if (genericNames.contains(existingName)) {
+                    existing
+                      ..['name'] = name
+                      ..['customer_name'] = name
+                      ..['phone'] = phone
+                      ..['customer_phone'] = phone;
+                    localCustomers[localIndex] = existing;
+                    customersChanged = true;
+                  }
+                }
+              }
+
+              if (balancesChanged) {
+                await LocalStorageService.saveKhataBalances(balances);
+              }
+              if (customersChanged) {
+                await LocalStorageService.saveLocalCustomers(localCustomers);
+              }
+              if (balancesChanged || customersChanged) {
+                _refreshNotifier.add(null);
+              }
+            }
+          } else if (kDebugMode) {
+            debugPrint(
+              '⚠️ Khata snapshot fetch returned \${response.statusCode}',
+            );
+          }
+        }
+      } catch (e) {
+        await ErrorLogHelper.logException(
+          e,
+          StackTrace.current,
+          context: 'SyncService.downloadKhataLedger',
         );
       }
 
