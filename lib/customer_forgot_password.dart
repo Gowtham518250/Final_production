@@ -97,6 +97,7 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
     try {
       _customerResetToken = null;
       final result = await OTPService.requestCustomerPasswordResetOTP(email);
+      if (!mounted) return;
 
       setState(() {
         _isLoading = false;
@@ -119,9 +120,10 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
         HapticFeedback.heavyImpact();
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _error = 'Failed to send OTP: $e';
+        _error = 'Unable to send OTP. Please try again.';
       });
       HapticFeedback.heavyImpact();
     }
@@ -148,6 +150,7 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
         email,
         otp,
       );
+      if (!mounted) return;
 
       setState(() {
         _isLoading = false;
@@ -167,9 +170,10 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
         HapticFeedback.heavyImpact();
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _error = 'Failed to verify OTP: $e';
+        _error = 'Unable to verify the OTP. Please try again.';
       });
       HapticFeedback.heavyImpact();
     }
@@ -372,18 +376,24 @@ class _CustomerForgotPasswordPageState extends State<CustomerForgotPasswordPage>
           TextButton(
             onPressed: _timerSeconds == 0
                 ? () async {
+                    _customerResetToken = null;
+                    for (final controller in _otpControllers) {
+                      controller.clear();
+                    }
                     final result =
                         await OTPService.requestCustomerPasswordResetOTP(
                           _emailController.text.trim(),
                         );
+                    if (!mounted) return;
                     if (result['success'] == true) {
                       _startTimer();
                       setState(() => _error = null);
+                      _otpFocusNodes[0].requestFocus();
                     } else {
                       setState(
                         () => _error =
                             result['message']?.toString() ??
-                            'Failed to resend OTP',
+                            'Unable to resend OTP. Please try again.',
                       );
                     }
                   }
