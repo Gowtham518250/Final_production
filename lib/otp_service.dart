@@ -268,9 +268,7 @@ class OTPService {
   }
 
   /// Requests a customer-only password-reset OTP.
-  ///
-  /// The backend intentionally returns the same public response for known and
-  /// unknown customer emails to prevent account enumeration.
+  /// The backend uses a generic response to prevent account enumeration.
   static Future<Map<String, dynamic>> requestCustomerPasswordResetOTP(
     String email,
   ) async {
@@ -288,8 +286,7 @@ class OTPService {
         await _markOtpSent(normalizedEmail);
         return {
           'success': true,
-          'message':
-              'If this email belongs to an active customer account, a password-reset code has been sent.',
+          'message': 'If this email belongs to an active customer account, a password-reset code has been sent.',
         };
       }
       return _errorFromResponse(
@@ -297,11 +294,7 @@ class OTPService {
         'Unable to request a customer password reset. Please try again.',
       );
     } catch (error) {
-      if (kDebugMode) {
-        debugPrint(
-          'Customer OTP request failed (error_type: ${error.runtimeType})',
-        );
-      }
+      if (kDebugMode) debugPrint('Customer OTP request failed: request error');
       return {
         'success': false,
         'message': 'Unable to request a password reset. Please try again.',
@@ -310,150 +303,14 @@ class OTPService {
   }
 
   /// Verifies the customer OTP and returns the one-time reset token.
-  /// The token is kept in widget memory and is never persisted in preferences.
+  /// The caller keeps the token in widget memory only.
   static Future<Map<String, dynamic>> verifyCustomerPasswordResetOTP(
     String email,
     String otp,
   ) async {
     final normalizedEmail = email.trim().toLowerCase();
     final normalizedOtp = otp.trim();
-    if (normalizedEmail.isEmpty || !RegExp(r'^\\d{6}    String? title,
-    String? bodyText,
-  }) async {
-    final normalizedEmail = email.trim().toLowerCase();
-    if (normalizedEmail.isEmpty) {
-      return {'success': false, 'message': 'Email is required'};
-    }
-
-    try {
-      final response = await ApiClient.postJson('/auth/send-otp', {
-        'email': normalizedEmail,
-        'purpose': title ?? 'Verification',
-      });
-
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        await _markOtpSent(normalizedEmail);
-        return {
-          'success': true,
-          'message': 'OTP sent. Check your email inbox and spam folder.',
-        };
-      }
-
-      return _errorFromResponse(response, 'Failed to send OTP.');
-    } catch (e) {
-      if (kDebugMode) debugPrint('❌ OTP request failed: $e');
-      return {
-        'success': false,
-        'message': 'Unable to send OTP. Please try again.',
-      };
-    }
-  }
-
-  static Future<Map<String, dynamic>> verifyOTP(
-    String email,
-    String enteredOTP,
-  ) async {
-    final normalizedEmail = email.trim().toLowerCase();
-    final code = enteredOTP.trim();
-
-    if (!RegExp(r'^\d{6}$').hasMatch(code)) {
-      return {'success': false, 'message': 'OTP must be 6 digits'};
-    }
-
-    try {
-      final response = await ApiClient.postJson('/auth/verify-otp', {
-        'email': normalizedEmail,
-        'otp': code,
-      });
-
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        await _clearLocalOtpTimer();
-        return {'success': true, 'message': 'OTP verified successfully.'};
-      }
-
-      return _errorFromResponse(response, 'Invalid or expired OTP.');
-    } catch (e) {
-      if (kDebugMode) debugPrint('❌ OTP verification failed: $e');
-      return {
-        'success': false,
-        'message': 'Unable to verify OTP. Please try again.',
-      };
-    }
-  }
-
-  static Future<Map<String, dynamic>> sendPasswordResetOTP(String email) async {
-    final normalizedEmail = email.trim().toLowerCase();
-    if (normalizedEmail.isEmpty) {
-      return {'success': false, 'message': 'Email is required'};
-    }
-
-    try {
-      final response = await ApiClient.postJson(
-        '/auth/request-password-reset-otp',
-        {'email': normalizedEmail},
-      );
-
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        await _markOtpSent(normalizedEmail);
-        return {
-          'success': true,
-          'message': 'OTP sent. Check your email inbox and spam folder.',
-        };
-      }
-
-      return _errorFromResponse(response, 'Failed to send reset OTP.');
-    } catch (e) {
-      if (kDebugMode) {
-        debugPrint('❌ Password-reset OTP request failed: $e');
-      }
-      return {
-        'success': false,
-        'message': 'Unable to send reset OTP. Please try again.',
-      };
-    }
-  }
-
-  static Future<Map<String, dynamic>> verifyPasswordResetOTP(
-    String email,
-    String enteredOTP,
-  ) async {
-    final normalizedEmail = email.trim().toLowerCase();
-    final code = enteredOTP.trim();
-
-    if (!RegExp(r'^\d{6}$').hasMatch(code)) {
-      return {'success': false, 'message': 'OTP must be 6 digits'};
-    }
-
-    try {
-      final response = await ApiClient.postJson('/auth/check-reset-otp', {
-        'email': normalizedEmail,
-        'otp': code,
-      });
-
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        return {'success': true, 'message': 'OTP verified successfully.'};
-      }
-
-      return _errorFromResponse(response, 'Invalid or expired reset OTP.');
-    } catch (e) {
-      if (kDebugMode) debugPrint('❌ Reset OTP verification failed: $e');
-      return {
-        'success': false,
-        'message': 'Unable to verify reset OTP. Please try again.',
-      };
-    }
-  }
-
-  static Future<Map<String, dynamic>> resendOTP(String email) {
-    return sendOTPToEmail(
-      email,
-      title: 'Retail Mind Verification',
-      bodyText:
-          'A new verification code was requested. Use the latest OTP below.',
-    );
-  }
-}
-).hasMatch(normalizedOtp)) {
+    if (normalizedEmail.isEmpty || !RegExp(r'^[0-9]{6}$').hasMatch(normalizedOtp)) {
       return {'success': false, 'message': 'Enter a valid 6-digit OTP.'};
     }
 
@@ -480,11 +337,7 @@ class OTPService {
         'Invalid or expired OTP. Request a new code.',
       );
     } catch (error) {
-      if (kDebugMode) {
-        debugPrint(
-          'Customer OTP verification failed (error_type: ${error.runtimeType})',
-        );
-      }
+      if (kDebugMode) debugPrint('Customer OTP verification failed: request error');
       return {
         'success': false,
         'message': 'Unable to verify the OTP. Please try again.',
@@ -528,18 +381,13 @@ class OTPService {
         'Unable to reset the password. Request a new OTP and try again.',
       );
     } catch (error) {
-      if (kDebugMode) {
-        debugPrint(
-          'Customer password reset failed (error_type: ${error.runtimeType})',
-        );
-      }
+      if (kDebugMode) debugPrint('Customer password reset failed: request error');
       return {
         'success': false,
         'message': 'Unable to reset the password. Please try again.',
       };
     }
   }
-
   static Future<Map<String, dynamic>> sendOTPToEmail(
     String email, {
     String? title,
