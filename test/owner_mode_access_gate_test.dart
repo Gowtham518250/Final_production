@@ -31,6 +31,28 @@ void main() {
     );
   });
 
+  testWidgets('Separate WORKER login cannot open an owner-only route', (
+    tester,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('user_role', 'WORKER');
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: OwnerModeAccessGate(
+          child: Text('Private owner screen'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Private owner screen'), findsNothing);
+    expect(
+      find.text('This section is available only in Owner Mode.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('Owner Mode can open an owner-only route', (tester) async {
     await ScopedSharedPreferences.setBool('is_staff_mode', false);
 
