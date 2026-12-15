@@ -459,11 +459,97 @@ class _ChatbotPageState extends State<ChatbotPage> {
       return;
     }
 
+    final rawPreview = action['preview'];
+    final preview = rawPreview is Map
+        ? Map<String, dynamic>.from(rawPreview)
+        : <String, dynamic>{};
+    final actionType = (preview['operation'] ?? action['action_type'] ?? '')
+        .toString()
+        .toUpperCase();
+    final requiresWorkerPin = actionType == 'CREATE_WORKER' ||
+        preview['worker_pin_required'] == true;
+    String? workerPin;
+    if (requiresWorkerPin) {
+      final pinController = TextEditingController();
+      final enteredPin = await showDialog<String>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) {
+          var invalid = false;
+          return StatefulBuilder(
+            builder: (context, setDialogState) => AlertDialog(
+              title: const Text('Set worker attendance PIN'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Enter a new 4-digit PIN for this worker. It is sent with confirmation and is never added to the chat.',
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: pinController,
+                    autofocus: true,
+                    obscureText: true,
+                    keyboardType: TextInputType.number,
+                    maxLength: 4,
+                    textInputAction: TextInputAction.done,
+                    decoration: InputDecoration(
+                      labelText: '4-digit PIN',
+                      errorText: invalid ? 'Enter exactly 4 digits.' : null,
+                      counterText: '',
+                      border: const OutlineInputBorder(),
+                    ),
+                    onChanged: (_) {
+                      if (invalid) setDialogState(() => invalid = false);
+                    },
+                    onSubmitted: (value) {
+                      final normalized = value.trim();
+                      final valid = normalized.length == 4 &&
+                          normalized.codeUnits.every((digit) => digit >= 48 && digit <= 57);
+                      if (valid) {
+                        Navigator.of(dialogContext).pop(normalized);
+                      } else {
+                        setDialogState(() => invalid = true);
+                      }
+                    },
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: () {
+                    final normalized = pinController.text.trim();
+                    final valid = normalized.length == 4 &&
+                        normalized.codeUnits.every((digit) => digit >= 48 && digit <= 57);
+                    if (valid) {
+                      Navigator.of(dialogContext).pop(normalized);
+                    } else {
+                      setDialogState(() => invalid = true);
+                    }
+                  },
+                  child: const Text('Continue'),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+      pinController.dispose();
+      if (enteredPin == null) return;
+      workerPin = enteredPin;
+    }
+
     setState(() => _busyActionIds.add(actionId));
     try {
       final result = await AgentAssistantService.confirmAction(
         actionId: actionId,
         previewHash: previewHash,
+        workerPin: workerPin,
       );
       if (!mounted) return;
       setState(() {
@@ -537,6 +623,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
         .toUpperCase();
     final operation = rawOperation.replaceAll('_', ' ');
     final isBill = rawOperation == 'CREATE_INVOICE';
+    final requiresWorkerPin =
+        rawOperation == 'CREATE_WORKER' || preview['worker_pin_required'] == true;
     final isBusy = _busyActionIds.contains(actionId);
 
     final (IconData opIcon, Color opColor) = () {
@@ -885,6 +973,22 @@ class _ChatbotPageState extends State<ChatbotPage> {
             ),
           ],
           const SizedBox(height: 12),
+          if (requiresWorkerPin)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  const Icon(Icons.lock_outline_rounded, size: 14, color: Color(0xFF0D9488)),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'A new 4-digit attendance PIN is collected securely when you confirm this worker.',
+                      style: GoogleFonts.poppins(color: subInk, fontSize: 9.5),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           Row(
             children: [
               Expanded(
