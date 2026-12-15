@@ -3024,7 +3024,7 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
     } catch (error, stackTrace) {
       final detail = error
           .toString()
-          .replaceFirst(RegExp(r'^(?:Bad state|Exception):\\s*'), '')
+          .replaceFirst(RegExp(r'^(?:Bad state|Exception):\s*'), '')
           .trim();
       final message = detail.isNotEmpty
           ? detail
