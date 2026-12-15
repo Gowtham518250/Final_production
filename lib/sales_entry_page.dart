@@ -942,15 +942,13 @@ class _SalesEntryPageState extends State<SalesEntryPage>
   // â”€â”€ Payment mode â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   bool _isOnlinePayment = false; // false = cash/offline, true = online/UPI
   bool _paymentConfirmed = false; // only allow bill after this
-  /// True only after the cashier explicitly overrides auto-detect.
-  /// This is not UPI/SMS proof and must be stored as a manual audit mark.
+  /// True only after the cashier manually confirms receipt after checking
+  /// the external UPI/bank app. This is a manual audit mark, not auto-verification.
   bool _cashierManualOverride = false;
   bool _posHighContrast = false;
-  // Optimistic defaults so the permission prompt does not flash before the
-  // initial notification/SMS permission checks complete.
+  // Payment-detection permissions are not requested in the first release.
   double _paidAmount = 0.0; // Actual amount received via UPI/Cash
   double _cashTendered = 0.0; // Cash given by customer for change calculation
-  double? _pendingDetectedPaymentAmount;
   Uint8List? _paymentQrBytes; // QR image from SharedPreferences
   String? _upiId; // Textual UPI ID for dynamic QR
   String? _shopNameForDynamicQr; // Name for the VPA tag
@@ -3741,7 +3739,6 @@ class _SalesEntryPageState extends State<SalesEntryPage>
           if (freshTotal > 0) {
             _isOnlinePayment = true;
           }
-          _pendingDetectedPaymentAmount = null;
 
           // Add to History (keep last 5)
           _recentHistory.insert(0, event);
@@ -4883,7 +4880,6 @@ class _SalesEntryPageState extends State<SalesEntryPage>
       _borrowWaitingForCustomer = false;
       _paidAmount = 0;
       _cashTendered = 0;
-      _pendingDetectedPaymentAmount = null;
       _paymentConfirmed = false;
       _cashierManualOverride = false;
       // FIX-UPI-LOOP: Reset to Cash mode on new bill so the UPI waiting UI doesn't
@@ -7137,17 +7133,6 @@ class _SalesEntryPageState extends State<SalesEntryPage>
               ],
             ),
           ),
-          if (_pendingDetectedPaymentAmount != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            LiveTranslatedText(
-              'Detected ₹${_pendingDetectedPaymentAmount!.toStringAsFixed(2)} — verifying; not counted as received yet.',
-              style: GoogleFonts.poppins(
-                fontSize: 11,
-                color: const Color(0xFF92400E),
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
           const SizedBox(height: 12),
           // â”€â”€ Compact metadata row â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
           Row(
@@ -8020,8 +8005,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       }
                       _paidAmount = 0;
                       _cashTendered = 0;
-                      _pendingDetectedPaymentAmount = null;
-                      _paymentConfirmed = false;
+                                  _paymentConfirmed = false;
                       _cashierManualOverride = false;
                       message = '';
                       calculateTotal();
@@ -8310,10 +8294,10 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         context: context,
                         builder: (dialogContext) => AlertDialog(
                           title: const LiveTranslatedText(
-                            'Cashier override — not UPI verified',
+                            'Confirm payment manually',
                           ),
                           content: const LiveTranslatedText(
-                            'This marks the bill paid by cashier authority only. It is not a detected UPI or SMS payment. Continue?',
+                            'Check your UPI or bank app and confirm the amount has been received before continuing. Retail Mind does not verify UPI payments automatically.',
                           ),
                           actions: [
                             TextButton(
@@ -8325,7 +8309,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                               onPressed: () =>
                                   Navigator.pop(dialogContext, true),
                               child: const LiveTranslatedText(
-                                'Record cashier override',
+                                'Mark as paid',
                               ),
                             ),
                           ],
@@ -8336,13 +8320,12 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         _paymentConfirmed = true;
                         _cashierManualOverride = true;
                         _paidAmount = totalAmount;
-                        message =
-                            'Cashier override recorded (not UPI verified)';
+                        message = 'Payment marked as received manually';
                       });
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: LiveTranslatedText(
-                            'Cashier override recorded. This is not an automatically verified UPI payment.',
+                            'Payment marked as received manually. Verify the amount in your UPI app before continuing.',
                           ),
                         ),
                       );
@@ -8362,7 +8345,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         ),
                       ),
                       child: LiveTranslatedText(
-                        'Cashier override (not UPI verified)',
+                        'Mark as paid manually',
                         style: GoogleFonts.poppins(
                           fontSize: 11,
                           color: const Color(0xFFB45309),
@@ -8474,38 +8457,6 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                       style: GoogleFonts.poppins(
                         color: const Color(0xFF22C55E).withValues(alpha: 0.8),
                         fontSize: 11,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            if (_isOnlinePayment && _upiId == null)
-              const SizedBox(height: 10),
-            if (_isOnlinePayment && _upiId == null)
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.amber.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(AppRadii.input),
-                  border: Border.all(
-                    color: Colors.amber.withValues(alpha: 0.3),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.info_outline,
-                      color: Colors.amber,
-                      size: 16,
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Expanded(
-                      child: LiveTranslatedText(
-                        'No payment QR uploaded. Go to Dashboard → Receive Payment to add your QR.',
-                        style: GoogleFonts.poppins(
-                          color: Colors.amber,
-                          fontSize: 11,
-                        ),
                       ),
                     ),
                   ],

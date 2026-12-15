@@ -31,6 +31,10 @@ void main() {
         source,
         isNot(contains('Use the Android app to auto-detect UPI.')),
       );
+      expect(source, isNot(contains('Detected ₹')));
+      expect(source, isNot(contains('_pendingDetectedPaymentAmount')));
+      expect(source, contains('Mark as paid manually'));
+      expect(source, contains('Confirm payment manually'));
     },
   );
 }
