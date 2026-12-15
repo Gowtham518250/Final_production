@@ -3022,8 +3022,11 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
         );
       }
     } catch (error, stackTrace) {
-      final detail = error.toString().replaceFirst('Bad state: ', '').trim();
-      final message = detail.isNotEmpty && !detail.startsWith('Exception:')
+      final detail = error
+          .toString()
+          .replaceFirst(RegExp(r'^(?:Bad state|Exception):\\s*'), '')
+          .trim();
+      final message = detail.isNotEmpty
           ? detail
           : 'Cloud voice recognition failed. Check your internet connection and try again.';
       if (mounted) {
