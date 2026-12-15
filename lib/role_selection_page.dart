@@ -227,25 +227,25 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
 
       if (!mounted || result == null || result.length != 4) return;
 
-      Map<String, dynamic>? matchedWorker;
-      for (final item in workers) {
-        if (item is! Map) continue;
-        final pin = item['pin']?.toString().trim() ?? '';
-        if (pin.isNotEmpty && pin == result) {
-          matchedWorker = Map<String, dynamic>.from(item);
-          break;
-        }
-      }
+      // PINs are never included in the public worker roster or cached locally.
+      // Verify against the authenticated owner's shop on the backend instead.
+      final verification = await WorkerVerificationPolicy.verifyPin(
+        pin: result,
+      );
+      if (!mounted) return;
 
+      final matchedWorker = verification.worker;
       if (matchedWorker == null) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: LiveTranslatedText('❌ Invalid Staff PIN'),
-              backgroundColor: Colors.redAccent,
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: LiveTranslatedText(
+              verification.message.isEmpty
+                  ? 'Unable to verify Staff PIN. Please try again.'
+                  : verification.message,
             ),
-          );
-        }
+            backgroundColor: Colors.redAccent,
+          ),
+        );
         return;
       }
 
