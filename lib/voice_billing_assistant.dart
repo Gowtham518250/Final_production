@@ -3245,12 +3245,16 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
       }
     } catch (e, stackTrace) {
       _pendingSttWarning = null;
+      final detail = e.toString().replaceFirst(RegExp(r'^(?:Bad state|Exception):\\s*'), '').trim();
+      final message = detail.isNotEmpty
+          ? detail
+          : 'Voice processing failed. Please retry.';
       if (mounted) {
         setState(() {
           _isProcessing = false;
-          _parseWarnings = ['Voice processing failed. Please retry.'];
+          _parseWarnings = [message];
         });
-        _showSnack('Voice processing failed. Please retry.', isError: true);
+        _showSnack(message, isError: true);
       }
       if (kDebugMode) {
         debugPrint('🎙️ [VoiceBilling] processing failed: $e');
