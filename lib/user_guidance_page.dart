@@ -694,7 +694,7 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                   ),
                   child: ClipOval(
                     child: Image.asset(
-                      'assets/guidance_guided.png',
+                      'assets/shop_keeper.png',
                       fit: BoxFit.cover,
                       alignment: Alignment.center,
                       cacheWidth: 320,
