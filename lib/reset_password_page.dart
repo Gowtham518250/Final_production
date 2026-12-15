@@ -1,10 +1,6 @@
 import 'live_translated_text.dart';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'api_client.dart';
 import 'app_localizations.dart';
-import 'dart:convert';
-import 'email_sender_service.dart';
 import 'otp_service.dart';
 
 class ResetPasswordPage extends StatefulWidget {
@@ -41,146 +37,58 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   /// remains frontend-owned through the configured Gmail SMTP sender.
   Future<void> sendResetOTP() async {
     final email = emailController.text.trim();
-
-    if (email.isEmpty) {
-      setState(() => errorMessage = 'Please enter email');
+    if (email.isEmpty || !RegExp(r'^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$').hasMatch(email)) {
+      setState(() => errorMessage = 'Please enter a valid email');
       return;
     }
-
-    setState(() {
-      isLoading = true;
-      errorMessage = '';
-      successMessage = '';
-    });
-
+    setState(() { isLoading = true; errorMessage = ''; successMessage = ''; });
     try {
-      final result = await OTPService.sendPasswordResetOTP(email);
-
+      final result = await OTPService.requestPasswordResetOTP(email);
       if (!mounted) return;
-
       if (result['success'] == true) {
-        setState(() {
-          otpSent = true;
-          successMessage =
-              result['message']?.toString() ??
-              'OTP sent. Check your inbox and spam folder.';
-        });
+        setState(() { otpSent = true; successMessage = 'If the account exists, a reset code has been sent.'; });
       } else {
-        setState(() {
-          errorMessage =
-              result['message']?.toString() ?? 'Failed to send reset OTP.';
-        });
+        setState(() => errorMessage = result['message']?.toString() ?? 'Unable to request a reset code.');
       }
-    } catch (e) {
-      if (mounted) {
-        setState(() => errorMessage = 'Failed to send reset OTP: $e');
-      }
+    } catch (_) {
+      if (mounted) setState(() => errorMessage = 'Unable to request a reset code. Please try again.');
     } finally {
-      if (mounted) {
-        setState(() => isLoading = false);
-      }
+      if (mounted) setState(() => isLoading = false);
     }
   }
 
-  /// Step 2: Verify the password-reset OTP, then use it to change the password.
   Future<void> resetPassword() async {
     final email = emailController.text.trim();
     final otp = otpController.text.trim();
     final newPass = newPasswordController.text;
     final confirmPass = confirmPasswordController.text;
-
-    if (email.isEmpty ||
-        otp.isEmpty ||
-        newPass.isEmpty ||
-        confirmPass.isEmpty) {
-      setState(() => errorMessage = 'All fields are required');
+    if (!RegExp(r'^\\d{6}$').hasMatch(otp)) {
+      setState(() => errorMessage = 'Enter the 6-digit OTP');
       return;
     }
-
+    if (newPass.length < 8 || newPass.length > 128 || newPass.trim().isEmpty) {
+      setState(() => errorMessage = 'Password must be between 8 and 128 characters');
+      return;
+    }
     if (newPass != confirmPass) {
-      setState(() => errorMessage = '❌ Passwords do not match');
+      setState(() => errorMessage = 'Passwords do not match');
       return;
     }
-
-    if (newPass.length < 8 ||
-        !RegExp(r'[A-Z]').hasMatch(newPass) ||
-        !RegExp(r'[a-z]').hasMatch(newPass) ||
-        !RegExp(r'\d').hasMatch(newPass)) {
-      setState(
-        () => errorMessage =
-            'Password must be at least 8 characters and contain uppercase, lowercase, and a number.',
-      );
-      return;
-    }
-
-    setState(() {
-      isLoading = true;
-      errorMessage = '';
-      successMessage = '';
-    });
-
+    setState(() { isLoading = true; errorMessage = ''; successMessage = ''; });
     try {
-      // Local OTP verification + hardened backend authorization.
-      final verifyResult = await OTPService.verifyPasswordResetOTP(email, otp);
-
+      final result = await OTPService.completePasswordReset(email: email, otp: otp, newPassword: newPass);
       if (!mounted) return;
-
-      if (verifyResult['success'] != true) {
-        setState(() {
-          errorMessage =
-              verifyResult['message']?.toString() ?? 'Invalid or expired OTP.';
-        });
-        return;
-      }
-
-      // OTP is generated and verified locally first. The backend then
-      // performs the actual password write and re-validates the OTP.
-      final response = await ApiClient.postJson('/auth/verify-reset-otp', {
-        'email': email,
-        'otp': otp,
-        'password': newPass,
-      });
-
-      if (!mounted) return;
-
-      if (response.statusCode == 200) {
-        await OTPService.clearResetState();
-
-        setState(() {
-          successMessage =
-              '✅ Password reset successful! Redirecting to login...';
-        });
-
-        await Future.delayed(const Duration(seconds: 1));
-
-        if (mounted) {
-          Navigator.of(
-            context,
-          ).pushNamedAndRemoveUntil('/login', (route) => false);
-        }
+      if (result['success'] == true) {
+        setState(() => successMessage = 'Password reset successful! Redirecting to login...');
+        await Future.delayed(const Duration(seconds: 2));
+        if (mounted) Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
       } else {
-        Map<String, dynamic> data = {};
-        try {
-          final decoded = json.decode(response.body);
-          if (decoded is Map<String, dynamic>) {
-            data = decoded;
-          }
-        } catch (_) {}
-
-        setState(() {
-          errorMessage =
-              data['detail']?.toString() ??
-              'Password reset failed. Please request a new OTP.';
-        });
+        setState(() => errorMessage = result['message']?.toString() ?? 'Invalid or expired code.');
       }
-    } catch (e) {
-      if (mounted) {
-        setState(() => errorMessage = '❌ Password reset failed: $e');
-      }
+    } catch (_) {
+      if (mounted) setState(() => errorMessage = 'Unable to reset password. Please try again.');
     } finally {
-      if (mounted) {
-        setState(() => isLoading = false);
-      }
+      if (mounted) setState(() => isLoading = false);
     }
   }
 
