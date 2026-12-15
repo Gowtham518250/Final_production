@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -29,6 +30,19 @@ class WorkerRosterSnapshot {
     if (isAuthoritative && workers != null) return false;
     return null;
   }
+}
+
+/// Result of an online worker-PIN verification request.
+class WorkerPinVerificationResult {
+  const WorkerPinVerificationResult({
+    this.worker,
+    this.message = '',
+  });
+
+  final Map<String, dynamic>? worker;
+  final String message;
+
+  bool get isVerified => worker != null;
 }
 
 /// Centralized worker-roster policy used to decide whether Staff PIN
@@ -94,6 +108,163 @@ class WorkerVerificationPolicy {
 
     final cached = await _readCachedRoster(userId);
     return WorkerRosterSnapshot(workers: cached, isAuthoritative: false);
+  }
+
+  /// Verify a PIN online. A roster cache is only for displaying worker metadata;
+  /// it is never an authentication source.
+  static Future<WorkerPinVerificationResult> verifyPin({
+    required String pin,
+  }) async {
+    final candidate = pin.trim();
+    if (!RegExp(r'^[0-9]{4}
+    dynamic listValue;
+    if (decoded is List) {
+      listValue = decoded;
+    } else if (decoded is Map && decoded['workers'] is List) {
+      listValue = decoded['workers'];
+    } else if (decoded is Map && decoded['data'] is List) {
+      listValue = decoded['data'];
+    } else {
+      return null;
+    }
+
+    final rows = List<dynamic>.from(listValue as List);
+    if (rows.any((row) => row is! Map)) return null;
+    return rows
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList(growable: false);
+  }
+
+  static Future<void> _cacheRoster(
+    int userId,
+    List<Map<String, dynamic>> workers,
+  ) async {
+    try {
+      final encoded = jsonEncode(workers);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        WorkerLocalStorage.getWorkerPreferenceKey(userId),
+        encoded,
+      );
+      await prefs.setString(
+        WorkerLocalStorage.getLegacyWorkerKey(userId),
+        encoded,
+      );
+      // Cache public worker metadata only. Staff PIN verification always goes
+      // to the backend and never trusts this roster cache.
+      await ScopedSharedPreferences.setString('workers_json', encoded);
+    } catch (_) {
+      // A cache write failure must not turn a successful live response into an
+      // unknown roster or block navigation.
+    }
+  }
+
+  static Future<List<Map<String, dynamic>>?> _readCachedRoster(
+    int userId,
+  ) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final keys = <String>[
+        WorkerLocalStorage.getWorkerPreferenceKey(userId),
+        WorkerLocalStorage.getLegacyWorkerKey(userId),
+        'user_${userId}_workers_json',
+      ];
+
+      for (final key in keys) {
+        final raw = prefs.getString(key);
+        if (raw == null || raw.trim().isEmpty) continue;
+        try {
+          final decoded = _decodeRoster(jsonDecode(raw));
+          if (decoded != null) return decoded;
+        } catch (_) {
+          continue;
+        }
+      }
+    } catch (_) {
+      // No usable local roster.
+    }
+    return null;
+  }
+}
+).hasMatch(candidate)) {
+      return const WorkerPinVerificationResult(
+        message: 'Enter a valid 4-digit numeric Staff PIN.',
+      );
+    }
+
+    try {
+      final response = await ApiClient.postJson(
+        '/auth/verify-worker-pin',
+        <String, dynamic>{'pin': candidate},
+      ).timeout(_requestTimeout);
+      return parsePinVerificationResponse(
+        statusCode: response.statusCode,
+        responseBody: response.body,
+      );
+    } on TimeoutException {
+      return const WorkerPinVerificationResult(
+        message: 'Staff PIN verification timed out. Please try again.',
+      );
+    } catch (_) {
+      return const WorkerPinVerificationResult(
+        message: 'Unable to reach Retail Mind. Connect to the internet and try again.',
+      );
+    }
+  }
+
+  /// Parses the minimal identity response separately so the response contract
+  /// can be tested without making a network request.
+  static WorkerPinVerificationResult parsePinVerificationResponse({
+    required int statusCode,
+    required String responseBody,
+  }) {
+    if (statusCode == 200) {
+      try {
+        final decoded = jsonDecode(responseBody);
+        if (decoded is Map &&
+            decoded['verified'] == true &&
+            decoded['worker'] is Map) {
+          final worker = Map<String, dynamic>.from(decoded['worker'] as Map);
+          final id = int.tryParse(worker['id']?.toString() ?? '');
+          if (id != null && id > 0) {
+            final rawName = worker['name']?.toString().trim() ?? '';
+            return WorkerPinVerificationResult(
+              worker: <String, dynamic>{
+                'id': id,
+                'name': rawName.isEmpty ? 'Staff' : rawName,
+              },
+            );
+          }
+        }
+      } catch (_) {
+        // Malformed JSON is not a successful verification.
+      }
+      return const WorkerPinVerificationResult(
+        message: 'The server returned an invalid Staff Login response.',
+      );
+    }
+
+    if (statusCode == 403) {
+      return const WorkerPinVerificationResult(message: '❌ Invalid Staff PIN');
+    }
+    if (statusCode == 409) {
+      return const WorkerPinVerificationResult(
+        message: 'This PIN is assigned to multiple staff accounts. Ask the owner to assign unique PINs.',
+      );
+    }
+    if (statusCode == 429) {
+      return const WorkerPinVerificationResult(
+        message: 'Too many PIN attempts. Please wait a minute and try again.',
+      );
+    }
+    if (statusCode == 401) {
+      return const WorkerPinVerificationResult(
+        message: 'Your owner session has expired. Please log in again.',
+      );
+    }
+    return const WorkerPinVerificationResult(
+      message: 'Unable to verify Staff PIN right now. Please try again.',
+    );
   }
 
   static List<Map<String, dynamic>>? _decodeRoster(dynamic decoded) {
