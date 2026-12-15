@@ -58,7 +58,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     });
 
     try {
-      final result = await OTPService.requestPasswordResetOTP(email);
+      final result = await OTPService.sendPasswordResetOTP(email);
 
       if (!mounted) return;
 
