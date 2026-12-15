@@ -360,11 +360,16 @@ class SalesEntryProvider extends ChangeNotifier {
         final detail = decoded is Map
             ? (decoded['detail'] ?? decoded['message'])
             : null;
-        throw Exception(
-          detail?.toString().trim().isNotEmpty == true
-              ? detail.toString()
-              : 'Voice billing failed (HTTP ${response.statusCode}). Please retry or enter the item manually.',
-        );
+        final safeDetail = detail?.toString().trim();
+        final fallback = switch (response.statusCode) {
+          408 || 504 => 'Speech recognition timed out. Please record a shorter phrase.',
+          429 => 'Voice billing is temporarily busy. Please wait a moment and retry.',
+          502 || 503 => 'Voice recognition is temporarily unavailable. Please retry shortly.',
+          401 || 403 => 'Your session or voice service authorization needs attention. Sign in again or contact the app administrator.',
+          413 || 415 || 422 => 'The audio could not be accepted. Please record a shorter, clearer phrase and retry.',
+          _ => 'Voice billing failed (HTTP ${response.statusCode}). Please retry or enter the item manually.',
+        };
+        throw Exception(safeDetail != null && safeDetail.isNotEmpty ? safeDetail : fallback);
       }
       if (decoded is! Map) {
         throw const FormatException(
