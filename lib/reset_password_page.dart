@@ -37,13 +37,13 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   /// remains frontend-owned through the configured Gmail SMTP sender.
   Future<void> sendResetOTP() async {
     final email = emailController.text.trim();
-    if (email.isEmpty || !RegExp(r'^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$').hasMatch(email)) {
+    if (email.isEmpty || !email.contains('@') || !email.contains('.') || email.contains(' ')) {
       setState(() => errorMessage = 'Please enter a valid email');
       return;
     }
     setState(() { isLoading = true; errorMessage = ''; successMessage = ''; });
     try {
-      final result = await OTPService.requestPasswordResetOTP(email);
+      final result = await OTPService.sendPasswordResetOTP(email);
       if (!mounted) return;
       if (result['success'] == true) {
         setState(() { otpSent = true; successMessage = 'If the account exists, a reset code has been sent.'; });
@@ -62,7 +62,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     final otp = otpController.text.trim();
     final newPass = newPasswordController.text;
     final confirmPass = confirmPasswordController.text;
-    if (!RegExp(r'^\\d{6}$').hasMatch(otp)) {
+    if (otp.length != 6 || !RegExp(r'^[0-9]{6}$').hasMatch(otp)) {
       setState(() => errorMessage = 'Enter the 6-digit OTP');
       return;
     }
