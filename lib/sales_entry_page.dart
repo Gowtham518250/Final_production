@@ -23,7 +23,6 @@ import 'sync_queue_manager.dart';
 import 'stock_alert_service.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode, debugPrint;
 import 'package:flutter/services.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:flutter/rendering.dart';
 import 'package:share_plus/share_plus.dart';
@@ -38,9 +37,7 @@ import 'package:url_launcher/url_launcher_string.dart';
 import 'app_bottom_nav.dart';
 import 'payment_announcement_service.dart';
 import 'payment_detection_service.dart';
-import 'notification_access_disclosure.dart';
 import 'payment_event.dart';
-import 'payment_background_service.dart';
 import 'sale_payment_echo_policy.dart';
 import 'voice_billing_assistant.dart';
 import 'features/billing/retailmind_feature_gate.dart';
@@ -63,6 +60,7 @@ import 'tutorial_service.dart';
 import 'analytics_engine.dart';
 import 'format_helper.dart';
 import 'local_storage_service.dart';
+import 'first_release_features.dart';
 import 'inventory_stock_helper.dart';
 import 'scheme_engine.dart';
 import 'gst_calculator.dart';
@@ -614,7 +612,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
   }
 
   // For highlighting the recently scanned item
-  bool _paymentSoundEnabled = true;
+  bool _paymentSoundEnabled = false;
   String _paymentSoundLang = 'en-US';
   String _speechInputLang = 'en-US';
   AnnouncementMode _announcementMode = AnnouncementMode.shopkeeper;
@@ -950,8 +948,6 @@ class _SalesEntryPageState extends State<SalesEntryPage>
   bool _posHighContrast = false;
   // Optimistic defaults so the permission prompt does not flash before the
   // initial notification/SMS permission checks complete.
-  bool _hasNotifPermission = true;
-  bool _hasSmsPermission = true;
   double _paidAmount = 0.0; // Actual amount received via UPI/Cash
   double _cashTendered = 0.0; // Cash given by customer for change calculation
   double? _pendingDetectedPaymentAmount;
@@ -3020,9 +3016,11 @@ class _SalesEntryPageState extends State<SalesEntryPage>
     _speechToText.stop();
     _speechToText.cancel();
 
-    PaymentDetectionService.isActiveSalesBill = false;
-    PaymentDetectionService().clearBill();
-    unawaited(syncExpectedPaymentBill(null));
+    if (FirstReleaseFeatureFlags.paymentDetection) {
+      PaymentDetectionService.isActiveSalesBill = false;
+      PaymentDetectionService().clearBill();
+      unawaited(syncExpectedPaymentBill(null));
+    }
     _paymentSubscription?.cancel();
     _totalPulseController.dispose();
     _entranceController.dispose();
@@ -3055,7 +3053,6 @@ class _SalesEntryPageState extends State<SalesEntryPage>
       if (kDebugMode)
         debugPrint('🔄 App resumed - session persists (offline-first mode)');
       // No session refresh needed - user stays logged in
-      _recheckSmsPermission();
     }
   }
 
@@ -3340,8 +3337,10 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   }
                 });
                 Navigator.pop(ctx);
-                PaymentDetectionService().recordBillPayment(acceptedAmount);
-                unawaited(syncRecordedBillPayment(acceptedAmount));
+                if (FirstReleaseFeatureFlags.paymentDetection) {
+                  PaymentDetectionService().recordBillPayment(acceptedAmount);
+                  unawaited(syncRecordedBillPayment(acceptedAmount));
+                }
 
                 // Voice Announcement for the received cash portion
                 final double remaining = SalePaymentPolicy.remainingDue(
@@ -3470,7 +3469,6 @@ class _SalesEntryPageState extends State<SalesEntryPage>
       }
     }
     _loadPaymentConfig();
-    _checkPaymentPermissions();
   }
 
   Future<void> _maybeStartFirstSaleCoach() async {
@@ -3492,126 +3490,6 @@ class _SalesEntryPageState extends State<SalesEntryPage>
     setState(() => _posHighContrast = next);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('pos_high_contrast', next);
-  }
-
-  Future<void> _checkPaymentPermissions() async {
-    if (kIsWeb) return;
-    // Avoid double prompting if already shown in Dashboard
-    await Future.delayed(const Duration(milliseconds: 2000));
-    if (!mounted) return;
-
-    final hasNotif = await PaymentDetectionService.hasNotificationPermission();
-    final hasSms = (await Permission.sms.status).isGranted;
-    if (mounted) {
-      setState(() {
-        _hasNotifPermission = hasNotif;
-        _hasSmsPermission = hasSms;
-      });
-    }
-    if ((!hasNotif || !hasSms) && mounted) {
-      _showPermissionDialog(
-        title: 'Enable Payment Detection',
-        desc:
-            'Allow notification access and SMS permission so Retail Mind can detect eligible incoming UPI and bank payment confirmations. You can continue recording sales manually without these permissions.',
-        onConfirm: () => _requestSmsAccessAndRecheck(),
-      );
-    }
-  }
-
-  Future<void> _requestSmsAccessAndRecheck() async {
-    if (!kIsWeb && !_hasNotifPermission && mounted) {
-      await requestNotificationAccessWithDisclosure(context);
-    }
-    if (!kIsWeb && !_hasSmsPermission && mounted) {
-      await requestSmsAccessWithDisclosure(context);
-    }
-    await _recheckSmsPermission();
-  }
-
-  Future<void> _recheckSmsPermission() async {
-    try {
-      final hasNotif =
-          !kIsWeb && await PaymentDetectionService.hasNotificationPermission();
-      final hasSms = !kIsWeb && (await Permission.sms.status).isGranted;
-      final notifNewlyGranted = hasNotif && !_hasNotifPermission;
-      final smsNewlyGranted = hasSms && !_hasSmsPermission;
-      if (mounted) {
-        setState(() {
-          _hasNotifPermission = hasNotif;
-          _hasSmsPermission = hasSms;
-        });
-      }
-      if (notifNewlyGranted || smsNewlyGranted) {
-        await restartBackgroundPaymentDetection();
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        debugPrint('⚠️ Payment permission recheck failed: $e');
-      }
-    }
-  }
-
-  void _showPermissionDialog({
-    required String title,
-    required String desc,
-    required VoidCallback onConfirm,
-  }) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF111827),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-        ),
-        title: Row(
-          children: [
-            const Icon(Icons.notifications_active, color: Color(0xFF10B981)),
-            const SizedBox(width: 12),
-            LiveTranslatedText(
-              title,
-              style: GoogleFonts.poppins(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-        content: LiveTranslatedText(
-          desc,
-          style: GoogleFonts.poppins(color: Colors.white70, fontSize: 14),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: LiveTranslatedText(
-              'LATER',
-              style: GoogleFonts.poppins(color: Colors.white38),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              onConfirm();
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF10B981),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-            child: LiveTranslatedText(
-              'ENABLE',
-              style: GoogleFonts.poppins(
-                color: Colors.black,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   Future<void> _loadPaymentConfig() async {
@@ -3658,13 +3536,15 @@ class _SalesEntryPageState extends State<SalesEntryPage>
     setState(() {
       _upiId = upiId.isNotEmpty ? upiId : null;
       _shopNameForDynamicQr = resolvedShopName;
-      _paymentSoundEnabled = prefs.getBool('payment_sound_enabled') ?? true;
+      _paymentSoundEnabled = FirstReleaseFeatureFlags.paymentDetection &&
+          (prefs.getBool('payment_sound_enabled') ?? true);
       _paymentSoundLang = prefs.getString('payment_sound_lang') ?? 'en-US';
       _speechInputLang =
           prefs.getString('speech_input_lang') ?? _paymentSoundLang;
       _announcementMode = modes[safeModeIndex];
     });
     PaymentDetectionService.isActiveSalesBill =
+        FirstReleaseFeatureFlags.paymentDetection &&
         !kIsWeb && totalAmount > 0 && _paymentSoundEnabled;
 
     _paymentSubscription?.cancel();
@@ -3672,7 +3552,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
     _billSessionId = DateTime.now().microsecondsSinceEpoch.toString();
 
     // Start automatic payment detection (Singleton Stream)
-    if (_paymentSoundEnabled && !kIsWeb) {
+    if (FirstReleaseFeatureFlags.paymentDetection &&
+        _paymentSoundEnabled &&
+        !kIsWeb) {
       // Stale LIKELY re-announcements from a previously completed bill are
       // discarded by the listener's captured session ID.
       final String capturedSessionId = _billSessionId;
@@ -4324,7 +4206,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   LiveTranslatedText(
-                    'Secure Automatic Payment Detection Active',
+                    'Scan this QR code to pay using any UPI app.',
                     style: GoogleFonts.poppins(
                       fontSize: 11,
                       color: const Color(0xFF166534),
@@ -4771,15 +4653,22 @@ class _SalesEntryPageState extends State<SalesEntryPage>
         totalAmount = grand;
       });
       PaymentDetectionService.isActiveSalesBill =
-          !kIsWeb && grand > 0 && _paymentSoundEnabled;
+          FirstReleaseFeatureFlags.paymentDetection &&
+          !kIsWeb &&
+          grand > 0 &&
+          _paymentSoundEnabled;
 
       if (grand > 0) {
-        PaymentDetectionService().setBillExpected(grand);
-        unawaited(syncExpectedPaymentBill(grand));
+        if (FirstReleaseFeatureFlags.paymentDetection) {
+          PaymentDetectionService().setBillExpected(grand);
+          unawaited(syncExpectedPaymentBill(grand));
+        }
         unawaited(_autoSaveBillDraft());
       } else {
-        PaymentDetectionService().clearBill();
-        unawaited(syncExpectedPaymentBill(null));
+        if (FirstReleaseFeatureFlags.paymentDetection) {
+          PaymentDetectionService().clearBill();
+          unawaited(syncExpectedPaymentBill(null));
+        }
         unawaited(_clearBillDraft());
       }
     }
@@ -4970,8 +4859,10 @@ class _SalesEntryPageState extends State<SalesEntryPage>
     if (!mounted) return;
 
     unawaited(_clearBillDraft());
-    PaymentDetectionService.isActiveSalesBill = false;
-    unawaited(syncExpectedPaymentBill(null));
+    if (FirstReleaseFeatureFlags.paymentDetection) {
+      PaymentDetectionService.isActiveSalesBill = false;
+      unawaited(syncExpectedPaymentBill(null));
+    }
     setState(() {
       // 🛑 MEMORY LEAK PREVENTION: Dispose existing controllers before clearing list
       for (var entry in entries) {
@@ -8018,71 +7909,6 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 ),
               ),
 
-            if (_pendingDetectedPaymentAmount != null)
-              Container(
-                margin: const EdgeInsets.only(bottom: 16),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFFEF3C7), Color(0xFFFDE68A)],
-                  ),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: const Color(0xFFF59E0B),
-                    width: 1.5,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: AppSpacing.paddingXs,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFD97706),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.record_voice_over_rounded,
-                        size: 20,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          LiveTranslatedText(
-                            'SOUNDBOX PAYMENT DETECTED',
-                            style: GoogleFonts.poppins(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFF92400E),
-                              letterSpacing: 0.6,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          LiveTranslatedText(
-                            '₹${_pendingDetectedPaymentAmount!.toStringAsFixed(2)} is being verified via SMS/UPI channel.',
-                            style: GoogleFonts.poppins(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFF78350F),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
             if (SalePaymentPolicy.isPartialPaid(_paidAmount, totalAmount))
               Container(
                 margin: const EdgeInsets.only(bottom: 16),
@@ -8413,66 +8239,19 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xs),
-                      AnimatedBuilder(
-                        animation: _totalPulse,
-                        builder: (context, child) => Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 10,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF22C55E).withValues(
-                              alpha: 0.06 + (0.06 * _totalPulse.value),
-                            ),
-                            borderRadius: BorderRadius.circular(AppRadii.card),
-                            border: Border.all(
-                              color: const Color(0xFF22C55E).withValues(
-                                alpha: 0.2 + (0.2 * _totalPulse.value),
-                              ),
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(
-                                  0xFF22C55E,
-                                ).withValues(alpha: 0.15 * _totalPulse.value),
-                                blurRadius: 16,
-                                spreadRadius: 2,
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // Animated pulsing green dot
-                              TweenAnimationBuilder<double>(
-                                tween: Tween(begin: 0.5, end: 1.0),
-                                duration: const Duration(milliseconds: 800),
-                                curve: Curves.easeInOut,
-                                builder: (_, v, __) => Container(
-                                  width: 8 + (4 * v),
-                                  height: 8 + (4 * v),
-                                  decoration: BoxDecoration(
-                                    color: const Color(
-                                      0xFF22C55E,
-                                    ).withValues(alpha: v),
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              LiveTranslatedText(
-                                'TRIPLE-CHANNEL DETECTION ACTIVE',
-                                style: GoogleFonts.spaceMono(
-                                  fontSize: 10,
-                                  color: const Color(0xFF166534),
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ],
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: LiveTranslatedText(
+                          'Add your UPI ID in Shop Profile to generate a payment QR for each bill.',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            color: const Color(0xFF64748B),
+                            height: 1.4,
                           ),
                         ),
                       ),
+                      const SizedBox(height: AppSpacing.sm),
                       SizedBox(
                         width: double.infinity,
                         height: 48,
@@ -8512,135 +8291,18 @@ class _SalesEntryPageState extends State<SalesEntryPage>
             Center(
               child: Column(
                 children: [
-                  if (kIsWeb && !_paymentConfirmed)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: LiveTranslatedText(
-                        'Use the Android app to auto-detect UPI.',
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          color: const Color(0xFFB45309),
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    )
-                  else if (!_paymentConfirmed &&
-                      _paymentSoundEnabled &&
-                      _hasNotifPermission &&
-                      _hasSmsPermission)
-                    Container(
-                      margin: const EdgeInsets.only(top: 8),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFECFDF5),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: LiveTranslatedText(
-                        'Listening',
-                        style: GoogleFonts.poppins(
-                          fontSize: 11,
-                          color: const Color(0xFF047857),
-                          fontWeight: FontWeight.w700,
-                        ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: LiveTranslatedText(
+                      'Ask the customer to scan the QR code and pay using any UPI app. Confirm receipt manually before saving the sale.',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        color: const Color(0xFF64748B),
+                        height: 1.45,
                       ),
                     ),
-                  if (!_paymentConfirmed &&
-                      (!_hasNotifPermission || !_hasSmsPermission)) ...[
-                    const SizedBox(height: 10),
-                    GestureDetector(
-                      onTap: _requestSmsAccessAndRecheck,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 10,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(
-                            0xFFEF4444,
-                          ).withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: const Color(
-                              0xFFEF4444,
-                            ).withValues(alpha: 0.3),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.notifications_off_rounded,
-                              color: Color(0xFFEF4444),
-                              size: 16,
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                            LiveTranslatedText(
-                              'Enable SMS & Notification Access to Auto-Detect Payments',
-                              style: GoogleFonts.poppins(
-                                fontSize: 11,
-                                color: const Color(0xFFEF4444),
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                  if (!kIsWeb && !_paymentConfirmed && _isOnlinePayment)
-                    FutureBuilder<bool>(
-                      future:
-                          PaymentDetectionService.isIgnoringBatteryOptimizations(),
-                      builder: (context, snapshot) {
-                        final isIgnored = snapshot.data ?? true;
-                        if (isIgnored) return const SizedBox.shrink();
-                        return Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: GestureDetector(
-                            onTap: () async {
-                              await PaymentDetectionService.requestIgnoreBatteryOptimization();
-                              setState(() {});
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFEF3C7),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: const Color(0xFFF59E0B),
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(
-                                    Icons.battery_alert_rounded,
-                                    color: Color(0xFFD97706),
-                                    size: 16,
-                                  ),
-                                  const SizedBox(width: AppSpacing.xs),
-                                  LiveTranslatedText(
-                                    'Disable Battery Saver for 24/7 Soundbox Alerts [Fix]',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 11,
-                                      color: const Color(0xFF92400E),
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                  ),
                   const SizedBox(height: 12),
                   GestureDetector(
                     onTap: () async {
@@ -8762,32 +8424,6 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                 ),
               ),
             ),
-            if (_paymentSoundEnabled && !_paymentConfirmed)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const SizedBox(
-                      width: 8,
-                      height: 8,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 1.5,
-                        color: Color(0xFF22C55E),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    LiveTranslatedText(
-                      'Auto-detecting payments...',
-                      style: GoogleFonts.poppins(
-                        color: const Color(0xFF22C55E),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             Center(
               child: LiveTranslatedText(
                 AppLocalizations.of(context).askToScan,
@@ -8834,7 +8470,7 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                     ),
                     const SizedBox(height: 4),
                     LiveTranslatedText(
-                      'Generating bill automatically...',
+                      'Payment has been marked as received manually.',
                       style: GoogleFonts.poppins(
                         color: const Color(0xFF22C55E).withValues(alpha: 0.8),
                         fontSize: 11,
@@ -8843,8 +8479,9 @@ class _SalesEntryPageState extends State<SalesEntryPage>
                   ],
                 ),
               ),
-            if (_isOnlinePayment) const SizedBox(height: 10),
-            if (_isOnlinePayment)
+            if (_isOnlinePayment && _upiId == null)
+              const SizedBox(height: 10),
+            if (_isOnlinePayment && _upiId == null)
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
