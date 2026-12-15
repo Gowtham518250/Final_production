@@ -2204,12 +2204,12 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
                       ],
                     ),
                   ),
-                  Switch(
+                  Switch.adaptive(
                     value: _onlineShoppingEnabled,
                     onChanged: _togglingOnline
                         ? null
                         : (v) => _toggleOnlineShopping(v),
-                    activeColor: Colors.green.shade700,
+                    activeThumbColor: Colors.green.shade700,
                   ),
                 ],
               ),
@@ -2638,10 +2638,10 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
                   ],
                 ),
               ),
-              Switch(
+              Switch.adaptive(
                 value: _biometricEnabled,
                 onChanged: _biometricAvailable ? _toggleBiometric : null,
-                activeColor: AppColors.primary,
+                activeThumbColor: AppColors.primary,
               ),
             ],
           ),

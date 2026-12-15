@@ -17,6 +17,7 @@ import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'worker_local_storage.dart';
 import 'worker_attendance_detail_page.dart';
 import 'worker_pin_reset_page.dart';
+import 'worker_verification_policy.dart';
 import 'attendance_offline_service.dart';
 import 'sync_service.dart';
 
@@ -2464,64 +2465,148 @@ class _AttendancePageState extends State<AttendancePage>
 
   Future<bool> _showVerifyPinDialog(Worker worker) async {
     final controller = TextEditingController();
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: LiveTranslatedText(
-          'Enter PIN for ${worker.name}',
-          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const LiveTranslatedText(
-              'Please enter your 4-digit attendance PIN to verify identity.',
+    bool isVerifying = false;
+    String? errorMessage;
+
+    try {
+      final result = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setDialogState) => AlertDialog(
+            title: LiveTranslatedText(
+              'Enter PIN for ${worker.name}',
+              style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: controller,
-              keyboardType: TextInputType.number,
-              obscureText: true,
-              maxLength: 4,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                fontSize: 24,
-                letterSpacing: 10,
-                fontWeight: FontWeight.bold,
-              ),
-              decoration: InputDecoration(
-                counterText: '',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const LiveTranslatedText(
+                  'Please enter your 4-digit attendance PIN to verify identity.',
                 ),
-                filled: true,
-                fillColor: _primary.withValues(alpha: 0.05),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: controller,
+                  enabled: !isVerifying,
+                  keyboardType: TextInputType.number,
+                  obscureText: true,
+                  maxLength: 4,
+                  textAlign: TextAlign.center,
+                  onChanged: (_) {
+                    if (errorMessage != null) {
+                      setDialogState(() => errorMessage = null);
+                    }
+                  },
+                  style: GoogleFonts.poppins(
+                    fontSize: 24,
+                    letterSpacing: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  decoration: InputDecoration(
+                    counterText: '',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    filled: true,
+                    fillColor: _primary.withValues(alpha: 0.05),
+                  ),
+                ),
+                if (errorMessage != null) ...[
+                  const SizedBox(height: 8),
+                  LiveTranslatedText(
+                    errorMessage!,
+                    style: const TextStyle(color: _absent, fontSize: 12),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: isVerifying ? null : () => Navigator.pop(ctx, false),
+                child: const LiveTranslatedText('CANCEL'),
               ),
-            ),
-          ],
+              ElevatedButton(
+                onPressed: isVerifying
+                    ? null
+                    : () async {
+                        final pin = controller.text.trim();
+                        if (!RegExp(r'^[0-9]{4}$').hasMatch(pin)) {
+                          setDialogState(
+                            () => errorMessage = 'Enter a valid 4-digit PIN.',
+                          );
+                          return;
+                        }
+
+                        setDialogState(() {
+                          isVerifying = true;
+                          errorMessage = null;
+                        });
+
+                        String? nextError;
+                        try {
+                          // Worker-list responses intentionally omit PINs.
+                          // Verify against the server via the shared policy
+                          // without exposing PINs in profile APIs.
+                          final verification =
+                              await WorkerVerificationPolicy.verifyPin(
+                                pin: pin,
+                              );
+                          if (!ctx.mounted) return;
+
+                          if (verification.isVerified) {
+                            final verifiedWorkerId = verification.worker?['id']
+                                ?.toString()
+                                .trim();
+                            if (verifiedWorkerId == worker.id.trim()) {
+                              Navigator.pop(ctx, true);
+                              return;
+                            }
+                            nextError =
+                                'This PIN belongs to a different worker.';
+                          } else {
+                            nextError = verification.message.isNotEmpty
+                                ? verification.message
+                                : 'Could not verify PIN. Please try again.';
+                          }
+                        } catch (e) {
+                          if (kDebugMode) {
+                            debugPrint(
+                              'Worker PIN verification request failed: $e',
+                            );
+                          }
+                          nextError =
+                              'Could not verify PIN. Check your connection and try again.';
+                        }
+
+                        if (ctx.mounted) {
+                          setDialogState(() {
+                            errorMessage = nextError;
+                            isVerifying = false;
+                          });
+                        }
+                      },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _primary,
+                  foregroundColor: Colors.white,
+                ),
+                child: isVerifying
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const LiveTranslatedText('VERIFY'),
+              ),
+            ],
+          ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const LiveTranslatedText('CANCEL'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (controller.text == worker.pin) {
-                Navigator.pop(ctx, true);
-              } else {
-                _showSnack('❌ Invalid PIN. Please try again.', _absent);
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: _primary,
-              foregroundColor: Colors.white,
-            ),
-            child: const LiveTranslatedText('VERIFY'),
-          ),
-        ],
-      ),
-    );
-    return result ?? false;
+      );
+      return result ?? false;
+    } finally {
+      controller.dispose();
+    }
   }
 }

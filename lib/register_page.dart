@@ -481,10 +481,13 @@ class _RegisterPageState extends State<RegisterPage>
                     // App logo
                     ClipOval(
                       child: Image.asset(
-                        'assets/shop_logo.png',
+                        'assets/icon.png',
                         width: 72,
                         height: 72,
+                        cacheWidth: 224,
+                        cacheHeight: 224,
                         fit: BoxFit.cover,
+                        excludeFromSemantics: true,
                         errorBuilder: (context, error, stackTrace) => Container(
                           width: 72,
                           height: 72,

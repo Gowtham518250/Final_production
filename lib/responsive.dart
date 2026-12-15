@@ -2,21 +2,23 @@ import 'package:flutter/material.dart';
 
 /// Responsive design helper class for adaptive UI scaling
 class Responsive {
-  static late MediaQueryData _mediaQueryData;
   static late double screenWidth;
   static late double screenHeight;
   static late double blockSizeHorizontal;
   static late double blockSizeVertical;
-  static late double textScaleFactor;
+  static late TextScaler _textScaler;
+
+  /// Legacy compatibility scale factor derived from [MediaQuery.textScalerOf].
+  static double get textScaleFactor => _textScaler.scale(1.0);
 
   /// Initialize responsive values - call this in main.dart MaterialApp
   static void init(BuildContext context) {
-    _mediaQueryData = MediaQuery.of(context);
-    screenWidth = _mediaQueryData.size.width;
-    screenHeight = _mediaQueryData.size.height;
+    final size = MediaQuery.sizeOf(context);
+    screenWidth = size.width;
+    screenHeight = size.height;
     blockSizeHorizontal = screenWidth / 100;
     blockSizeVertical = screenHeight / 100;
-    textScaleFactor = _mediaQueryData.textScaleFactor;
+    _textScaler = MediaQuery.textScalerOf(context);
   }
 
   /// Get responsive height (percentage of screen height)
@@ -29,35 +31,35 @@ class Responsive {
     return blockSizeHorizontal * percentage;
   }
 
-  /// Get responsive font size
+  /// Get responsive font size using nonlinear [TextScaler]
   static double getFontSize(double size) {
-    return size * textScaleFactor;
+    return _textScaler.scale(size);
   }
 
   /// Determine if device is in portrait mode
   static bool isPortrait(BuildContext context) {
-    return MediaQuery.of(context).orientation == Orientation.portrait;
+    return MediaQuery.sizeOf(context).height >= MediaQuery.sizeOf(context).width;
   }
 
   /// Determine if device is in landscape mode
   static bool isLandscape(BuildContext context) {
-    return MediaQuery.of(context).orientation == Orientation.landscape;
+    return MediaQuery.sizeOf(context).width > MediaQuery.sizeOf(context).height;
   }
 
   /// Check if device is mobile (width < 600)
   static bool isMobile(BuildContext context) {
-    return MediaQuery.of(context).size.width < 600;
+    return MediaQuery.sizeOf(context).width < 600;
   }
 
-  /// Check if device is tablet (width >= 600 and < 1200)
+  /// Check if device is tablet (width >= 600 and < 840..1200)
   static bool isTablet(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final width = MediaQuery.sizeOf(context).width;
     return width >= 600 && width < 1200;
   }
 
   /// Check if device is desktop (width >= 1200)
   static bool isDesktop(BuildContext context) {
-    return MediaQuery.of(context).size.width >= 1200;
+    return MediaQuery.sizeOf(context).width >= 1200;
   }
 
   /// Get padding based on device size
@@ -83,8 +85,8 @@ class Responsive {
 
 /// Extension for easier responsive calls
 extension ResponsiveExtension on BuildContext {
-  double get screenWidth => MediaQuery.of(this).size.width;
-  double get screenHeight => MediaQuery.of(this).size.height;
+  double get screenWidth => MediaQuery.sizeOf(this).width;
+  double get screenHeight => MediaQuery.sizeOf(this).height;
 
   bool get isMobile => Responsive.isMobile(this);
   bool get isTablet => Responsive.isTablet(this);

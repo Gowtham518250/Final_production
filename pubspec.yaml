@@ -104,13 +104,16 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  # Bundle only assets used at runtime. assets/icon.png remains the source for
-  # flutter_launcher_icons and is generated into Android mipmap resources.
   assets:
+    - assets/icon.png
     - assets/shop_logo.png
     - assets/shop_keeper.png
     - assets/shop_bottom_left.png
     - assets/bag_bottom_right.png
+    - assets/guidance_independent.png
+    - assets/guidance_guided.png
+    - assets/owner.png
+    - assets/worker.png
     - assets/videos/retail_mind_promo.mp4
     - assets/videos/retail_mind_promo_poster.jpg
 

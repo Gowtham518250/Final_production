@@ -10865,7 +10865,7 @@ class _DashboardPageState extends State<DashboardPage>
       backgroundColor: Colors.transparent,
       builder: (context) {
         return Container(
-          height: MediaQuery.of(context).size.height * 0.85,
+          height: MediaQuery.sizeOf(context).height * 0.85,
           decoration: BoxDecoration(
             color: Theme.of(context).scaffoldBackgroundColor,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
@@ -12347,7 +12347,7 @@ class _DashboardPageState extends State<DashboardPage>
             .toUpperCase();
     final avatarCacheSize = LowMemoryPerformance.decodeCacheDimension(
       48,
-      MediaQuery.of(context).devicePixelRatio,
+      MediaQuery.devicePixelRatioOf(context),
       minPixels: 96,
       maxPixels: 192,
     );
@@ -14701,14 +14701,14 @@ class _DashboardPageState extends State<DashboardPage>
             color: isDarkMode ? Colors.grey[300] : Colors.grey[700],
           ),
         ),
-        Switch(
+        Switch.adaptive(
           value: label == 'Dark Mode' ? isDarkMode : value,
           onChanged: (newValue) {
             if (label == 'Dark Mode') {
               context.read<AppThemeController>().setDark(newValue);
             }
           },
-          activeColor: const Color(0xFF8B5CF6),
+          activeThumbColor: const Color(0xFF8B5CF6),
         ),
       ],
     );
@@ -14751,8 +14751,8 @@ class _DashboardPageState extends State<DashboardPage>
             ],
           ),
           content: SizedBox(
-            width: math.min(MediaQuery.of(context).size.width * 0.9, 420),
-            height: math.min(MediaQuery.of(context).size.height * 0.8, 650),
+            width: math.min(MediaQuery.sizeOf(context).width * 0.9, 420),
+            height: math.min(MediaQuery.sizeOf(context).height * 0.8, 650),
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               child: Column(
@@ -14791,7 +14791,7 @@ class _DashboardPageState extends State<DashboardPage>
                         fit: BoxFit.contain,
                         cacheWidth: LowMemoryPerformance.decodeCacheDimension(
                           220,
-                          MediaQuery.of(context).devicePixelRatio,
+                          MediaQuery.devicePixelRatioOf(context),
                           minPixels: 440,
                           maxPixels: 880,
                         ),
@@ -14970,9 +14970,9 @@ class _DashboardPageState extends State<DashboardPage>
                                 ],
                               ),
                             ),
-                            Switch(
+                            Switch.adaptive(
                               value: _paymentSoundEnabled,
-                              activeColor: const Color(0xFF22C55E),
+                              activeThumbColor: const Color(0xFF22C55E),
                               onChanged: (v) async {
                                 final prefs =
                                     await SharedPreferences.getInstance();
@@ -15367,7 +15367,7 @@ class _DashboardPageState extends State<DashboardPage>
         children: [
           // 90% Image Section with 10% padding
           Container(
-            height: MediaQuery.of(context).size.height * 0.55,
+            height: MediaQuery.sizeOf(context).height * 0.55,
             margin: const EdgeInsets.only(bottom: 12),
             padding: AppSpacing.paddingXs,
             child: logoBytes != null
@@ -15378,7 +15378,7 @@ class _DashboardPageState extends State<DashboardPage>
                       fit: BoxFit.cover,
                       cacheWidth: LowMemoryPerformance.decodeCacheDimension(
                         260,
-                        MediaQuery.of(context).devicePixelRatio,
+                        MediaQuery.devicePixelRatioOf(context),
                         minPixels: 480,
                         maxPixels: 960,
                       ),
@@ -17763,7 +17763,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
+        bottom: MediaQuery.viewInsetsOf(context).bottom,
       ),
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -18174,10 +18174,10 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
                         onPressed: widget.onSetAutoTheme,
                         child: const LiveTranslatedText('Auto'),
                       ),
-                    Switch(
+                    Switch.adaptive(
                       value: widget.isDarkMode,
                       onChanged: (val) => widget.onToggleDarkMode(val),
-                      activeColor: Colors.blueGrey,
+                      activeThumbColor: Colors.blueGrey,
                     ),
                   ],
                 ),
@@ -18233,7 +18233,7 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
             .toUpperCase();
     final profileLogoCacheSize = LowMemoryPerformance.decodeCacheDimension(
       90,
-      MediaQuery.of(context).devicePixelRatio,
+      MediaQuery.devicePixelRatioOf(context),
       minPixels: 180,
       maxPixels: 360,
     );
@@ -18420,8 +18420,8 @@ class _ShopSettingsBottomSheetState extends State<_ShopSettingsBottomSheet> {
                               fit: BoxFit.contain,
                               cacheWidth:
                                   LowMemoryPerformance.decodeCacheDimension(
-                                    MediaQuery.of(context).size.width - 40,
-                                    MediaQuery.of(context).devicePixelRatio,
+                                    MediaQuery.sizeOf(context).width - 40,
+                                    MediaQuery.devicePixelRatioOf(context),
                                     minPixels: 320,
                                     maxPixels: 960,
                                   ),

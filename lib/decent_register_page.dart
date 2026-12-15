@@ -4,36 +4,22 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_client.dart';
 import 'app_localizations.dart';
+import 'theme/retail_tokens.dart';
 import 'visual_widgets.dart';
+import 'widgets/app_pressable.dart';
 import 'language_provider.dart';
 import 'guided_voice_service.dart';
 import 'guided_field_controls.dart';
 import 'session_management.dart';
 import 'user_data_clear_service.dart';
 import 'scoped_shared_preferences.dart';
-
-/// Shared palette aligned with [DecentLoginPage] for visual consistency.
-class _RC {
-  static const navy = Color(0xFF0F2447);
-  static const navyMid = Color(0xFF1B3A6B);
-  static const navyBtn = Color(0xFF1E3A6E);
-  static const teal = Color(0xFF2DD4BF);
-  static const indigo = Color(0xFF4F46E5);
-  static const lavender = Color(0xFFEEF0FF);
-  static const fieldBg = Color(0xFFF7F9FE);
-  static const fieldBorder = Color(0xFFE6EAF5);
-  static const textDark = Color(0xFF0F172A);
-  static const textMuted = Color(0xFF64748B);
-  static const iconMuted = Color(0xFF94A3B8);
-  static const pageBg = Color(0xFFE9EFFA);
-  static const green = Color(0xFF16A34A);
-}
 
 /// NOTE: The previous version of this file was actually implemented as a
 /// LOGIN form (it called POST /auth/login and never touched
@@ -54,11 +40,25 @@ class DecentRegisterPage extends StatefulWidget {
 
 class _DecentRegisterPageState extends State<DecentRegisterPage>
     with SingleTickerProviderStateMixin {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final GlobalKey<FormFieldState<String>> _usernameFieldKey =
+      GlobalKey<FormFieldState<String>>();
+  final GlobalKey<FormFieldState<String>> _emailFieldKey =
+      GlobalKey<FormFieldState<String>>();
+  final GlobalKey<FormFieldState<String>> _passwordFieldKey =
+      GlobalKey<FormFieldState<String>>();
+
   final TextEditingController usernameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController shopNameController = TextEditingController();
 
+  final FocusNode _usernameFocus = FocusNode();
+  final FocusNode _shopNameFocus = FocusNode();
+  final FocusNode _emailFocus = FocusNode();
+  final FocusNode _passwordFocus = FocusNode();
+
+  AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
   bool isLoading = false;
   bool isPasswordVisible = false;
   String errorMessage = '';
@@ -98,6 +98,10 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
     emailController.dispose();
     passwordController.dispose();
     shopNameController.dispose();
+    _usernameFocus.dispose();
+    _shopNameFocus.dispose();
+    _emailFocus.dispose();
+    _passwordFocus.dispose();
     super.dispose();
   }
 
@@ -116,6 +120,26 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
   }
 
   Future<void> registerUser() async {
+    final formState = _formKey.currentState;
+    if (formState != null) {
+      final invalid = formState.validateGranularly();
+      if (invalid.isNotEmpty) {
+        setState(() {
+          _autovalidateMode = AutovalidateMode.onUserInteraction;
+          errorMessage = '';
+        });
+        if (invalid.contains(_usernameFieldKey.currentState)) {
+          _usernameFocus.requestFocus();
+        } else if (invalid.contains(_emailFieldKey.currentState)) {
+          _emailFocus.requestFocus();
+        } else if (invalid.contains(_passwordFieldKey.currentState)) {
+          _passwordFocus.requestFocus();
+        }
+        return;
+      }
+      formState.save();
+    }
+
     final username = usernameController.text.trim();
     final email = emailController.text.trim();
     final password = passwordController.text.trim();
@@ -209,6 +233,7 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
         }
 
         if (!mounted) return;
+        TextInput.finishAutofillContext(shouldSave: true);
         Navigator.of(context).pushReplacementNamed('/dashboard');
       } else {
         // Surface the backend's real validation message, e.g.:
@@ -233,127 +258,150 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.tokens;
     final l = AppLocalizations.of(context);
-    final topInset = MediaQuery.of(context).padding.top;
+    final topInset = MediaQuery.paddingOf(context).top;
     const headerHeight = 250.0;
     const overlap = 36.0;
 
-    return BackendLoadingOverlay(
-      isVisible: isLoading,
-      title: l.translate('creatingAccount'),
-      subtitle: l.translate('registeringShopSync'),
-      icon: Icons.person_add_alt_rounded,
-      accentColor: _RC.indigo,
-      child: Scaffold(
-        backgroundColor: _RC.pageBg,
-        body: Stack(
-          children: [
-            // Navy hero backdrop — matches DecentLoginPage geometry.
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: topInset + headerHeight + overlap,
-              child: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [_RC.navy, _RC.navyMid, Color(0xFF0A1628)],
-                  ),
-                ),
-              ),
-            ),
-            SafeArea(
-              bottom: false,
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 440),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            if (Navigator.of(context).canPop())
-                              Material(
-                                color: Colors.white.withValues(alpha: 0.14),
-                                shape: const CircleBorder(),
-                                child: InkWell(
-                                  customBorder: const CircleBorder(),
-                                  onTap: () => Navigator.of(context).pop(),
-                                  child: const Padding(
-                                    padding: EdgeInsets.all(10),
-                                    child: Icon(
-                                      Icons.arrow_back_ios_new_rounded,
-                                      size: 18,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              )
-                            else
-                              const SizedBox.shrink(),
-                            const _RegisterLanguageSelector(),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        _buildHeader(l),
-                        FadeTransition(
-                          opacity: _cardScale,
-                          child: ScaleTransition(
-                            scale: Tween<double>(
-                              begin: 0.96,
-                              end: 1.0,
-                            ).animate(_cardScale),
-                            child: _buildRegisterCard(l),
-                          ),
-                        ),
-                        SizedBox(
-                          height: 88,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Image.asset(
-                                'assets/shop_bottom_left.png',
-                                width: 132,
-                                height: 82,
-                                cacheWidth: 400,
-                                cacheHeight: 250,
-                                fit: BoxFit.contain,
-                                alignment: Alignment.bottomLeft,
-                                excludeFromSemantics: true,
-                              ),
-                              Image.asset(
-                                'assets/bag_bottom_right.png',
-                                width: 82,
-                                height: 86,
-                                cacheWidth: 250,
-                                cacheHeight: 260,
-                                fit: BoxFit.contain,
-                                alignment: Alignment.bottomRight,
-                                excludeFromSemantics: true,
-                              ),
-                            ],
-                          ),
-                        ),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: BackendLoadingOverlay(
+        isVisible: isLoading,
+        title: l.translate('creatingAccount'),
+        subtitle: l.translate('registeringShopSync'),
+        icon: Icons.person_add_alt_rounded,
+        accentColor: tokens.brandPrimary,
+        child: Scaffold(
+          backgroundColor: tokens.surfaceCanvas,
+          body: Stack(
+            children: [
+              // Navy hero backdrop — matches DecentLoginPage geometry.
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: topInset + headerHeight + overlap,
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        tokens.heroNavyStart,
+                        tokens.heroNavyMid,
+                        tokens.heroNavyEnd,
                       ],
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+              SafeArea(
+                bottom: false,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 440),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              if (Navigator.of(context).canPop())
+                                Semantics(
+                                  button: true,
+                                  label: MaterialLocalizations.of(
+                                    context,
+                                  ).backButtonTooltip,
+                                  child: AppPressable(
+                                    key: const ValueKey<String>(
+                                      'register-back-button',
+                                    ),
+                                    borderRadius: BorderRadius.circular(999),
+                                    onPressed: () =>
+                                        Navigator.of(context).pop(),
+                                    child: Container(
+                                      width: 48,
+                                      height: 48,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.14,
+                                        ),
+                                        shape: BoxShape.circle,
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: const Icon(
+                                        Icons.arrow_back_ios_new_rounded,
+                                        size: 18,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              else
+                                const SizedBox.shrink(),
+                              const _RegisterLanguageSelector(),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          _buildHeader(l),
+                          FadeTransition(
+                            opacity: _cardScale,
+                            child: ScaleTransition(
+                              scale: Tween<double>(
+                                begin: 0.96,
+                                end: 1.0,
+                              ).animate(_cardScale),
+                              child: _buildRegisterCard(l),
+                            ),
+                          ),
+                          SizedBox(
+                            height: 88,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Image.asset(
+                                  'assets/shop_bottom_left.png',
+                                  width: 132,
+                                  height: 82,
+                                  cacheWidth: 400,
+                                  cacheHeight: 250,
+                                  fit: BoxFit.contain,
+                                  alignment: Alignment.bottomLeft,
+                                  excludeFromSemantics: true,
+                                ),
+                                Image.asset(
+                                  'assets/bag_bottom_right.png',
+                                  width: 82,
+                                  height: 86,
+                                  cacheWidth: 250,
+                                  cacheHeight: 260,
+                                  fit: BoxFit.contain,
+                                  alignment: Alignment.bottomRight,
+                                  excludeFromSemantics: true,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildHeader(AppLocalizations l) {
+    final tokens = context.tokens;
     return SizedBox(
       height: 250,
       child: Stack(
@@ -375,10 +423,11 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(14),
                     child: Image.asset(
-                      'assets/shop_logo.png',
+                      'assets/icon.png',
                       cacheWidth: 192,
                       cacheHeight: 192,
                       fit: BoxFit.cover,
+                      excludeFromSemantics: true,
                       errorBuilder: (_, __, ___) => const Icon(
                         Icons.storefront_rounded,
                         color: Colors.white,
@@ -395,14 +444,14 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.5,
                     ),
-                    children: const [
-                      TextSpan(
+                    children: [
+                      const TextSpan(
                         text: 'RETAIL ',
                         style: TextStyle(color: Colors.white),
                       ),
                       TextSpan(
                         text: 'MIND',
-                        style: TextStyle(color: _RC.teal),
+                        style: TextStyle(color: tokens.brandAccentTeal),
                       ),
                     ],
                   ),
@@ -431,7 +480,7 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
                   width: 110,
                   height: 2.5,
                   decoration: BoxDecoration(
-                    color: _RC.teal,
+                    color: tokens.brandAccentTeal,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -450,6 +499,7 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
                 cacheHeight: 454,
                 fit: BoxFit.contain,
                 alignment: Alignment.bottomCenter,
+                excludeFromSemantics: true,
                 errorBuilder: (_, __, ___) => Align(
                   alignment: Alignment.bottomCenter,
                   child: Container(
@@ -475,17 +525,24 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
   }
 
   Widget _buildSecureBadge(AppLocalizations l, {required double width}) {
+    final tokens = context.tokens;
     return Container(
       width: width,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5FF),
+        color: tokens.brandTint,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _RC.fieldBorder),
+        border: Border.all(color: tokens.borderSubtle),
       ),
       child: Row(
         children: [
-          const Icon(Icons.verified_user_rounded, color: _RC.green, size: 22),
+          ExcludeSemantics(
+            child: Icon(
+              Icons.verified_user_rounded,
+              color: tokens.statusSuccess,
+              size: 22,
+            ),
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -497,12 +554,15 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
                   style: GoogleFonts.inter(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
-                    color: _RC.navy,
+                    color: tokens.textPrimary,
                   ),
                 ),
                 LiveTranslatedText(
                   l.translate('dataProtected'),
-                  style: GoogleFonts.inter(fontSize: 9, color: _RC.textMuted),
+                  style: GoogleFonts.inter(
+                    fontSize: 10,
+                    color: tokens.textMuted,
+                  ),
                 ),
               ],
             ),
@@ -513,77 +573,487 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
   }
 
   Widget _buildGuidanceTile(AppLocalizations l, String langCode) {
+    final tokens = context.tokens;
     final voice = GuidedVoiceService.instance;
-    return Material(
-      color: _RC.lavender,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => voice.isSpeaking
-            ? voice.stop()
-            : voice.speakStep('register', langCode),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              const Icon(
+    return AppPressable(
+      key: const ValueKey<String>('register-guidance-tile'),
+      onPressed: () => voice.isSpeaking
+          ? voice.stop()
+          : voice.speakStep('register', langCode),
+      borderRadius: BorderRadius.circular(RetailTokens.radiusCard),
+      child: Container(
+        decoration: BoxDecoration(
+          color: tokens.brandTint,
+          borderRadius: BorderRadius.circular(RetailTokens.radiusCard),
+          border: Border.all(color: tokens.borderSubtle),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            ExcludeSemantics(
+              child: Icon(
                 Icons.record_voice_over_rounded,
-                color: _RC.indigo,
+                color: tokens.brandPrimary,
                 size: 24,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    LiveTranslatedText(
-                      l.translate('listenRegisterGuidance'),
-                      style: GoogleFonts.inter(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: _RC.indigo,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  LiveTranslatedText(
+                    l.translate('listenRegisterGuidance'),
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: tokens.brandPrimary,
+                    ),
+                  ),
+                  LiveTranslatedText(
+                    l.translate('voiceInstructionsLanguage'),
+                    style: GoogleFonts.inter(
+                      fontSize: 11,
+                      color: tokens.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            AnimatedBuilder(
+              animation: voice,
+              builder: (context, _) {
+                if (voice.isStarting) {
+                  return SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator.adaptive(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        tokens.brandPrimary,
                       ),
                     ),
-                    LiveTranslatedText(
-                      l.translate('voiceInstructionsLanguage'),
+                  );
+                }
+                return IconButton(
+                  key: const ValueKey<String>('register-guidance-play'),
+                  tooltip: l.translate(
+                    voice.isSpeaking
+                        ? 'stopVoiceGuidance'
+                        : 'playVoiceGuidance',
+                  ),
+                  onPressed: voice.isSpeaking
+                      ? voice.stop
+                      : () => voice.speakStep('register', langCode),
+                  icon: Icon(
+                    voice.isSpeaking
+                        ? Icons.stop_circle_rounded
+                        : Icons.play_circle_fill_rounded,
+                    color: tokens.brandPrimary,
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRegisterCard(AppLocalizations l) {
+    final tokens = context.tokens;
+    final languageProvider = context.watch<LanguageProvider>();
+    final guidedModeEnabled = languageProvider.isGuidedModeEnabled;
+    final langCode = languageProvider.locale.languageCode;
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: tokens.surfaceCard,
+        borderRadius: BorderRadius.circular(RetailTokens.radiusHero),
+        border: Border.all(color: tokens.borderSubtle),
+        boxShadow: [
+          BoxShadow(
+            color: tokens.heroNavyStart.withValues(alpha: 0.14),
+            blurRadius: 30,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.fromLTRB(18, 20, 18, 16),
+      child: Form(
+        key: _formKey,
+        autovalidateMode: _autovalidateMode,
+        child: FocusTraversalGroup(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final compact = constraints.maxWidth < 460;
+                  final badgeWidth = compact
+                      ? constraints.maxWidth
+                      : (constraints.maxWidth * 0.42).clamp(170.0, 190.0);
+                  final heading = Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      LiveTranslatedText(
+                        l.createAccount,
+                        style: GoogleFonts.inter(
+                          color: tokens.textPrimary,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.7,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      LiveTranslatedText(
+                        l.enterCredentials,
+                        style: GoogleFonts.inter(
+                          color: tokens.textSecondary,
+                          fontSize: 13.5,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
+                  );
+
+                  if (compact) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        heading,
+                        const SizedBox(height: 12),
+                        _buildSecureBadge(l, width: badgeWidth),
+                      ],
+                    );
+                  }
+
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: heading),
+                      const SizedBox(width: 12),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: _buildSecureBadge(l, width: badgeWidth),
+                      ),
+                    ],
+                  );
+                },
+              ),
+              if (guidedModeEnabled) ...[
+                const SizedBox(height: 16),
+                _buildGuidanceTile(l, langCode),
+              ],
+              if (widget.initialEmail?.isNotEmpty == true) ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: tokens.statusSuccessBg,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: tokens.statusSuccess.withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      ExcludeSemantics(
+                        child: Icon(
+                          Icons.check_circle_outline_rounded,
+                          color: tokens.statusSuccess,
+                          size: 18,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: LiveTranslatedText(
+                          'Google profile selected. Confirm your name and email, then set a password to create your account.',
+                          style: GoogleFonts.inter(
+                            color: tokens.statusSuccess,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              if (errorMessage.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Semantics(
+                  liveRegion: true,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: tokens.statusDangerBg,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: tokens.statusDanger.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        ExcludeSemantics(
+                          child: Icon(
+                            Icons.error_outline_rounded,
+                            color: tokens.statusDanger,
+                            size: 18,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: LiveTranslatedText(
+                            errorMessage,
+                            style: GoogleFonts.inter(
+                              color: tokens.statusDanger,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 14),
+              AutofillGroup(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextFormField(
+                      key: _usernameFieldKey,
+                      controller: usernameController,
+                      focusNode: _usernameFocus,
+                      enabled: !isLoading,
+                      keyboardType: TextInputType.name,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const <String>[
+                        AutofillHints.newUsername,
+                        AutofillHints.name,
+                      ],
+                      onFieldSubmitted: (_) => _shopNameFocus.requestFocus(),
+                      validator: (v) {
+                        if (v == null || v.trim().isEmpty) {
+                          return l.translate('chooseUsername');
+                        }
+                        return null;
+                      },
                       style: GoogleFonts.inter(
-                        fontSize: 11,
-                        color: const Color(0xFF475569),
+                        color: tokens.textPrimary,
+                        fontSize: 14.5,
+                      ),
+                      decoration: _fieldDecoration(
+                        context: context,
+                        hint: l.translate('chooseUsername'),
+                        icon: Icons.person_outline_rounded,
+                        controller: usernameController,
+                        step: 'usernameField',
+                        langCode: langCode,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    TextFormField(
+                      key: const ValueKey<String>('register-shop-name-field'),
+                      controller: shopNameController,
+                      focusNode: _shopNameFocus,
+                      enabled: !isLoading,
+                      keyboardType: TextInputType.text,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const <String>[
+                        AutofillHints.organizationName,
+                      ],
+                      onFieldSubmitted: (_) => _emailFocus.requestFocus(),
+                      style: GoogleFonts.inter(
+                        color: tokens.textPrimary,
+                        fontSize: 14.5,
+                      ),
+                      decoration: _fieldDecoration(
+                        context: context,
+                        hint: '${l.shopName} (${l.translate('optional')})',
+                        icon: Icons.storefront_outlined,
+                        controller: shopNameController,
+                        step: 'shopNameField',
+                        langCode: langCode,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    TextFormField(
+                      key: _emailFieldKey,
+                      controller: emailController,
+                      focusNode: _emailFocus,
+                      enabled: !isLoading,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const <String>[AutofillHints.email],
+                      onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
+                      validator: (v) {
+                        final text = v?.trim() ?? '';
+                        if (text.isEmpty || !text.contains('@')) {
+                          return l.translate('pleaseEnterEmail');
+                        }
+                        return null;
+                      },
+                      style: GoogleFonts.inter(
+                        color: tokens.textPrimary,
+                        fontSize: 14.5,
+                      ),
+                      decoration: _fieldDecoration(
+                        context: context,
+                        hint: l.email,
+                        icon: Icons.mail_outline_rounded,
+                        controller: emailController,
+                        step: 'emailField',
+                        langCode: langCode,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    TextFormField(
+                      key: _passwordFieldKey,
+                      controller: passwordController,
+                      focusNode: _passwordFocus,
+                      enabled: !isLoading,
+                      obscureText: !isPasswordVisible,
+                      keyboardType: TextInputType.visiblePassword,
+                      textInputAction: TextInputAction.done,
+                      autofillHints: const <String>[AutofillHints.newPassword],
+                      onFieldSubmitted: (_) {
+                        if (!isLoading) registerUser();
+                      },
+                      validator: (v) {
+                        if (v == null || v.trim().length < 6) {
+                          return l.translate('passwordMinLength');
+                        }
+                        return null;
+                      },
+                      style: GoogleFonts.inter(
+                        color: tokens.textPrimary,
+                        fontSize: 14.5,
+                      ),
+                      decoration: _fieldDecoration(
+                        context: context,
+                        hint: l.password,
+                        icon: Icons.lock_outline_rounded,
+                        controller: passwordController,
+                        step: 'passwordField',
+                        langCode: langCode,
+                        suffixMinWidth: 144,
+                        suffixIcon: IconButton(
+                          key: const ValueKey<String>(
+                            'register-toggle-password',
+                          ),
+                          tooltip: isPasswordVisible
+                              ? l.translate('hidePassword')
+                              : l.translate('showPassword'),
+                          icon: Icon(
+                            isPasswordVisible
+                                ? Icons.visibility_off_rounded
+                                : Icons.visibility_rounded,
+                            color: tokens.textMuted,
+                            size: 20,
+                          ),
+                          onPressed: isLoading
+                              ? null
+                              : () => setState(
+                                  () => isPasswordVisible = !isPasswordVisible,
+                                ),
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              AnimatedBuilder(
-                animation: voice,
-                builder: (context, _) {
-                  if (voice.isStarting) {
-                    return const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: _RC.indigo,
+              const SizedBox(height: 12),
+              AppPrimaryButton(
+                key: const ValueKey<String>('register-submit-button'),
+                height: 54,
+                isLoading: isLoading,
+                onPressed: isLoading ? null : registerUser,
+                trailingIcon: Icons.arrow_forward_rounded,
+                semanticLabel: l.createAccount,
+                label: LiveTranslatedText(
+                  l.createAccount,
+                  style: GoogleFonts.inter(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              AppPressable(
+                key: const ValueKey<String>('register-signin-tile'),
+                borderRadius: BorderRadius.circular(16),
+                onPressed: isLoading
+                    ? null
+                    : () {
+                        final nav = Navigator.of(context);
+                        if (nav.canPop()) {
+                          nav.pop();
+                        } else {
+                          nav.pushReplacementNamed('/login');
+                        }
+                      },
+                enabled: !isLoading,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: tokens.brandTint,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: tokens.borderSubtle),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 14,
+                  ),
+                  child: Row(
+                    children: [
+                      ExcludeSemantics(
+                        child: Icon(
+                          Icons.login_rounded,
+                          color: tokens.brandPrimary,
+                          size: 22,
+                        ),
                       ),
-                    );
-                  }
-                  return IconButton(
-                    tooltip: l.translate(
-                      voice.isSpeaking
-                          ? 'stopVoiceGuidance'
-                          : 'playVoiceGuidance',
-                    ),
-                    onPressed: voice.isSpeaking
-                        ? voice.stop
-                        : () => voice.speakStep('register', langCode),
-                    icon: Icon(
-                      voice.isSpeaking
-                          ? Icons.stop_circle_rounded
-                          : Icons.play_circle_fill_rounded,
-                      color: _RC.indigo,
-                    ),
-                  );
-                },
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: RichText(
+                          text: TextSpan(
+                            text: l.translate('alreadyHaveAccount'),
+                            style: GoogleFonts.inter(
+                              color: tokens.textSecondary,
+                              fontSize: 13,
+                            ),
+                            children: [
+                              const TextSpan(text: ' '),
+                              TextSpan(
+                                text: l.signIn,
+                                style: GoogleFonts.inter(
+                                  color: tokens.brandPrimary,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      ExcludeSemantics(
+                        child: Icon(
+                          Icons.chevron_right_rounded,
+                          color: tokens.brandPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
@@ -592,331 +1062,8 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
     );
   }
 
-  Widget _buildRegisterCard(AppLocalizations l) {
-    final languageProvider = context.watch<LanguageProvider>();
-    final guidedModeEnabled = languageProvider.isGuidedModeEnabled;
-    final langCode = languageProvider.locale.languageCode;
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: _RC.navy.withValues(alpha: 0.14),
-            blurRadius: 30,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.fromLTRB(18, 20, 18, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final compact = constraints.maxWidth < 460;
-              final badgeWidth = compact
-                  ? constraints.maxWidth
-                  : (constraints.maxWidth * 0.42).clamp(170.0, 190.0);
-              final heading = Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  LiveTranslatedText(
-                    l.createAccount,
-                    style: GoogleFonts.inter(
-                      color: _RC.navy,
-                      fontSize: 28,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.7,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  LiveTranslatedText(
-                    l.enterCredentials,
-                    style: GoogleFonts.inter(
-                      color: const Color(0xFF334155),
-                      fontSize: 13.5,
-                      height: 1.3,
-                    ),
-                  ),
-                ],
-              );
-
-              if (compact) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    heading,
-                    const SizedBox(height: 12),
-                    _buildSecureBadge(l, width: badgeWidth),
-                  ],
-                );
-              }
-
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: heading),
-                  const SizedBox(width: 12),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: _buildSecureBadge(l, width: badgeWidth),
-                  ),
-                ],
-              );
-            },
-          ),
-          if (guidedModeEnabled) ...[
-            const SizedBox(height: 16),
-            _buildGuidanceTile(l, langCode),
-          ],
-          if (widget.initialEmail?.isNotEmpty == true) ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: const Color(0xFFECFDF5),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFA7F3D0)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.check_circle_outline_rounded,
-                    color: Color(0xFF059669),
-                    size: 18,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: LiveTranslatedText(
-                      'Google profile selected. Confirm your name and email, then set a password to create your account.',
-                      style: GoogleFonts.inter(
-                        color: const Color(0xFF065F46),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-          if (errorMessage.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFEF2F2),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFFCA5A5)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.error_outline_rounded,
-                    color: Color(0xFFEF4444),
-                    size: 18,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: LiveTranslatedText(
-                      errorMessage,
-                      style: GoogleFonts.inter(
-                        color: const Color(0xFFDC2626),
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-          const SizedBox(height: 14),
-          _fieldShell(
-            TextField(
-              controller: usernameController,
-              enabled: !isLoading,
-              style: GoogleFonts.inter(color: _RC.textDark, fontSize: 14.5),
-              decoration: _fieldDecoration(
-                hint: l.translate('chooseUsername'),
-                icon: Icons.person_outline_rounded,
-                controller: usernameController,
-                step: 'usernameField',
-                langCode: langCode,
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          _fieldShell(
-            TextField(
-              controller: shopNameController,
-              enabled: !isLoading,
-              style: GoogleFonts.inter(color: _RC.textDark, fontSize: 14.5),
-              decoration: _fieldDecoration(
-                hint: '${l.shopName} (${l.translate('optional')})',
-                icon: Icons.storefront_outlined,
-                controller: shopNameController,
-                step: 'shopNameField',
-                langCode: langCode,
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          _fieldShell(
-            TextField(
-              controller: emailController,
-              enabled: !isLoading,
-              keyboardType: TextInputType.emailAddress,
-              style: GoogleFonts.inter(color: _RC.textDark, fontSize: 14.5),
-              decoration: _fieldDecoration(
-                hint: l.email,
-                icon: Icons.mail_outline_rounded,
-                controller: emailController,
-                step: 'emailField',
-                langCode: langCode,
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          _fieldShell(
-            TextField(
-              controller: passwordController,
-              enabled: !isLoading,
-              obscureText: !isPasswordVisible,
-              style: GoogleFonts.inter(color: _RC.textDark, fontSize: 14.5),
-              decoration: _fieldDecoration(
-                hint: l.password,
-                icon: Icons.lock_outline_rounded,
-                controller: passwordController,
-                step: 'passwordField',
-                langCode: langCode,
-                suffixMinWidth: 144,
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    isPasswordVisible
-                        ? Icons.visibility_off_rounded
-                        : Icons.visibility_rounded,
-                    color: _RC.textMuted,
-                    size: 20,
-                  ),
-                  onPressed: isLoading
-                      ? null
-                      : () => setState(
-                          () => isPasswordVisible = !isPasswordVisible,
-                        ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
-          SizedBox(
-            height: 54,
-            child: ElevatedButton(
-              onPressed: isLoading ? null : registerUser,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _RC.navyBtn,
-                foregroundColor: Colors.white,
-                disabledBackgroundColor: _RC.navyBtn.withValues(alpha: 0.7),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                elevation: 0,
-              ),
-              child: isLoading
-                  ? const InfinityLoader(color: Colors.white, size: 28)
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        LiveTranslatedText(
-                          l.createAccount,
-                          style: GoogleFonts.inter(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        const Icon(Icons.arrow_forward_rounded, size: 20),
-                      ],
-                    ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Material(
-            color: _RC.lavender.withValues(alpha: 0.6),
-            borderRadius: BorderRadius.circular(16),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: isLoading
-                  ? null
-                  : () {
-                      final nav = Navigator.of(context);
-                      if (nav.canPop()) {
-                        nav.pop();
-                      } else {
-                        nav.pushReplacementNamed('/login');
-                      }
-                    },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 14,
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.login_rounded,
-                      color: _RC.indigo,
-                      size: 22,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: RichText(
-                        text: TextSpan(
-                          text: l.translate('alreadyHaveAccount'),
-                          style: GoogleFonts.inter(
-                            color: const Color(0xFF334155),
-                            fontSize: 13,
-                          ),
-                          children: [
-                            const TextSpan(text: ' '),
-                            TextSpan(
-                              text: l.signIn,
-                              style: GoogleFonts.inter(
-                                color: _RC.indigo,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const Icon(Icons.chevron_right_rounded, color: _RC.indigo),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _fieldShell(Widget child) {
-    return Container(
-      decoration: BoxDecoration(
-        color: _RC.fieldBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _RC.fieldBorder),
-      ),
-      child: child,
-    );
-  }
-
   InputDecoration _fieldDecoration({
+    required BuildContext context,
     required String hint,
     required IconData icon,
     required TextEditingController controller,
@@ -925,12 +1072,44 @@ class _DecentRegisterPageState extends State<DecentRegisterPage>
     Widget? suffixIcon,
     double? suffixMinWidth,
   }) {
+    final tokens = context.tokens;
     return InputDecoration(
       hintText: hint,
-      hintStyle: GoogleFonts.inter(color: _RC.iconMuted, fontSize: 14),
-      border: InputBorder.none,
-      contentPadding: const EdgeInsets.symmetric(vertical: 16),
-      prefixIcon: Icon(icon, color: _RC.textMuted, size: 21),
+      hintStyle: GoogleFonts.inter(color: tokens.textMuted, fontSize: 14),
+      helperText: ' ',
+      helperStyle: const TextStyle(fontSize: 11, height: 0.9),
+      errorStyle: TextStyle(
+        color: tokens.statusDanger,
+        fontSize: 11.5,
+        height: 1.0,
+      ),
+      filled: true,
+      fillColor: tokens.surfaceField,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: RetailTokens.spaceMd,
+        vertical: 15,
+      ),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(RetailTokens.radiusCard),
+        borderSide: BorderSide(color: tokens.borderSubtle),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(RetailTokens.radiusCard),
+        borderSide: BorderSide(color: tokens.borderSubtle),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(RetailTokens.radiusCard),
+        borderSide: BorderSide(color: tokens.brandPrimary, width: 1.8),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(RetailTokens.radiusCard),
+        borderSide: BorderSide(color: tokens.statusDanger),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(RetailTokens.radiusCard),
+        borderSide: BorderSide(color: tokens.statusDanger, width: 1.8),
+      ),
+      prefixIcon: Icon(icon, color: tokens.textMuted, size: 21),
       suffixIcon: GuidedFieldControls(
         step: step,
         controller: controller,
@@ -949,6 +1128,7 @@ class _RegisterLanguageSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.tokens;
     final languageProvider = Provider.of<LanguageProvider>(context);
     final currentCode = languageProvider.locale.languageCode;
     final current = LanguageProvider.languages.firstWhere(
@@ -958,20 +1138,22 @@ class _RegisterLanguageSelector extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: tokens.surfaceCard,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: _RC.fieldBorder),
+        border: Border.all(color: tokens.borderSubtle),
         boxShadow: [
           BoxShadow(
-            color: _RC.navy.withValues(alpha: 0.08),
+            color: tokens.heroNavyStart.withValues(alpha: 0.08),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
         ],
       ),
       child: PopupMenuButton<String>(
+        key: const ValueKey<String>('register-language-selector'),
+        tooltip: AppLocalizations.of(context).language,
         onSelected: (code) => languageProvider.setLanguage(code),
-        color: Colors.white,
+        color: tokens.surfaceCard,
         itemBuilder: (context) => LanguageProvider.languages
             .map(
               (lang) => PopupMenuItem<String>(
@@ -980,43 +1162,46 @@ class _RegisterLanguageSelector extends StatelessWidget {
                   children: [
                     LiveTranslatedText(
                       lang['nativeName']!,
-                      style: const TextStyle(color: _RC.textDark),
+                      style: TextStyle(color: tokens.textPrimary),
                     ),
                     const SizedBox(width: 6),
                     if (lang['code'] == currentCode)
-                      const Icon(Icons.check, size: 16, color: _RC.indigo),
+                      Icon(Icons.check, size: 16, color: tokens.brandPrimary),
                   ],
                 ),
               ),
             )
             .toList(),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.language_rounded, size: 20, color: _RC.navy),
-              const SizedBox(width: 8),
-              LiveTranslatedText(
-                AppLocalizations.of(context).language,
-                style: GoogleFonts.inter(
-                  color: _RC.navy,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.language_rounded, size: 20, color: tokens.textPrimary),
+                const SizedBox(width: 8),
+                LiveTranslatedText(
+                  AppLocalizations.of(context).language,
+                  style: GoogleFonts.inter(
+                    color: tokens.textPrimary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              LiveTranslatedText(
-                current['nativeName']!,
-                style: GoogleFonts.inter(color: _RC.textMuted, fontSize: 12),
-              ),
-              const SizedBox(width: 2),
-              const Icon(
-                Icons.keyboard_arrow_down_rounded,
-                size: 20,
-                color: _RC.navy,
-              ),
-            ],
+                const SizedBox(width: 8),
+                LiveTranslatedText(
+                  current['nativeName']!,
+                  style: GoogleFonts.inter(color: tokens.textMuted, fontSize: 12),
+                ),
+                const SizedBox(width: 2),
+                Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 20,
+                  color: tokens.textPrimary,
+                ),
+              ],
+            ),
           ),
         ),
       ),

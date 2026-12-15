@@ -1,139 +1,230 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../app_motion.dart';
 import '../visual_widgets.dart';
+import 'retail_tokens.dart';
 
-/// Unified Theme for RETAIL MIND (synced with AppColors design system)
+/// Unified Theme for RETAIL MIND mounting [RetailTokens] across Light, Dark,
+/// and High-Contrast themes with no-ink splash chrome.
 class AppTheme {
-  static ThemeData get lightTheme {
+  static ThemeData get lightTheme =>
+      _buildTheme(brightness: Brightness.light, tokens: RetailTokens.light);
+
+  static ThemeData get darkTheme =>
+      _buildTheme(brightness: Brightness.dark, tokens: RetailTokens.dark);
+
+  static ThemeData get highContrastLightTheme => _buildTheme(
+        brightness: Brightness.light,
+        tokens: RetailTokens.highContrastLight,
+        highContrast: true,
+      );
+
+  static ThemeData get highContrastDarkTheme => _buildTheme(
+        brightness: Brightness.dark,
+        tokens: RetailTokens.highContrastDark,
+        highContrast: true,
+      );
+
+  static ThemeData _buildTheme({
+    required Brightness brightness,
+    required RetailTokens tokens,
+    bool highContrast = false,
+  }) {
+    final isDark = brightness == Brightness.dark;
+    final baseTextTheme =
+        isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme;
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      primary: AppColors.primary,
-      secondary: AppColors.brandEmerald,
-      tertiary: AppColors.upiBlue,
-      error: AppColors.danger,
-      surface: AppColors.surface,
-      brightness: Brightness.light,
+      seedColor: tokens.brandPrimary,
+      primary: tokens.brandPrimary,
+      onPrimary: tokens.textInverse,
+      secondary: tokens.statusSuccess,
+      onSecondary: tokens.textInverse,
+      tertiary: tokens.statusInfo,
+      error: tokens.statusDanger,
+      surface: tokens.surfaceCard,
+      onSurface: tokens.textPrimary,
+      brightness: brightness,
+      contrastLevel: highContrast ? 1.0 : 0.0,
     );
+
+    final borderWidth = highContrast ? 1.6 : 1.0;
+
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.light,
+      brightness: brightness,
       colorScheme: colorScheme,
-      textTheme: GoogleFonts.interTextTheme(ThemeData.light().textTheme).apply(
-        bodyColor: AppColors.textPrimary,
-        displayColor: AppColors.textPrimary,
+      splashFactory: NoSplash.splashFactory,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      hoverColor: Colors.transparent,
+      pageTransitionsTheme: kSmoothPageTransitionsTheme,
+      extensions: <ThemeExtension<dynamic>>[tokens],
+      textTheme: GoogleFonts.interTextTheme(baseTextTheme).apply(
+        bodyColor: tokens.textPrimary,
+        displayColor: tokens.textPrimary,
       ),
-      scaffoldBackgroundColor: AppColors.surfaceOffWhite,
-      cardColor: AppColors.surface,
-      dividerColor: AppColors.cardBorder,
-      appBarTheme: const AppBarTheme(
+      scaffoldBackgroundColor: tokens.surfaceCanvas,
+      cardColor: tokens.surfaceCard,
+      dividerColor: tokens.borderSubtle,
+      dividerTheme: DividerThemeData(
+        color: tokens.borderSubtle,
+        thickness: borderWidth,
+        space: 1,
+      ),
+      cardTheme: CardThemeData(
+        color: tokens.surfaceCard,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(RetailTokens.radiusCard),
+          side: BorderSide(color: tokens.borderSubtle, width: borderWidth),
+        ),
+        margin: EdgeInsets.zero,
+      ),
+      appBarTheme: AppBarTheme(
         elevation: 0,
         scrolledUnderElevation: 0.5,
         surfaceTintColor: Colors.transparent,
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        backgroundColor: isDark ? tokens.surfaceCanvas : tokens.brandPrimary,
+        foregroundColor: isDark ? tokens.textPrimary : tokens.textInverse,
         centerTitle: false,
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.brandEmerald,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.surface,
+        fillColor: tokens.surfaceField,
+        errorMaxLines: 2,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
+          horizontal: RetailTokens.spaceMd,
           vertical: 14,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.cardBorder),
+          borderRadius: BorderRadius.circular(RetailTokens.radiusControl),
+          borderSide: BorderSide(color: tokens.borderSubtle, width: borderWidth),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.cardBorder),
+          borderRadius: BorderRadius.circular(RetailTokens.radiusControl),
+          borderSide: BorderSide(color: tokens.borderSubtle, width: borderWidth),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
+          borderRadius: BorderRadius.circular(RetailTokens.radiusControl),
+          borderSide: BorderSide(color: tokens.brandPrimary, width: 2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(RetailTokens.radiusControl),
+          borderSide: BorderSide(color: tokens.statusDanger, width: borderWidth),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(RetailTokens.radiusControl),
+          borderSide: BorderSide(color: tokens.statusDanger, width: 2),
         ),
       ),
-    );
-  }
-
-  static ThemeData get darkTheme {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primaryIndigoLight,
-      primary: AppColors.primaryIndigoLight,
-      secondary: AppColors.brandEmeraldLight,
-      tertiary: AppColors.upiBlue,
-      error: AppColors.danger,
-      surface: AppColors.darkSurface,
-      brightness: Brightness.dark,
-    );
-    return ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      colorScheme: colorScheme,
-      textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme).apply(
-        bodyColor: AppColors.darkTextPrimary,
-        displayColor: AppColors.darkTextPrimary,
+      chipTheme: ChipThemeData(
+        backgroundColor: tokens.surfaceSubtle,
+        selectedColor: tokens.brandTint,
+        side: BorderSide(color: tokens.borderSubtle, width: borderWidth),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+        labelStyle: TextStyle(
+          color: tokens.textPrimary,
+          fontWeight: FontWeight.w500,
+        ),
       ),
-      scaffoldBackgroundColor: AppColors.darkBackground,
-      cardColor: AppColors.darkCard,
-      dividerColor: AppColors.darkBorder,
-      appBarTheme: const AppBarTheme(
-        elevation: 0,
-        scrolledUnderElevation: 0.5,
+      listTileTheme: ListTileThemeData(
+        iconColor: tokens.textSecondary,
+        textColor: tokens.textPrimary,
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: tokens.statusSuccess,
+        foregroundColor: tokens.textInverse,
+        elevation: 2,
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: isDark ? tokens.brandPrimary : tokens.statusSuccess,
+          foregroundColor: tokens.textInverse,
+          elevation: 0,
+          splashFactory: NoSplash.splashFactory,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(RetailTokens.radiusField),
+          ),
+          textStyle: const TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 15,
+            letterSpacing: 0.2,
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: tokens.statusSuccess,
+          splashFactory: NoSplash.splashFactory,
+          side: BorderSide(color: tokens.statusSuccess, width: 1.5),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(RetailTokens.radiusField),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: tokens.brandPrimary,
+          splashFactory: NoSplash.splashFactory,
+          textStyle: const TextStyle(
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.2,
+          ),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: tokens.brandPrimary,
+          foregroundColor: tokens.textInverse,
+          elevation: 0,
+          splashFactory: NoSplash.splashFactory,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(RetailTokens.radiusField),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: tokens.surfaceCard,
         surfaceTintColor: Colors.transparent,
-        backgroundColor: AppColors.darkBackground,
-        foregroundColor: AppColors.darkTextPrimary,
-        centerTitle: false,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(RetailTokens.radiusSheet),
+          side: BorderSide(color: tokens.borderSubtle, width: borderWidth),
+        ),
       ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: tokens.surfaceCard,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(24),
           ),
         ),
       ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: AppColors.darkCard,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: isDark ? tokens.surfaceSubtle : tokens.heroNavyStart,
+        contentTextStyle: TextStyle(
+          color: isDark ? tokens.textPrimary : Colors.white,
         ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.darkBorder),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.darkBorder),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(
-            color: AppColors.primaryIndigoLight,
-            width: 2,
-          ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(RetailTokens.radiusControl),
+          side: isDark
+              ? BorderSide(color: tokens.borderSubtle, width: borderWidth)
+              : BorderSide.none,
         ),
       ),
+      visualDensity: VisualDensity.adaptivePlatformDensity,
     );
   }
 
-  // Unified semantic constants
+  // Unified semantic constants (legacy aliases preserved cleanly)
   static const brandNavy = AppColors.primaryNavy;
   static const primaryColor = AppColors.primary;
   static const secondaryColor = AppColors.brandEmerald;
@@ -155,7 +246,7 @@ class AppTheme {
   static const darkBorder = AppColors.darkBorder;
 }
 
-/// Theme switcher widget
+/// Adaptive theme switcher widget.
 class ThemeSwitcher extends StatelessWidget {
   final bool isDarkMode;
   final ValueChanged<bool> onThemeChanged;
@@ -168,31 +259,38 @@ class ThemeSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(Icons.light_mode, color: AppTheme.lightTextSecondary),
-        const SizedBox(width: 8),
-        Switch(
-          value: isDarkMode,
-          onChanged: onThemeChanged,
-          activeThumbColor: AppTheme.primaryColor,
-        ),
-        const SizedBox(width: 8),
-        Icon(Icons.dark_mode, color: AppTheme.darkTextSecondary),
-      ],
+    final tokens = context.tokens;
+    return MergeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ExcludeSemantics(
+            child: Icon(Icons.light_mode, color: tokens.textSecondary),
+          ),
+          const SizedBox(width: RetailTokens.spaceXs),
+          Switch.adaptive(
+            key: const ValueKey<String>('theme-mode-switch'),
+            value: isDarkMode,
+            onChanged: onThemeChanged,
+          ),
+          const SizedBox(width: RetailTokens.spaceXs),
+          ExcludeSemantics(
+            child: Icon(Icons.dark_mode, color: tokens.textSecondary),
+          ),
+        ],
+      ),
     );
   }
 }
 
-/// Theme extension for custom colors
-extension ThemeExtension on BuildContext {
+/// Theme extension helpers for backwards-compatible callers.
+extension RetailThemeContext on BuildContext {
   bool get isDarkMode => Theme.of(this).brightness == Brightness.dark;
 
-  Color get primaryColor => AppTheme.primaryColor;
-  Color get secondaryColor => AppTheme.secondaryColor;
-  Color get accentColor => AppTheme.accentColor;
-  Color get errorColor => AppTheme.errorColor;
-  Color get warningColor => AppTheme.warningColor;
-  Color get successColor => AppTheme.successColor;
+  Color get primaryColor => tokens.brandPrimary;
+  Color get secondaryColor => tokens.statusSuccess;
+  Color get accentColor => tokens.statusWarning;
+  Color get errorColor => tokens.statusDanger;
+  Color get warningColor => tokens.statusWarning;
+  Color get successColor => tokens.statusSuccess;
 }

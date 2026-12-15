@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -16,6 +17,7 @@ import 'ai_features_service.dart';
 import 'language_provider.dart';
 import 'live_translated_text.dart';
 import 'retail_mind_promo_player_page.dart';
+import 'theme/retail_tokens.dart';
 import 'widgets/live_ai_voice_indicator.dart';
 
 class ChatbotPage extends StatefulWidget {
@@ -1363,186 +1365,247 @@ class _ChatbotPageState extends State<ChatbotPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.tokens;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final scaffoldBg = isDark ? const Color(0xFF0B1020) : const Color(0xFFF4F7FC);
-    final appBarBg = isDark ? const Color(0xFF121A2B) : Colors.white;
-    final titleInk = isDark ? const Color(0xFFF8FAFC) : _ink;
-    final subInk = isDark ? const Color(0xFF94A3B8) : _muted;
 
-    return Scaffold(
-      backgroundColor: scaffoldBg,
-      appBar: AppBar(
-        backgroundColor: appBarBg,
-        foregroundColor: titleInk,
-        surfaceTintColor: appBarBg,
-        elevation: 0,
-        titleSpacing: 4,
-        title: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: _primary.withValues(alpha: isDark ? 0.22 : 0.10),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                Icons.support_agent_rounded,
-                color: isDark ? const Color(0xFFA5B4FC) : _primary,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                LiveTranslatedText(
-                  'Help & Support',
-                  style: GoogleFonts.poppins(
-                    color: titleInk,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: tokens.surfaceCanvas,
+        appBar: AppBar(
+          backgroundColor: tokens.surfaceCard,
+          foregroundColor: tokens.textPrimary,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Divider(height: 1, color: tokens.borderSubtle),
+          ),
+          titleSpacing: 4,
+          title: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: tokens.brandTint,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: tokens.borderSubtle),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(11),
+                  child: Image.asset(
+                    'assets/icon.png',
+                    width: 38,
+                    height: 38,
+                    cacheWidth: 128,
+                    cacheHeight: 128,
+                    fit: BoxFit.cover,
+                    excludeFromSemantics: true,
+                    errorBuilder: (_, _, _) => Icon(
+                      Icons.support_agent_rounded,
+                      color: tokens.brandPrimary,
+                    ),
                   ),
                 ),
-                Text(
-                  'Retail Mind AI assistant',
-                  style: GoogleFonts.poppins(color: subInk, fontSize: 10),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-      body: Column(
-        children: [
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-            padding: const EdgeInsets.all(15),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF0F2447), Color(0xFF4338CA)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF4338CA).withValues(alpha: 0.22),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(
-                        Icons.auto_awesome_rounded,
-                        color: Colors.white,
-                        size: 22,
+                    LiveTranslatedText(
+                      'Help & Support',
+                      style: GoogleFonts.poppins(
+                        color: tokens.textPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    Text(
+                      'Retail Mind AI assistant',
+                      style: GoogleFonts.poppins(
+                        color: tokens.textSecondary,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: Column(
+              children: [
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        tokens.heroNavyStart,
+                        tokens.heroNavyMid,
+                        tokens.heroNavyEnd,
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: tokens.heroNavyEnd.withValues(
+                          alpha: isDark ? 0.45 : 0.18,
+                        ),
+                        blurRadius: 18,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                         children: [
-                          LiveTranslatedText(
-                            'Ask Retail Mind',
-                            style: GoogleFonts.poppins(
-                              color: Colors.white,
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w800,
+                          Container(
+                            padding: const EdgeInsets.all(9),
+                            decoration: BoxDecoration(
+                              color: tokens.brandAccentTeal.withValues(
+                                alpha: 0.20,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: tokens.brandAccentTeal.withValues(
+                                  alpha: 0.35,
+                                ),
+                              ),
+                            ),
+                            child: Icon(
+                              Icons.auto_awesome_rounded,
+                              color: tokens.textInverse,
+                              size: 22,
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Create bills, check profit, Khata or stock in 1 message.',
-                            style: GoogleFonts.poppins(
-                              color: Colors.white.withValues(alpha: 0.85),
-                              fontSize: 10.5,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                LiveTranslatedText(
+                                  'Ask Retail Mind',
+                                  style: GoogleFonts.poppins(
+                                    color: tokens.textInverse,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Create bills, check profit, Khata or stock in 1 message.',
+                                  style: GoogleFonts.poppins(
+                                    color: tokens.textInverse.withValues(
+                                      alpha: 0.85,
+                                    ),
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Agent Control Center',
+                            onPressed: () async {
+                              await Navigator.of(
+                                context,
+                              ).pushNamed('/agent-control-center');
+                              if (mounted) _loadAgentCapabilities();
+                            },
+                            icon: Icon(
+                              Icons.tune_rounded,
+                              color: tokens.textInverse,
+                              size: 20,
+                            ),
+                            style: IconButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                              backgroundColor: Colors.white.withValues(
+                                alpha: 0.14,
+                              ),
+                              shape: const CircleBorder(),
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    IconButton(
-                      tooltip: 'Agent Control Center',
-                      onPressed: () async {
-                        await Navigator.of(context).pushNamed('/agent-control-center');
-                        if (mounted) _loadAgentCapabilities();
-                      },
-                      icon: const Icon(Icons.tune_rounded, color: Colors.white, size: 20),
-                      style: IconButton.styleFrom(
-                        backgroundColor: Colors.white.withValues(alpha: 0.16),
-                        shape: const CircleBorder(),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          _capabilityPill(
+                            _agentEnabled ? 'Assistant On' : 'Checking',
+                            _agentEnabled
+                                ? Icons.check_circle_rounded
+                                : Icons.hourglass_bottom_rounded,
+                          ),
+                          _capabilityPill(
+                            _voiceEnabled ? 'Voice On' : 'Text Mode',
+                            _voiceEnabled
+                                ? Icons.mic_rounded
+                                : Icons.keyboard_rounded,
+                          ),
+                          _capabilityPill(
+                            _actionsEnabled
+                                ? '1-Step Bill Preview'
+                                : 'Read-Only',
+                            _actionsEnabled
+                                ? Icons.bolt_rounded
+                                : Icons.visibility_rounded,
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    _capabilityPill(
-                      _agentEnabled ? 'Assistant On' : 'Checking',
-                      _agentEnabled ? Icons.check_circle_rounded : Icons.hourglass_bottom_rounded,
-                    ),
-                    _capabilityPill(
-                      _voiceEnabled ? 'Voice On' : 'Text Mode',
-                      _voiceEnabled ? Icons.mic_rounded : Icons.keyboard_rounded,
-                    ),
-                    _capabilityPill(
-                      _actionsEnabled ? '1-Step Bill Preview' : 'Read-Only',
-                      _actionsEnabled ? Icons.bolt_rounded : Icons.visibility_rounded,
-                    ),
-                  ],
+                Expanded(
+                  child: ListView(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.fromLTRB(14, 6, 14, 16),
+                    children: [
+                      _buildPromoCard(context),
+                      if (!_agentEnabled) _buildAgentStatusBanner(),
+                      for (final message in _messages)
+                        _buildMessageBubble(message),
+                      for (final draft in _persistentDrafts)
+                        _buildPersistentDraftCard(draft),
+                      for (final action in _pendingActions)
+                        _buildPendingActionCard(action),
+                      if (_formDraft != null && _actionsEnabled)
+                        AgentDraftFormCard(
+                          key: ObjectKey(_formDraft),
+                          draft: _formDraft!,
+                          onSave: _submitFormDraft,
+                          onDismiss: () => setState(() => _formDraft = null),
+                        ),
+                      if (_billDraft != null && _actionsEnabled)
+                        EditableBillDraftCard(
+                          key: ObjectKey(_billDraft),
+                          draft: _billDraft!,
+                          onSave: _submitBillDraft,
+                          onDismiss: () => setState(() => _billDraft = null),
+                        ),
+                      if (_showSuggestions) _buildSuggestions(),
+                      if (_isSending) _buildTypingIndicator(),
+                    ],
+                  ),
                 ),
+                _buildComposer(),
               ],
             ),
           ),
-          Expanded(
-            child: ListView(
-              controller: _scrollController,
-              padding: const EdgeInsets.fromLTRB(14, 6, 14, 16),
-              children: [
-                _buildPromoCard(context),
-                if (!_agentEnabled) _buildAgentStatusBanner(),
-                for (final message in _messages) _buildMessageBubble(message),
-                for (final draft in _persistentDrafts)
-                  _buildPersistentDraftCard(draft),
-                for (final action in _pendingActions)
-                  _buildPendingActionCard(action),
-                if (_formDraft != null && _actionsEnabled)
-                  AgentDraftFormCard(
-                    key: ObjectKey(_formDraft),
-                    draft: _formDraft!,
-                    onSave: _submitFormDraft,
-                    onDismiss: () => setState(() => _formDraft = null),
-                  ),
-                if (_billDraft != null && _actionsEnabled)
-                  EditableBillDraftCard(
-                    key: ObjectKey(_billDraft),
-                    draft: _billDraft!,
-                    onSave: _submitBillDraft,
-                    onDismiss: () => setState(() => _billDraft = null),
-                  ),
-                if (_showSuggestions) _buildSuggestions(),
-                if (_isSending) _buildTypingIndicator(),
-              ],
-            ),
-          ),
-          _buildComposer(),
-        ],
+        ),
       ),
     );
   }
@@ -1738,11 +1801,10 @@ class _ChatbotPageState extends State<ChatbotPage> {
   }
 
   Widget _buildMessageBubble(Map<String, dynamic> message) {
+    final tokens = context.tokens;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bubbleBg = isDark ? const Color(0xFF121A2B) : Colors.white;
-    final bubbleBorder = isDark ? const Color(0xFF23304A) : const Color(0xFFE5EAF3);
-    final bubbleInk = isDark ? const Color(0xFFF8FAFC) : _ink;
-    final accentTint = isDark ? const Color(0xFFA5B4FC) : _primary;
+    final maxBubbleWidth =
+        (MediaQuery.sizeOf(context).width * 0.78).clamp(220.0, 560.0);
 
     final isMe = message['isMe'] == true;
     return Padding(
@@ -1758,31 +1820,34 @@ class _ChatbotPageState extends State<ChatbotPage> {
               height: 30,
               margin: const EdgeInsets.only(right: 8),
               decoration: BoxDecoration(
-                color: _primary.withValues(alpha: isDark ? 0.22 : 0.10),
+                color: tokens.brandTint,
                 borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: tokens.borderSubtle),
               ),
-              child: Icon(Icons.auto_awesome_rounded,
-                  size: 17, color: accentTint),
+              child: Icon(
+                Icons.auto_awesome_rounded,
+                size: 16,
+                color: tokens.brandPrimary,
+              ),
             ),
           Flexible(
             child: Container(
-              constraints: BoxConstraints(
-                maxWidth: MediaQuery.of(context).size.width * 0.78,
-              ),
+              constraints: BoxConstraints(maxWidth: maxBubbleWidth),
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
               decoration: BoxDecoration(
-                color: isMe ? _primary : bubbleBg,
+                color: isMe ? tokens.brandNavyCta : tokens.surfaceCard,
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(17),
                   topRight: const Radius.circular(17),
                   bottomLeft: Radius.circular(isMe ? 17 : 4),
                   bottomRight: Radius.circular(isMe ? 4 : 17),
                 ),
-                border: isMe ? null : Border.all(color: bubbleBorder),
+                border: isMe ? null : Border.all(color: tokens.borderSubtle),
                 boxShadow: [
                   BoxShadow(
-                    color: (isDark ? Colors.black : const Color(0xFF172554))
-                        .withValues(alpha: isDark ? 0.20 : (isMe ? 0.08 : 0.035)),
+                    color: tokens.heroNavyEnd.withValues(
+                      alpha: isDark ? 0.20 : (isMe ? 0.08 : 0.04),
+                    ),
                     blurRadius: 10,
                     offset: const Offset(0, 3),
                   ),
@@ -1796,8 +1861,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
                     child: SelectableText(
                       message['msg'].toString(),
                       style: GoogleFonts.poppins(
-                        color: isMe ? Colors.white : bubbleInk,
-                        fontSize: 12.5,
+                        color: isMe ? tokens.textInverse : tokens.textPrimary,
+                        fontSize: 13,
                         height: 1.5,
                       ),
                     ),
@@ -1810,8 +1875,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
                       visualDensity: VisualDensity.compact,
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(
-                        minWidth: 30,
-                        minHeight: 30,
+                        minWidth: 36,
+                        minHeight: 36,
                       ),
                       onPressed: () =>
                           _speakAgentMessage(message['msg'].toString()),
@@ -1819,8 +1884,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
                         _speakingMessage == message['msg'].toString()
                             ? Icons.volume_up_rounded
                             : Icons.volume_down_rounded,
-                        size: 17,
-                        color: accentTint,
+                        size: 18,
+                        color: tokens.brandPrimary,
                       ),
                     ),
                 ],
@@ -1833,11 +1898,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
   }
 
   Widget _buildSuggestions() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final subInk = isDark ? const Color(0xFF94A3B8) : _muted;
-    final chipBg = isDark ? const Color(0xFF121A2B) : Colors.white;
-    final chipBorder = isDark ? const Color(0xFF283552) : const Color(0xFFDDE3F0);
-    final chipInk = isDark ? const Color(0xFFA5B4FC) : _primary;
+    final tokens = context.tokens;
 
     return Padding(
       padding: const EdgeInsets.only(left: 38, top: 2, bottom: 10),
@@ -1847,8 +1908,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
           LiveTranslatedText(
             'Try asking',
             style: GoogleFonts.poppins(
-              color: subInk,
-              fontSize: 11,
+              color: tokens.textSecondary,
+              fontSize: 11.5,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -1859,17 +1920,21 @@ class _ChatbotPageState extends State<ChatbotPage> {
             children: [
               for (final suggestion in _suggestions)
                 ActionChip(
-                  avatar: Icon(Icons.bolt_rounded, size: 14, color: chipInk),
+                  avatar: Icon(
+                    Icons.bolt_rounded,
+                    size: 15,
+                    color: tokens.brandPrimary,
+                  ),
                   label: Text(
                     suggestion,
                     style: GoogleFonts.poppins(
-                      color: chipInk,
-                      fontSize: 10.5,
+                      color: tokens.brandPrimary,
+                      fontSize: 11,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  backgroundColor: chipBg,
-                  side: BorderSide(color: chipBorder),
+                  backgroundColor: tokens.surfaceCard,
+                  side: BorderSide(color: tokens.borderSubtle),
                   onPressed: _isSending
                       ? null
                       : () => _sendMessage(suggestedMessage: suggestion),
@@ -1893,24 +1958,16 @@ class _ChatbotPageState extends State<ChatbotPage> {
   }
 
   Widget _buildComposer() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final barBg = isDark ? const Color(0xFF121A2B) : Colors.white;
-    final fieldBg = isDark ? const Color(0xFF0B1020) : const Color(0xFFF4F7FC);
-    final fieldBorder = isDark ? const Color(0xFF283552) : const Color(0xFFE5EAF3);
-    final subInk = isDark ? const Color(0xFF94A3B8) : _muted;
-    final inputInk = isDark ? const Color(0xFFF8FAFC) : _ink;
+    final tokens = context.tokens;
 
     return SafeArea(
       top: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(13, 10, 13, 12),
         decoration: BoxDecoration(
-          color: barBg,
+          color: tokens.surfaceCard,
           border: Border(
-            top: BorderSide(
-              color: (isDark ? const Color(0xFF23304A) : const Color(0xFFCBD5E1))
-                  .withValues(alpha: 0.7),
-            ),
+            top: BorderSide(color: tokens.borderSubtle),
           ),
         ),
         child: Column(
@@ -1935,7 +1992,10 @@ class _ChatbotPageState extends State<ChatbotPage> {
                     controller: _msgController,
                     minLines: 1,
                     maxLines: 4,
-                    style: GoogleFonts.poppins(color: inputInk, fontSize: 12.5),
+                    style: GoogleFonts.poppins(
+                      color: tokens.textPrimary,
+                      fontSize: 13,
+                    ),
                     textCapitalization: TextCapitalization.sentences,
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => _sendMessage(),
@@ -1943,9 +2003,12 @@ class _ChatbotPageState extends State<ChatbotPage> {
                       hintText: _agentEnabled
                           ? 'Ask or say "bill 2 kg rice at 50"…'
                           : 'Agent unavailable on this backend',
-                      hintStyle: GoogleFonts.poppins(color: subInk, fontSize: 11),
+                      hintStyle: GoogleFonts.poppins(
+                        color: tokens.textSecondary,
+                        fontSize: 12,
+                      ),
                       filled: true,
-                      fillColor: fieldBg,
+                      fillColor: tokens.surfaceField,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 13,
@@ -1956,22 +2019,25 @@ class _ChatbotPageState extends State<ChatbotPage> {
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(18),
-                        borderSide: BorderSide(color: fieldBorder),
+                        borderSide: BorderSide(color: tokens.borderStrong),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(18),
-                        borderSide: const BorderSide(color: _primary, width: 1.3),
+                        borderSide: BorderSide(
+                          color: tokens.brandPrimary,
+                          width: 1.5,
+                        ),
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 7),
+                const SizedBox(width: 8),
                 SizedBox(
-                  width: 46,
-                  height: 47,
+                  width: 48,
+                  height: 48,
                   child: LiveAiPulseRing(
                     active: _isRecording,
-                    ringColor: Colors.redAccent,
+                    ringColor: tokens.statusDanger,
                     child: IconButton.filledTonal(
                       onPressed: (_isSending || !_voiceEnabled)
                           ? null
@@ -1984,14 +2050,13 @@ class _ChatbotPageState extends State<ChatbotPage> {
                                 ? 'Record voice request'
                                 : 'Enable Voice conversations in Agent Control Center'),
                       style: IconButton.styleFrom(
+                        minimumSize: const Size(48, 48),
                         foregroundColor: _isRecording
-                            ? Colors.white
-                            : (isDark ? const Color(0xFFA5B4FC) : _primary),
+                            ? tokens.textInverse
+                            : tokens.brandPrimary,
                         backgroundColor: _isRecording
-                            ? Colors.redAccent
-                            : (isDark
-                                  ? const Color(0xFF1E293B)
-                                  : const Color(0xFFEEF2FF)),
+                            ? tokens.statusDanger
+                            : tokens.brandTint,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(15),
                         ),
@@ -1999,28 +2064,29 @@ class _ChatbotPageState extends State<ChatbotPage> {
                       ),
                       icon: Icon(
                         _isRecording ? Icons.stop_rounded : Icons.mic_rounded,
-                        size: 19,
+                        size: 20,
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 7),
+                const SizedBox(width: 8),
                 SizedBox(
-                  width: 47,
-                  height: 47,
+                  width: 48,
+                  height: 48,
                   child: FilledButton(
                     onPressed: (_isSending || _isRecording || !_agentEnabled)
                         ? null
                         : _sendMessage,
                     style: FilledButton.styleFrom(
-                      backgroundColor: _primary,
-                      foregroundColor: Colors.white,
+                      minimumSize: const Size(48, 48),
+                      backgroundColor: tokens.brandNavyCta,
+                      foregroundColor: tokens.textInverse,
                       padding: EdgeInsets.zero,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(15),
                       ),
                     ),
-                    child: const Icon(Icons.send_rounded, size: 19),
+                    child: const Icon(Icons.send_rounded, size: 20),
                   ),
                 ),
               ],

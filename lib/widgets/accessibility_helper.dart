@@ -214,10 +214,10 @@ class AccessibilityHelper {
       hint: hint,
       onTap: () => onChanged(!value),
       excludeSemantics: true,
-      child: Switch(
+      child: Switch.adaptive(
         value: value,
         onChanged: onChanged,
-        activeColor: const Color(0xFF6366F1),
+        activeThumbColor: const Color(0xFF6366F1),
       ),
     );
   }

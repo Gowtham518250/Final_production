@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import 'guided_voice_service.dart';
 import 'language_provider.dart';
+import 'widgets/app_pressable.dart';
 
 typedef UserGuidanceSelectionContinue =
     Future<void> Function(
@@ -413,10 +414,22 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                 child: child,
               );
             },
-            child: const Icon(
-              Icons.storefront_rounded,
-              color: Colors.white,
-              size: 28,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: Image.asset(
+                'assets/icon.png',
+                width: 54,
+                height: 54,
+                cacheWidth: 192,
+                cacheHeight: 192,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+                errorBuilder: (_, _, _) => const Icon(
+                  Icons.storefront_rounded,
+                  color: Colors.white,
+                  size: 28,
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -567,8 +580,9 @@ class _UserGuidancePageState extends State<UserGuidancePage>
             button: true,
             selected: selected,
             label: language['name'],
-            child: _Pressable(
-              onTap: _saving ? null : () => _selectLanguage(code),
+            child: AppPressable(
+              onPressed: _saving ? null : () => _selectLanguage(code),
+              borderRadius: BorderRadius.circular(999),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 260),
                 curve: Curves.easeOutBack,
@@ -744,12 +758,13 @@ class _UserGuidancePageState extends State<UserGuidancePage>
         return Semantics(
           button: true,
           label: _labels['listen'],
-          child: _Pressable(
-            onTap: _saving
+          child: AppPressable(
+            onPressed: _saving
                 ? null
                 : () => active
                       ? voice.stop()
                       : voice.speakStep('guidanceChoice', _selectedLanguage),
+            borderRadius: BorderRadius.circular(999),
             child: AnimatedBuilder(
               animation: _loop,
               builder: (context, child) {
@@ -858,8 +873,9 @@ class _UserGuidancePageState extends State<UserGuidancePage>
       button: true,
       selected: selected,
       label: '$title. $subtitle',
-      child: _Pressable(
-        onTap: () => _selectMode(guidedMode),
+      child: AppPressable(
+        onPressed: () => _selectMode(guidedMode),
+        borderRadius: BorderRadius.circular(26),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeOutCubic,
@@ -925,8 +941,14 @@ class _UserGuidancePageState extends State<UserGuidancePage>
                             illustration == _Illustration.solo
                                 ? 'assets/guidance_independent.png'
                                 : 'assets/guidance_guided.png',
+                            width: 72,
+                            height: 72,
+                            cacheWidth: 256,
+                            cacheHeight: 256,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => CustomPaint(
+                            filterQuality: FilterQuality.medium,
+                            excludeFromSemantics: true,
+                            errorBuilder: (_, _, _) => CustomPaint(
                               painter: _IllustrationPainter(illustration),
                             ),
                           ),
@@ -1017,8 +1039,10 @@ class _UserGuidancePageState extends State<UserGuidancePage>
             button: true,
             enabled: enabled,
             label: _labels['continue'],
-            child: _Pressable(
-              onTap: enabled ? _continue : null,
+            child: AppPressable(
+              onPressed: enabled ? _continue : null,
+              enabled: enabled,
+              borderRadius: BorderRadius.circular(22),
               child: Container(
                 height: 56,
                 decoration: BoxDecoration(
@@ -1559,40 +1583,6 @@ class _Reveal extends StatelessWidget {
       },
     );
   }
-}
-
-/// Tactile press-down scale for any tappable.
-class _Pressable extends StatefulWidget {
-  const _Pressable({required this.child, this.onTap});
-
-  final Widget child;
-  final VoidCallback? onTap;
-
-  @override
-  State<_Pressable> createState() => _PressableState();
-}
-
-class _PressableState extends State<_Pressable> {
-  bool _down = false;
-
-  void _set(bool v) {
-    if (_down != v && widget.onTap != null) setState(() => _down = v);
-  }
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onTapDown: (_) => _set(true),
-    onTapUp: (_) => _set(false),
-    onTapCancel: () => _set(false),
-    onTap: widget.onTap,
-    child: AnimatedScale(
-      scale: _down ? 0.97 : 1,
-      duration: const Duration(milliseconds: 120),
-      curve: Curves.easeOut,
-      child: widget.child,
-    ),
-  );
 }
 
 class _Dot extends StatelessWidget {

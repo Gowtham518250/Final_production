@@ -707,10 +707,13 @@ class _GiftCardPageState extends State<GiftCardPage>
           ),
           child: ClipOval(
             child: Image.asset(
-              'assets/shop_logo.png',
+              'assets/icon.png',
               width: 70,
               height: 70,
+              cacheWidth: 224,
+              cacheHeight: 224,
               fit: BoxFit.cover,
+              excludeFromSemantics: true,
               errorBuilder: (context, error, stackTrace) => Container(
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,

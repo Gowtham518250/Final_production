@@ -191,10 +191,22 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
                                 ),
                               ],
                             ),
-                            child: const Icon(
-                              Icons.storefront_rounded,
-                              color: Colors.white,
-                              size: 34,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(22),
+                              child: Image.asset(
+                                'assets/icon.png',
+                                width: 68,
+                                height: 68,
+                                cacheWidth: 256,
+                                cacheHeight: 256,
+                                fit: BoxFit.cover,
+                                excludeFromSemantics: true,
+                                errorBuilder: (_, _, _) => const Icon(
+                                  Icons.storefront_rounded,
+                                  color: Colors.white,
+                                  size: 34,
+                                ),
+                              ),
                             ),
                           ),
                           const SizedBox(height: 22),

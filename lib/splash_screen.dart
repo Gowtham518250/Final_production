@@ -151,10 +151,11 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                       child: ClipOval(
                         child: Image.asset(
-                          'assets/shop_logo.png',
+                          'assets/icon.png',
                           cacheWidth: 384,
                           cacheHeight: 384,
                           fit: BoxFit.cover,
+                          excludeFromSemantics: true,
                           errorBuilder: (_, __, ___) => const Icon(
                             Icons.storefront_rounded,
                             color: Colors.white,

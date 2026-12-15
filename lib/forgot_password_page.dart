@@ -390,10 +390,11 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(13),
                     child: Image.asset(
-                      'assets/shop_logo.png',
+                      'assets/icon.png',
                       cacheWidth: 160,
                       cacheHeight: 160,
                       fit: BoxFit.cover,
+                      excludeFromSemantics: true,
                       errorBuilder: (_, __, ___) => const Icon(
                         Icons.storefront_rounded,
                         color: Colors.white,
