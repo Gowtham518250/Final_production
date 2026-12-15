@@ -110,13 +110,7 @@ class WorkerVerificationPolicy {
     return WorkerRosterSnapshot(workers: cached, isAuthoritative: false);
   }
 
-  /// Verify a PIN online. A roster cache is only for displaying worker metadata;
-  /// it is never an authentication source.
-  static Future<WorkerPinVerificationResult> verifyPin({
-    required String pin,
-  }) async {
-    final candidate = pin.trim();
-    if (!RegExp(r'^[0-9]{4}
+  static List<Map<String, dynamic>>? _decodeRoster(dynamic decoded) {
     dynamic listValue;
     if (decoded is List) {
       listValue = decoded;
@@ -185,8 +179,14 @@ class WorkerVerificationPolicy {
     }
     return null;
   }
-}
-).hasMatch(candidate)) {
+
+  /// Verify a PIN online. A roster cache is only for displaying worker metadata;
+  /// it is never an authentication source.
+  static Future<WorkerPinVerificationResult> verifyPin({
+    required String pin,
+  }) async {
+    final candidate = pin.trim();
+    if (!RegExp(r'^[0-9]{4}$').hasMatch(candidate)) {
       return const WorkerPinVerificationResult(
         message: 'Enter a valid 4-digit numeric Staff PIN.',
       );
@@ -267,72 +267,4 @@ class WorkerVerificationPolicy {
     );
   }
 
-  static List<Map<String, dynamic>>? _decodeRoster(dynamic decoded) {
-    dynamic listValue;
-    if (decoded is List) {
-      listValue = decoded;
-    } else if (decoded is Map && decoded['workers'] is List) {
-      listValue = decoded['workers'];
-    } else if (decoded is Map && decoded['data'] is List) {
-      listValue = decoded['data'];
-    } else {
-      return null;
-    }
-
-    final rows = List<dynamic>.from(listValue as List);
-    if (rows.any((row) => row is! Map)) return null;
-    return rows
-        .map((row) => Map<String, dynamic>.from(row as Map))
-        .toList(growable: false);
-  }
-
-  static Future<void> _cacheRoster(
-    int userId,
-    List<Map<String, dynamic>> workers,
-  ) async {
-    try {
-      final encoded = jsonEncode(workers);
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(
-        WorkerLocalStorage.getWorkerPreferenceKey(userId),
-        encoded,
-      );
-      await prefs.setString(
-        WorkerLocalStorage.getLegacyWorkerKey(userId),
-        encoded,
-      );
-      // Staff PIN login already reads this user-scoped cache when offline.
-      await ScopedSharedPreferences.setString('workers_json', encoded);
-    } catch (_) {
-      // A cache write failure must not turn a successful live response into an
-      // unknown roster or block navigation.
-    }
-  }
-
-  static Future<List<Map<String, dynamic>>?> _readCachedRoster(
-    int userId,
-  ) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final keys = <String>[
-        WorkerLocalStorage.getWorkerPreferenceKey(userId),
-        WorkerLocalStorage.getLegacyWorkerKey(userId),
-        'user_${userId}_workers_json',
-      ];
-
-      for (final key in keys) {
-        final raw = prefs.getString(key);
-        if (raw == null || raw.trim().isEmpty) continue;
-        try {
-          final decoded = _decodeRoster(jsonDecode(raw));
-          if (decoded != null) return decoded;
-        } catch (_) {
-          continue;
-        }
-      }
-    } catch (_) {
-      // No usable local roster.
-    }
-    return null;
-  }
 }
