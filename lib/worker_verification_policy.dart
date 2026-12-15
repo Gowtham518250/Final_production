@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -29,6 +30,19 @@ class WorkerRosterSnapshot {
     if (isAuthoritative && workers != null) return false;
     return null;
   }
+}
+
+/// Result of an online worker-PIN verification request.
+class WorkerPinVerificationResult {
+  const WorkerPinVerificationResult({
+    this.worker,
+    this.message = '',
+  });
+
+  final Map<String, dynamic>? worker;
+  final String message;
+
+  bool get isVerified => worker != null;
 }
 
 /// Centralized worker-roster policy used to decide whether Staff PIN
@@ -130,7 +144,8 @@ class WorkerVerificationPolicy {
         WorkerLocalStorage.getLegacyWorkerKey(userId),
         encoded,
       );
-      // Staff PIN login already reads this user-scoped cache when offline.
+      // Cache public worker metadata only. Staff PIN verification always goes
+      // to the backend and never trusts this roster cache.
       await ScopedSharedPreferences.setString('workers_json', encoded);
     } catch (_) {
       // A cache write failure must not turn a successful live response into an
@@ -164,4 +179,93 @@ class WorkerVerificationPolicy {
     }
     return null;
   }
+
+  /// Verify a PIN online. A roster cache is only for displaying worker metadata;
+  /// it is never an authentication source.
+  static Future<WorkerPinVerificationResult> verifyPin({
+    required String pin,
+  }) async {
+    final candidate = pin.trim();
+    if (!RegExp(r'^[0-9]{4}$').hasMatch(candidate)) {
+      return const WorkerPinVerificationResult(
+        message: 'Enter a valid 4-digit numeric Staff PIN.',
+      );
+    }
+
+    try {
+      final response = await ApiClient.postJson(
+        '/auth/verify-worker-pin',
+        <String, dynamic>{'pin': candidate},
+      ).timeout(_requestTimeout);
+      return parsePinVerificationResponse(
+        statusCode: response.statusCode,
+        responseBody: response.body,
+      );
+    } on TimeoutException {
+      return const WorkerPinVerificationResult(
+        message: 'Staff PIN verification timed out. Please try again.',
+      );
+    } catch (_) {
+      return const WorkerPinVerificationResult(
+        message: 'Unable to reach Retail Mind. Connect to the internet and try again.',
+      );
+    }
+  }
+
+  /// Parses the minimal identity response separately so the response contract
+  /// can be tested without making a network request.
+  static WorkerPinVerificationResult parsePinVerificationResponse({
+    required int statusCode,
+    required String responseBody,
+  }) {
+    if (statusCode == 200) {
+      try {
+        final decoded = jsonDecode(responseBody);
+        if (decoded is Map &&
+            decoded['verified'] == true &&
+            decoded['worker'] is Map) {
+          final worker = Map<String, dynamic>.from(decoded['worker'] as Map);
+          final id = int.tryParse(worker['id']?.toString() ?? '');
+          if (id != null && id > 0) {
+            final rawName = worker['name']?.toString().trim() ?? '';
+            return WorkerPinVerificationResult(
+              worker: <String, dynamic>{
+                'id': id,
+                'name': rawName.isEmpty ? 'Staff' : rawName,
+              },
+            );
+          }
+        }
+      } catch (_) {
+        // Malformed JSON is not a successful verification.
+      }
+      return const WorkerPinVerificationResult(
+        message: 'The server returned an invalid Staff Login response.',
+      );
+    }
+
+    if (statusCode == 403) {
+      return const WorkerPinVerificationResult(message: '❌ Invalid Staff PIN');
+    }
+    if (statusCode == 409) {
+      return const WorkerPinVerificationResult(
+        message: 'This PIN is assigned to multiple staff accounts. Ask the owner to assign unique PINs.',
+      );
+    }
+    if (statusCode == 429) {
+      return const WorkerPinVerificationResult(
+        message: 'Too many PIN attempts. Please wait a minute and try again.',
+      );
+    }
+    if (statusCode == 401) {
+      return const WorkerPinVerificationResult(
+        message: 'Your owner session has expired. Please log in again.',
+      );
+    }
+    return const WorkerPinVerificationResult(
+      message: 'Unable to verify Staff PIN right now. Please try again.',
+    );
+  }
+
+
 }
