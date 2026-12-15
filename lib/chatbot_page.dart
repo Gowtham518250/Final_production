@@ -537,6 +537,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
         .toUpperCase();
     final operation = rawOperation.replaceAll('_', ' ');
     final isBill = rawOperation == 'CREATE_INVOICE';
+    final requiresWorkerPin =
+        rawOperation == 'CREATE_WORKER' || preview['worker_pin_required'] == true;
     final isBusy = _busyActionIds.contains(actionId);
 
     final (IconData opIcon, Color opColor) = () {
@@ -885,6 +887,22 @@ class _ChatbotPageState extends State<ChatbotPage> {
             ),
           ],
           const SizedBox(height: 12),
+          if (requiresWorkerPin)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  const Icon(Icons.lock_outline_rounded, size: 14, color: Color(0xFF0D9488)),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'A new 4-digit attendance PIN is collected securely when you confirm this worker.',
+                      style: GoogleFonts.poppins(color: subInk, fontSize: 9.5),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           Row(
             children: [
               Expanded(
@@ -905,7 +923,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
               ),
               const SizedBox(width: 9),
               Expanded(
-                flex: 6,
+                flex: requiresWorkerPin ? 7 : 6,
                 child: FilledButton.icon(
                   onPressed: isBusy || !_actionsEnabled
                       ? null
