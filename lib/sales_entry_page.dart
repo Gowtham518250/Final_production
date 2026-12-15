@@ -37,6 +37,7 @@ import 'package:url_launcher/url_launcher_string.dart';
 import 'app_bottom_nav.dart';
 import 'payment_announcement_service.dart';
 import 'payment_detection_service.dart';
+import 'payment_background_service.dart';
 import 'payment_event.dart';
 import 'sale_payment_echo_policy.dart';
 import 'voice_billing_assistant.dart';
