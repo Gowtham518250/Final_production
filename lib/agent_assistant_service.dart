@@ -318,10 +318,16 @@ class AgentAssistantService {
   static Future<Map<String, dynamic>> confirmAction({
     required String actionId,
     required String previewHash,
+    String? workerPin,
   }) async {
+    final normalizedPin = workerPin?.trim();
     final response = await ApiClient.postJson(
       '$_base/actions/$actionId/confirm',
-      {'preview_hash': previewHash},
+      {
+        'preview_hash': previewHash,
+        if (normalizedPin != null && normalizedPin.isNotEmpty)
+          'worker_pin': normalizedPin,
+      },
     );
     if (response.statusCode < 200 || response.statusCode >= 300) {
       _throwResponseError(response);
