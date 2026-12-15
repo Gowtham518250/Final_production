@@ -2102,13 +2102,25 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
   _parseGroqResponseBody(int statusCode, dynamic responseBody) {
     if (statusCode < 200 || statusCode >= 300) {
       final detail = responseBody is Map
-          ? (responseBody['detail'] ?? responseBody['message'])?.toString()
+          ? (responseBody['detail'] ?? responseBody['message'])?.toString().trim()
           : null;
+      final message = detail?.isNotEmpty == true
+          ? detail!
+          : switch (statusCode) {
+              408 || 504 =>
+                'Speech recognition timed out. Please record a shorter phrase.',
+              429 => 'Sarvam speech recognition is busy. Please retry.',
+              502 || 503 =>
+                'Sarvam could not transcribe the audio right now. Please retry in a moment.',
+              401 || 403 =>
+                'Voice billing speech recognition is not configured. Please contact the app administrator.',
+              413 || 415 || 422 =>
+                'The audio could not be accepted. Please record a shorter, clearer phrase.',
+              _ => 'Voice billing failed (HTTP $statusCode). Please retry or enter the item manually.',
+            };
       throw VoiceBillingApiException(
         statusCode: statusCode,
-        message: detail?.trim().isNotEmpty == true
-            ? detail!.trim()
-            : 'Groq voice billing returned HTTP $statusCode.',
+        message: message,
       );
     }
     if (responseBody is! Map) {
