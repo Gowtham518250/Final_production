@@ -151,6 +151,8 @@ class ComprehensiveLogger {
     final sanitized = Map<String, dynamic>.from(data);
     final sensitiveKeys = [
       'password',
+      'pin',
+      'otp',
       'token',
       'secret',
       'key',
