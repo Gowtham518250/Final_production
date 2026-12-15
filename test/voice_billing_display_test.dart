@@ -131,6 +131,10 @@ void main() {
         'Groq is unreachable. Review every item name and price before billing; unlisted items will be added as custom lines without stock deduction.',
         'I could not confidently identify bill items. Please review the transcript.',
         'Voice processing failed. Please retry.',
+        'Sarvam speech recognition is busy. Please retry.',
+        'Speech recognition timed out. Please record a shorter phrase.',
+        'Voice billing speech recognition is not configured. Set SARVAM_API_KEY on the backend.',
+        'Sarvam rejected the API key. Check SARVAM_API_KEY on the backend.',
         'Enter a positive selling price for "Sugar" before adding it to the bill.',
         'Review "Sugar" and its price before adding it as a custom bill item.',
         'Custom bill item: no inventory stock will be deducted.',
@@ -150,6 +154,37 @@ void main() {
           ); // developer wording never reaches the shopkeeper
         }
       }
+    });
+
+    test('Sarvam busy and timeout messages map to localized voice warnings', () {
+      expect(
+        VoiceBillingDisplay.warning(
+          'Sarvam speech recognition is busy. Please retry.',
+          'te',
+        ),
+        contains('బిజీగా'),
+      );
+      expect(
+        VoiceBillingDisplay.warning(
+          'Speech recognition timed out. Please record a shorter phrase.',
+          'hi',
+        ),
+        contains('समय'),
+      );
+      expect(
+        VoiceBillingDisplay.warning(
+          'Sarvam speech recognition is busy. Please retry.',
+          'hi',
+        ),
+        contains('व्यस्त'),
+      );
+      expect(
+        VoiceBillingDisplay.warning(
+          'Sarvam speech recognition is busy. Please retry.',
+          'en',
+      ),
+        isNull,
+      );
     });
 
     test('the heard words and the repaired number are filled in', () {

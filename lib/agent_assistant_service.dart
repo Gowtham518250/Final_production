@@ -318,10 +318,16 @@ class AgentAssistantService {
   static Future<Map<String, dynamic>> confirmAction({
     required String actionId,
     required String previewHash,
+    String? workerPin,
   }) async {
+    final normalizedPin = workerPin?.trim();
     final response = await ApiClient.postJson(
       '$_base/actions/$actionId/confirm',
-      {'preview_hash': previewHash},
+      {
+        'preview_hash': previewHash,
+        if (normalizedPin != null && normalizedPin.isNotEmpty)
+          'worker_pin': normalizedPin,
+      },
     );
     if (response.statusCode < 200 || response.statusCode >= 300) {
       _throwResponseError(response);
@@ -404,6 +410,74 @@ class AgentAssistantService {
       );
     }
     return Map<String, dynamic>.from(action);
+  }
+
+  /// Lists saved, shop-scoped assistant drafts that still need owner action.
+  static Future<List<Map<String, dynamic>>> getPersistentDrafts() async {
+    final response = await ApiClient.getJson('$_base/drafts');
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      _throwResponseError(response);
+    }
+    final payload = _decodeMap(response);
+    final drafts = payload['drafts'];
+    if (drafts is! List) return const [];
+    return drafts
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList(growable: false);
+  }
+
+  static Future<Map<String, dynamic>> approvePersistentDraft({
+    required String draftId,
+  }) async {
+    final response = await ApiClient.postJson(
+      '$_base/drafts/$draftId/approve',
+      const <String, dynamic>{},
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      _throwResponseError(response);
+    }
+    return _decodeMap(response);
+  }
+
+  /// Executes an owner-approved persistent draft. Worker PINs are sent as a
+  /// separate secure field and are never included in chat content or draft data.
+  static Future<Map<String, dynamic>> executePersistentDraft({
+    required String draftId,
+    required String idempotencyKey,
+    String? workerPin,
+  }) async {
+    final normalizedKey = idempotencyKey.trim();
+    if (normalizedKey.isEmpty) {
+      throw const AgentAssistantException(
+        'A stable execution key is required. Please retry from the draft card.',
+      );
+    }
+    final normalizedPin = workerPin?.trim();
+    final response = await ApiClient.postJson(
+      '$_base/drafts/$draftId/execute',
+      {
+        'idempotency_key': normalizedKey,
+        if (normalizedPin != null && normalizedPin.isNotEmpty)
+          'worker_pin': normalizedPin,
+      },
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      _throwResponseError(response);
+    }
+    return _decodeMap(response);
+  }
+
+  static Future<void> cancelPersistentDraft({
+    required String draftId,
+  }) async {
+    final response = await ApiClient.postJson(
+      '$_base/drafts/$draftId/cancel',
+      const <String, dynamic>{},
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      _throwResponseError(response);
+    }
   }
 
   static Future<void> cancelAction({required String actionId}) async {

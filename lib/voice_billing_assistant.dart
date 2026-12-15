@@ -2102,13 +2102,25 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
   _parseGroqResponseBody(int statusCode, dynamic responseBody) {
     if (statusCode < 200 || statusCode >= 300) {
       final detail = responseBody is Map
-          ? (responseBody['detail'] ?? responseBody['message'])?.toString()
+          ? (responseBody['detail'] ?? responseBody['message'])?.toString().trim()
           : null;
+      final message = detail?.isNotEmpty == true
+          ? detail!
+          : switch (statusCode) {
+              408 || 504 =>
+                'Speech recognition timed out. Please record a shorter phrase.',
+              429 => 'Sarvam speech recognition is busy. Please retry.',
+              502 || 503 =>
+                'Sarvam could not transcribe the audio right now. Please retry in a moment.',
+              401 || 403 =>
+                'Voice billing speech recognition is not configured. Please contact the app administrator.',
+              413 || 415 || 422 =>
+                'The audio could not be accepted. Please record a shorter, clearer phrase.',
+              _ => 'Voice billing failed (HTTP $statusCode). Please retry or enter the item manually.',
+            };
       throw VoiceBillingApiException(
         statusCode: statusCode,
-        message: detail?.trim().isNotEmpty == true
-            ? detail!.trim()
-            : 'Groq voice billing returned HTTP $statusCode.',
+        message: message,
       );
     }
     if (responseBody is! Map) {
@@ -3010,8 +3022,11 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
         );
       }
     } catch (error, stackTrace) {
-      final detail = error.toString().replaceFirst('Bad state: ', '').trim();
-      final message = detail.isNotEmpty && !detail.startsWith('Exception:')
+      final detail = error
+          .toString()
+          .replaceFirst(RegExp(r'^(?:Bad state|Exception):\s*'), '')
+          .trim();
+      final message = detail.isNotEmpty
           ? detail
           : 'Cloud voice recognition failed. Check your internet connection and try again.';
       if (mounted) {
@@ -3245,12 +3260,16 @@ class _VoiceBillingAssistantState extends State<VoiceBillingAssistant>
       }
     } catch (e, stackTrace) {
       _pendingSttWarning = null;
+      final detail = e.toString().replaceFirst(RegExp(r'^(?:Bad state|Exception):\\s*'), '').trim();
+      final message = detail.isNotEmpty
+          ? detail
+          : 'Voice processing failed. Please retry.';
       if (mounted) {
         setState(() {
           _isProcessing = false;
-          _parseWarnings = ['Voice processing failed. Please retry.'];
+          _parseWarnings = [message];
         });
-        _showSnack('Voice processing failed. Please retry.', isError: true);
+        _showSnack(message, isError: true);
       }
       if (kDebugMode) {
         debugPrint('🎙️ [VoiceBilling] processing failed: $e');

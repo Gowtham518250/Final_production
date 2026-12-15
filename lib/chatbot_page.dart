@@ -61,6 +61,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
   String? _agentStatusMessage;
   bool _hasRestoredConversation = false;
   final List<Map<String, dynamic>> _pendingActions = [];
+  final List<Map<String, dynamic>> _persistentDrafts = [];
   Map<String, dynamic>? _billDraft;
   Map<String, dynamic>? _formDraft;
   final Set<String> _busyActionIds = {};
@@ -106,6 +107,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
       }
 
       var pending = <Map<String, dynamic>>[];
+      var persistentDrafts = <Map<String, dynamic>>[];
       Map<String, dynamic>? latestConversation;
       if (enabled) {
         if (actionsEnabled) {
@@ -113,6 +115,11 @@ class _ChatbotPageState extends State<ChatbotPage> {
             pending = await AgentAssistantService.getPendingActions();
           } catch (_) {
             // The chat remains usable if the pending-action list is temporarily unavailable.
+          }
+          try {
+            persistentDrafts = await AgentAssistantService.getPersistentDrafts();
+          } catch (_) {
+            // Saved drafts are optional; they must not disable the assistant.
           }
         }
         try {
@@ -126,6 +133,9 @@ class _ChatbotPageState extends State<ChatbotPage> {
         _pendingActions
           ..clear()
           ..addAll(pending);
+        _persistentDrafts
+          ..clear()
+          ..addAll(persistentDrafts);
         if (latestConversation != null) {
           _conversationId =
               latestConversation['conversation_id']?.toString();
@@ -364,6 +374,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
             : null;
         _isSending = false;
       });
+      await _refreshPersistentDrafts();
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -459,11 +470,97 @@ class _ChatbotPageState extends State<ChatbotPage> {
       return;
     }
 
+    final rawPreview = action['preview'];
+    final preview = rawPreview is Map
+        ? Map<String, dynamic>.from(rawPreview)
+        : <String, dynamic>{};
+    final actionType = (preview['operation'] ?? action['action_type'] ?? '')
+        .toString()
+        .toUpperCase();
+    final requiresWorkerPin = actionType == 'CREATE_WORKER' ||
+        preview['worker_pin_required'] == true;
+    String? workerPin;
+    if (requiresWorkerPin) {
+      final pinController = TextEditingController();
+      final enteredPin = await showDialog<String>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) {
+          var invalid = false;
+          return StatefulBuilder(
+            builder: (context, setDialogState) => AlertDialog(
+              title: const Text('Set worker attendance PIN'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Enter a new 4-digit PIN for this worker. It is sent with confirmation and is never added to the chat.',
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: pinController,
+                    autofocus: true,
+                    obscureText: true,
+                    keyboardType: TextInputType.number,
+                    maxLength: 4,
+                    textInputAction: TextInputAction.done,
+                    decoration: InputDecoration(
+                      labelText: '4-digit PIN',
+                      errorText: invalid ? 'Enter exactly 4 digits.' : null,
+                      counterText: '',
+                      border: const OutlineInputBorder(),
+                    ),
+                    onChanged: (_) {
+                      if (invalid) setDialogState(() => invalid = false);
+                    },
+                    onSubmitted: (value) {
+                      final normalized = value.trim();
+                      final valid = normalized.length == 4 &&
+                          normalized.codeUnits.every((digit) => digit >= 48 && digit <= 57);
+                      if (valid) {
+                        Navigator.of(dialogContext).pop(normalized);
+                      } else {
+                        setDialogState(() => invalid = true);
+                      }
+                    },
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: () {
+                    final normalized = pinController.text.trim();
+                    final valid = normalized.length == 4 &&
+                        normalized.codeUnits.every((digit) => digit >= 48 && digit <= 57);
+                    if (valid) {
+                      Navigator.of(dialogContext).pop(normalized);
+                    } else {
+                      setDialogState(() => invalid = true);
+                    }
+                  },
+                  child: const Text('Continue'),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+      pinController.dispose();
+      if (enteredPin == null) return;
+      workerPin = enteredPin;
+    }
+
     setState(() => _busyActionIds.add(actionId));
     try {
       final result = await AgentAssistantService.confirmAction(
         actionId: actionId,
         previewHash: previewHash,
+        workerPin: workerPin,
       );
       if (!mounted) return;
       setState(() {
@@ -517,6 +614,292 @@ class _ChatbotPageState extends State<ChatbotPage> {
     }
   }
 
+  Future<void> _refreshPersistentDrafts() async {
+    if (!_agentEnabled || !_actionsEnabled) return;
+    try {
+      final drafts = await AgentAssistantService.getPersistentDrafts();
+      if (!mounted) return;
+      setState(() {
+        _persistentDrafts
+          ..clear()
+          ..addAll(drafts);
+      });
+    } catch (_) {
+      // A temporary draft-list failure must not interrupt chat.
+    }
+  }
+
+  Future<String?> _promptWorkerAttendancePin() async {
+    final pinController = TextEditingController();
+    final enteredPin = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        var invalid = false;
+        return StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: const Text('Set worker attendance PIN'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Enter a new 4-digit PIN for this worker. It is sent securely with the draft execution and is never added to the chat.',
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: pinController,
+                  autofocus: true,
+                  obscureText: true,
+                  keyboardType: TextInputType.number,
+                  maxLength: 4,
+                  textInputAction: TextInputAction.done,
+                  decoration: InputDecoration(
+                    labelText: '4-digit PIN',
+                    errorText: invalid ? 'Enter exactly 4 digits.' : null,
+                    counterText: '',
+                    border: const OutlineInputBorder(),
+                  ),
+                  onChanged: (_) {
+                    if (invalid) setDialogState(() => invalid = false);
+                  },
+                  onSubmitted: (value) {
+                    final normalized = value.trim();
+                    final valid = normalized.length == 4 &&
+                        normalized.codeUnits.every(
+                          (digit) => digit >= 48 && digit <= 57,
+                        );
+                    if (valid) {
+                      Navigator.of(dialogContext).pop(normalized);
+                    } else {
+                      setDialogState(() => invalid = true);
+                    }
+                  },
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () {
+                  final normalized = pinController.text.trim();
+                  final valid = normalized.length == 4 &&
+                      normalized.codeUnits.every(
+                        (digit) => digit >= 48 && digit <= 57,
+                      );
+                  if (valid) {
+                    Navigator.of(dialogContext).pop(normalized);
+                  } else {
+                    setDialogState(() => invalid = true);
+                  }
+                },
+                child: const Text('Continue'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    pinController.dispose();
+    return enteredPin;
+  }
+
+  Future<void> _approvePersistentDraft(Map<String, dynamic> draft) async {
+    final draftId = draft['draft_id']?.toString() ?? '';
+    final busyKey = 'draft-$draftId';
+    if (draftId.isEmpty || _busyActionIds.contains(busyKey)) return;
+    setState(() => _busyActionIds.add(busyKey));
+    try {
+      await AgentAssistantService.approvePersistentDraft(draftId: draftId);
+      if (!mounted) return;
+      setState(() {
+        _messages.add({
+          'msg': 'Draft approved. Review it and execute when ready.',
+          'isMe': false,
+        });
+      });
+      await _refreshPersistentDrafts();
+    } catch (error) {
+      if (mounted) {
+        setState(() => _messages.add({'msg': error.toString(), 'isMe': false}));
+      }
+    } finally {
+      if (mounted) setState(() => _busyActionIds.remove(busyKey));
+    }
+  }
+
+  Future<void> _executePersistentDraft(Map<String, dynamic> draft) async {
+    final draftId = draft['draft_id']?.toString() ?? '';
+    final busyKey = 'draft-$draftId';
+    if (draftId.isEmpty || _busyActionIds.contains(busyKey)) return;
+
+    final draftType = (draft['draft_type'] ?? '').toString().toUpperCase();
+    final workflow = (draft['workflow'] ?? '').toString().toLowerCase();
+    final requiresWorkerPin =
+        draftType == 'CREATE_WORKER' || workflow == 'create_worker';
+    String? workerPin;
+    if (requiresWorkerPin) {
+      workerPin = await _promptWorkerAttendancePin();
+      if (workerPin == null) return;
+    }
+
+    setState(() => _busyActionIds.add(busyKey));
+    try {
+      final result = await AgentAssistantService.executePersistentDraft(
+        draftId: draftId,
+        idempotencyKey: 'agent-draft-$draftId',
+        workerPin: workerPin,
+      );
+      if (!mounted) return;
+      final success = result['success'] == true;
+      final message = (result['message'] ?? '').toString().trim();
+      setState(() {
+        _messages.add({
+          'msg': message.isNotEmpty
+              ? message
+              : success
+                  ? 'Draft executed successfully. Refresh the relevant screen to verify the new record.'
+                  : 'The draft could not be executed. Review its status and try again.',
+          'isMe': false,
+        });
+      });
+      await _refreshPersistentDrafts();
+    } catch (error) {
+      if (mounted) {
+        setState(() => _messages.add({'msg': error.toString(), 'isMe': false}));
+      }
+    } finally {
+      if (mounted) setState(() => _busyActionIds.remove(busyKey));
+    }
+  }
+
+  Future<void> _cancelPersistentDraft(Map<String, dynamic> draft) async {
+    final draftId = draft['draft_id']?.toString() ?? '';
+    final busyKey = 'draft-$draftId';
+    if (draftId.isEmpty || _busyActionIds.contains(busyKey)) return;
+    setState(() => _busyActionIds.add(busyKey));
+    try {
+      await AgentAssistantService.cancelPersistentDraft(draftId: draftId);
+      if (!mounted) return;
+      setState(() {
+        _messages.add({
+          'msg': 'Persistent draft cancelled. No business record was created.',
+          'isMe': false,
+        });
+      });
+      await _refreshPersistentDrafts();
+    } catch (error) {
+      if (mounted) {
+        setState(() => _messages.add({'msg': error.toString(), 'isMe': false}));
+      }
+    } finally {
+      if (mounted) setState(() => _busyActionIds.remove(busyKey));
+    }
+  }
+
+  Widget _buildPersistentDraftCard(Map<String, dynamic> draft) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final draftId = draft['draft_id']?.toString() ?? '';
+    final title = draft['title']?.toString() ?? 'Assistant draft';
+    final note = draft['note']?.toString() ?? '';
+    final status = (draft['status'] ?? '').toString().toLowerCase();
+    final draftType = (draft['draft_type'] ?? '').toString().toUpperCase();
+    final workflow = (draft['workflow'] ?? '').toString().toLowerCase();
+    final isWorker = draftType == 'CREATE_WORKER' || workflow == 'create_worker';
+    final busy = _busyActionIds.contains('draft-$draftId');
+    final rawFields = draft['fields'];
+    final fieldSummary = rawFields is List
+        ? rawFields
+            .whereType<Map>()
+            .where((field) => (field['value'] ?? '').toString().trim().isNotEmpty)
+            .take(4)
+            .map((field) =>
+                '${field['label'] ?? field['key']}: ${field['value']}')
+            .join(' · ')
+        : '';
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      elevation: 0,
+      color: isDark ? const Color(0xFF121A2B) : Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: isDark ? const Color(0xFF334155) : const Color(0xFFDDE3F0),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.description_outlined, color: Color(0xFF4F46E5)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12.5,
+                      color: isDark ? Colors.white : _ink,
+                    ),
+                  ),
+                ),
+                Text(
+                  status.toUpperCase(),
+                  style: GoogleFonts.poppins(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                    color: isDark ? const Color(0xFFA5B4FC) : _primary,
+                  ),
+                ),
+              ],
+            ),
+            if (note.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(note, style: GoogleFonts.poppins(fontSize: 10.5, color: isDark ? const Color(0xFFCBD5E1) : _muted)),
+            ],
+            if (fieldSummary.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(fieldSummary, maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(fontSize: 10, color: isDark ? const Color(0xFF94A3B8) : _muted)),
+            ],
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                if (status == 'ready')
+                  FilledButton.icon(
+                    onPressed: busy ? null : () => _approvePersistentDraft(draft),
+                    icon: const Icon(Icons.check_circle_outline_rounded, size: 16),
+                    label: const Text('Approve draft'),
+                  ),
+                if (status == 'approved')
+                  FilledButton.icon(
+                    onPressed: busy ? null : () => _executePersistentDraft(draft),
+                    icon: const Icon(Icons.play_arrow_rounded, size: 16),
+                    label: Text(isWorker ? 'Set PIN & create worker' : 'Execute draft'),
+                  ),
+                if (status == 'ready' || status == 'approved' || status == 'needs_input')
+                  OutlinedButton.icon(
+                    onPressed: busy ? null : () => _cancelPersistentDraft(draft),
+                    icon: const Icon(Icons.close_rounded, size: 16),
+                    label: const Text('Cancel'),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildPendingActionCard(Map<String, dynamic> action) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardBg = isDark ? const Color(0xFF121A2B) : Colors.white;
@@ -537,6 +920,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
         .toUpperCase();
     final operation = rawOperation.replaceAll('_', ' ');
     final isBill = rawOperation == 'CREATE_INVOICE';
+    final requiresWorkerPin =
+        rawOperation == 'CREATE_WORKER' || preview['worker_pin_required'] == true;
     final isBusy = _busyActionIds.contains(actionId);
 
     final (IconData opIcon, Color opColor) = () {
@@ -885,6 +1270,22 @@ class _ChatbotPageState extends State<ChatbotPage> {
             ),
           ],
           const SizedBox(height: 12),
+          if (requiresWorkerPin)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  const Icon(Icons.lock_outline_rounded, size: 14, color: Color(0xFF0D9488)),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'A new 4-digit attendance PIN is collected securely when you confirm this worker.',
+                      style: GoogleFonts.poppins(color: subInk, fontSize: 9.5),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           Row(
             children: [
               Expanded(
@@ -1117,6 +1518,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
                 _buildPromoCard(context),
                 if (!_agentEnabled) _buildAgentStatusBanner(),
                 for (final message in _messages) _buildMessageBubble(message),
+                for (final draft in _persistentDrafts)
+                  _buildPersistentDraftCard(draft),
                 for (final action in _pendingActions)
                   _buildPendingActionCard(action),
                 if (_formDraft != null && _actionsEnabled)
