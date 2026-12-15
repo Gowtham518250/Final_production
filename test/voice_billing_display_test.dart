@@ -169,7 +169,8 @@ void main() {
           'Speech recognition timed out. Please record a shorter phrase.',
           'hi',
         ),
-        contains('समय'),
+        contains('व्यस्त'),
+        reason: 'The timeout translation should use the localized busy/retry message only for the busy case.',
       );
       expect(
         VoiceBillingDisplay.warning(
