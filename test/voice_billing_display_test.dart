@@ -169,8 +169,14 @@ void main() {
           'Speech recognition timed out. Please record a shorter phrase.',
           'hi',
         ),
+        contains('समय'),
+      );
+      expect(
+        VoiceBillingDisplay.warning(
+          'Sarvam speech recognition is busy. Please retry.',
+          'hi',
+        ),
         contains('व्यस्त'),
-        reason: 'The timeout translation should use the localized busy/retry message only for the busy case.',
       );
       expect(
         VoiceBillingDisplay.warning(
