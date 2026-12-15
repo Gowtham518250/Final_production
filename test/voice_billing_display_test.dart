@@ -156,6 +156,30 @@ void main() {
       }
     });
 
+    test('Sarvam busy and timeout messages map to localized voice warnings', () {
+      expect(
+        VoiceBillingDisplay.warning(
+          'Sarvam speech recognition is busy. Please retry.',
+          'te',
+        ),
+        contains('బిజీగా'),
+      );
+      expect(
+        VoiceBillingDisplay.warning(
+          'Speech recognition timed out. Please record a shorter phrase.',
+          'hi',
+        ),
+        contains('समय'),
+      );
+      expect(
+        VoiceBillingDisplay.warning(
+          'Sarvam speech recognition is busy. Please retry.',
+          'en',
+      ),
+        isNull,
+      );
+    });
+
     test('the heard words and the repaired number are filled in', () {
       final t = VoiceBillingDisplay.warning(
         'Spoken amount "రేణు ఉందలు" was read as 200. Please verify.',
