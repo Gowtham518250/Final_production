@@ -525,4 +525,51 @@ class OTPService {
           'A new verification code was requested. Use the latest OTP below.',
     );
   }
+  /// Completes the owner password reset with the same backend-generated OTP.
+  /// The backend consumes the OTP and revokes existing sessions atomically.
+  static Future<Map<String, dynamic>> completePasswordReset({
+    required String email,
+    required String otp,
+    required String newPassword,
+  }) async {
+    final normalizedEmail = email.trim().toLowerCase();
+    final code = otp.trim();
+
+    if (normalizedEmail.isEmpty ||
+        code.length != 6 ||
+        !RegExp(r'^[0-9]{6}$').hasMatch(code)) {
+      return {'success': false, 'message': 'Enter a valid 6-digit OTP.'};
+    }
+    if (newPassword.trim().isEmpty ||
+        newPassword.length < 8 ||
+        newPassword.length > 128) {
+      return {
+        'success': false,
+        'message': 'Password must be between 8 and 128 characters.',
+      };
+    }
+
+    try {
+      final response = await ApiClient.postJson('/auth/verify-reset-otp', {
+        'email': normalizedEmail,
+        'otp': code,
+        'password': newPassword,
+      });
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        await clearResetState();
+        return {'success': true, 'message': 'Password reset successfully.'};
+      }
+      return _errorFromResponse(
+        response,
+        'Unable to reset password. Request a new OTP.',
+      );
+    } catch (_) {
+      if (kDebugMode) debugPrint('Password reset completion failed: request error');
+      return {
+        'success': false,
+        'message': 'Unable to reset password. Please try again.',
+      };
+    }
+  }
+
 }
