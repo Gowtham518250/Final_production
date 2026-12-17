@@ -26,6 +26,7 @@ import 'dart:ui' as ui;
 import 'package:file_picker/file_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'api_client.dart';
+import 'owner_notification_bell.dart';
 import 'app_localizations.dart';
 import 'localization.dart';
 import 'local_storage_service.dart';
@@ -6535,6 +6536,7 @@ class _DashboardPageState extends State<DashboardPage>
               ),
             ),
           ),
+          const OwnerNotificationBell(),
           _buildLanguageSwitcher(),
         ],
       ),
