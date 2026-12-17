@@ -2,9 +2,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart';
 import 'dart:convert';
-import 'package:http/http.dart' as http;
 import 'api_client.dart'; // To get the auth token
-import 'secure_token_storage.dart';
 
 // Top-level background message handler
 @pragma('vm:entry-point')
@@ -79,16 +77,9 @@ class PushNotificationService {
       }
     });
 
-    // 5. Get and register FCM token
-    try {
-      String? token = await _firebaseMessaging.getToken();
-      if (kDebugMode) debugPrint("FCM Device Token: $token");
-      if (token != null) {
-        await registerTokenWithBackend(token);
-      }
-    } catch (e) {
-      if (kDebugMode) debugPrint("Error getting FCM token: $e");
-    }
+    // 5. Attempt registration now. The owner dashboard retries this after
+    // login in case Firebase initialized before an authenticated session existed.
+    await registerCurrentToken();
 
     // 6. Listen for token refreshes
     _firebaseMessaging.onTokenRefresh.listen((newToken) {
@@ -132,8 +123,11 @@ class PushNotificationService {
       ),
     );
 
+    final stableNotificationId =
+        int.tryParse(message.data['notification_id']?.toString() ?? '') ??
+        message.hashCode;
     await _localNotificationsPlugin.show(
-      message.hashCode,
+      stableNotificationId,
       message.notification?.title,
       message.notification?.body,
       notificationDetails,
@@ -141,33 +135,29 @@ class PushNotificationService {
     );
   }
 
+  static Future<void> registerCurrentToken() async {
+    try {
+      final token = await _firebaseMessaging.getToken();
+      if (token == null || token.trim().isEmpty) return;
+      await registerTokenWithBackend(token);
+    } catch (e) {
+      if (kDebugMode) debugPrint("Error refreshing FCM token registration: $e");
+    }
+  }
+
   static Future<void> registerTokenWithBackend(String token) async {
     try {
-      final jwtToken = await SecureTokenStorage.getToken();
-      final baseUrl = ApiClient.baseUrl;
-
-      if (jwtToken == null) {
-        if (kDebugMode)
-          debugPrint("Cannot register FCM token: User not logged in yet");
-        return;
-      }
-
-      final response = await http.post(
-        Uri.parse('$baseUrl/auth/fcm-token'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $jwtToken',
-        },
-        body: jsonEncode({'fcm_token': token}),
+      final response = await ApiClient.postJson(
+        '/auth/fcm-token',
+        {'fcm_token': token},
       );
 
       if (response.statusCode == 200) {
         if (kDebugMode) debugPrint("FCM token registered with backend successfully");
-      } else {
-        if (kDebugMode)
-          debugPrint(
-            "Failed to register FCM token. Status: ${response.statusCode}, Body: ${response.body}",
-          );
+      } else if (kDebugMode) {
+        debugPrint(
+          "FCM token registration returned status ${response.statusCode}",
+        );
       }
     } catch (e) {
       if (kDebugMode) debugPrint("Error sending FCM token to backend: $e");
