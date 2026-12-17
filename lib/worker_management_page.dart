@@ -217,14 +217,35 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
 
     if (!confirm) return;
 
+    if (workerId <= 0) {
+      _showWorkerMessage('Unable to remove this worker: invalid worker ID.', isError: true);
+      return;
+    }
+
     try {
       final token = await SecureTokenStorage.getToken() ?? '';
+      final prefs = await SharedPreferences.getInstance();
+      final userId = prefs.getInt('user_id') ?? prefs.getInt('userId') ?? 0;
       final response = await ApiClient.deleteJson(
         '/api/attendance/workers/$workerId',
         headers: {'Authorization': 'Bearer $token'},
       );
-      if (response.statusCode == 200) {
-        _fetchWorkers();
+
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        final remainingWorkers = _workers.where((worker) {
+          final id = int.tryParse('${worker['id']}') ?? 0;
+          return id != workerId;
+        }).toList();
+
+        if (mounted) {
+          setState(() => _workers = remainingWorkers);
+        }
+        if (userId > 0) {
+          await WorkerLocalStorage.saveWorkersJson(userId, remainingWorkers);
+        }
+
+        await _fetchWorkers();
+
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -234,7 +255,16 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
           );
         }
       } else {
-        throw Exception('Failed to delete');
+        String detail = 'Unable to remove worker (${response.statusCode}).';
+        try {
+          final body = json.decode(response.body);
+          if (body is Map && body['detail'] != null) {
+            detail = body['detail'].toString();
+          }
+        } catch (_) {
+          // Keep the status-based message for non-JSON responses.
+        }
+        throw Exception(detail);
       }
     } catch (e) {
       if (mounted) {
@@ -246,6 +276,16 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
         );
       }
     }
+  }
+
+  void _showWorkerMessage(String message, {bool isError = false}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: LiveTranslatedText(message),
+        backgroundColor: isError ? Colors.red : Colors.green,
+      ),
+    );
   }
 
   void _showAddWorkerDialog() {
@@ -263,9 +303,48 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
       builder: (ctx) => StatefulBuilder(
         builder: (context, setModalState) {
           return AlertDialog(
-            title: LiveTranslatedText(
-              'Add New Worker',
-              style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+            backgroundColor: Colors.white,
+            surfaceTintColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(22),
+            ),
+            title: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEEF2FF),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: const Icon(Icons.person_add_alt_1, color: Colors.indigo),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      LiveTranslatedText(
+                        'Add team member',
+                        style: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 17,
+                          color: const Color(0xFF111827),
+                        ),
+                      ),
+                      LiveTranslatedText(
+                        'Complete all required details',
+                        style: GoogleFonts.poppins(
+                          fontSize: 11,
+                          color: Colors.grey.shade600,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
             content: SingleChildScrollView(
               child: Column(
@@ -274,7 +353,7 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
                   TextField(
                     controller: nameCtrl,
                     decoration: const InputDecoration(
-                      label: LiveTranslatedText('Full Name'),
+                      label: LiveTranslatedText('Full name *'),
                       prefixIcon: Icon(Icons.person),
                     ),
                   ),
@@ -298,9 +377,9 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: salaryCtrl,
-                    keyboardType: TextInputType.number,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     decoration: const InputDecoration(
-                      label: LiveTranslatedText('Salary'),
+                      label: LiveTranslatedText('Monthly salary *'),
                       prefixIcon: Icon(Icons.attach_money),
                     ),
                   ),
@@ -309,8 +388,10 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
                     controller: pinCtrl,
                     keyboardType: TextInputType.number,
                     maxLength: 4,
+                    obscureText: true,
                     decoration: const InputDecoration(
-                      label: LiveTranslatedText('4-Digit Attendance PIN'),
+                      counterText: '',
+                      label: LiveTranslatedText('Unique 4-digit attendance PIN *'),
                       prefixIcon: Icon(Icons.lock),
                     ),
                   ),
@@ -330,6 +411,28 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: LiveTranslatedText('Name is required'),
+                            ),
+                          );
+                          return;
+                        }
+
+                        final salary = double.tryParse(salaryCtrl.text.trim());
+                        if (salary == null || !salary.isFinite || salary <= 0) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: LiveTranslatedText('Enter a salary greater than 0'),
+                            ),
+                          );
+                          return;
+                        }
+
+                        final pin = pinCtrl.text.trim();
+                        final hasFourDigitPin = pin.length == 4 &&
+                            pin.codeUnits.every((unit) => unit >= 48 && unit <= 57);
+                        if (!hasFourDigitPin) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: LiveTranslatedText('Enter a unique 4-digit numeric PIN'),
                             ),
                           );
                           return;
@@ -367,10 +470,8 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
                               'name': nameCtrl.text.trim(),
                               'phone': phoneCtrl.text.trim(),
                               'position': positionCtrl.text.trim(),
-                              'salary':
-                                  double.tryParse(salaryCtrl.text.trim()) ??
-                                  0.0,
-                              'pin': pinCtrl.text.trim(),
+                              'salary': salary,
+                              'pin': pin,
                             },
                             headers: {'Authorization': 'Bearer $token'},
                           );
@@ -388,7 +489,16 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
                               ),
                             );
                           } else {
-                            throw Exception('Failed to create worker');
+                            String detail = 'Failed to create worker (${response.statusCode}).';
+                            try {
+                              final body = json.decode(response.body);
+                              if (body is Map && body['detail'] != null) {
+                                detail = body['detail'].toString();
+                              }
+                            } catch (_) {
+                              // Keep the status-based message for non-JSON responses.
+                            }
+                            throw Exception(detail);
                           }
                         } catch (e) {
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -847,7 +957,7 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
                         color: Colors.redAccent,
                         size: 20,
                       ),
-                      onPressed: () => _deleteWorker(worker['id']),
+                      onPressed: () => _deleteWorker(int.tryParse(worker['id']?.toString() ?? '') ?? 0),
                     ),
                   ],
                 ),
