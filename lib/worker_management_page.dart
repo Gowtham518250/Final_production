@@ -305,9 +305,48 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
       builder: (ctx) => StatefulBuilder(
         builder: (context, setModalState) {
           return AlertDialog(
-            title: LiveTranslatedText(
-              'Add New Worker',
-              style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+            backgroundColor: Colors.white,
+            surfaceTintColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(22),
+            ),
+            title: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEEF2FF),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: const Icon(Icons.person_add_alt_1, color: Colors.indigo),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      LiveTranslatedText(
+                        'Add team member',
+                        style: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 17,
+                          color: const Color(0xFF111827),
+                        ),
+                      ),
+                      LiveTranslatedText(
+                        'Complete all required details',
+                        style: GoogleFonts.poppins(
+                          fontSize: 11,
+                          color: Colors.grey.shade600,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
             content: SingleChildScrollView(
               child: Column(
@@ -316,7 +355,7 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
                   TextField(
                     controller: nameCtrl,
                     decoration: const InputDecoration(
-                      label: LiveTranslatedText('Full Name'),
+                      label: LiveTranslatedText('Full name *'),
                       prefixIcon: Icon(Icons.person),
                     ),
                   ),
@@ -340,9 +379,9 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: salaryCtrl,
-                    keyboardType: TextInputType.number,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     decoration: const InputDecoration(
-                      label: LiveTranslatedText('Salary'),
+                      label: LiveTranslatedText('Monthly salary *'),
                       prefixIcon: Icon(Icons.attach_money),
                     ),
                   ),
@@ -351,8 +390,10 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
                     controller: pinCtrl,
                     keyboardType: TextInputType.number,
                     maxLength: 4,
+                    obscureText: true,
                     decoration: const InputDecoration(
-                      label: LiveTranslatedText('4-Digit Attendance PIN'),
+                      counterText: '',
+                      label: LiveTranslatedText('Unique 4-digit attendance PIN *'),
                       prefixIcon: Icon(Icons.lock),
                     ),
                   ),
