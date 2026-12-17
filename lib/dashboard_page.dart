@@ -6552,7 +6552,6 @@ class _DashboardPageState extends State<DashboardPage>
               ),
             ),
           ),
-          const OwnerNotificationBell(),
           _buildLanguageSwitcher(),
         ],
       ),
@@ -13383,6 +13382,8 @@ class _DashboardPageState extends State<DashboardPage>
                 ),
               ),
               const Spacer(),
+              if (_staffModeLoaded && !_isStaffMode)
+                const OwnerNotificationBell(),
               IconButton(
                 tooltip: 'Subscription plans',
                 onPressed: () => Navigator.pushNamed(context, '/subscriptions'),
