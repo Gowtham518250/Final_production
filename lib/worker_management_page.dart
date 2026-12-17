@@ -428,7 +428,20 @@ class _WorkerManagementPageState extends State<WorkerManagementPage> {
                         }
 
                         final pin = pinCtrl.text.trim();
-                        if (!RegExp(r'^[0-9]{4}
+                        final hasFourDigitPin = pin.length == 4 &&
+                            pin.codeUnits.every((unit) => unit >= 48 && unit <= 57);
+                        if (!hasFourDigitPin) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: LiveTranslatedText('Enter a unique 4-digit numeric PIN'),
+                            ),
+                          );
+                          return;
+                        }
+
+                        setModalState(() => isSubmitting = true);
+
+                        try {
                           final token =
                               await SecureTokenStorage.getToken() ?? '';
                           final prefs = await SharedPreferences.getInstance();
