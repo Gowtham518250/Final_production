@@ -24,8 +24,12 @@ class WorkerLocalStorage {
       final workers = decoded
           .whereType<Map>()
           .map((w) => Worker.fromJson(Map<String, dynamic>.from(w)))
+          .where((worker) => worker.status.trim().toLowerCase() == 'active')
           .toList();
-      if (workers.isNotEmpty) await saveWorkers(shopkeeperId, workers);
+
+      // Never resurrect an archived worker from an old offline snapshot.
+      // Persist even an empty roster so a successful deletion stays removed.
+      await saveWorkers(shopkeeperId, workers);
       return workers;
     } catch (_) {
       return [];
