@@ -26,6 +26,8 @@ import 'dart:ui' as ui;
 import 'package:file_picker/file_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'api_client.dart';
+import 'owner_notification_bell.dart';
+import 'push_notification_service.dart';
 import 'app_localizations.dart';
 import 'localization.dart';
 import 'local_storage_service.dart';
@@ -495,6 +497,20 @@ class _DashboardPageState extends State<DashboardPage>
   DateTime _getLocalDate(Map<String, dynamic> sale) =>
       SaleDateParser.parse(sale);
 
+  Future<void> _registerOwnerPushToken() async {
+    try {
+      final isStaff =
+          await ScopedSharedPreferences.getBool('is_staff_mode') ?? false;
+      if (!isStaff) {
+        await PushNotificationService.registerCurrentToken();
+      }
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('Owner push token registration skipped: $error');
+      }
+    }
+  }
+
   Future<void> _prefetchOwnerFeatureAccess() async {
     try {
       final isStaff =
@@ -561,6 +577,7 @@ class _DashboardPageState extends State<DashboardPage>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_speakDashboardGuideOncePerAccount());
       unawaited(_prefetchOwnerFeatureAccess());
+      unawaited(_registerOwnerPushToken());
     });
     _refreshTimer?.cancel();
     _refreshTimer = Timer.periodic(
@@ -13365,6 +13382,8 @@ class _DashboardPageState extends State<DashboardPage>
                 ),
               ),
               const Spacer(),
+              if (_staffModeLoaded && !_isStaffMode)
+                const OwnerNotificationBell(),
               IconButton(
                 tooltip: 'Subscription plans',
                 onPressed: () => Navigator.pushNamed(context, '/subscriptions'),

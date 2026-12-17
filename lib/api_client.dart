@@ -1689,6 +1689,98 @@ class ApiClient {
     );
   }
 
+  /// PATCH JSON using the same authenticated refresh and failover pipeline.
+  static Future<http.Response> patchJson(
+    String path,
+    Map<String, dynamic> body, {
+    Map<String, String>? headers,
+  }) async {
+    if (kDebugMode) debugPrint('🔵 API: Attempting PATCH to $path');
+
+    if (!await _checkNetworkConnectivity()) {
+      throw Exception('No network connectivity available');
+    }
+
+    final sanitizedBody = _sanitizeInput(Map<String, dynamic>.from(body));
+    if (kDebugMode) {
+      debugPrint('🔵 PATCH body: ${_redactSensitiveData(sanitizedBody)}');
+    }
+
+    if (!_rateLimiter.allowRequest(path)) {
+      await _rateLimiter.waitIfRateLimited(path);
+    }
+
+    if (_lastSuccessfulBase != null && hasRecentConnection()) {
+      try {
+        final Future<http.Response> Function() req = () =>
+            _makePatchJsonRequest(
+              _lastSuccessfulBase!,
+              path,
+              sanitizedBody,
+              headers,
+            );
+        final response = await (_shouldSkipRefresh(path)
+                ? req()
+                : _withTokenRefresh(req, path))
+            .timeout(_timeoutWithRefresh(path));
+
+        if (!_validateResponse(response)) {
+          throw Exception('Invalid response format');
+        }
+        if (response.statusCode < 500) {
+          _updateConnectionStatus(_lastSuccessfulBase!);
+          return response;
+        }
+      } catch (_) {
+        // Retry against the configured base list below.
+      }
+    }
+
+    for (final base in _bases) {
+      try {
+        final Future<http.Response> Function() req = () =>
+            _makePatchJsonRequest(base, path, sanitizedBody, headers);
+        final response = await (_shouldSkipRefresh(path)
+                ? req()
+                : _withTokenRefresh(req, path))
+            .timeout(_timeoutWithRefresh(path));
+
+        if (!_validateResponse(response)) {
+          throw Exception('Invalid response format');
+        }
+        _updateConnectionStatus(base);
+        return response;
+      } on SocketException {
+        continue;
+      } on TimeoutException {
+        continue;
+      } on Exception {
+        continue;
+      }
+    }
+    throw Exception('All backends unreachable.');
+  }
+
+  static Future<http.Response> _makePatchJsonRequest(
+    String base,
+    String path,
+    Map body,
+    Map<String, String>? headers,
+  ) async {
+    final token = await SecureTokenStorage.getToken();
+    final deviceId = await SessionManagementService.getDeviceId();
+    return http.patch(
+      Uri.parse('$base$path'),
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Device-ID': deviceId,
+        if (token != null) 'Authorization': 'Bearer $token',
+        if (headers != null) ...headers,
+      },
+      body: json.encode(body),
+    );
+  }
+
   // Try DELETE
   static Future<http.Response> deleteJson(
     String path, {
