@@ -59,9 +59,25 @@ class PushNotificationService {
       onDidReceiveNotificationResponse: (NotificationResponse response) {
         if (kDebugMode)
           debugPrint("Notification clicked! Payload: ${response.payload}");
-        // Here you could navigate to the orders page
+        // The owner can open the durable inbox from the dashboard bell.
       },
     );
+
+    // Register the channel before a background FCM message arrives. Android
+    // otherwise may fall back to a default channel for remote notifications.
+    await _localNotificationsPlugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.createNotificationChannel(
+          const AndroidNotificationChannel(
+            'high_importance_channel',
+            'High Importance Notifications',
+            description: 'Important Retail Mind order, payment and stock alerts.',
+            importance: Importance.max,
+            playSound: true,
+          ),
+        );
 
     // 4. Listen for foreground messages
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
