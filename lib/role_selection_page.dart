@@ -37,6 +37,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
   bool _sendingOTP = false;
   bool _ownerEmailLoading = true;
   bool _ownerEmailMissing = false;
+  bool _isStaffLoading = false;
   late String _ownerEmail;
   final TextEditingController _otpController = TextEditingController();
   final FocusNode _otpFocusNode = FocusNode();
@@ -116,200 +117,223 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
   }
 
   Future<void> _selectStaff() async {
-    final scopedPrefs = await SharedPreferences.getInstance();
-    final userId =
-        scopedPrefs.getInt('user_id') ?? scopedPrefs.getInt('userId') ?? 0;
-    if (userId <= 0) {
-      if (mounted) {
-        setState(
-          () => _error = 'Owner session is missing. Please log in again.',
-        );
-      }
+    // Prevent staff selection if owner OTP is in progress
+    if (_sendingOTP || _isVerifying) {
       return;
     }
 
-    final roster = await WorkerVerificationPolicy.loadRoster(userId: userId);
-    final allWorkers = roster.workers ?? const <Map<String, dynamic>>[];
-    final workers = allWorkers
-        .where(WorkerVerificationPolicy.isActiveWorker)
-        .toList(growable: false);
+    setState(() {
+      _isStaffLoading = true;
+      _error = null;
+    });
 
-    if (workers.isEmpty) {
-      if (!mounted) return;
-      final title = roster.isAuthoritative
-          ? 'No Active Staff Accounts'
-          : 'Unable to Verify Staff Roster';
-      final message = roster.isAuthoritative
-          ? 'No active worker with a staff account is configured for this shop.'
-          : 'Retail Mind could not confirm the current worker list. Connect to the internet and try again.';
-      await showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: LiveTranslatedText(title),
-          content: LiveTranslatedText(message),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const LiveTranslatedText('OK'),
-            ),
-          ],
-        ),
-      );
-      return;
-    }
-
-    final tokens = context.tokens;
-    final controller = TextEditingController();
     try {
-      final result = await showDialog<String>(
-        context: context,
-        builder: (ctx) {
-          final dialogTokens = ctx.tokens;
-          return AlertDialog(
-            backgroundColor: dialogTokens.surfaceCard,
-            surfaceTintColor: Colors.transparent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-              side: BorderSide(color: dialogTokens.borderSubtle),
-            ),
-            title: LiveTranslatedText(
-              'Staff Login',
-              style: GoogleFonts.poppins(
-                color: dialogTokens.textPrimary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                LiveTranslatedText(
-                  'Enter your 4-digit Staff PIN',
-                  style: GoogleFonts.poppins(color: dialogTokens.textSecondary),
-                ),
-                const SizedBox(height: 20),
-                TextField(
-                  controller: controller,
-                  keyboardType: TextInputType.number,
-                  obscureText: true,
-                  maxLength: 4,
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.poppins(
-                    color: dialogTokens.textPrimary,
-                    fontSize: 28,
-                    letterSpacing: 10,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  decoration: InputDecoration(
-                    counterText: '',
-                    suffixIcon: GuidedFieldControls(
-                      step: 'staffPinField',
-                      controller: controller,
-                      languageCode: context
-                          .read<LanguageProvider>()
-                          .locale
-                          .languageCode,
-                      color: dialogTokens.textSecondary,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(
-                        RetailTokens.radiusField,
-                      ),
-                      borderSide: BorderSide(color: dialogTokens.borderStrong),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(
-                        RetailTokens.radiusField,
-                      ),
-                      borderSide: BorderSide(color: dialogTokens.borderStrong),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(
-                        RetailTokens.radiusField,
-                      ),
-                      borderSide: BorderSide(
-                        color: dialogTokens.brandPrimary,
-                        width: 1.8,
-                      ),
-                    ),
-                    filled: true,
-                    fillColor: dialogTokens.surfaceField,
-                  ),
-                ),
-              ],
-            ),
+      final scopedPrefs = await SharedPreferences.getInstance();
+      final userId =
+          scopedPrefs.getInt('user_id') ?? scopedPrefs.getInt('userId') ?? 0;
+      if (userId <= 0) {
+        if (mounted) {
+          setState(
+            () => _error = 'Owner session is missing. Please log in again.',
+          );
+        }
+        return;
+      }
+
+      final roster = await WorkerVerificationPolicy.loadRoster(userId: userId);
+      final allWorkers = roster.workers ?? const <Map<String, dynamic>>[];
+      final workers = allWorkers
+          .where(WorkerVerificationPolicy.isActiveWorker)
+          .toList(growable: false);
+
+      if (workers.isEmpty) {
+        if (!mounted) return;
+        final title = roster.isAuthoritative
+            ? 'No Active Staff Accounts'
+            : 'Unable to Verify Staff Roster';
+        final message = roster.isAuthoritative
+            ? 'No active worker with a staff account is configured for this shop.'
+            : 'Retail Mind could not confirm the current worker list. Connect to the internet and try again.';
+        await showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: LiveTranslatedText(title),
+            content: LiveTranslatedText(message),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: LiveTranslatedText(
-                  'CANCEL',
-                  style: TextStyle(color: dialogTokens.textSecondary),
-                ),
-              ),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: dialogTokens.brandPrimary,
-                  foregroundColor: dialogTokens.textInverse,
-                ),
-                child: const LiveTranslatedText('LOGIN'),
+                child: const LiveTranslatedText('OK'),
               ),
             ],
-          );
-        },
-      );
-
-      if (!mounted || result == null || result.length != 4) return;
-
-      // PINs are never included in the public worker roster or cached locally.
-      // Verify against the authenticated owner's shop on the backend instead.
-      final verification = await WorkerVerificationPolicy.verifyPin(
-        pin: result,
-      );
-      if (!mounted) return;
-
-      final matchedWorker = verification.worker;
-      if (matchedWorker == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: LiveTranslatedText(
-              verification.message.isEmpty
-                  ? 'Unable to verify Staff PIN. Please try again.'
-                  : verification.message,
-            ),
-            backgroundColor: tokens.statusDanger,
           ),
         );
         return;
       }
 
-      await ScopedSharedPreferences.setBool('is_staff_mode', true);
-      await ScopedSharedPreferences.setString(
-        'active_staff_name',
-        matchedWorker['name']?.toString() ?? 'Staff',
-      );
-      if (matchedWorker['id'] != null) {
-        await ScopedSharedPreferences.setString(
-          'active_staff_worker_id',
-          matchedWorker['id'].toString(),
+      final tokens = context.tokens;
+      final controller = TextEditingController();
+      try {
+        final result = await showDialog<String>(
+          context: context,
+          builder: (ctx) {
+            final dialogTokens = ctx.tokens;
+            return AlertDialog(
+              backgroundColor: dialogTokens.surfaceCard,
+              surfaceTintColor: Colors.transparent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: BorderSide(color: dialogTokens.borderSubtle),
+              ),
+              title: LiveTranslatedText(
+                'Staff Login',
+                style: GoogleFonts.poppins(
+                  color: dialogTokens.textPrimary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  LiveTranslatedText(
+                    'Enter your 4-digit Staff PIN',
+                    style: GoogleFonts.poppins(color: dialogTokens.textSecondary),
+                  ),
+                  const SizedBox(height: 20),
+                  TextField(
+                    controller: controller,
+                    keyboardType: TextInputType.number,
+                    obscureText: true,
+                    maxLength: 4,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.poppins(
+                      color: dialogTokens.textPrimary,
+                      fontSize: 28,
+                      letterSpacing: 10,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    decoration: InputDecoration(
+                      counterText: '',
+                      suffixIcon: GuidedFieldControls(
+                        step: 'staffPinField',
+                        controller: controller,
+                        languageCode: context
+                            .read<LanguageProvider>()
+                            .locale
+                            .languageCode,
+                        color: dialogTokens.textSecondary,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(
+                          RetailTokens.radiusField,
+                        ),
+                        borderSide: BorderSide(color: dialogTokens.borderStrong),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(
+                          RetailTokens.radiusField,
+                        ),
+                        borderSide: BorderSide(color: dialogTokens.borderStrong),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(
+                          RetailTokens.radiusField,
+                        ),
+                        borderSide: BorderSide(
+                          color: dialogTokens.brandPrimary,
+                          width: 1.8,
+                        ),
+                      ),
+                      filled: true,
+                      fillColor: dialogTokens.surfaceField,
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: LiveTranslatedText(
+                    'CANCEL',
+                    style: TextStyle(color: dialogTokens.textSecondary),
+                  ),
+                ),
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: dialogTokens.brandPrimary,
+                    foregroundColor: dialogTokens.textInverse,
+                  ),
+                  child: const LiveTranslatedText('LOGIN'),
+                ),
+              ],
+            );
+          },
         );
+
+        if (!mounted || result == null || result.length != 4) return;
+
+        // PINs are never included in the public worker roster or cached locally.
+        // Verify against the authenticated owner's shop on the backend instead.
+        final verification = await WorkerVerificationPolicy.verifyPin(
+          pin: result,
+        );
+        if (!mounted) return;
+
+        final matchedWorker = verification.worker;
+        if (matchedWorker == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: LiveTranslatedText(
+                verification.message.isEmpty
+                    ? 'Unable to verify Staff PIN. Please try again.'
+                    : verification.message,
+              ),
+              backgroundColor: tokens.statusDanger,
+            ),
+          );
+          return;
+        }
+
+        await ScopedSharedPreferences.setBool('is_staff_mode', true);
+        await ScopedSharedPreferences.setString(
+          'active_staff_name',
+          matchedWorker['name']?.toString() ?? 'Staff',
+        );
+        if (matchedWorker['id'] != null) {
+          await ScopedSharedPreferences.setString(
+            'active_staff_worker_id',
+            matchedWorker['id'].toString(),
+          );
+        }
+
+        // Save verification for this user and role so app restarts do not
+        // repeat the staff PIN flow. A new login clears this verification state.
+        await SessionManagementService.markIdentityVerified(
+          userId: userId,
+          role: 'STAFF',
+        );
+
+        // Never change the account role here. Staff Mode is a scoped UI mode
+        // inside the owner's account, not a different authenticated account.
+        if (mounted) Navigator.pushReplacementNamed(context, '/dashboard');
+      } finally {
+        controller.dispose();
       }
-
-      // Save verification for this user and role so app restarts do not
-      // repeat the staff PIN flow. A new login clears this verification state.
-      await SessionManagementService.markIdentityVerified(
-        userId: userId,
-        role: 'STAFF',
-      );
-
-      // Never change the account role here. Staff Mode is a scoped UI mode
-      // inside the owner's account, not a different authenticated account.
-      if (mounted) Navigator.pushReplacementNamed(context, '/dashboard');
     } finally {
-      controller.dispose();
+      if (mounted) {
+        setState(() {
+          _isStaffLoading = false;
+        });
+      }
     }
   }
 
   Future<void> _startOwnerVerification() async {
+    // Prevent owner verification if staff loading is in progress
+    if (_isStaffLoading) {
+      return;
+    }
+
     // Check if biometric is available and enabled
     final bool biometricAvailable =
         await SecurityService.isBiometricHardwareAvailable();
@@ -944,7 +968,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
           subtitle: localizations.translate('ownerRoleCardSubtitle'),
           imagePath: 'assets/owner.png',
           accentColor: tokens.brandPrimary,
-          onTap: _sendingOTP || _ownerEmailLoading
+          onTap: (_sendingOTP || _isVerifying || _isStaffLoading || _ownerEmailLoading)
               ? null
               : _startOwnerVerification,
           isLoading: _sendingOTP || _ownerEmailLoading,
@@ -955,8 +979,10 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
           subtitle: localizations.translate('staffRoleCardSubtitle'),
           imagePath: 'assets/worker.png',
           accentColor: tokens.brandAccentTeal,
-          onTap: _sendingOTP ? null : _selectStaff,
-          isLoading: false,
+          onTap: (_sendingOTP || _isVerifying || _isStaffLoading)
+              ? null
+              : _selectStaff,
+          isLoading: _isStaffLoading,
         ),
       ],
     );
