@@ -396,8 +396,9 @@ class AiQueryService {
       );
     } catch (error) {
       // A bad/missing local cache must not prevent normal business queries.
-      if (kDebugMode)
+      if (kDebugMode) {
         debugPrint('Local bank statement query unavailable: $error');
+      }
       return null;
     }
   }
@@ -412,8 +413,9 @@ class AiQueryService {
       throw Exception('Unable to load AI usage (${response.statusCode}).');
     }
     final decoded = json.decode(response.body);
-    if (decoded is! Map)
+    if (decoded is! Map) {
       throw const FormatException('Invalid AI usage response.');
+    }
     return Map<String, dynamic>.from(decoded);
   }
 
@@ -581,17 +583,26 @@ class AiQueryService {
         try {
           final errBody = json.decode(response.body);
           if (errBody is Map) {
-            final detail = (errBody['detail'] ?? errBody['message'] ?? '')
-                .toString()
-                .trim();
-            final lowerDetail = detail.toLowerCase();
-            if (detail.isNotEmpty &&
-                !lowerDetail.contains('traceback') &&
-                !lowerDetail.contains('sqlalchemy') &&
-                !lowerDetail.contains('syntax error') &&
-                !lowerDetail.contains('column "') &&
-                !lowerDetail.contains('table "')) {
-              message = detail;
+            // Check for SQL validation rejection structure
+            final outcome = errBody['outcome']?.toString();
+            final reason = errBody['reason']?.toString();
+            if (outcome == 'rejected' && reason != null && reason.isNotEmpty) {
+              // SQL validation rejection from backend
+              message = 'Query could not be processed: $reason';
+            } else {
+              // Fall back to detail/message fields
+              final detail = (errBody['detail'] ?? errBody['message'] ?? '')
+                  .toString()
+                  .trim();
+              final lowerDetail = detail.toLowerCase();
+              if (detail.isNotEmpty &&
+                  !lowerDetail.contains('traceback') &&
+                  !lowerDetail.contains('sqlalchemy') &&
+                  !lowerDetail.contains('syntax error') &&
+                  !lowerDetail.contains('column "') &&
+                  !lowerDetail.contains('table "')) {
+                message = detail;
+              }
             }
           }
         } catch (_) {}
@@ -658,6 +669,15 @@ class AiQueryService {
         resultCount: 0,
         error: errStr,
       );
+
+      // Client-side rate limiter from ApiClient - distinguish from server rate limit
+      if (errStr.contains('Rate limit exceeded') ||
+          errStr.contains('rate limit exceeded')) {
+        return AIQueryResponse.error(
+          'Too many requests were sent at once. Please wait a moment and try again.',
+          query: trimmedQuery,
+        );
+      }
 
       if (errStr.contains('SocketException') ||
           errStr.contains('HandshakeException') ||

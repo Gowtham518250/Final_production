@@ -157,6 +157,9 @@ class AIQueryResponse {
             RegExp(r'\bSELECT\b', caseSensitive: false).hasMatch(text));
   }
 
+  /// Make the technical text detector visible for testing
+  static bool looksLikeTechnicalText(String value) => _looksLikeTechnicalText(value);
+
   /// Synthesizes a clean fallback summary if the backend only returned raw data rows
   static String _synthesizeAnswerFromResults(
     List<dynamic> results,
